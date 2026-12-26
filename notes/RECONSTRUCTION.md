@@ -51,6 +51,10 @@ may be placed anywhere in the target.
 4. For every finite subset, one can keep at least half the original
    elapsed time as margin on all its chosen pairs simultaneously.
 
+That $\ll$ on a countable dense set determines a globally hyperbolic spacetime is
+known ([Martin and Panangaden](PRIOR.md#finite-patterns)). Here the image of $E$ is not assumed
+to be dense in the target.
+
 The half can be replaced by any fixed fraction in $(0,1]$. In statement
 3 the bounds may go to zero arbitrarily fast. They have to be chosen
 **before** enlarging the experiment. Finite outcomes alone give positive

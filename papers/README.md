@@ -3,8 +3,10 @@
 What information survives when an observer can repeat **any finite experiment**
 but cannot carry a clock or identify events across runs?
 
-These are proposed scopes and working titles. The manuscript sources will live
-in the independent `overleaf/` checkout. The short labels below are for
+These are proposed scopes and working titles. The manuscript sources live
+in the independent `overleaf/` checkout. The geometry paper is begun in
+`geometry.tex`, with its introduction, setting and main theorem. The memory
+paper has no source yet. The short labels below are for
 tracking arguments while the section numbers change. They carry no claim of
 formal verification.
 
@@ -61,6 +63,26 @@ $$
 Give this definition directly. A reader needs no register semantics.
 The hard step is that placements for different finite sets can be unrelated,
 and their margins can go to zero.
+
+**Place among known results.** Each row keeps less information than the one above.
+The classes of spacetimes differ, so state them.
+
+| Known about the spacetime | Class | Recovered |
+|---|---|---|
+| Chronology on all events | Distinguishing | Conformal geometry (Hawking, King, McCarthy, Malament) |
+| Chronology on a countable dense set | Globally hyperbolic | The spacetime as a topological space (Martin and Panangaden), hence with the row above its conformal geometry |
+| Probabilities of finite orders of random events | Causally continuous and future chronocomplete, with a finite weighted volume | Conformal geometry and the measure (Braun, Theorem 1.5). With equal finite volumes, the metric (Theorem 1.4) |
+| Which finite orders occur | Ordinary time over a closed space | The spatial metric up to scale (this paper) |
+
+The bridge from the third row to the fourth is that, for any everywhere positive
+continuous density, the orders that occur are exactly those of positive
+probability. **Within our class the values of the probabilities are not
+needed.** This is the comparison to make. Two others would be wrong. Braun's
+Theorem 1.4 does not cover our spacetimes, whose volume is infinite, and it
+assumes equal volumes instead of recovering the size. Braun's data also have
+no clocks, coordinates or identification of events between samples, so
+their absence is not what separates the two results.
+See [prior work](../notes/PRIOR.md#finite-patterns).
 
 | Working label | Role in the proof | Research source | Selected checks |
 |---|---|---|---|

@@ -167,15 +167,49 @@ of a loop.
 
 ## Finite patterns
 
-**[Braun](https://arxiv.org/abs/2507.01907) (2025).** Sprinkle points into a spacetime at
-random. The *probabilities* of the finite orders determine the spacetime up to isometry,
-including its size.
-**[Lewington](https://www.alphaxiv.org/abs/2612.spacetime-recognition-finite-orders) (21
-December 2026, not reviewed)** says when a sequence of finite orders converges to a spacetime
-of four dimensions.
+**[Bombelli, Statistical Lorentzian geometry and the closeness of Lorentzian
+manifolds](https://arxiv.org/abs/gr-qc/0002053) (2000).** Sprinkle $n$ points uniformly into a
+spacetime of finite volume and record the *probability* of each finite order. Comparing these
+probabilities gives a pseudodistance between spacetimes for each $n$. He conjectures that two
+different distinguishing spacetimes of finite volume are told apart by some $n$. The use of
+finite orders as data about a spacetime, without identifying points, goes back at least to him.
 
-Our data say only which patterns are *possible* ([PATTERNS](PATTERNS.md)). That is less,
-and scale is lost: a smaller copy of an apparatus has the same outcomes ([MOTION](MOTION.md)).
+**[Braun](https://arxiv.org/abs/2507.01907) (2025).** We read the statements and the
+discussion of the conjecture, not every proof.
+
+- *Theorem 1.4.* Take two causally continuous, future chronocomplete spacetimes of the **same
+  finite volume**. If $k$ independent uniform events have the same distribution of orders
+  for every $k$, the spacetimes are isometric. The common volume is a hypothesis. The samples
+  are normalized, so they do not show the size.
+- *Theorem 1.5.* The volume may be replaced by a finite measure with a continuous positive
+  density. Then the spacetimes themselves may have infinite volume. The conclusion is a
+  conformal isometry that preserves the measures. Globally hyperbolic spacetimes are covered
+  (Lemma 2.10), so this version applies to ordinary time over a closed space. Theorem 1.4
+  does not, because the volume is infinite.
+- The samples carry labels. Remark 3.10 treats orders without labels as a harder case.
+  *Our observation, to be checked with the author:* independent samples are exchangeable, so
+  the distribution without labels determines the one with labels. For equal volumes the two
+  hypotheses then seem to be equivalent.
+
+**[Lewington](https://www.alphaxiv.org/abs/2612.spacetime-recognition-finite-orders) (21
+December 2026, not reviewed)** says when the distributions of finite orders converge to those of a
+spacetime of four dimensions. We saw only the abstract page.
+
+Our data say only which patterns are *possible* ([PATTERNS](PATTERNS.md)). For ordinary time
+over a closed space these are exactly the orders of **positive probability** in Theorem 1.5,
+whatever the density. So [COLLAPSE](COLLAPSE.md) and [SPACEFORMS](SPACEFORMS.md) say that within
+this class one can drop the values of the probabilities and keep only which are nonzero. Clocks,
+coordinates and an identification of events between samples are absent in Braun's data as
+well. Scale is lost: a smaller copy of an apparatus has the same outcomes ([MOTION](MOTION.md)).
+
+**[Martin and Panangaden, A domain of spacetime intervals in general
+relativity](https://arxiv.org/abs/gr-qc/0407094) (2006).** Theorem 5.2 recovers a globally
+hyperbolic spacetime, as a topological space, from the relation $\ll$ on a countable dense set
+of its events. So one countable experiment with **all** its relations known is enough by their
+theorem and Hawking, King, McCarthy and Malament. [RECONSTRUCTION](RECONSTRUCTION.md) starts from
+less. A placement of the countable set in the *other* spacetime is not assumed to have a dense
+image, and proving that nothing is missing there uses that space is closed. The step from
+finite sets to one countable set is not in their paper.
 
 **[Bachmat, Discrete spacetime and its applications](https://arxiv.org/abs/gr-qc/0702140)
 (2007).** Sample many events of a spacetime at random and keep only their causal order. The
