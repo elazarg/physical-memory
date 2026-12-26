@@ -148,10 +148,16 @@ single observer sees that number.
 ## Distances
 
 **[Le Gouic](https://arxiv.org/abs/1506.03762) (2015).** All comparisons of pairs of
-distances fix a complete geodesic metric up to scale.
+distances fix a complete geodesic metric up to scale. A compact one can be approximated from the
+comparisons within finite subsets that fill it. (Published in Discrete Comput. Geom. 69, 2023.)
 **[Kleindessner and von Luxburg](https://proceedings.mlr.press/v35/kleindessner14.html)
 (2014).** The same for dense sets in Euclidean space, and in the limit for growing finite
 samples.
+[Arias-Castro](https://arxiv.org/abs/1501.02861) (2017) gives a shorter proof with rates.
+**[Lassas, Laurikainen and Pankka](https://arxiv.org/abs/2612.14901) (2026, not reviewed).** On a given
+manifold, knowing which two of any three points are closest determines a complete Riemannian metric up to scale.
+**Gromov** (*Metric structures*, Section 3.27). The distance matrices of all finite tuples determine a compact
+metric space. These carry exact distances.
 
 A finite set of points is not fixed by such comparisons: the square root of a metric
 gives the same ones. Programs compare *sums* of delays along closed routes. That is why
@@ -190,12 +196,24 @@ discussion of the conjecture, not every proof.
   does not, because the volume is infinite.
 - The samples carry labels. Remark 3.9 (3.10 in the preprint) treats orders without labels as a harder case.
   *Our observation, to be checked with the author:* independent samples are exchangeable, so
-  the distribution without labels determines the one with labels. For equal volumes the two
-  hypotheses then seem to be equivalent.
+  the distribution without labels determines the one with labels. Braun compares spacetimes of a
+  common dimension, at least three. There the two hypotheses then seem to be equivalent.
 
 **[Lewington](https://www.alphaxiv.org/abs/2612.spacetime-recognition-finite-orders) (21
-December 2026, not reviewed)** says when the distributions of finite orders converge to those of a
-spacetime of four dimensions. We saw only the abstract page.
+December 2026, not reviewed).** Gives conditions on a sequence of finite orders, with no
+identification of events, under which their sampling laws converge to those of a globally hyperbolic
+spacetime of dimension four and volume one. Equal laws at every size give an isometry (Proposition 7,
+with a $C^1$ metric). Section 1 notes that frequencies without labels suffice, because the sample can be
+numbered at random. That is our exchangeability remark for draws from a finite order. The dimension is a
+hypothesis. Which orders are *possible* is not discussed. The author states that generative AI was used for the
+proofs. We read the statements, not the proofs.
+
+**[Müller](https://arxiv.org/abs/2503.01719) (2025, version 4 of 2026).** Theorem 2: the order of one
+sequence of events that is distributed according to volume determines a spatially compact slab of volume one.
+Theorem 3: for a fixed number of random events, slabs that are far apart can have nearly equal laws.
+**[Madsen](https://arxiv.org/abs/2607.05840) (2026, not reviewed)** gives a bound for one finite order that
+is embedded, with uniform density and good longest chains, in two spacetimes of the same dimension
+(Theorem 4.18): deep inside they are nearly isometric. Both use volume.
 
 Our data say only which patterns are *possible* ([PATTERNS](PATTERNS.md)). For ordinary time
 over a closed space these are exactly the orders of **positive probability** in Theorem 1.5,
@@ -212,6 +230,40 @@ theorem and Hawking, King, McCarthy and Malament. [RECONSTRUCTION](RECONSTRUCTIO
 less. A placement of the countable set in the *other* spacetime is not assumed to have a dense
 image, and proving that nothing is missing there uses that space is closed. The step from
 finite sets to one countable set is not in their paper.
+
+**[Bleybel](https://arxiv.org/abs/2407.12946) (version 2, 2026, not reviewed).** Lemma 3.5 extends a
+bijection between countable dense sets without lightlike pairs, in two globally hyperbolic
+spacetimes, to an isomorphism of the causal orders. Braun's Theorem 3.3 is similar. Both assume that the image is dense.
+
+**Which orders occur in flat space.** A finite order occurs in ordinary time over $\mathbb R^d$ exactly when it is
+the inclusion order of balls in $\mathbb R^d$. [Brightwell and Winkler](https://doi.org/10.1007/BF00563524)
+(1989) and [Meyer](https://doi.org/10.1007/BF01110544) (1993) found orders that need arbitrarily large $d$, so for flat
+spaces it was known that finite orders show the dimension. (We know the first through
+[Brightwell and Luczak's survey](https://arxiv.org/abs/1510.05612).) Felsner, Fishburn and Trotter
+(1999) showed that some finite orders occur for no $d$, and
+[Meyer](https://arxiv.org/abs/2610.02329) (2026) that the subsets of a set of six are an example.
+
+**[Brightwell, Henson and Surya](https://arxiv.org/abs/0706.0375) (2008).** Claim 1: a crown with six or
+more elements does not occur over a line. They note that crowns occur over a circle, and that no
+characterization of the finite orders over a circle is known. So the example of six events that
+separates a circle from a line is theirs. [Cunningham and Surya](https://arxiv.org/abs/1908.11647)
+state in an appendix that crowns occur whenever space has a circle factor.
+
+For the analogous results without time, see [Distances](#distances).
+
+**Conformal maps of products.** [Sonego](https://arxiv.org/abs/1004.1714) (2010) derives the Hessian
+equation behind [CLOSED](CLOSED.md) for conformal changes between products with time, for three-dimensional space and
+locally. [García-Heveling and Zeghib](https://arxiv.org/abs/2505.11148) (2025) conjecture that only time over the round
+sphere has an essential conformal group, in a class that contains our products. The argument of our
+manuscript for the order on all events confirms this for products with a closed space.
+[Frances](https://arxiv.org/abs/1008.2436) (2012) classifies the limits of sequences of conformal
+immersions. Ours are maps of finite sets, so his theorem does not replace [COLLAPSE](COLLAPSE.md).
+
+**Not found**, in a search in December 2026: the set of possible finite orders as an invariant of a closed
+space, consequences of an inclusion between two such sets, the exception of the round sphere, the
+dimension of a curved closed space from finite orders, and an extension theorem without a dense image. The search
+does not show that these are new. It did not settle whether the step from a conformal isometry
+of the products to a similarity of the closed spaces was known.
 
 **[Bachmat, Discrete spacetime and its applications](https://arxiv.org/abs/gr-qc/0702140)
 (2007).** Sample many events of a spacetime at random and keep only their causal order. The

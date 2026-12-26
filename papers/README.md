@@ -85,6 +85,9 @@ Theorem 1.4 does not cover our spacetimes, whose volume is infinite, and it
 assumes equal volumes instead of recovering the size. Braun's data also have
 no clocks, coordinates or identification of events between samples, so
 their absence is not what separates the two results.
+For distances, the nearest result is Le Gouic's: comparisons between distances give a compact geodesic
+space up to scale, from finite subsets that are known to fill it. Our finite orders do not come with that
+knowledge. The example that separates a circle from a line and the dimension of flat space were known.
 See [prior work](../notes/PRIOR.md#finite-patterns).
 
 | Working label | Role in the proof | Research source | Selected checks |
