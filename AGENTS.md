@@ -14,7 +14,11 @@
 - Paper.lean is the future statement audit. Wait for the paper scope before
   choosing a library or pinning a toolchain. Keep implementation proofs in
   separate modules once formalization begins.
-- Keep explainer/ limited to trusted static browser assets. Keep private
+- deck/ is the source of the published slides, the current overview for people.
+  Read deck/README.md before editing or publishing them. When a note adds or
+  corrects a main result, update the slides that state it and run
+  `node deck/check.mjs`.
+- Keep explainer/ and deck/ limited to trusted static browser assets. Keep private
   conversations, machine paths and local logs out of tracked files.
 - If a local history index exists at `.git/assistant-history/README.md`, it
   points to private conversations from before the split. Use it for context

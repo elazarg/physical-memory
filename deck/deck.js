@@ -1,0 +1,992 @@
+// Figures for the slides. Read values come from simulate(), never from a drawing.
+const $ = s => document.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+const fmt = (x, n = 1) => x.toFixed(n);
+
+function simulate(ops, delay) {
+  // ops: {th, t, k: 'W'|'R', loc, v}. A write lands after delay(th, loc). A read sees the last
+  // landing at least delay(loc, th) old, or the thread's own latest pending write.
+  const W = ops.filter(o => o.k === 'W').map(o => ({...o, land: o.t + delay(o.th, o.loc)}));
+  return ops.map(o => {
+    if (o.k === 'W') return null;
+    const view = o.t - delay(o.loc, o.th);
+    let best = null;
+    for (const w of W)
+      if (w.loc === o.loc && (w.land <= view + 1e-12 || (w.th === o.th && w.t < o.t)) && (!best || w.land > best.land)) best = w;
+    return best ? best.v : 0;
+  });
+}
+const op = (th, t, k, loc, v) => ({th, t, k, loc, v});
+
+// Put one part of a wide drawing at the top of each text column.
+function panes(id, f, centres, w, h) {
+  document.querySelectorAll(id + ' .pane').forEach((p, i) => { const g = f.svg.cloneNode(true); g.setAttribute('viewBox', `${centres[i] - w / 2} 0 ${w} ${h}`);
+    g.innerHTML = g.innerHTML.replaceAll(f.id + '-', f.id + '-' + i + '-'); g.querySelectorAll('text').forEach(t => Math.abs(t.getAttribute('x') - centres[i]) > w / 2 && t.remove());
+    const id = `${f.id}-cut${i}`; g.insertAdjacentHTML('afterbegin', `<clipPath id="${id}"><rect x="${centres[i] - w / 2}" y="0" width="${w}" height="${h}"/></clipPath>`); g.lastElementChild.setAttribute('clip-path', `url(#${id})`); p.append(g); });
+}
+
+class Fig {
+  constructor(sel, w, h, label) {
+    this.w = w; this.h = h;
+    this.svg = document.createElementNS(NS, 'svg');
+    this.svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    this.svg.setAttribute('role', 'img'); this.svg.setAttribute('aria-label', label);
+    if (sel.append) { sel.append(this.svg); sel = '#pane' + w + h; } else $(sel).append(this.svg);
+    this.raw('defs', {}, null).innerHTML = ['sig', 'rd', 'long', 'ink'].map(c =>
+      `<marker id="${sel.slice(1)}-${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--${c})"/></marker>`).join('');
+    this.id = sel.slice(1);
+    this.g = this.raw('g', {}, null);
+  }
+  raw(tag, at, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in at) e.setAttribute(k, at[k]);
+    (parent || this.svg).append(e); return e;
+  }
+  clear() { this.g.replaceChildren(); return this; }
+  add(tag, at) { return this.raw(tag, at, this.g); }
+  line(x1, y1, x2, y2, c = 'ax', head) {
+    return this.add('line', {x1, y1, x2, y2, class: c, ...(head ? {'marker-end': `url(#${this.id}-${head})`} : {})});
+  }
+  path(d, c, head) { return this.add('path', {d, class: c, ...(head ? {'marker-end': `url(#${this.id}-${head})`} : {})}); }
+  poly(pts, c, close) { return this.path('M' + pts.map(p => p.map(v => v.toFixed(2)).join(' ')).join('L') + (close ? 'Z' : ''), c); }
+  dot(cx, cy, r = 6, c = 'tc') { return this.add('circle', {cx, cy, r, class: c}); }
+  box(x, y, s = 16, c = 'cell') { return this.add('rect', {x: x - s / 2, y: y - s / 2, width: s, height: s, rx: 2, class: c}); }
+  text(x, y, t, c = '', anchor = 'middle') {
+    const e = this.add('text', {x, y, class: c, 'text-anchor': anchor}); e.textContent = t; return e;
+  }
+}
+function draggable(fig, get, set) {      // get(): [[x, y], ...] in svg units
+  let k = -1;
+  const at = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(fig.svg.getScreenCTM().inverse()); return [p.x, p.y]; };
+  fig.svg.addEventListener('pointerdown', e => {
+    const [x, y] = at(e); let best = 34;
+    get().forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < best) { best = d; k = i; } });
+    if (k >= 0) { fig.svg.setPointerCapture(e.pointerId); e.preventDefault(); }
+  });
+  fig.svg.addEventListener('pointermove', e => { if (k >= 0) set(k, ...at(e)); });
+  for (const ev of ['pointerup', 'pointercancel']) fig.svg.addEventListener(ev, () => k = -1);
+}
+const val = id => +$('#' + id).value;
+const on = (ids, f) => { ids.forEach(i => $('#' + i).addEventListener('input', f)); f(); };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+const SEVENTEEN = ['Wy1 Wx1 Rx2 Wx3 Ry2 Rz0', 'Wz2 Rx1 Wx2 Rx3 Rz3 Ry0', 'Wz1 Wy2 Rx1 Rz2 Wz3'];
+const init = {
+  start() { // the nine writes of slide `nine`: threads and cells on a line, and in the arrangement that works in the plane
+    const [a, b] = document.querySelectorAll('#start .pane'), draw = (f, P, C, dy) => {
+      P.forEach(([x, y], i) => { f.dot(x, y, 9); f.text(x + (dy[i][0] || 0), y + dy[i][1], i + 1); });
+      C.forEach(([x, y], i) => { f.box(x, y, 34); f.text(x, y + 6, 'xyz'[i], 'm').setAttribute('style', 'fill:var(--bg)'); }); };
+    const f = new Fig(a, 340, 230, 'Three threads and three cells on a line'), g = new Fig(b, 341, 230, 'Three threads at the corners of a triangle, and each cell in the middle of the side opposite its own thread');
+    f.line(10, 125, 330, 125, 'ax'); draw(f, [[30, 125], [170, 125], [310, 125]], [[240, 125], [76, 125], [124, 125]], [[0, -20], [0, -20], [0, -20]]);
+    const P = [[170, 36], [52, 200], [288, 200]], mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; g.poly(P, 'ax', true);
+    draw(g, P, [mid(P[1], P[2]), mid(P[0], P[2]), mid(P[0], P[1])], [[0, -16], [-22, 6], [22, 6]]);
+  },
+
+  about() {
+    const f = new Fig('#f-about', 560, 450, 'Two threads and two memory cells at different places, with signals travelling between them');
+    for (const r of [45, 90, 135]) f.add('circle', {cx: 150, cy: 300, r, class: 'ax'});
+    f.line(150, 300, 405, 330, 'sig', 'sig'); f.line(150, 300, 250, 122, 'sig', 'sig'); f.line(262, 116, 425, 316, 'rd', 'rd');
+    f.dot(150, 300, 11); f.text(150, 335, 'Thread A', 'halo'); f.dot(440, 335, 11); f.text(440, 370, 'Thread B', 'halo');
+    f.box(256, 108, 24); f.text(256, 84, 'cell x', 'halo'); f.box(415, 160, 24); f.text(415, 136, 'cell y', 'halo');
+    f.text(150, 210, 'news spreads', 's halo'); f.text(350, 208, 'a read returns old news', 's halo');
+  },
+
+  setting() {
+    const f = new Fig('#f-setting', 560, 400, 'A write travelling to a cell and a read looking at the cell’s past');
+    f.text(280, 40, 'A write'); f.dot(90, 100, 10); f.text(90, 132, 'thread'); f.box(460, 100, 24); f.text(460, 132, 'cell x');
+    f.line(108, 100, 440, 100, 'sig', 'sig'); f.text(275, 88, 'x ← 1 on its way', 's'); f.text(275, 122, 'takes as long as the distance', 's');
+    f.line(40, 185, 520, 185);
+    f.text(280, 225, 'A read'); f.dot(90, 290, 10); f.text(90, 322, 'thread'); f.box(460, 290, 24); f.text(460, 322, 'cell x');
+    f.line(440, 290, 108, 290, 'rd', 'rd'); f.text(275, 278, 'what x was a moment ago', 's'); f.text(275, 312, 'just as old as the distance', 's');
+    f.text(280, 375, 'Farther away means later to arrive and older to look at.', 's');
+  },
+
+  sb() {
+    const f = new Fig('#f-sb', 560, 560, 'Spacetime diagram of the store buffering program');
+    const T = t => 500 - t * 34, X = x => 130 + x * 50;
+    on(['sb-d', 'sb-w', 'sb-s'], () => {
+      const d = val('sb-d'), w = val('sb-w'), s = val('sb-s'), b = X(d);
+      const ops = [op('A', 0, 'W', 'x', 1), op('A', w, 'R', 'y'), op('B', s, 'W', 'y', 1), op('B', s + w, 'R', 'x')];
+      const at = {A: 0, B: d, x: 0, y: d}, r = simulate(ops, (p, q) => Math.abs(at[p] - at[q]));
+      f.clear();
+      f.line(40, 525, 40, 60, 'ax', 'ink'); f.text(40, 45, 'time', 's'); f.line(40, 525, 520, 525, 'ax', 'ink'); f.text(500, 548, 'place', 's');
+      f.line(X(0), 520, X(0), 65, 'th'); f.line(b, 520, b, 65, 'th');
+      const near = d < 1.4;
+      f.text(X(0) - (near ? 18 : 0), 48, 'A, with x'); f.text(b + (near ? 34 : 0), near ? 28 : 48, 'B, with y');
+      if (d > 0) {
+        f.line(X(0), T(0), b, T(d), 'sig'); f.line(b, T(s), X(0), T(s + d), 'sig');
+        f.line(b, T(w - d), X(0), T(w), 'rd', 'rd'); f.line(X(0), T(s + w - d), b, T(s + w), 'rd', 'rd');
+      }
+      const lab = (x, t, txt, c, left) => { f.dot(x, T(t), 6.5, c); f.text(x + (left ? -14 : 14), T(t) + 5, txt, 'm halo', left ? 'end' : 'start'); };
+      lab(X(0), 0, 'x ← 1', 'w', 1); lab(X(0), w, 'y → ' + r[1], 'r', 1); lab(b, s, 'y ← 1', 'w'); lab(b, s + w, 'x → ' + r[3], 'r');
+      const names = {'0,0': 'needs distance', '0,1': '', '1,0': '', '1,1': ''};
+      $('#sb-out').innerHTML = Object.keys(names).map(k => `<span class="${k === r[1] + ',' + r[3] ? 'on' : ''}">r1 = ${k[0]}, r2 = ${k[2]}</span>`).join('');
+    });
+    const leg = document.createElement('figcaption');
+    leg.innerHTML = 'Solid orange: the news of a write. Dashed blue: how far into the past of the other cell a read looks. A read returns 1 if its blue line starts above the write.';
+    $('#f-sb').append(leg);
+  },
+
+  evidence() {
+    const f = new Fig('#f-evidence', 560, 470, 'Nested sets of possible results for larger and larger worlds');
+    const R = [[265, 215], [212, 170], [160, 126], [108, 84], [58, 42]];
+    R.forEach(([rx, ry], i) => { f.add('ellipse', {cx: 280, cy: 445 - ry, rx, ry, class: 'ax', style: `fill:var(--cell);fill-opacity:${.05 + i * .035};stroke:var(--soft)`}); });
+    ['any network of delays', 'flat space, any dimension', 'plane', 'line', 'one point'].forEach((t, i) => f.text(280, 445 - 2 * R[i][1] + (i === 4 ? 47 : 30), t, i === 4 ? '' : ''));
+    [[ '17 operations', 0], ['35 operations', 1], ['nine writes', 2], ['store buffering', 3]].forEach(([t, i]) => {
+      const y = 445 - 2 * R[i][1] + 50; f.text(280, y, t, 's'); });
+    const c = document.createElement('figcaption');
+    c.textContent = 'Each region is the set of results possible in that world. The small label in a ring is a test that is possible there and impossible in the next world inside. Store buffering was the last program. Later slides explain the others.';
+    $('#f-evidence').append(c);
+  },
+
+  mp() {
+    const f = new Fig('#f-mp', 560, 470, 'Threads A and B and cells x and y in the plane, all draggable');
+    let P; const start = [[130, 270], [430, 270], [280, 90], [290, 300]], names = ['A', 'B', 'x', 'y'];
+    const D = (i, j) => Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]) / 50;
+    const draw = () => {
+      f.clear(); const lx = D(0, 2) + D(2, 1), ly = D(0, 3) + D(3, 1), ab = D(0, 1), ok = ly < lx - 1e-9;
+      const cx = (P[0][0] + P[1][0]) / 2, cy = (P[0][1] + P[1][1]) / 2, a = lx * 25, c = ab * 25, ang = Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]) * 180 / Math.PI;
+      f.add('ellipse', {cx, cy, rx: a, ry: Math.sqrt(Math.max(0, a * a - c * c)), transform: `rotate(${ang} ${cx} ${cy})`, class: 'shade'});
+      const seg = (i, j, c) => { const h = Math.hypot(P[j][0] - P[i][0], P[j][1] - P[i][1]); if (h > 1) f.line(P[i][0], P[i][1], P[j][0], P[j][1], c); };
+      seg(0, 2, 'sig'); seg(2, 1, 'sig'); seg(0, 3, 'lg'); seg(3, 1, 'lg');
+      P.forEach((p, i) => { const e = i < 2 ? f.dot(p[0], p[1], 11) : f.box(p[0], p[1], 22); e.classList.add('drag');
+        f.text(p[0] + (i === 3 ? 22 : i === 2 ? -22 : 0), p[1] + (i < 2 ? 31 : i === 2 ? -16 : -16), names[i], 'halo'); });
+      f.add('rect', {x: 0, y: 388, width: 560, height: 90, style: 'fill:var(--bg)'});
+      const bar = (y, l, c, t) => { f.line(70, y, 70 + l * 26, y, c).setAttribute('style', 'stroke-width:9'); f.text(58, y + 5, t, '', 'end'); f.text(78 + l * 26, y + 5, fmt(l), 's', 'start'); };
+      bar(408, lx, 'sig', 'x'); bar(432, ly, 'lg', 'y');
+      f.text(280, 462, ok ? 'possible: the news of y can overtake' : 'impossible: the news of x is never later', 'verdict');
+    };
+    const set = k => { P = start.map(p => [...p]);
+      if (k === 'owner') { P[2] = [130, 270]; P[3] = [130, 270]; } if (k === 'one') { P[2] = [280, 150]; P[3] = [280, 150]; } draw(); };
+    document.querySelectorAll('[data-mp]').forEach(b => b.onclick = () => set(b.dataset.mp));
+    set('far');
+    draggable(f, () => P, (k, x, y) => { P[k] = [clamp(x, 20, 540), clamp(y, 30, 375)]; draw(); });
+  },
+
+  models() {
+    const f = new Fig(document.createElement('div'), 1100, 200, 'Arrangement of threads and cells');
+    const c = [137, 412, 687, 962], pt = (x, y, n, dy = 24) => { f.dot(x, y, 8); f.text(x, y + dy, n, 's'); };
+    f.box(c[0] - 14, 92, 18); f.box(c[0] + 14, 92, 18); f.dot(c[0] - 14, 118, 8); f.dot(c[0] + 14, 118, 8);
+    f.box(c[1] - 12, 100, 18); f.box(c[1] + 12, 100, 18); f.add('rect', {x: c[1] - 30, y: 82, width: 60, height: 36, rx: 6, class: 'ax'});
+    for (const [x, y] of [[-85, 30], [85, 45], [0, 180]]) { f.line(c[1] + x, y, c[1] + x * .38, 100 + (y - 100) * .32, 'sig', 'sig'); f.dot(c[1] + x, y, 8); }
+    for (const [x, y, u, v] of [[-80, 60, 1, 0], [80, 60, -1, 0], [0, 170, 0, -1]]) { f.dot(c[2] + x, y, 8); f.box(c[2] + x + (x < 0 ? 20 : x > 0 ? -20 : 22), y, 18); }
+    f.line(c[2] - 42, 64, c[2] - 6, 152, 'sig', 'sig'); f.line(c[2] - 46, 58, c[2] + 40, 58, 'sig', 'sig'); f.line(c[2] + 58, 74, c[2] + 28, 150, 'sig', 'sig');
+    for (const [x, y] of [[-75, 50], [75, 150]]) f.dot(c[3] + x, y, 8);
+    f.box(c[3] + 55, 40, 18); f.box(c[3] - 40, 165, 18);
+    f.line(c[3] - 63, 49, c[3] + 42, 41, 'sig', 'sig'); f.line(c[3] + 57, 54, c[3] + 74, 136, 'sig', 'sig'); f.line(c[3] - 71, 62, c[3] - 45, 150, 'sig', 'sig'); f.line(c[3] - 27, 164, c[3] + 62, 151, 'sig', 'sig');
+    panes('#models', f, c, 230, 200);
+    
+  },
+
+  cone() {
+    const f = new Fig('#f-cone', 560, 500, 'A light cone above and below one event');
+    const cx = 280, cy = 255, H = 185, R = 185, e = .26;
+    for (const s of [-1, 1]) {
+      const y = cy + s * H;
+      f.path(`M${cx} ${cy}L${cx - R} ${y}A${R} ${R * e} 0 0 ${s < 0 ? 1 : 0} ${cx + R} ${y}Z`, 'shade').setAttribute('style', s > 0 ? 'fill:var(--rd);fill-opacity:.12' : 'fill-opacity:1');
+      const k = s < 0 ? 'stroke:var(--sig);stroke-width:2' : 'stroke:var(--rd);stroke-width:2';
+      f.line(cx, cy, cx - R, y).setAttribute('style', k); f.line(cx, cy, cx + R, y).setAttribute('style', k);
+      for (const q of [1 / 3, 2 / 3, 1]) f.add('ellipse', {cx, cy: cy + s * H * q, rx: R * q, ry: R * q * e, class: 'ax', style: k + ';stroke-width:1.3'});
+    }
+    f.dot(cx, cy, 7); f.text(cx + 16, cy + 5, 'the clap', 'halo', 'start');
+    f.text(cx, cy - 118, 'can have heard it', 'halo'); f.text(cx, cy + 128, 'it can have heard of', 'halo');
+    f.text(70, cy + 5, 'neither', 's'); f.text(490, cy + 5, 'neither', 's');
+    f.line(28, 470, 28, 40, 'ax', 'ink'); f.text(28, 28, 'time', 's');
+    const cap = document.createElement('figcaption'); cap.textContent = 'Space is a plane here. Each ring is where the news is at one moment.'; $('#f-cone').append(cap);
+  },
+
+  clocks() {
+    const f = new Fig('#f-clocks', 560, 520, 'Events on a line with their two light-cone coordinates');
+    const X = x => 280 + x * 40, T = t => 480 - t * 40; let p = [-1, 3];
+    const Q = [['Q', 2, 8], ['R', 3, 4], ['S', -3, 9]];
+    const draw = () => {
+      f.clear();
+      for (let k = -14; k <= 24; k += 2) for (const s of [1, -1]) {
+        const pts = []; for (const x of [-6.4, 6.4]) pts.push([X(x), T(k + s * x)]);
+        f.poly(pts, 'ax').setAttribute('style', 'opacity:.75'); }
+      f.path(`M${X(p[0])} ${T(p[1])}L${X(p[0] - 14)} ${T(p[1] + 14)}L${X(p[0] + 14)} ${T(p[1] + 14)}Z`, 'shade');
+      const lab = (n, x, t, c) => { f.dot(X(x), T(t), 7, c); f.text(X(x) + 12, T(t) - 8, `${n} (${fmt(t - x, 0)}, ${fmt(t + x, 0)})`, 'halo', 'start'); };
+      Q.forEach(q => lab(...q, 'tc')); lab('P', ...p, 'w'); f.g.lastChild.previousSibling.classList.add('drag');
+      $('#ck-out').innerHTML = Q.map(([n, x, t]) => { const u = [p[1] - p[0], p[1] + p[0]], v = [t - x, t + x], ok = u[0] <= v[0] && u[1] <= v[1];
+        return `<div>${n} ${ok ? '<b>can</b>' : 'cannot'} have heard of P: (${u}) ${ok ? '≤' : '≰'} (${v})</div>`; }).join('');
+    };
+    draw(); draggable(f, () => [[X(p[0]), T(p[1])]], (k, x, y) => { p = [clamp(Math.round((x - 280) / 40), -5, 4), clamp(Math.round((480 - y) / 40), 0, 11)]; draw(); });
+    const c = document.createElement('figcaption'); c.textContent = 'Space is left to right, time is upwards. The grid lines are signals to the left and to the right.'; $('#f-clocks').append(c);
+  },
+
+  nine() {
+    const f = new Fig('#f-nine', 560, 480, 'Three threads at the corners of a triangle, each cell at the middle of a side');
+    const C = [[280, 70], [90, 400], [470, 400]], loc = {x: [280, 400], y: [375, 235], z: [185, 235]};
+    const prog = ['xyz', 'yzx', 'zxy'], ops = [], unit = 190;               // side of the triangle is 2
+    prog.forEach((ls, i) => [...ls].forEach((l, k) => { const t = k / 10, d = Math.hypot(C[i][0] - loc[l][0], C[i][1] - loc[l][1]) / unit; ops.push({i, l, t, land: t + d}); }));
+    on(['nine-t'], () => {
+      const t = val('nine-t'); f.clear(); f.poly(C, 'ax', 1);
+      for (const o of ops) if (t >= o.t && t < o.land) { const q = (t - o.t) / (o.land - o.t), a = C[o.i], b = loc[o.l], x = a[0] + (b[0] - a[0]) * q, y = a[1] + (b[1] - a[1]) * q;
+        f.line(a[0], a[1], x, y, 'sig').setAttribute('style', 'opacity:.35'); f.dot(x, y, 12, 'w'); f.text(x, y + 5, o.i + 1, 'on-dark'); }
+      C.forEach((c, i) => { f.dot(...c, 11); f.text(c[0], c[1] + (i ? 32 : -20), 'Thread ' + (i + 1)); });
+      for (const l in loc) { const got = ops.filter(o => o.l === l && o.land <= t).sort((a, b) => a.land - b.land), v = got.length ? got.at(-1).i + 1 : 0;
+        f.add('rect', {x: loc[l][0] - 32, y: loc[l][1] - 17, width: 64, height: 34, rx: 4, class: 'cell'}); f.text(loc[l][0], loc[l][1] + 5, `${l} = ${v}`, 'on-dark'); }
+      f.text(280, 466, t >= 1.74 ? 'Everything has arrived: x = 1, y = 2, z = 3.' : `time ${fmt(t, 2)}`, 's');
+    });
+  },
+
+  four() { // distance to z along a shortest path from p to q, between the two bounds that the triangle inequality gives
+    const f = new Fig('#f-four', 600, 470, 'A walk along a shortest path, and the distance to a fixed place during the walk'), O = [300, 105], on1 = (R, L) => a => { const t = a * 2 * Math.PI / L; return [O[0] + R * Math.sin(t), O[1] - R * Math.cos(t)]; };
+    const seg = (a, b, L) => t => [a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L];
+    const ring = on1(80, 10), r8 = on1(66, 8), W = {
+      tree: {L: 4, walk: seg([180, 160], [420, 160], 4), d: t => Math.abs(t - 1.7) + 1.5, z: [282, 70], back: () => f.line(282, 160, 282, 70, 'th')},
+      circle: {L: 4, walk: t => ring(t + 3), d: t => { const a = Math.abs(t + 3 - .4); return Math.min(a, 10 - a); }, z: ring(.4), back: () => f.add('circle', {cx: O[0], cy: O[1], r: 80, class: 'th'})},
+      plane: {L: 4, walk: seg([180, 165], [420, 165], 4), d: t => Math.hypot(t - 1.7, 1.5), z: [282, 75], back: () => 0},
+      branch: {L: 5, walk: t => t < 1 ? [O[0] + 66 + 52 * (1 - t), O[1]] : r8(t + 1), d: t => t < 1 ? 2 - t : Math.min(t, 8 - t), z: r8(1), back: () => { f.add('circle', {cx: O[0], cy: O[1], r: 66, class: 'th'}); f.line(O[0] + 66, O[1], O[0] + 118, O[1], 'th'); }}};
+    on(Object.keys(W).map(k => 'fo-' + k), () => {
+      const k = Object.keys(W).find(k => $('#fo-' + k).checked), {L, walk, d, z, back} = W[k], N = 120, ts = [...Array(N + 1)].map((_, i) => L * i / N); f.clear();
+      const lo = t => Math.max(d(0) - t, d(L) - L + t), hi = t => Math.min(d(0) + t, d(L) + L - t), X = t => 90 + t * 440 / L, Y = v => 425 - v * 31;
+      back(); f.poly(ts.map(walk), 'sig').setAttribute('style', 'stroke-width:4.5');
+      for (const [t, n] of [[0, 'p'], [L, 'q']]) { const [a, b] = walk(t); f.dot(a, b, 6); f.text(a + (a < 300 ? -16 : 16), b + 5, n, 'halo'); }
+      f.dot(...z, 8, 'w'); f.text(z[0] + (k === 'branch' ? 16 : 18), z[1] - 8, 'z', 'halo');
+      f.line(90, Y(0), 545, Y(0), 'ax', 'ink'); f.line(90, Y(0), 90, Y(6.3), 'ax', 'ink'); f.text(320, 455, 'steps from p to q', 's'); const v = f.text(66, Y(3), 'distance to z', 's'); v.setAttribute('transform', `rotate(-90 66 ${Y(3)})`);
+      f.poly([...ts.map(t => [X(t), Y(lo(t))]), ...ts.toReversed().map(t => [X(t), Y(hi(t))])], 'shade', 1);
+      f.poly(ts.map(t => [X(t), Y(d(t))]), 'sig').setAttribute('style', 'stroke-width:4.5');
+      const V = ts.every(t => Math.abs(d(t) - lo(t)) < 1e-9), R = ts.every(t => Math.abs(d(t) - hi(t)) < 1e-9), m = ts.some(t => d(t) > lo(t) + 1e-6 && d(t) < hi(t) - 1e-6);
+      f.text(320, 222, V ? 'on the V all the way' : R ? 'on the roof all the way' : m ? 'strictly between: the 12 operations are possible' : 'error', '');
+    });
+    const cap = document.createElement('figcaption'); cap.textContent = 'Above: the walk from p to q, in orange. Below: the distance to z during the walk. The shaded area is what the triangle inequality leaves open.'; $('#f-four').append(cap);
+    const at = {A: [0, 12], B: [13, 0], C: [0, 84], x: [0, 84], y: [0, 0], z: [35, 0]}, ok = !!fits(['Rx1 Ry0 Ry2 Rz1', 'Rx1 Ry0 Rz1 Wy2', 'Wy1 Wz1 Wz2 Wx1'], (t, c) => Math.hypot(at[t][0] - at[c][0], at[t][1] - at[c][1]), .02);
+    $('#fo-out').textContent = 'In the plane put y at (0, 0), z at (35, 0), B at (13, 0), A at (0, 12), and C and x at (0, 84). ' + (ok ? 'Then every read can return its value.' : 'Error.');
+    $('#sh-prog').innerHTML = Object.entries({A: 'Ro2 Wo3 Ro4 Wo6 Wx1 Rx2 Wz2 Wx3 Wo8 Rx4', B: 'Wo2 Wo4 Wx2 Wy1 Ro6 Wo7 Ro8 Wo9 Ry2 Ro10', C: 'Wy2 Wo1 Ro2 Wx4 Wo5 Ro6 Wo10 Wz1 Rz2'})
+      .map(([t, p]) => `<b>Thread ${t}</b>${p.split(' ').map(o => `${o[1]}\u00a0${o[0] === 'W' ? '←' : '→'}\u00a0${o.slice(2)}`).join('; ')}`).join('');
+  },
+
+  five() {
+    const cv = document.createElement('canvas'), W = 640, H = 480, S = 32; cv.width = W; cv.height = H; const hold = document.createElement('div'); hold.className = 'hold'; hold.append(cv); $('#f-five').append(hold);
+    cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Map coloured by whose news arrives first');
+    const cap = document.createElement('figcaption'); cap.textContent = 'Drag the writers. A late writer’s region shrinks. A pair counts as touching if somewhere on this map those two are heard before all others.'; $('#f-five').append(cap);
+    const c = cv.getContext('2d'), col = [[222, 151, 98], [112, 160, 205], [126, 184, 143], [201, 178, 96], [178, 141, 195]], N = 'ABCDE';
+    const s = [[-4, 3, 0], [4, 3, 0], [0, -4, 0], [.5, 0, 1.1], [-.2, .1, .75]];
+    $('#five-d').value = 1.1; $('#five-e').value = .75;
+    const draw = () => {
+      s[3][2] = val('five-d'); s[4][2] = val('five-e');
+      const im = c.createImageData(W, H), seen = new Set(), who = new Uint8Array(W * H);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        let a = 0, b = 0, da = 1e9, db = 1e9; const X = (x - W / 2) / S, Y = (y - H / 2) / S;
+        for (let i = 0; i < 5; i++) { const d = s[i][2] + Math.hypot(X - s[i][0], Y - s[i][1]); if (d < da) { db = da; b = a; da = d; a = i; } else if (d < db) { db = d; b = i; } }
+        seen.add(Math.min(a, b) * 5 + Math.max(a, b)); const k = y * W + x; who[k] = a;
+        const edge = (x && who[k - 1] !== a) || (y && who[k - W] !== a), p = edge ? [40, 45, 55] : col[a]; im.data.set([...p, 255], 4 * k);
+      }
+      c.putImageData(im, 0, 0); c.font = '500 17px Inter,system-ui,sans-serif'; c.textAlign = 'center';
+      s.forEach((p, i) => { const x = W / 2 + p[0] * S, y = H / 2 + p[1] * S; c.fillStyle = '#1d2430'; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); c.fillText(N[i], x + 14, y - 7); });
+      const miss = []; for (let i = 0; i < 5; i++) for (let j = i + 1; j < 5; j++) if (!seen.has(i * 5 + j)) miss.push(N[i] + N[j]);
+      $('#five-out').innerHTML = `<span class="verdict">${10 - miss.length} of 10 pairs touch.</span> Missing: ${miss.join(', ') || 'none'}. In the plane at least one is always missing.`;
+    };
+    let k = -1; const at = e => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) / r.width * W - W / 2) / S, ((e.clientY - r.top) / r.height * H - H / 2) / S]; };
+    cv.addEventListener('pointerdown', e => { const [x, y] = at(e); let b = 1.2; s.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < b) { b = d; k = i; } }); if (k >= 0) cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => { if (k >= 0) { const [x, y] = at(e); s[k][0] = clamp(x, -9.5, 9.5); s[k][1] = clamp(y, -7, 7); draw(); } });
+    cv.addEventListener('pointerup', () => k = -1); on(['five-d', 'five-e'], draw);
+  },
+
+  steady() {
+    const f = new Fig('#f-steady', 600, 540, 'The same program in wind and in calm air');
+    const T = t => 480 - t * 33;
+    on(['st-v'], () => {
+      const v = val('st-v'), ab = 4 / (1 + v), ba = 4 / (1 - v), sh = (ba - ab) / 2; f.clear();
+      const tb = [1, 5.5], ta = [0, 4], vals = [];
+      [[0, ab, ba, tb, 'in the wind'], [310, (ab + ba) / 2, (ab + ba) / 2, tb.map(t => t + sh), 'calm, B relabelled']].forEach(([o, dab, dba, b, title], side) => {
+        const xa = o + 80, xb = o + 210;
+        const ops = [op('A', ta[0], 'W', 'x', 1), op('A', ta[1], 'R', 'y'), op('B', b[0], 'W', 'y', 1), op('B', b[1], 'R', 'x')], home = {x: 'A', y: 'B'};
+        const r = simulate(ops, (p, q) => { p = home[p] || p; q = home[q] || q; return p === q ? 0 : p === 'A' ? dab : dba; }); vals.push(r[1] + '' + r[3]);
+        f.text(o + 145, 24, title); f.line(xa, 500, xa, 60, 'th'); f.line(xb, 500, xb, 60, 'th'); f.text(xa, 50, 'A', 's'); f.text(xb, 50, 'B', 's');
+        f.line(xa, T(0), xb, T(dab), 'sig', 'sig'); f.line(xb, T(b[0]), xa, T(b[0] + dba), 'sig', 'sig');
+        const lab = (x, t, s, c, l) => { f.dot(x, T(t), 6, c); f.text(x + (l ? -11 : 11), T(t) + 5, s, 'm halo', l ? 'end' : 'start'); };
+        lab(xa, ta[0], 'x ← 1', 'w', 1); lab(xa, ta[1], 'y → ' + r[1], 'r', 1); lab(xb, b[0], 'y ← 1', 'w'); lab(xb, b[1], 'x → ' + r[3], 'r');
+        f.text(o + 145, 526, `A to B ${fmt(dab)},  B to A ${fmt(dba)}`, 's');
+      });
+      if (vals[0] !== vals[1]) throw Error('steady');
+    });
+    const c = document.createElement('figcaption'); c.textContent = 'On each vertical line the order of dots and arriving signals is the same left and right. Only the spacing on B’s line has moved.'; $('#f-steady').append(c);
+  },
+
+  sagnac() {
+    const f = new Fig('#f-sagnac', 520, 520, 'Two signals running around a rotating ring of four stations'); const R = 180, c = 260;
+    const P = a => [c + R * Math.cos(a), c - R * Math.sin(a)];
+    const draw = () => {
+      const om = val('sg-o'), t = val('sg-t'); f.clear(); f.add('circle', {cx: c, cy: c, r: R + 34, class: 'ax', style: 'fill:var(--panel)'}); f.add('circle', {cx: c, cy: c, r: R, class: 'ax'});
+      const home = [];
+      for (const [s, cl] of [[1, 'sig'], [-1, 'lg']]) {
+        const leg = legTime(s * om);
+        home.push(4 * leg);
+        for (let k = 0; k < 4 && t > k * leg; k++) {
+          const a = P(s * k * Math.PI / 2 + om * k * leg), b = P(s * (k + 1) * Math.PI / 2 + om * (k + 1) * leg), q = Math.min(1, (t - k * leg) / leg);
+          const e = [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q]; f.line(...a, ...e, cl); if (q < 1) f.dot(...e, 8, s > 0 ? 'w' : '').setAttribute('style', s > 0 ? '' : 'fill:var(--long)');
+        }
+      }
+      for (let k = 0; k < 4; k++) f.dot(...P(k * Math.PI / 2 + om * t), 10);
+      const h = P(om * t); f.text(c + (h[0] - c) * .8, c + (h[1] - c) * .8 + 5, 'home', 'halo');
+      f.text(c, c - 4, om === 0 ? 'at rest' : om > 0 ? 'turning ↺' : 'turning ↻', 's'); 
+      $('#sg-out').innerHTML = `Orange (counter-clockwise) is home at ${fmt(home[0], 2)}. Purple (clockwise) is home at ${fmt(home[1], 2)}. ${Math.abs(om) < 1e-9 ? 'Without rotation they tie.' : `<b>${home[0] < home[1] ? 'Orange' : 'Purple'} wins</b>, running against the rotation.`}`;
+    };
+    on(['sg-o', 'sg-t'], draw); let run = 0;
+    $('#sg-play').onclick = () => { const me = ++run, t0 = performance.now(); const step = n => { if (me !== run) return; const t = (n - t0) / 900; $('#sg-t').value = t; draw(); if (t < 8) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  },
+
+  loop() {
+    const f = new Fig('#f-loop', 520, 500, 'The two senses of the loop A x B y'); const c = 260, R = 165;
+    const spot = {A: [c - R, c - 10], x: [c, c - R - 10], B: [c + R, c - 10], y: [c, c + R - 10]};
+    on(['lp-o'], () => {
+      const om = val('lp-o'), res = loopTest(om), a = res.first, b = res.second; f.clear();
+      const arc = (p, q, r, cl, h, off) => { const [x1, y1] = spot[p], [x2, y2] = spot[q], mx = (x1 + x2) / 2, my = (y1 + y2) / 2, nx = mx - c, ny = my - (c - 10), n = Math.hypot(nx, ny), k = off;
+        const cx = mx + nx / n * k, cy = my + ny / n * k, s = (u, v, w) => { const L = Math.hypot(w[0] - u, w[1] - v); return [u + (w[0] - u) / L * 26, v + (w[1] - v) / L * 26]; };
+        const A = s(x1, y1, [cx, cy]), B = s(x2, y2, [cx, cy]); f.path(`M${A[0]} ${A[1]}Q${cx} ${cy} ${B[0]} ${B[1]}`, cl, h); };
+      for (const [p, q] of [['A', 'x'], ['x', 'B'], ['B', 'y'], ['y', 'A']]) { arc(p, q, 0, 'lg', 'long', 62); arc(q, p, 0, 'sig', 'sig', -14); }
+      f.svg.querySelectorAll('.lg').forEach(e => e.setAttribute('style', 'stroke:var(--rd)')); f.svg.querySelectorAll('[marker-end$="-long)"]').forEach(e => e.setAttribute('marker-end', 'url(#f-loop-rd)'));
+      for (const n of 'AB') { f.dot(...spot[n], 13); f.text(spot[n][0] + (n === 'A' ? -26 : 26), spot[n][1] + 5, n); } for (const n of 'xy') { f.box(...spot[n], 24); f.text(spot[n][0], spot[n][1] + (n === 'x' ? -22 : 32), n); }
+      f.text(c, c - 28, om === 0 ? 'at rest' : om > 0 ? 'turning ↺' : 'turning ↻'); f.text(c, c + 2, `blue sense takes ${fmt(a, 2)}`, 's'); f.text(c, c + 24, `orange sense takes ${fmt(b, 2)}`, 's');
+      $('#lp-out').innerHTML = res.values ? `<span class="verdict">Possible.</span> The blue sense is faster. Running the program on a suitable schedule returned A: ${res.values[0]}, ${res.values[2]} and B: ${res.values[6]}, ${res.values[7]}.`
+        : `<span class="verdict">Impossible.</span> The blue sense is ${om === 0 ? 'not faster, both tie' : 'slower'}. ${om === 0 ? '' : 'The mirror program, with x and y swapped, is possible instead.'}`;
+    });
+  },
+
+  surfaces() {
+    const f = new Fig(document.createElement('div'), 1100, 250, 'Two walkers on a curved or flat surface');
+    const surf = [
+      {n: 'positive: a globe', z: (x, y) => Math.sqrt(Math.max(0, 1 - x * x - y * y)) - 1, k: 1},
+      {n: 'zero: flat ground', z: () => 0, k: 0},
+      {n: 'negative: a saddle', z: (x, y) => .55 * (x * x - y * y), k: -1}];
+    const L = 1.15, th = [-.55, .55], rot = -.45, tilt = .42;
+    surf.forEach((s, i) => {
+      const ox = 185 + i * 365, oy = [70, 105, 105][i], sc = 118;
+      const pr = (x, y, z) => { const a = x * Math.cos(rot) - y * Math.sin(rot), b = x * Math.sin(rot) + y * Math.cos(rot); return [ox + a * sc, oy + b * sc * tilt - z * sc * .92]; };
+      const g = (x, y) => { const e = 1e-4; return [(s.z(x + e, y) - s.z(x - e, y)) / 2 / e, (s.z(x, y + e) - s.z(x, y - e)) / 2 / e]; };
+      const walk = a => { // geodesic from the centre
+        if (s.k === 1) return [...Array(61)].map((_, j) => { const r = L * j / 60; return [Math.sin(r) * Math.cos(a), Math.sin(r) * Math.sin(a), Math.cos(r) - 1]; });
+        let x = 0, y = 0, u = Math.cos(a), v = Math.sin(a); const out = [[0, 0, 0]], n = 600, h = L / n, c = s.k ? .55 : 0;
+        for (let j = 1; j <= n; j++) { const [p, q] = g(x, y), A = -(2 * c * u * u - 2 * c * v * v) / (1 + p * p + q * q); u += A * p * h; v += A * q * h; x += u * h; y += v * h; if (j % 10 === 0) out.push([x, y, s.z(x, y)]); }
+        return out; };
+      const draw = (w, c, st) => { const e = f.poly(w.map(p => pr(...p)), c); if (st) e.setAttribute('style', st); return e; };
+      for (let j = 0; j < 24; j++) draw(walk(j * Math.PI / 12), 'ax');
+      for (const q of [20, 40, 60]) { const ring = [...Array(97)].map((_, j) => walk(j * Math.PI / 48)[q]); draw(ring, 'ax'); }
+      const d = Math.PI / 2, W = th.map(t => walk(d + t)); W.forEach(w => { draw(w, 'sig', 'stroke-width:4'); const e = pr(...w.at(-1)); f.dot(...e, 6, 'w'); });
+      const many = [...Array(41)].map((_, j) => walk(d + th[0] + (th[1] - th[0]) * j / 40)); // the straight path between them, close to the chord in polar coordinates
+      const r0 = s.k === 1 ? sphChord(L, 1.1) : s.k === 0 ? flatChord(L, 1.1) : hypChord(L, 1.1);
+      draw(r0.map(([r, a]) => { const w = walk(d + a), k = r / L * 60, j = Math.min(59, Math.floor(k)), t = k - j; return [0, 1, 2].map(m => w[j][m] * (1 - t) + w[j + 1][m] * t); }), 'lg', 'stroke-width:4');
+      f.dot(...pr(0, 0, 0), 6); f.text(ox, 240, s.n);
+    });
+    panes('#surfaces', f, [185, 550, 915], 300, 250);
+  },
+
+  triangle() { // cells x and y fixed, B and C at x, A anywhere
+    const f = new Fig('#f-triangle', 560, 400, 'Three places: cell x with threads B and C, cell y, and thread A, which can be dragged'), X = [120, 270], Y = [440, 270], W = ['Rx1 Wx3 Ry0 Wy2', 'Ry1 Wy3 Wx2', 'Wy1 Wx1']; let A = [330, 110];
+    const len = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) / 40, at = {x: X, y: Y, B: X, C: X};
+    const draw = () => {
+      f.clear(); at.A = A; const ax = len(A, X), ay = len(A, Y), xy = len(X, Y), s = [ax, ay, xy].map((v, i, a) => a[(i + 1) % 3] + a[(i + 2) % 3] - v), m = Math.min(...s), ok = !!fits(W, (t, c) => len(at[t], at[c]), Math.max(m, 1e-6) / 50);
+      f.line(20, 270, 540, 270, 'ax').setAttribute('style', 'stroke-dasharray:4 5');
+      f.line(...X, ...Y, 'th'); f.line(...X, ...A, 'sig'); f.line(...Y, ...A, 'lg');
+      f.box(...X, 28); f.dot(X[0] - 6, X[1], 5); f.dot(X[0] + 6, X[1], 5); f.text(X[0], X[1] + 40, 'x, with B and C', 'halo'); f.box(...Y, 22); f.text(Y[0], Y[1] + 36, 'y', 'm halo');
+      f.dot(...A, 11, 'w').classList.add('drag'); f.text(A[0], A[1] - 20, 'A', 'halo');
+      const row = (why, l, r, i) => `<tr><td>${why}</td><td>${l} ${fmt([ax, ay, xy][i])}</td><td>${r} ${fmt([ax, ay, xy][i] + s[i])}</td><td class="${s[i] > 1e-6 ? 'y' : ''}">${s[i] > 1e-6 ? 'yes' : 'a tie'}</td></tr>`;
+      $('#tr-tab').innerHTML = `<table class="grid"><tr><th>what the values show</th><th>shorter</th><th>longer</th><th></th></tr>${row('C wrote y first. A sees x = 1 and still y = 0.', 'A–x', 'A–y–x', 0)}${row('A’s first write is x, B’s is y, and both arrive last.', 'A–y', 'A–x–y', 1)}${row('B saw y = 1, then wrote x. A wrote x, then looked for y = 1 in vain. A’s x arrives last.', 'x–y', 'x–A–y', 2)}</table>`;
+      $('#tr-out').innerHTML = `<span class="verdict">${ok ? 'Every read and both final values come out right.' : 'One place is between the others, so the result is impossible.'}</span>`;
+    };
+    draggable(f, () => [A], (k, x, y) => { A = [clamp(x, 30, 530), clamp(y, 45, 350)]; if (Math.abs(A[1] - 270) < 12) A[1] = 270; draw(); }); draw();
+    const cap = document.createElement('figcaption'); cap.textContent = 'Drag A. Close to the dashed line it snaps onto it.'; $('#f-triangle').append(cap);
+  },
+
+  circle() { // a circle of length 10 with C at 0, A at -2 and B at 2.5. y walks around it to C and then up a side branch there
+    const f = new Fig('#f-circle', 480, 400, 'A circle with a side branch, three threads and three cells, and the arcs of places by which news reaches A and B sooner than by y'), L = 10, R = 116, O = [240, 258], pos = {A: 8, B: 2.5, C: 0};
+    const P = ['Rx2 Ry1 Rz0', 'Rz2 Ry1 Rx0', 'Wx1 Wz1 Wy1 Wy2 Wx2 Wz2'], arc = (p, q) => { const d = Math.abs(p - q) % L; return Math.min(d, L - d); }, U = 2 * Math.PI * R / L;
+    const at = (a, r = 0) => { const t = a * 2 * Math.PI / L; return [O[0] + (R + r) * Math.sin(t), O[1] - (R + r) * Math.cos(t)]; }, lab = (p, n, c = 'halo') => f.text(p[0], p[1] + 5, n, c);
+    const runs = ok => { const n = 500, v = [...Array(n)].map((_, i) => ok(i * L / n)), o = []; if (v.every(b => b)) return [[0, L]]; const s = v.indexOf(false); let a = null;
+      for (let i = s; i <= s + n; i++) { const b = v[i % n]; if (b && a === null) a = i; if (!b && a !== null) { o.push([a * L / n, (i - 1) * L / n]); a = null; } } return o; };
+    const band = (ok, r, c) => runs(ok).forEach(([a, b]) => { if (b - a < .03) return; f.poly([...Array(61)].map((_, i) => at(a + (b - a) * i / 60, r)), c).setAttribute('style', 'stroke-width:9;stroke-linecap:round'); });
+    on(['ci-y'], () => {
+      const u = val('ci-y'), h = Math.max(u, 0), y = Math.max(-u, 0), via = (t, r) => arc(pos[t], r) + arc(r, 0), vy = t => via(t, y) + 2 * h, near = t => r => via(t, r) < vy(t) - 1e-6; f.clear();
+      f.add('circle', {cx: O[0], cy: O[1], r: R, class: 'th'}); f.line(...at(0), ...at(0, 1.2 * U), 'th');
+      band(near('A'), 17, 'sig'); band(near('B'), -17, 'lg');
+      const mid = (p, q) => { const o = runs(r => near(p)(r) && via(q, r) > vy(q) + 1e-6).sort((a, b) => b[1] - b[0] - a[1] + a[0])[0]; return o && o[1] - o[0] > .03 ? (o[0] + o[1]) / 2 % L : null; }, x = mid('A', 'B'), z = mid('B', 'A');
+      for (const [r, n] of [[x, 'x'], [z, 'z']]) if (r !== null) { f.box(...at(r), 22); lab(at(r, 44), n, 'm halo'); }
+      f.box(...at(y, h * U), 22); lab(h ? [O[0] - 26, at(0, h * U)[1]] : at(y, 44), 'y', 'm halo');
+      for (const t of 'ABC') { f.dot(...at(pos[t]), 8); lab(at(pos[t], -44), t); }
+      const d = (t, c) => { const r = {x, z}[c]; return c === 'y' ? arc(pos[t], y) + h : arc(pos[t], r); }, ok = x !== null && z !== null && !!fits(P, d, 1e-3);
+      $('#ci-out').innerHTML = (ok ? '<code class="i">x</code> and <code class="i">z</code> both have room.' : x === null && z === null ? 'Neither <code class="i">x</code> nor <code class="i">z</code> has room.' : `<code class="i">${x === null ? 'z' : 'x'}</code> has room, but <code class="i">${x === null ? 'x' : 'z'}</code> has none.`) + ` <span class="verdict">${ok ? 'Every read gets its value.' : 'The result is impossible.'}</span>`;
+    });
+    const cap = document.createElement('figcaption'); cap.innerHTML = '<i class="key" style="background:var(--sig)"></i> Outer arc: the news reaches A sooner this way than by y. <i class="key" style="background:var(--long)"></i> Inner arc: the same for B.'; $('#f-circle').append(cap);
+  },
+
+  delays() {
+    const [p, q] = document.querySelectorAll('#delays .pane'), f = new Fig(p, 520, 300, 'Boxes that take equally long to cross in an accelerating rocket');
+    const U = 26, X = x => 260 + x * U, Z = z => 278 - z * U;
+    for (let k = -1; k < 4; k++) { const s = 2 ** k; for (let x = Math.ceil(-7.5 / s) * s; x + s <= 7.5 + 1e-9; x += s) f.add('rect', {x: X(x), y: Z(2 * s), width: s * U, height: s * U, class: 'ax'}); }
+    f.line(60, Z(0), 460, Z(0), 'th'); f.text(260, 293, 'floor side, thrust from below', 's');
+    const a = 5, z = 1.2, r = Math.hypot(a, z), pts = [...Array(61)].map((_, i) => { const t = Math.atan2(z, a) + (Math.PI - 2 * Math.atan2(z, a)) * i / 60; return [X(r * Math.cos(t)), Z(r * Math.sin(t))]; });
+    f.line(X(-a), Z(z), X(a), Z(z), 'rd'); f.poly(pts, 'sig'); f.dot(X(-a), Z(z), 7); f.dot(X(a), Z(z), 7);
+    f.text(260, Z(r) - 8, `quickest path: ${fmt(Math.acosh(1 + 4 * a * a / 2 / z / z))}`, 'halo'); f.text(260, Z(z) - 7, `level path: ${fmt(2 * a / z)}`, 'halo');
+    const g = new Fig(q, 521, 300, 'Three signals passing a mass, with dots at equal steps of delay'), n = v => (1 + .5 / v) ** 3 / (1 - .5 / v), step = 1.35;
+    [1.9, 3.6, 5.6].forEach(b => { let x = -7.4, acc = 0, cnt = 0; const y = 232 - b * 32; g.line(230 - 7.4 * 28, y, 437, y, 'sig'); g.dot(230 + x * 28, y, 4.5, 'w');
+      while (x < 7.4) { acc += n(Math.hypot(x, b)) * .002; x += .002; if (acc >= step) { acc -= step; g.dot(230 + x * 28, y, 4.5, 'w'); cnt++; } }
+      g.text(450, y + 5, fmt(cnt * step + acc), '', 'start'); });
+    g.dot(230, 240, 28, 'tc').setAttribute('style', 'fill:var(--ink)'); g.text(230, 291, 'mass'); g.text(450, 22, 'delay', 's', 'start');
+  },
+
+  positive() { // y, C, z on a straight line, and the row A, x, B at height h above it. The three places along the line are chosen to make the worst of the four routes as good as possible.
+    const f = new Fig('#f-positive', 560, 330, 'A row of three parts above a line of three'), P = SEVENTEEN;
+    on(['po-k', 'po-h'], () => {
+      const K = Math.abs(val('po-k')) < 1e-9 ? 0 : val('po-k'), h = val('po-h'), G = space(K);
+      const put = ([a, b, c]) => { const q = {A: G.above(a, h), B: G.above(b, h), C: G.above(c, 0), y: G.above(0, 0), z: G.above(3, 0)}; q.x = G.path(q.A, q.B, 2)[1]; return q; };
+      const slack = q => { const d = s => G.d(q[s[0]], q[s[1]]); return [d('Ay') + d('By') - d('Ax') - d('Cx') - d('Cz') - d('Bz'), d('Ay') + d('By') - 3 * d('Ax') - 3 * d('Bx'), d('Az') + d('Cz') - d('Ay') - d('Cy'), d('Az') + d('By') - d('Ay') - d('Bz') - 2 * d('Cz')]; };
+      let p = [1 + h * h / 8, 2 + h * h * 5 / 8, 2 - h * h / 4], best = Math.min(...slack(put(p)));
+      for (let st = .1; st > 1e-5;) { let up = false; for (let i = 0; i < 27; i++) { const q = p.map((v, k) => v + st * (Math.floor(i / 3 ** k) % 3 - 1)), m = Math.min(...slack(put(q))); if (m > best + 1e-12) { best = m; p = q; up = true; } } if (!up) st *= .5; }
+      const q = put(p), sl = slack(q), ok = !!fits(P, (t, c) => G.d(q[t], q[c]), Math.max(best, 1e-7) / 50); f.clear();
+      const M = u => { const [s, t] = G.toStrip(u); return [55 + s * 150, 250 - t * 190]; }, draw = (a, b, c) => f.poly(G.path(q[a], q[b]).map(M), c);
+      for (const [a, b] of ['Ay', 'Az', 'By', 'Bz', 'Cx']) draw(a, b, 'ax').setAttribute('style', 'stroke:var(--soft)');
+      draw('y', 'z', 'th'); draw('A', 'B', 'sig').setAttribute('style', 'stroke-width:4');
+      for (const c of 'xyz') { const [x, y] = M(q[c]); f.box(x, y, 20); f.text(x, y + (c === 'x' ? -18 : 30), c, 'm halo'); }
+      for (const c of 'ABC') { const [x, y] = M(q[c]); f.dot(x, y, 9); f.text(x, y + (c === 'C' ? 31 : -18), c, 'halo'); }
+      f.text(280, 40, `raised row ${fmt(G.d(q.A, q.B), 3)}, stretch below it ${fmt(p[1] - p[0], 3)}`, '');
+      const row = (l, r, v) => `<tr><td>${l}</td><td>${r}</td><td class="${v > 1e-7 ? 'y' : ''}">${signed(v, 4)}</td></tr>`;
+      $('#po-tab').innerHTML = `<table class="grid"><tr><th>quicker</th><th>slower</th><th>by</th></tr>${row('A–x–C–z–B', 'A–y–B', sl[0])}${row('A–x–B, three times', 'A–y–B', sl[1])}${row('A–y–C', 'A–z–C', sl[2])}${row('A–y, B–z, and C–z twice', 'A–z, B–y', sl[3])}</table>`;
+      $('#po-out').innerHTML = `<span class="verdict">${ok ? 'Every read gets its value.' : K > 0 ? 'Not at this height. A lower row works.' : 'No timing works.'}</span> `;
+    });
+    const cap = document.createElement('figcaption'); cap.textContent = 'Circles are threads, squares are cells. Heights are drawn larger than they are. On a curved map shortest paths look bowed, as flight routes do.'; $('#f-positive').append(cap);
+  },
+
+  negative() {
+    const f = new Fig('#f-negative', 560, 400, 'Three threads around a shared cell, almost on a straight line');
+    on(['ne-k', 'ne-s'], () => {
+      const K = Math.abs(val('ne-k')) < 1e-9 ? 0 : val('ne-k'), s = val('ne-s'), G = space(K), r = {A: 1, B: 4 - 2 * s * s / 3, C: 2 - s * s / 6}, a = {A: 0, B: s, C: Math.PI + s / 2}, q = {}; f.clear();
+      for (const c of 'ABC') q[c] = G.polar(r[c], a[c] + 1e-9);
+      const M = u => { const [x, y] = G.toPolar(u); return [200 + x * 80, 230 - y * 80]; }, o = [200, 230];
+      f.line(20, 230, 540, 230, 'ax').setAttribute('style', 'stroke-dasharray:4 5');
+      for (const c of 'ABC') f.line(...o, ...M(q[c]), 'lg');
+      for (const [x, y] of ['AB', 'BC', 'CA']) f.poly(G.path(q[x], q[y], 40).map(M), 'sig');
+      f.box(...o, 20); f.text(200, 262, 'o', 'm halo');
+      for (const [c, dx, dy] of [['A', 4, 28], ['B', 0, -18], ['C', 0, 30]]) { const [x, y] = M(q[c]); f.dot(x, y, 9); f.text(x + dx, y + dy, c, 'halo'); }
+      const D = [G.d(q.A, q.B), G.d(q.B, q.C), G.d(q.C, q.A)], R = [3 * r.A, 1.5 * r.B, 1.5 * r.C], good = D.map((v, i) => v > R[i] + 1e-7), tie = s === 0;
+      const row = (l, i) => `<tr><td>${l}</td><td>${fmt(D[i], 4)}</td><td>${fmt(R[i], 4)}</td><td class="${good[i] && !tie ? 'y' : ''}">${tie ? 'a tie' : good[i] ? 'holds' : 'fails'}</td></tr>`;
+      $('#ne-tab').innerHTML = `<table class="grid"><tr><th>demand</th><th>left</th><th>right</th><th></th></tr>${row('AB &gt; 3 × oA', 0)}${row('BC &gt; 1½ × oB', 1)}${row('CA &gt; 1½ × oC', 2)}</table>`;
+      $('#ne-out').innerHTML = `<span class="verdict">${tie ? 'On a straight line all three are ties, whatever the curvature.' : good.every(Boolean) ? 'All three hold.' : K < 0 ? 'Too far out of line for so little curvature.' : 'At least one fails.'}</span>`;
+    });
+    const cap = document.createElement('figcaption'); cap.textContent = 'Purple: distances to the shared cell o. Orange: the sides. The map keeps distances and directions from o.'; $('#f-negative').append(cap);
+    $('#ne-prog').innerHTML = Object.entries({A: 'WBA1 WO0 WCA1 WAC0 RO1 WO0 RAC1 RO1 WO0 RO1 WAB0 RAB1 WCA1 WAC0 RAC1', B: 'WCB1 WO0 WAB1 WBA0 RBA1 RO1 WO0 WCB1 WBC0 RBC1 RO1 WO0 RO1 WBC0 RBC1', C: 'WAC1 WO0 WBC1 WCB0 RO1 WO0 RCB1 WAC1 WCA0 RCA1 RO1 WO0 RO1 WCA0 RCA1 WBC1 WCB0 RCB1', 'H, a helper': 'WO1 WO1 WO1 WO1 WO1 WO1 WO1'})
+      .map(([t, p]) => `<b>Thread ${t}</b>${p.split(' ').map(o => `${o.slice(1, -1).toLowerCase()}\u00a0${o[0] === 'W' ? '←' : '→'}\u00a0${o.at(-1)}`).join('; ')}`).join('') + '<b>Cells</b>o is the shared cell. The other six carry signals between two threads and are named after them.';
+  },
+
+  closed() { // a cylinder cut open. The loop has length 8; A, B, C, x, y, z sit at 0, 2, 5, 0, 6, 4 and y moves off it
+    const f = new Fig('#f-closed', 560, 215, 'A cylinder cut open along a line, with six parts on a loop around it');
+    on(['cd-h'], () => {
+      const h = val('cd-h'), at = {A: [0, 0], B: [2, 0], C: [5, 0], x: [0, 0], y: [6, h], z: [4, 0]}, d = (p, q) => { const s = Math.abs(at[p][0] - at[q][0]); return Math.hypot(Math.min(s, 8 - s), at[p][1] - at[q][1]); };
+      const slow = d('A', 'y') + d('B', 'y'), ok = !!fits(SEVENTEEN, d, Math.max(slow - 6, 1e-7) / 50), X = s => 40 + (s + 1) * 60, Y = t => 158 - t * 60; f.clear();
+      f.add('rect', {x: X(-1), y: 34, width: 480, height: 172, class: 'shade', style: 'stroke:none'});
+      for (const s of [-1, 7]) f.line(X(s), 34, X(s), 206, 'ax').setAttribute('style', 'stroke-dasharray:5 5');
+      f.line(X(-1), Y(0), X(7), Y(0), 'th');
+      f.line(X(2), Y(0), X(6), Y(h), 'lg'); f.line(X(6), Y(h), X(7), Y(h / 2), 'lg'); f.line(X(-1), Y(h / 2), X(0), Y(0), 'lg');
+      f.box(X(0), Y(0), 26); f.dot(X(0), Y(0), 8); f.text(X(0), Y(0) + 34, 'A, x', 'halo');
+      for (const c of 'BC') { f.dot(X(at[c][0]), Y(0), 9); f.text(X(at[c][0]), Y(0) + 32, c, 'halo'); }
+      for (const c of 'yz') { f.box(X(at[c][0]), Y(at[c][1]), 20); f.text(X(at[c][0]), Y(at[c][1]) + (c === 'y' && h > .3 ? -18 : 32), c, 'm halo'); }
+      f.text(280, 22, 'the left and right edges are the same line', 's');
+      $('#cd-out').innerHTML = `A–x–C–z–B and three times A–x–B both take 6. A–y–B takes ${fmt(slow, 2)}. <span class="verdict">${ok ? 'Every read gets its value.' : 'On the loop itself the result is impossible.'}</span>`;
+    });
+    const cap = document.createElement('figcaption'); cap.textContent = 'A flat tube around the loop, cut open. Purple: the slow route A\u2060–\u2060y\u2060–\u2060B.'; $('#f-closed').append(cap);
+  },
+
+  wait() { // longest wait in the twelve operations, against the size D of the arrangement. Unit: the radius of curvature
+    const f = new Fig('#f-wait', 640, 450, 'The longest wait against the size of the arrangement, for flat and hyperbolic space, a sphere, a circle and a tree'), X = d => 62 + d * 84, Y = w => 388 - w * 92;
+    const S = [['Flat', 'ink', 6.2, d => (2 - Math.SQRT2) * d], ['Hyperbolic', 'long', 6.2, d => 2 * d - 4 * Math.asinh(Math.sinh(d / 2) / Math.SQRT2)], ['Sphere', 'rd', Math.PI, d => 2 * d - 4 * Math.asin(Math.sin(d / 2) / Math.SQRT2)], ['Circle', 'sig', Math.PI, d => Math.max(0, 2 * d - Math.PI)], ['Tree', 'cell', 6.2, () => 0]];
+    const W = 2 * Math.log(2), pick = d => { $('#wa-d').value = d; draw(); };
+    const draw = () => {
+      const D = val('wa-d'); f.clear();
+      for (let w = 1; w <= 3; w++) { f.line(X(0), Y(w), X(6.2), Y(w), 'ax').setAttribute('style', 'stroke:var(--line);stroke-width:1'); f.text(X(0) - 12, Y(w) + 5, w, 's', 'end'); }
+      f.line(X(0), Y(0), X(6.2), Y(0), 'ax').setAttribute('style', 'stroke:var(--soft);stroke-width:1.2'); f.text(X(0) - 12, Y(0) + 5, 0, 's', 'end');
+      for (const d of [2, 4, 6]) f.text(X(d), Y(0) + 24, d, 's'); f.text(X(3), Y(0) + 50, 'D, in radii of curvature', 's'); f.text(X(0) - 40, 22, 'longest wait', 's', 'start');
+      f.line(X(3.1), Y(W), X(6.2), Y(W), 'ax').setAttribute('style', 'stroke:var(--long);stroke-width:1.2;stroke-dasharray:3 5'); f.text(X(6.2), Y(W) - 9, '1.39', 's halo', 'end');
+      f.line(X(D), Y(0), X(D), Y(3.6), 'ax').setAttribute('style', 'stroke:var(--soft);stroke-width:1.2');
+      for (const [n, c, m, w] of S) { const N = 90; f.poly([...Array(N + 1)].map((_, i) => [X(m * i / N), Y(w(m * i / N))]), 'th').setAttribute('style', `stroke:var(--${c});stroke-width:2.4;stroke-linejoin:round`);
+        if (m < 4) f.dot(X(m), Y(w(m)), 4).setAttribute('style', `fill:var(--${c});stroke:none`); }
+      f.text(X(2.52), Y(2.55), 'Sphere', 'halo', 'end'); f.text(X(1.98), Y(.42), 'Circle', 'halo', 'start'); f.text(X(5.1), Y(3.3), 'Flat', 'halo', 'end'); f.text(X(4.4), Y(1.1), 'Hyperbolic', 'halo', 'start'); f.text(X(5.4), Y(0) - 12, 'Tree', 'halo', 'start');
+      for (const [n, c, m, w] of S) if (D <= m) f.dot(X(D), Y(w(D)), 5.5).setAttribute('style', `fill:var(--${c});stroke:var(--bg);stroke-width:2`);
+      const t = n => S.find(s => s[0] === n)[3](D).toFixed(2);
+      $('#wa-out').innerHTML = `<table class="grid"><tr><th>D = ${D.toFixed(1)}</th>${S.map(s => `<th><i class="key" style="background:var(--${s[1]})"></i> ${s[0]}</th>`).join('')}</tr><tr><th>Longest wait</th>${S.map(s => `<td>${D <= s[2] ? t(s[0]) : '–'}</td>`).join('')}</tr></table>`;
+    };
+    on(['wa-d'], draw);
+    const move = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(f.svg.getScreenCTM().inverse()); if (p.x > X(0) && p.x < X(6.1)) pick(clamp((p.x - X(0)) / 84, .2, 6)); };
+    f.svg.addEventListener('pointermove', move); f.svg.addEventListener('pointerdown', move);
+    const cap = document.createElement('figcaption'); cap.textContent = 'Sphere and circle end where D is half-way round.'; $('#f-wait').append(cap);
+  },
+
+  least() { // which observation the numbers are for
+    on(['le-reads', 'le-last'], () => {
+      const k = $('#le-last').checked ? 'last' : 'reads';
+      for (const c of document.querySelectorAll('#least td[data-reads]')) c.textContent = c.dataset[k];
+    });
+  },
+
+  closer() {
+    const f = new Fig('#f-closer', 600, 620, 'Spacetime diagram of the ten-operation program');
+    on(['cl-b', 'cl-c'], () => {
+      const b = val('cl-b'), c = val('cl-c'), ok = c > b + 1e-9, X = x => 225 + x * 50; f.clear();
+      const g = ok ? Math.min((c - b) / 4, .5) : .2, lo = ok ? 2 * b - 2 * c + 7 * g : 0, hi = 2 * b + 6 * g + .4, k = Math.min(48, 500 / (hi - lo + 1.2)), T = t => 560 - (t - lo + .4) * k;
+      const xb = 225 - b * 28, xc = 225 + c * 42;
+      for (const [x, n] of [[xb, 'B'], [225, 'me'], [xc, 'C']]) { f.line(x, 590, x, 40, 'th'); f.text(x, 28, n); }
+      const lab = (x, t, s, cl, l) => { f.dot(x, T(t), 5.5, cl); f.text(x + (l ? -10 : 10), T(t) + 5, s, 'm halo', l ? 'end' : 'start'); };
+      const p = [op('B', b + g, 'R', 'ping'), op('B', b + 2 * g, 'W', 'pong', 1), op('me', 0, 'W', 'ping', 1), op('me', 2 * b + 3 * g, 'R', 'pong')];
+      f.line(225, T(0), xb, T(b), 'sig', 'sig'); f.line(xb, T(b + 2 * g), 225, T(2 * b + 2 * g), 'sig', 'sig');
+      if (ok) {
+        const u0 = 2 * b + 4 * g, w0 = u0 - c + g, u1 = w0 + g, w1 = u1 - c + g;
+        p.push(op('me', w1, 'W', 'q', 1), op('me', u0, 'W', 'p', 0), op('me', u0 + 2 * g, 'R', 'p'), op('C', w0, 'W', 'p', 1), op('C', u1, 'W', 'q', 0), op('C', u1 + 2 * g, 'R', 'q'));
+        f.line(xc, T(w0), 225, T(w0 + c), 'lg', 'long'); f.line(225, T(w1), xc, T(w1 + c), 'lg', 'long');
+      }
+      const at = {B: -b, me: 0, C: c, ping: 0, pong: -b, p: 0, q: c}, v = simulate(p, (i, j) => Math.abs(at[i] - at[j]));
+      p.forEach((o, i) => lab(o.th === 'B' ? xb : o.th === 'C' ? xc : 225, o.t, o.k === 'W' ? `${o.loc} ← ${o.v}` : `${o.loc} → ${v[i]}`, o.k === 'W' ? 'w' : 'r', o.th === 'B'));
+      const good = v.every(x => x === null || x === 1);
+      $('#cl-out').innerHTML = ok ? `<span class="verdict">${good ? 'Possible' : 'Error'}.</span> Two trips to B take ${fmt(2 * b)}, two trips to C take ${fmt(2 * c)}. The schedule drawn here makes every read return 1.` : `<span class="verdict">Impossible.</span> Two trips to B take ${fmt(2 * b)} and do not fit inside two trips to C, ${fmt(2 * c)}. Only the exchange with B is drawn.`;
+    });
+    const cap = document.createElement('figcaption'); cap.textContent = 'Orange: the exchange with B. Purple: the two signals between me and C. The cells ping and p are stored with me, pong with B, q with C. Slopes differ because the two sides are drawn at different scales.'; $('#f-closer').append(cap);
+  },
+
+  ratios() {
+    const f = new Fig('#f-ratios', 560, 520, 'Fractions closing in on a distance ratio');
+    on(['ra-r'], () => {
+      const r = val('ra-r'); f.clear(); let lo = [1, 1], hi = [1, 0]; const rows = [];
+      while (rows.length < 9) { const m = [lo[0] + hi[0], lo[1] + hi[1]], yes = r > m[0] / m[1] + 1e-12; rows.push([m, yes]); if (yes) lo = m; else hi = m; if (m[1] > 40 || m[0] > 60) break; }
+      f.text(60, 30, 'p/q', 's'); f.text(200, 30, 'C more than p/q times as far?', 's'); f.text(395, 30, 'operations', 's');
+      rows.forEach(([[p, q], yes], i) => { const y = 62 + i * 30; f.text(60, y, `${p}/${q}`, 'm'); f.text(200, y, yes ? 'possible' : 'impossible', '').setAttribute('style', yes ? 'fill:var(--cell);font-weight:650' : 'fill:var(--soft)'); f.text(395, y, 4 * p + 6 * q, 'm'); });
+      const L = lo[0] / lo[1], H = hi[1] ? hi[0] / hi[1] : 3.2, X = x => 40 + (x - 1) * 218, y = 400;
+      f.line(40, y, 520, y, 'th'); for (const k of [1, 1.5, 2, 2.5, 3]) { f.line(X(k), y - 5, X(k), y + 5, 'th'); f.text(X(k), y + 26, k, 's'); }
+      f.add('rect', {x: X(L), y: y - 24, width: Math.max(2, X(Math.min(H, 3.2)) - X(L)), height: 18, class: 'cell', style: 'opacity:.45'}); f.dot(X(r), y, 6, 'w');
+      f.text(280, y - 42, `so far: between ${fmt(L, 3)} and ${hi[1] ? fmt(H, 3) : 'anything'}`, ''); f.text(280, y + 58, 'distance to C divided by distance to B', 's');
+    });
+  },
+
+  moving() { // cells x at 0 and y at 10; both threads stand together at p in the first half and at q in the second
+    const f = new Fig('#f-moving', 680, 540, 'Spacetime diagram: two threads near cell y, then near cell x');
+    on(['mv-a', 'mv-b'], () => {
+      const p = val('mv-a'), q = val('mv-b'), e = .1, T0 = 34, X = x => 190 + x * 30, T = t => 495 - t * 7.6; f.clear();
+      const at = {A1: p, B1: p, A2: q, B2: q, x: 0, y: 10}, dl = (i, j) => Math.abs(at[i] - at[j]);
+      const r1 = 2 * e + 2 * (10 - p), r2 = T0 + 2 * e + 2 * q; // each first read comes just after its news
+      const ops = [op('A1', 0, 'W', 'x', 1), op('A1', e, 'W', 'y', 1), op('B1', r1, 'R', 'y'), op('B1', r1 + e, 'R', 'x'),
+        op('A2', T0, 'W', 'y', 2), op('A2', T0 + e, 'W', 'x', 2), op('B2', r2, 'R', 'x'), op('B2', r2 + e, 'R', 'y')];
+      const v = simulate(ops, dl), one = v[2] === 1 && v[3] === 0, two = v[6] === 2 && v[7] === 1;
+      for (const [x, n] of [[0, 'cell x'], [10, 'cell y']]) { f.line(X(x), 515, X(x), 40, 'th').setAttribute('style', 'stroke:var(--cell)'); f.text(X(x), 28, n); }
+      f.line(24, 515, 24, 60, 'ax'); f.text(24, 48, 'time', 's');
+      f.poly([[X(p), 515], [X(p), T(23)], [X(q), T(T0 - 2)], [X(q), 40]], 'th').setAttribute('style', 'stroke-width:5;stroke-opacity:.75');
+      const go2 = (a, t, cell, k) => { const d = Math.abs(a - cell); f.line(X(a), T(t), X(cell), T(t + d), k); f.line(X(cell), T(t + d), X(a), T(t + 2 * d), k); };
+      go2(p, 0, 0, 'sig'); go2(p, e, 10, 'lg'); go2(q, T0, 10, 'lg'); go2(q, T0 + e, 0, 'sig');
+      const lab = (a, t, s, k, up = 0) => { const y = T(t) - up, R = a > 5; f.line(X(a), T(t), X(R ? 10 : 0) + (R ? 10 : -10), y, 'ax'); f.dot(X(a), T(t), 7, k); f.text(X(R ? 10 : 0) + (R ? 14 : -14), y + 5, s, 'm halo', R ? 'start' : 'end'); };
+      const gap = d => Math.max(0, 22 - d * 7.6); // keep a read's label clear of the write's
+      lab(p, 0, 'x ← 1; y ← 1', 'w'); lab(p, r1, `y → ${v[2]}; x → ${v[3]}`, 'r', gap(r1)); lab(q, T0, 'y ← 2; x ← 2', 'w'); lab(q, r2, `x → ${v[6]}; y → ${v[7]}`, 'r', gap(r2 - T0));
+      $('#mv-out').innerHTML = `<span class="verdict">First half ${one ? 'works' : 'fails'}, second half ${two ? 'works' : 'fails'}.</span> ` + (one && two ? 'The threads moved.' : p === q ? 'The threads did not move, so at least one half fails.' : 'The first needs the threads nearer to y, the second nearer to x.');
+    });
+    const cap = document.createElement('figcaption'); cap.textContent = 'Both threads stand together (thick line). Orange: news by way of x. Purple: news by way of y.'; $('#f-moving').append(cap);
+  },
+
+  three() { // A stays at 0. B moves right and passes A at time p; C moves left and passes A at time 0. Signal speed 1.
+    const f = new Fig('#f-three', 480, 560, 'Spacetime diagram: signals from A round B and C, in both orders'), v = .3, w = .3;
+    on(['th-p'], () => {
+      const p = val('th-p'), s = Math.max(p, 0) + 1.2, U = 34, t0 = Math.min(p, 0) - .6, X = x => 240 + x * U, T = t => 535 - (t - t0) * U; f.clear();
+      const B = [v, p], C = [-w, 0], end = 14.4 + t0;
+      const trip = ([u, q], t) => { const a = Math.abs(u), m = (t - a * q) / (1 - a); return [m, u * (m - q), 2 * m - t]; }; // meets the part at time m, place x; back at A
+      for (const [u, q, n] of [[0, 0, 'A'], [...B, 'B'], [...C, 'C']]) { f.line(X(u * (t0 - q)), T(t0), X(u * (end - q)), T(end), 'th'); f.text(X(u * (end - q)), T(end) - 10, n); }
+      const go = (order, k, dx) => { let t = s; const pts = [[X(0) + dx, T(t)]]; for (const b of order) { const [m, x, r] = trip(b, t); pts.push([X(x) + dx, T(m)], [X(0) + dx, T(r)]); t = r; } f.poly(pts, k); return t; };
+      const bc = go([B, C], 'sig', 0), cb = go([C, B], 'lg', p ? 0 : 3), d = cb - bc;
+      f.dot(X(0), T(s), 6, 'tc'); f.text(X(0) + 12, T(s) + 18, 'start', 's halo', 'start');
+      f.dot(X(0), T(bc), 6, 'w'); f.dot(X(0), T(cb), 6, 'tc').setAttribute('style', 'fill:var(--long)'); f.dot(X(0), T(p), 4, 'tc'); f.dot(X(0), T(0), 4, 'tc');
+      $('#th-out').innerHTML = `<span class="verdict">${p > 0 ? 'C passed first' : p < 0 ? 'B passed first' : 'All three met at one moment'}.</span> ` + (Math.abs(d) < 1e-9 ? 'Equally long, and the same results as at rest.' : `The order ${d > 0 ? 'B, C' : 'C, B'} is back sooner, by ${fmt(Math.abs(d))}.`);
+    });
+    const c = document.createElement('figcaption'); c.textContent = 'Time runs upward. Orange: round B, then C. Purple: round C, then B.'; $('#f-three').append(c);
+  },
+
+  flashes() { // A at 0, B on the left, C on the right. A flash sent at s is back from B at P(s), from C at Q(s). One example for each row of the table.
+    const f = new Fig('#f-flashes', 520, 560, 'A flash of A and its echoes from B and C'), a = .12, one = s => s + 1, wave = s => s + 1 + a * Math.sin(2 * Math.PI * s);
+    const kinds = [{P: one, Q: s => s + 1 + a * Math.sin(Math.PI * s), cap: 'C moves in and out once in two units of time, a trip to B takes one.'}, {P: one, Q: wave, cap: 'C moves in and out once in one unit of time, exactly as long as a trip to B.'},
+      {P: one, Q: s => s + 1 + a * (1 - Math.cos(2 * Math.PI * s)) / 2, cap: 'C moves out and back, and is never nearer than B. At whole times they are equally far.'}, {P: wave, Q: wave, cap: 'B and C move in and out together.'}];
+    const n = document.createElement('figcaption'), radios = [...document.querySelectorAll('#fl-rows input')], U = 158, X = x => 165 + x * U, T = t => 545 - t * U, S = 385, top = 3.2;
+    const draw = () => {
+      const k = radios.findIndex(r => r.checked), {P, Q, cap} = kinds[k], s = val('fl-s'); f.clear();
+      const path = (F, side) => { const pts = []; for (let u = -1; u < 4; u += .02) { const t = (u + F(u)) / 2; if (t >= 0 && t <= top) pts.push([X(side * (F(u) - u) / 2), T(t)]); } return pts; };
+      for (const [F, side, name] of [[P, -1, 'B'], [Q, 1, 'C']]) { const pts = path(F, side); f.poly(pts, 'th'); f.text(pts.at(-1)[0], T(top) - 10, name); }
+      f.line(X(0), T(0), X(0), T(top), 'th'); f.text(X(0), T(top) - 10, 'A'); f.line(S, T(0), S, T(top), 'th'); f.text(S, T(top) - 10, 'what A sees', 's');
+      const route = (word, cls, dx) => { let t = s; const pts = [[X(0) + dx, T(t)]]; for (const c of word) { const F = c === 'B' ? P : Q, r = F(t); pts.push([X((c === 'B' ? -1 : 1) * (r - t) / 2) + dx, T((t + r) / 2)], [X(0) + dx, T(r)]); t = r; } f.poly(pts, cls); return t; };
+      const words = k ? ['B', 'C'] : ['BC', 'CB'], b = route(words[0], 'sig', k ? 0 : -2), c = route(words[1], 'lg', k ? 0 : 2), tie = Math.abs(b - c) < 1e-9;
+      f.dot(X(0), T(s), 6); f.dot(S, T(s), 6); f.text(S + 14, T(s) + 5, 'flash', 'halo', 'start');
+      [[b, 'var(--sig)', k ? 'from B' : 'B, then C', -1], [c, 'var(--long)', k ? 'from C' : 'C, then B', 1]].forEach(([t, col, name, side]) => {
+        for (const x of [X(0), S]) f.dot(x, T(t), 6).setAttribute('style', `fill:${col}`); f.text(S + side * 14, T(t) + 5, name, 'halo', side < 0 ? 'end' : 'start'); });
+      const first = b < c ? 'B' : 'C', v = x => `<span class="verdict">${x}</span> `;
+      $('#fl-out').innerHTML = k === 0 ? (tie ? v('Both orders return together.') + 'At other moments they do not.' : v(`${first} first, then ${first === 'B' ? 'C' : 'B'}, is back sooner.`) + 'At rest the two would tie.')
+        : k === 1 ? (tie ? v('B and C answer together.') : v(`${first} answers first.`) + `At rest this says that ${first} is nearer.`) + (tie ? ' Move the slider either way.' : ` Half a unit ${s < .5 ? 'later' : 'earlier'} it is the opposite.`)
+        : k === 2 ? v(tie ? 'B and C answer together.' : 'B answers first.') + 'C is never first, so it seems farther. But its extra delay, added up any number of times, never makes one trip to B.'
+        : v('B and C answer together.') + 'So it is at every moment, as if nothing moved.';
+      n.textContent = 'Time runs upward. ' + cap;
+    };
+    radios.forEach(r => r.addEventListener('change', () => { draw(); fit(); })); on(['fl-s'], draw); $('#f-flashes').append(n);
+  },
+
+  bounce() { // left: A at rest at 0, B at x = sqrt(1 + t^2). Right: two galaxies in conformal time, which lasts 62.8
+    const f = new Fig('#f-bounce', 670, 500, 'Signals bouncing between A and an accelerating B, and between two galaxies');
+    on(['bn-d'], () => {
+      const U = 66, X = x => 98 + x * U, T = t => 330 - t * U, lo = -2, hi = 4; f.clear();
+      const bx = t => Math.sqrt(1 + t * t), hit = s => (s * s - 1) / (2 * s); // a signal from A at s < 0 meets B at hit(s)
+      const pts = []; for (let t = lo; t < 3.55; t += .05) pts.push([X(bx(t)), T(t)]);
+      f.text(200, 24, 'B accelerates for ever'); f.line(X(0), T(lo), X(0), T(hi), 'th'); f.poly(pts, 'th'); f.text(X(0), T(hi) - 8, 'A', 's'); f.text(X(bx(lo)) + 4, T(lo) + 20, 'B', 's');
+      f.line(X(0), T(0), X(3.7), T(3.7), 'rd'); f.dot(X(0), T(0), 4, 'tc'); f.text(X(0) - 10, T(0) - 10, 'too late', 's', 'end'); f.text(X(0) - 10, T(0) + 22, 'in time', 's', 'end');
+      const s = -.6, m = hit(s), r = m + bx(m);
+      f.line(X(0), T(s), X(bx(m)), T(m), 'sig'); f.line(X(bx(m)), T(m), X(0), T(r), 'sig'); f.line(X(0), T(r), X(hi - r), T(hi), 'lg').setAttribute('style', 'stroke-dasharray:5 5');
+      f.text(X(.5), T(s + .5) + 24, '1', 'halo'); f.text(X(.8), T(m + bx(m) - .8) - 8, '2', 'halo'); f.text(X(hi - r) + 6, T(hi) + 6, 'never arrives', 's halo', 'start');
+      const L = 62.8, d = val('bn-d'), n = Math.ceil(L / d) - 1, V = 6.1, G = x => 410 + x * V, C = t => 462 - t * V;
+      f.text(535, 24, 'two galaxies'); for (const y of [0, 46.1, L]) f.line(400, C(y), 662, C(y), 'ax');
+      f.text(664, C(0) + 18, 'beginning', 's', 'end'); f.text(664, C(L) - 7, 'end of time', 's', 'end'); f.text(664, C(46.1) - 5, 'now', 's', 'end');
+      f.line(G(0), C(0), G(0), C(L), 'th'); f.line(G(d), C(0), G(d), C(L), 'th');
+      for (let k = 0; k <= n; k++) { const t = k * d, e = Math.min(L, t + d), a = k % 2 ? d : 0, b = a + (k % 2 ? -1 : 1) * (e - t);
+        const l = f.line(G(a), C(t), G(b), C(e), k < n ? 'sig' : 'lg'); if (k === n) l.setAttribute('style', 'stroke-dasharray:5 5'); }
+      $('#bn-out').innerHTML = `<span class="verdict">${d} billion light years apart today: ${n} trip${n > 1 ? 's' : ''} in all of time.</span>` + (n < 2 ? ' No message is ever answered.' : '');
+    });
+    const c = document.createElement('figcaption'); c.textContent = 'Dashed: signals that never arrive, and B’s horizon. On the right, time is stretched so that the galaxies stand still, and light covers 63 billion light years in all.'; $('#f-bounce').append(c);
+  },
+
+  window() { // B at x = sqrt(1 + t^2), C its mirror image. A signal of A sent at t < 0 is answered at -1/t. In the clock tau every trip takes 1.
+    const f = new Fig('#f-window', 670, 500, 'Left: A between two accelerating parts. Right: three parts at rest, each watched for a while');
+    const tau = t => t < 0 ? 2 / (1 - t) : 2 + 2 * t / (1 + t), R = t => -1 / t;
+    for (const t of [-3, -1, -.4]) if (Math.abs(tau(R(t)) - tau(t) - 2) > 1e-9) throw Error('window');
+    on(['wn-t'], () => {
+      const s = val('wn-t'), ok = s < -1e-9, U = 42, X = x => 165 + x * U, T = t => 285 - t * U, lo = -3.2, hi = 5, dash = l => l.setAttribute('style', 'stroke-dasharray:5 5'); f.clear();
+      const bx = t => Math.sqrt(1 + t * t), xm = 3.6;
+      f.text(X(0), 24, 'accelerating for ever'); f.text(520, 24, 'at rest, watched for a while');
+      f.line(X(0), T(lo), X(0), T(hi), 'th'); f.text(X(0), T(lo) + 20, 'A', 's');
+      for (const k of [1, -1]) { const pts = []; for (let t = lo; t < 3.45; t += .05) pts.push([X(k * bx(t)), T(t)]); f.poly(pts, 'th'); f.text(X(k * bx(lo)), T(lo) + 20, k > 0 ? 'B' : 'C', 's'); f.line(X(0), T(0), X(k * xm), T(xm), 'rd'); }
+      f.dot(X(0), T(0), 4, 'tc');
+      const m = ok ? (s * s - 1) / (2 * s) : 0, back = ok ? R(s) : 0;
+      for (const k of [1, -1]) if (ok) { // outside the drawing the rays are cut at its edge
+        const far = Math.min(m, 3.45); f.line(X(0), T(s), X(k * (far - s)), T(far), 'sig');
+        if (m < 3.45) { const e = Math.min(back, hi); f.line(X(k * bx(m)), T(m), X(k * (back - e)), T(e), 'sig'); }
+      } else dash(f.line(X(0), T(s), X(k * xm), T(s + xm), 'lg'));
+      f.dot(X(0), T(s), 6, 'w');
+      const V = 80, G = x => 520 + x * 95, C = t => 455 - t * V;
+      for (const [x, a, b, n] of [[0, 0, 4, 'A'], [1, 1, 3, 'B'], [-1, 1, 3, 'C']]) { f.line(G(x), C(-.15), G(x), C(5), 'ax'); f.line(G(x), C(a), G(x), C(b), 'th').setAttribute('style', 'stroke-width:5'); f.text(G(x), C(-.15) + 18, n, 's'); }
+      const c = tau(s);
+      for (const k of [1, -1]) { const l = f.line(G(0), C(c), G(k), C(c + 1), ok ? 'sig' : 'lg'); if (ok) f.line(G(k), C(c + 1), G(0), C(c + 2), 'sig'); else dash(l); }
+      f.dot(G(0), C(c), 6, 'w');
+      $('#wn-out').innerHTML = `<span class="verdict">${ok ? 'In time.' : 'Too late.'}</span> ` + (ok ? 'B and C get the signal and A gets both answers, in both worlds.' : 'On the left it never arrives. On the right it arrives after B and C are no longer watched.');
+    });
+    const n = document.createElement('figcaption'); n.textContent = 'The same signals in both. Time runs upward, and the clocks on the right are chosen so that every trip takes equally long. Blue: the limit. Only signals sent before it catch B and C.'; $('#f-window').append(n);
+  },
+
+  echoes() { // A at 0. B passes A at time 0 and recedes to the left at 1/5, C passes at time 1 and recedes to the right at 1/3
+    const f = new Fig('#f-echoes', 640, 560, 'A flash of A and its four echoes, from B, from C, and round the loop both ways'), vb = .2, vc = 1 / 3;
+    const back = {B: t => t * (1 + vb) / (1 - vb), C: t => 1 + (t - 1) * (1 + vc) / (1 - vc)}, place = {B: t => -vb * t, C: t => vc * (t - 1)};
+    const E = [['from B', 'B', 'var(--sig)', -1], ['from C', 'C', 'var(--rd)', 1], ['round B, then C', 'BC', 'var(--long)', -1], ['round C, then B', 'CB', 'var(--cell)', 1]];
+    on(['ec-s'], () => {
+      const s = val('ec-s'), U = 61, X = x => 150 + x * U, T = t => 530 - t * U, S = 470; f.clear();
+      f.line(X(0), T(0), X(0), T(8.2), 'th'); f.text(X(0), T(8.2) - 9, 'A', 's');
+      f.line(X(0), T(0), X(place.B(8.2)), T(8.2), 'th'); f.text(X(place.B(8.2)), T(8.2) - 9, 'B', 's');
+      f.line(X(-1 / 3), T(0), X(place.C(8.2)), T(8.2), 'th'); f.text(X(place.C(8.2)), T(8.2) - 9, 'C', 's');
+      f.line(S, T(0), S, T(8.2), 'th'); f.text(S, T(8.2) - 9, 'what A sees', 's');
+      const seen = E.map(([name, route, col, side], i) => { let t = s; const pts = [[X(0), T(t)]];
+        for (const b of route) { const r = back[b](t), m = (t + r) / 2; pts.push([X(place[b](m)), T(m)], [X(0), T(r)]); t = r; }
+        f.poly(pts.map(([x, y]) => [x + (route[1] ? i - 1.5 : 0) * 3, y]), 'sig').setAttribute('style', `stroke:${col}`);
+        f.dot(X(0), T(t), 5, 'tc').setAttribute('style', `fill:${col}`); f.dot(S, T(t), 6, 'tc').setAttribute('style', `fill:${col}`);
+        f.text(S + side * 14, T(t) + 5, name, 'halo', side < 0 ? 'end' : 'start'); return [t, name]; });
+      f.dot(X(0), T(s), 6, 'tc'); f.dot(S, T(s), 6, 'tc'); f.text(S - 14, T(s) + 5, 'flash', 'halo', 'end');
+      const d = seen[0][0] - seen[1][0];
+      $('#ec-out').innerHTML = `<span class="verdict">${Math.abs(d) < 1e-9 ? 'B’s and C’s answers return together.' : d < 0 ? 'B answers first.' : 'C answers first.'}</span> ${Math.abs(d) < 1e-9 ? '' : `The order changes if A sends ${d > 0 ? 'later' : 'earlier'}.`}`;
+    });
+    const n = document.createElement('figcaption'); n.textContent = 'Time runs upward. B passed A first and moves left. C passed later, is faster and moves right.'; $('#f-echoes').append(n);
+  },
+
+  speed() { // A at 0, B at rest at -1/2, C at x = vt. The flash leaves at time 1
+    const f = new Fig('#f-speed', 520, 560, 'A at rest beside B, C moving away, and two relays of one flash');
+    on(['sp-v'], () => {
+      const v = val('sp-v'), K = (1 + v) / (1 - v), U = 71, X = x => 130 + x * U, T = t => 535 - t * U, end = 7.15, s = 1; f.clear();
+      f.line(X(0), T(0), X(0), T(end), 'th'); f.line(X(-.5), T(0), X(-.5), T(end), 'th'); f.line(X(0), T(0), X(v * end), T(end), 'th');
+      f.text(X(0), T(end) - 9, 'A', 's'); f.text(X(-.5), T(end) - 9, 'B', 's'); f.text(X(v * end), T(end) - 9, 'C', 's');
+      const go = (route, k, dx) => { let t = s; const pts = [[X(0) + dx, T(t)]]; for (const b of route) { const r = b === 'C' ? K * t : t + 1, m = (t + r) / 2; pts.push([X(b === 'C' ? v * m : -.5) + dx, T(m)], [X(0) + dx, T(r)]); t = r; } f.poly(pts, k); return t; };
+      const one = go('CBB', 'sig', 0), two = go('BC', 'lg', 0), d = two - one;
+      f.dot(X(0), T(s), 6, 'tc'); f.text(X(-.5) - 10, T(s) + 5, 'flash', 's halo', 'end');
+      f.dot(X(0), T(one), 6, 'w'); f.dot(X(0), T(two), 6, 'tc').setAttribute('style', 'fill:var(--long)');
+      $('#sp-out').innerHTML = `<span class="verdict">${fmt(v, 2)} of the signal speed: ${d > 1e-9 ? 'possible' : 'impossible'}.</span> ` + (d > 0 ? `C, B, B is home sooner, by ${fmt(d, 2)} ticks.` : `B, C is home sooner, by ${fmt(-d, 2)} ticks.`);
+    });
+    const n = document.createElement('figcaption'); n.textContent = 'Time runs upward. Orange: to C, then twice to B. Purple: to B, then to C.'; $('#f-speed').append(n);
+  },
+
+  events() { // body k goes from corner k of a triangle to the point opposite corner k+1, in time 3/2; signals start at time 0
+    const f = new Fig('#f-events', 560, 540, 'Three bodies circulating in a plane, with the signals they sent at the start');
+    const col = ['var(--sig)', 'var(--rd)', 'var(--long)'], c = k => { const a = Math.PI / 2 + k * 2 * Math.PI / 3; return [Math.cos(a), Math.sin(a)]; };
+    const A = [0, 1, 2].map(c), B = [0, 1, 2].map(k => c(k + 1).map(v => -v)), d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    on(['ev-t'], () => {
+      const t = val('ev-t'), U = 102, X = p => [280 + p[0] * U, 270 - p[1] * U], P = A.map((a, k) => a.map((v, i) => v + (B[k][i] - v) * t / 1.5)); f.clear();
+      A.forEach((a, k) => { const [x, y] = X(a); if (t) f.add('circle', {cx: x, cy: y, r: t * U}).setAttribute('style', `fill:${col[k]};fill-opacity:.07;stroke:${col[k]};stroke-width:2`); });
+      A.forEach((a, k) => { const [x, y] = X(a), [u, v] = X(P[k]); f.line(x, y, ...X(B[k]), 'ax'); f.line(x, y, u, v, 'th').setAttribute('style', `stroke:${col[k]};stroke-width:3`);
+        f.dot(x, y, 4, 'tc').setAttribute('style', `fill:${col[k]}`); f.dot(u, v, 11, 'tc').setAttribute('style', `fill:${col[k]}`);
+        const L = Math.hypot(...P[k]) || 1; f.text(u + P[k][0] / L * 26, v - P[k][1] / L * 26 + 5, k, 'halo'); });
+      const heard = [0, 1, 2].map(k => [0, 1, 2].filter(j => j !== k && d(A[j], P[k]) < t));
+      if (t === 1.5 && heard.some((l, k) => l.length !== 1 || l[0] !== (k + 2) % 3)) throw Error('events');
+      $('#ev-out').innerHTML = heard.map((l, k) => `<b>${k}</b> has heard from ${l.length ? l.join(' and ') : 'nobody'}`).join('. ') + '.';
+    });
+    const n = document.createElement('figcaption'); n.textContent = 'Seen from above. Each part sends a signal when it starts. At the end each has heard from exactly one of the other two.'; $('#f-events').append(n);
+  },
+
+  common() { // time runs upwards; signals climb 90 units on their way
+    const f = new Fig('#f-common', 560, 450, 'Left: B hears the first event of A before the second. Right: B hears of a finished task only.');
+    const B = (x, marks) => { let y = 420; for (const [to, c, t] of marks) { f.line(x, y, x, to, 'th').setAttribute('style', `stroke:var(--${c});stroke-width:${c === 'sig' ? 6 : 3}`); f.text(x + 14, (y + to) / 2 + 5, t, c === 'sig' ? '' : 's', 'start'); y = to; } };
+    for (const [x, t] of [[20, 'In a space'], [320, 'Fork and join']]) { f.text(x, 24, t, '', 'start'); f.text(x + 30, 446, 'A', 's'); f.text(x + 125, 446, 'B', 's'); }
+    f.line(50, 420, 50, 50, 'th'); f.line(50, 350, 141, 262, 'sig', 'sig'); f.line(50, 240, 141, 152, 'sig', 'sig'); f.dot(50, 350, 7); f.dot(50, 240, 7); f.text(38, 355, '1', '', 'end'); f.text(38, 245, '2', '', 'end');
+    B(145, [[260, 'soft', 'nothing yet'], [150, 'sig', 'only the first'], [50, 'ink', 'both']]);
+    f.line(350, 420, 350, 50, 'th'); f.add('rect', {x: 324, y: 215, width: 52, height: 160, rx: 8, class: 'ax'}).setAttribute('style', 'fill:var(--card);stroke:var(--ink)'); f.line(350, 375, 350, 215, 'th'); f.line(376, 215, 441, 152, 'sig', 'sig'); f.dot(350, 350, 7); f.dot(350, 240, 7); f.text(338, 355, '1', '', 'end'); f.text(338, 245, '2', '', 'end');
+    B(445, [[150, 'soft', 'nothing yet'], [50, 'ink', 'both']]);
+    const n = document.createElement('figcaption'); n.textContent = 'Time runs upwards. A does two things, and B hears of them. On the right they form one task, and B hears of it when it has finished.'; $('#f-common').append(n);
+  },
+
+  flat() { // the second experiment is turned, scaled and moved until its two marked places are those of the first
+    const f = new Fig('#f-flat', 560, 470, 'Above, two experiments that come to share two places. Below, the middle between two places, and four places equally far apart.');
+    const P = [[120, 175], [205, 100], [80, 70], [215, 200], [150, 40]], Q = [[390, 80], [430, 105], [395, 135], [455, 65], [470, 130]];
+    const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+    const u = sub(P[1], P[0]), v = sub(Q[1], Q[0]), k = Math.hypot(...u) / Math.hypot(...v), th = Math.atan2(u[1], u[0]) - Math.atan2(v[1], v[0]);
+    const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], cp = mid(P[0], P[1]), cq = mid(Q[0], Q[1]);
+    on(['fl-t'], () => {
+      const t = val('fl-t'), m = k ** t, z = [m * Math.cos(th * t), m * Math.sin(th * t)], c = [cq[0] + (cp[0] - cq[0]) * t, cq[1] + (cp[1] - cq[1]) * t]; f.clear();
+      const X = Q.map(q => { const w = mul(sub(q, cq), z); return [c[0] + w[0], c[1] + w[1]]; });
+      if (t === 1 && [0, 1].some(i => Math.hypot(...sub(X[i], P[i])) > 1e-6)) throw Error('flat');
+      for (const [A, cl] of [[P, 'sig'], [X, 'lg']]) { for (const i of [2, 3, 4]) for (const j of [0, 1]) f.line(...A[j], ...A[i], cl).setAttribute('style', 'stroke-width:1.6;opacity:.75'); f.line(...A[0], ...A[1], 'th'); }
+      for (const [A, cl] of [[P, 'sig'], [X, 'long']]) A.forEach((a, i) => { const e = f.dot(...a, i < 2 ? 8 : 6); if (i > 1) e.setAttribute('style', `fill:var(--${cl});stroke:none`); });
+      f.text(148, 238, 'one experiment', 's'); if (t < .5) f.text(430, 238, 'another', 's'); else if (t > .97) f.text(148, 256, 'and another at the same two places', 's');
+      const y = 375, L = 36, R = 244, C = 140; f.line(L, y, R, y, 'ax');
+      f.path(`M${L} ${y - 10}Q${C} ${y - 85} ${R} ${y - 10}`, 'sig'); f.path(`M${R} ${y - 10}Q${C} ${y - 55} ${L} ${y - 10}`, 'sig', 'sig');
+      for (const s of [0, 1]) f.path(`M${L} ${y + 10 + s * 7}Q${(L + C) / 2} ${y + 34 + s * 22} ${C - 3} ${y + 10 + s * 7}Q${(L + C) / 2} ${y + 22 + s * 22} ${L + 2} ${y + 11 + s * 7}`, 'lg');
+      f.dot(L, y, 8); f.dot(R, y, 8); f.dot(C, y, 7).setAttribute('style', 'fill:var(--long);stroke:none'); f.text(L - 14, y + 5, 'A', '', 'end'); f.text(R + 14, y + 5, 'B', '', 'start'); f.text(C, 456, 'half way', 's');
+      const T = [[430, 300], [355, 405], [500, 415], [455, 365]]; for (let i = 0; i < 4; i++) for (let j = 0; j < i; j++) f.line(...T[i], ...T[j], 'th').setAttribute('style', i === 3 ? 'stroke-width:1.5;stroke-dasharray:5 5' : '');
+      T.forEach(p => f.dot(...p, 8)); f.text(430, 456, 'four, all equally far apart', 's');
+    });
+  },
+
+  still() { // people from one event; below, a triangle in the space of their velocities (Klein to Poincare disc)
+    const f = new Fig('#f-still', 560, 490, 'Above, the paths of five people, parallel or flying apart from one event. Below, the triangle of quickest signals between three people of such a family.');
+    on(['wh-v'], () => {
+      const s = val('wh-v'), C = 280, now = 75, low = 250, X = [-130, -65, 0, 65, 130], T = s ? 130 / s : 1e9, bot = -Math.min(low - now, T), pos = (x, t) => C + x * (1 + t / T); f.clear();
+      f.line(60, now, 500, now, 'ax'); f.text(508, now + 5, 'now', 's', 'start');
+      for (const x of X) f.line(pos(x, bot), now - bot, pos(x, 55), now - 55, 'th');
+      const v = s / 2; let t = Math.max(bot, -T + 14);                  // echoes between the middle and its neighbour
+      for (;;) { const d = (65 + v * t) / (1 - v), a = t + d, b = a + d; if (a > 55) break;
+        f.line(C, now - t, C + d, now - a, 'sig', 'sig'); if (b > 55) break; f.line(C + d, now - a, C, now - b, 'sig', 'sig'); t = b; }
+      for (const x of X) f.dot(pos(x, 0), now, 7);
+      if (T < low - now) { f.dot(C, now + T, 5); f.text(C + 16, now + T + 6, 'all in one place', 's', 'start'); }
+      const c = [C, 395], R = 95, k = [0, 1, 2].map(i => [Math.sin(2 * Math.PI * i / 3) * s, -Math.cos(2 * Math.PI * i / 3) * s]);
+      const disc = p => { const w = 1 + Math.sqrt(1 - p[0] ** 2 - p[1] ** 2); return [p[0] / w, p[1] / w]; }, m = s ? R / Math.hypot(...disc(k[0])) : 1;
+      const V = [0, 1, 2].map(i => [c[0] + R * Math.sin(2 * Math.PI * i / 3), c[1] - R * Math.cos(2 * Math.PI * i / 3)]);
+      f.poly(V, 'ax', true);
+      for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; f.poly(s ? [...Array(25)].map((_, n) => { const q = disc([0, 1].map(z => k[i][z] + (k[j][z] - k[i][z]) * n / 24)); return [c[0] + m * q[0], c[1] + m * q[1]]; }) : [V[i], V[j]], 'sig'); }
+      V.forEach(p => f.dot(...p, 8));
+      const ang = 2 * Math.atan(Math.sqrt(1 - s * s) / Math.sqrt(3)) * 180 / Math.PI;
+      f.text(400, 380, 'each angle ' + fmt(ang, 0) + '°', '', 'start'); f.text(400, 402, 'together ' + fmt(3 * ang, 0) + '°', 's', 'start');
+      f.text(C, 482, 'the triangle that three of them find', 's');
+    });
+  },
+
+  tides() { // four lamps on a circle, four listeners on its axis; the fourth hears the fourth lamp early or late
+    const f = new Fig('#f-tides', 560, 480, 'Four lamps on a circle, four listeners on its axis, and for each listener a line of time with the four arrivals.');
+    const C = 175, Y = 330, lamp = [[45, 345], [205, 382], [300, 318], [140, 283]], ear = [[C, 60], [C, 135], [C, 210], [C, 440]];
+    on(['ti-s'], () => {
+      const s = val('ti-s'), late = -34 * s; f.clear();
+      f.line(C, 30, C, 465, 'ax'); const o = f.path(`M${C - 135} ${Y}A135 55 0 1 0 ${C + 135} ${Y}A135 55 0 1 0 ${C - 135} ${Y}`, 'ax'); o.setAttribute('style', 'fill:none');
+      ear.forEach((e, i) => lamp.forEach((l, j) => { const last = i === 0 && j === 2; f.line(...l, ...e, last ? 'lg' : 'sig').setAttribute('style', i ? 'stroke-width:1;opacity:.35' : last ? 'stroke-width:2.6' : 'stroke-width:1.6'); }));
+      lamp.forEach((l, j) => { const d = f.dot(...l, 8); d.setAttribute('style', `fill:var(--${j === 2 ? 'long' : 'sig'});stroke:none`); });
+      ear.forEach((e, i) => { f.dot(...e, 8); const y = e[1], T = 460; f.line(385, y, 535, y, 'ax');
+        for (let j = 0; j < 4; j++) { const x = T + (i === 0 && j === 2 ? late : 0), y2 = y - 22 + 11 * j; f.line(x, y2 - 5, x, y2 + 5, j === 2 ? 'lg' : 'sig').setAttribute('style', 'stroke-width:4'); }
+        f.text(385, y - 9, ['fourth', 'third', 'second', 'first'][i], 's', 'start'); });
+      f.text(460, 28, 'what each one hears', 's'); f.text(535, 460, 'time →', 's', 'end');
+    });
+    const c = document.createElement('figcaption'); c.textContent = 'The effect is exaggerated. The first three listeners and the lamps are placed so that each of the three hears all flashes together.'; $('#f-tides').append(c);
+  },
+
+  copies() { // time runs upwards; p on the left, z on the right; between the two light cones of z nothing at p is related to z
+    const f = new Fig('#f-copies', 560, 490, 'A row of equal experiments at one place, all in the time that is unrelated to one event z.');
+    const X = 215, Z = 415, Y = 235, D = 200, dots = [[0, -.62], [-.3, -.1], [.32, -.18], [-.12, .3], [.1, .66]], rel = [[0, 1], [0, 2], [1, 3], [2, 4], [3, 4]];
+    on(['co-k'], () => {
+      const k = val('co-k'), h = D / k; f.clear();
+      f.poly([[X, Y - D], [Z, Y], [X, Y + D], [X - D, Y]], 'ax', true).setAttribute('style', 'fill:var(--soft);fill-opacity:.09;stroke:none');
+      f.line(X, 20, X, 470, 'ax'); f.line(Z, 20, Z, 470, 'ax');
+      f.line(Z, Y, X, Y - D, 'sig', 'sig'); f.line(X, Y + D, Z, Y, 'sig', 'sig');
+      for (let i = 0; i < k; i++) { const c = Y + D - h * (2 * i + 1), g = h * .96;
+        f.poly([[X, c - g], [X + g, c], [X, c + g], [X - g, c]], 'ax', true).setAttribute('style', 'fill:var(--long);fill-opacity:.12;stroke:var(--long);stroke-width:1.5');
+        const P = dots.map(([a, b]) => [X + a * g, c - b * g]); for (const [a, b] of rel) f.line(...P[a], ...P[b], 'lg').setAttribute('style', `stroke-width:${Math.max(.7, 2 - k / 9)}`);
+        P.forEach(p => f.dot(...p, Math.max(1.6, 6 - k / 3)).setAttribute('style', 'fill:var(--long);stroke:none')); }
+      f.dot(Z, Y, 8); f.text(Z + 18, Y + 6, 'z', '', 'start'); f.text(Z - 8, Y - D + 30, 'has heard of z', 's', 'end'); f.text(Z - 8, Y + D - 20, 'known at z', 's', 'end');
+      f.line(X - 185, Y - D, X - 185, Y + D, 'th'); for (const y of [Y - D, Y + D]) f.line(X - 191, y, X - 179, y, 'th'); f.text(X - 172, Y - D + 14, '2D', '', 'start');
+    });
+    const c = document.createElement('figcaption'); c.textContent = 'Time runs upwards. The copies are at one place, and z is as far away as possible. More copies must be smaller.'; $('#f-copies').append(c);
+  },
+
+  shape() { // u = t - x, v = t + x; what differs from place to place is a function of x alone
+    const f = new Fig('#f-shape', 600, 440, 'Left: vertical stripes, a ray of light and a thin region around it. Right: the region magnified to a square, where the stripes run at the speed of light.');
+    const S = 118, CX = 135, CY = 215, RX = 445, n = 7, tone = i => `stroke:none;fill:var(--${i % 2 ? 'long' : 'soft'});fill-opacity:${i % 2 ? .3 : .1}`;
+    const clip = (P, a, c, up) => { const o = []; P.forEach((p, i) => { const q = P[(i + 1) % P.length], d = a(p) - c, e = a(q) - c, s = up ? 1 : -1; if (d * s >= 0) o.push(p); if (d * e < 0) o.push([p[0] + (q[0] - p[0]) * d / (d - e), p[1] + (q[1] - p[1]) * d / (d - e)]); }); return o; };
+    on(['sh-t'], () => {
+      const m = Math.pow(.02, val('sh-t')); f.clear();
+      const L = ([u, v]) => [CX + (v - u) / 2 * S, CY - (u + v) / 2 * S], R = ([u, v]) => L([u / m, v]).map((c, i) => i ? c : c - CX + RX), box = [[-m, -1], [-m, 1], [m, 1], [m, -1]];
+      for (let i = 0; i < n; i++) { const a = -1 + 2 * i / n, b = a + 2 / n; f.poly([[a, -1.5], [b, -1.5], [b, 1.5], [a, 1.5]].map(([x, t]) => [CX + x * S, CY - t * S]), 'ax', true).setAttribute('style', tone(i));
+        const Q = clip(clip(box, p => (p[1] - p[0]) / 2, a, true), p => (p[1] - p[0]) / 2, b, false); if (Q.length > 2) f.poly(Q.map(R), 'ax', true).setAttribute('style', tone(i)); }
+      for (const T of [L, R]) { f.poly(box.map(T), 'ax', true).setAttribute('style', 'fill:none;stroke:var(--ink);stroke-width:1.5'); f.line(...T([0, -1]), ...T([0, 1]), 'sig', 'sig'); }
+      f.text(CX, 28, 'a universe at rest'); f.text(RX, 28, 'the thin region, magnified'); f.text(CX, 418, 'place →', 's');
+      f.text(RX, 364, m > .6 ? 'the stripes stand still' : m > .08 ? 'the stripes move' : 'the stripes run at the speed of light', 's');
+    });
+    const c = document.createElement('figcaption'); c.textContent = 'Time runs upwards, light at 45 degrees. Stripes: the curvature differs from place to place, and stays the same in time.'; $('#f-shape').append(c);
+  },
+
+  say() { // light coordinates (a, b); one event in the middle of each unit square, and v in place of one of them
+    const f = new Fig('#f-say', 560, 470, 'Two events u and v, and two later events x and y. The events between them are counted.');
+    const x = [3, 10], y = [5, 5], u = [0, 0], v = [2, 1], k = 16.5, inside = (p, q, z) => p.every((c, i) => c < z[i] && z[i] < q[i]);
+    const D = []; for (let a = 0; a < 6; a++) for (let b = 0; b < 11; b++) if (a !== 2 || b) D.push([a + .5, b + .5]); D.push(v);
+    [[u, 'u', 105], [v, 'v', 385]].forEach(([o, name, cx]) => {
+      const P = z => [cx + (z[1] - z[0]) * k, 345 - (z[0] + z[1]) * k], n = q => D.filter(z => inside(o, q, z)).length;
+      for (const [q, c] of [[x, 'sig'], [y, 'long']]) f.poly([o, [o[0], q[1]], q, [q[0], o[1]]].map(P), 'ax', true).setAttribute('style', `fill:var(--${c});fill-opacity:.13;stroke:var(--${c})`);
+      for (const z of D) if (z !== v) { const e = f.dot(...P(z), 2.6), i = inside(o, x, z), j = inside(o, y, z); e.setAttribute('style', `stroke:none;fill:var(--${i ? 'sig' : j ? 'long' : 'soft'});${i || j ? '' : 'opacity:.45'}`); }
+      f.line(P(v)[0] - 34, P(v)[1] + 23, ...P(v), 'ax');
+      for (const [z, t, dx, dy] of [[u, 'u', 0, 26], [v, 'v', -42, 34], [x, 'x', 0, -14], [y, 'y', 0, -14]]) { f.dot(...P(z), 6); f.text(P(z)[0] + dx, P(z)[1] + dy, t, 'halo'); }
+      f.text(cx + 35, 412, `from ${name} to x: ${n(x)}`, 's'); f.text(cx + 35, 434, `from ${name} to y: ${n(y)}`, 's');
+      if ((name === 'u') !== (n(x) > n(y))) throw Error('say');
+    });
+    const c = document.createElement('figcaption'); c.textContent = 'Time runs upwards. If x were before y, both counts to x would be smaller. If y were before x, both counts to y would be. So neither is before the other.'; $('#f-say').append(c);
+  },
+
+  exact() { // signal speed equals height y, so delays are distances in the hyperbolic half-plane
+    const f = new Fig('#f-exact', 620, 430, 'A rectangle in a world where signals are faster higher up, and the same rectangle magnified');
+    const D = (p, q) => Math.acosh(1 + ((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2) / (2 * p[1] * q[1]));
+    const trip = (p, q) => { // quickest path: vertical, or an arc of a circle centred on y = 0
+      if (Math.abs(p[0] - q[0]) < 1e-9) return [p, q];
+      const c = (p[0] + q[0]) / 2 + (q[1] ** 2 - p[1] ** 2) / (2 * (q[0] - p[0])), r = Math.hypot(p[0] - c, p[1]), a = Math.atan2(p[1], p[0] - c), b = Math.atan2(q[1], q[0] - c);
+      return [...Array(33)].map((_, i) => { const t = a + (b - a) * i / 32; return [c + r * Math.cos(t), r * Math.sin(t)]; }); };
+    on(['ex-s'], () => {
+      const s = val('ex-s'); f.clear();
+      const A = [2 * s, 1 + 1.5 * s], B = [2 * s, 1 - 1.5 * s], C = [-2 * s, 1 - 1.5 * s], E = [-2 * s, 1 + 1.5 * s];
+      const w = p => [125 + p[0] * 100, 330 - p[1] * 115], m = p => [450 + p[0] / s * 58, 215 - (p[1] - 1) / s * 58];
+      for (let k = -14; k <= 9; k++) { const y = 330 - 115 * Math.exp(k * .1); if (y > 60) f.line(10, y, 240, y, 'ax'); }
+      f.line(10, 330, 240, 330, 'th'); f.text(125, 40, 'the world'); f.text(125, 352, 'signals are slow down here', 's'); f.text(125, 384, 'lines: equal steps of delay', 's'); f.text(450, 404, 'numbers: delay divided by size', 's');
+      for (let k = -40; k <= 40; k++) { const y = m([0, Math.exp(k * .5 * s)])[1]; if (y > 88 && y < 342) f.line(300, y, 600, y, 'ax'); }
+      const sides = [[A, B], [B, C], [C, E], [E, A]], diag = [[A, C], [B, E]];
+      for (const [p, q] of sides) { f.poly(trip(p, q).map(w), 'sig'); f.poly(trip(p, q).map(m), 'sig'); }
+      for (const [p, q] of diag) f.poly(trip(p, q).map(m), 'lg');
+      for (const p of [A, B, C, E]) f.dot(...m(p), 7);
+      f.text(450, 40, 'the rectangle, magnified');
+      const v = (p, q) => fmt(D(p, q) / s, 2), top = v(E, A), bot = v(B, C), side = v(A, B), dg = v(A, C);
+      f.text(450, 82, 'top ' + top, 'halo'); f.text(450, 372, 'bottom ' + bot, 'halo'); f.text(577, 220, side, 'halo', 'start'); f.text(323, 220, side, 'halo', 'end'); f.text(450, 190, 'diagonals ' + dg, 'halo');
+      $('#ex-out').innerHTML = 'In this world signals are faster higher up, so quickest paths arch upwards. In flat space the numbers would be 4, 4, 3 and 5. ' + (s < .035 ? '<b>Now they almost are.</b>' : 'Shrink the rectangle to get there.');
+    });
+  },
+
+  places() { // n points, all equally far apart or in a row
+    const f = new Fig('#f-places', 560, 500, 'Above, equally distant places with a line for every pair. Below, places in a row.');
+    on(['pl-n'], () => {
+      const n = val('pl-n'), all = n * (n + 1) / 2, P = [...Array(n)].map((_, i) => { const a = 2 * Math.PI * i / n - Math.PI / 2 + (n === 2 ? Math.PI / 2 : 0); return [280 + 140 * Math.cos(a), 165 + 140 * Math.sin(a)]; });
+      f.clear();
+      P.forEach((p, i) => P.slice(i + 1).forEach(q => f.line(...p, ...q, 'sig'))); P.forEach(p => f.dot(...p, 9));
+      f.text(280, 345, 'all equally far apart: every pair counts');
+      const X = i => 50 + 460 * i / (n - 1); for (let i = 0; i + 1 < n; i++) f.line(X(i), 420, X(i + 1), 420, 'lg'); for (let i = 0; i < n; i++) f.dot(X(i), 420, 9);
+      f.text(280, 465, 'in a row: only the steps count');
+      const need = n === 2 ? '4' : n === 3 ? '7' : n === 4 ? '10' : `${all - 2} to ${all}`;
+      $('#pl-out').innerHTML = `<table class="grid"><tr><th></th><th>Lines drawn</th><th>Operations</th></tr><tr><th>A test for every space with ${n} places</th><td>${n * (n - 1) / 2}</td><td>${need}</td></tr><tr><th>A test for ${n} places in a row</th><td>${n - 1}</td><td>${3 * n - 2}${n > 3 ? ' or fewer' : ''}</td></tr></table>`;
+    });
+    const c = document.createElement('figcaption'); c.textContent = 'The upper picture is drawn flat. With more than three places equal distances do not fit in a plane.'; $('#f-places').append(c);
+  },
+
+  size() {
+    const f = new Fig('#f-size', 560, 540, 'A program execution inside a diamond, shrunk');
+    on(['sz-s'], () => {
+      const s = val('sz-s'); f.clear(); f.path('M280 20L520 260L280 500L40 260Z', 'shade').setAttribute('style', 'fill:var(--rd);fill-opacity:.07;stroke:var(--rd)');
+      const X = x => 280 + x * 40 * s, T = t => 260 - t * 40 * s, d = 4;
+      const ops = [op('A', -2.5, 'W', 'x', 1), op('A', 0, 'R', 'y'), op('B', -1.5, 'W', 'y', 1), op('B', 2.5, 'R', 'x')].map(o => ({...o, t: o.t * s}));
+      const at = {A: -2 * s, B: 2 * s, x: -2 * s, y: 2 * s}, r = simulate(ops, (p, q) => Math.abs(at[p] - at[q]));
+      f.line(X(-2), T(-3.2), X(-2), T(3.2), 'th'); f.line(X(2), T(-3.2), X(2), T(3.2), 'th');
+      f.line(X(-2), T(-2.5), X(2), T(1.5), 'sig'); f.line(X(2), T(-1.5), X(-2), T(2.5), 'sig');
+      ops.forEach((o, i) => { const x = o.th === 'A' ? X(-2) : X(2), y = 260 - o.t * 40; f.dot(x, y, 3 + 3 * s, o.k === 'W' ? 'w' : 'r');
+        if (s > .35) f.text(x + (o.th === 'A' ? -11 : 11), y + 5, o.k === 'W' ? `${o.loc} ← 1` : `${o.loc} → ${r[i]}`, 'm halo', o.th === 'A' ? 'end' : 'start'); });
+      f.text(280, 528, `A reads ${r[1]}, B reads ${r[3]} at every size`, '');
+    });
+    const c = document.createElement('figcaption'); c.textContent = 'The diamond is everything that can happen between a first and a last event: a bounded region for a bounded time.'; $('#f-size').append(c);
+  },
+};
+
+// ------------------------------------------------------------- geometry helpers
+function space(K) { // a surface of constant curvature K: points as vectors, their distance, and points on the shortest path
+  const k = Math.sqrt(Math.abs(K)) || 1, C = K > 0 ? Math.cos : K < 0 ? Math.cosh : () => 1, S = K > 0 ? Math.sin : K < 0 ? Math.sinh : x => x, inv = K > 0 ? Math.asin : K < 0 ? Math.asinh : x => x;
+  const dot = (u, v) => u[0] * v[0] + Math.sign(K) * (u[1] * v[1] + u[2] * v[2]);
+  const d = (u, v) => K ? (K > 0 ? Math.acos(Math.min(1, dot(u, v))) : Math.acosh(Math.max(1, dot(u, v)))) / k : Math.hypot(u[1] - v[1], u[2] - v[2]);
+  const path = (u, v, n = 24) => { const D = k * d(u, v); return [...Array(n + 1)].map((_, i) => { const a = S((1 - i / n) * D) / S(D), b = S(i / n * D) / S(D); return u.map((x, j) => a * x + b * v[j]); }); };
+  return {d, path,
+    above: (s, h) => [C(k * h) * C(k * s), (K ? C(k * h) : 1) * S(k * s), S(k * h)], // walk s along a straight line, then h to the side
+    toStrip: u => [(K > 0 ? Math.atan2(u[1], u[0]) : K < 0 ? Math.atanh(u[1] / u[0]) : u[1]) / k, inv(u[2]) / k],
+    polar: (r, a) => [C(k * r), S(k * r) * Math.cos(a), S(k * r) * Math.sin(a)], // walk r in direction a
+    toPolar: u => { const q = Math.hypot(u[1], u[2]), r = (K > 0 ? Math.atan2(q, u[0]) : inv(q)) / k; return q ? [r * u[1] / q, r * u[2] / q] : [0, 0]; }};
+}
+function fits(P, dist, gap) { // times for a program whose values number the landings on each cell, checked by simulate(), or null
+  const dl = (a, b) => 'ABCD'.includes(a) ? dist(a, b) : dist(b, a);
+  const E = []; P.forEach((t, i) => t.split(' ').forEach(o => E.push({th: 'ABCD'[i], k: o[0], loc: o[1], v: +o[2]})));
+  const C = [], w = (l, v) => E.findIndex(e => e.k === 'W' && e.loc === l && e.v === v), D = e => dl(e.th, e.loc);
+  E.forEach((e, i) => { if (E[i + 1]?.th === e.th) C.push([i, i + 1, gap]); const n = w(e.loc, e.v + 1), s = w(e.loc, e.v);
+    if (e.k === 'W') { if (n >= 0) C.push([i, n, D(e) - D(E[n]) + gap]); }
+    else { if (n >= 0) C.push([i, n, gap - D(e) - D(E[n])]); if (s >= 0) C.push([s, i, D(E[s]) + D(e) + gap]); } });
+  const t = E.map(() => 0); let more = true, n = 0;
+  while (more && n++ <= E.length) { more = false; for (const [a, b, c] of C) if (t[a] + c > t[b] + 1e-13) { t[b] = t[a] + c; more = true; } }
+  if (more) return null;
+  const v = simulate(E.map((e, i) => op(e.th, t[i], e.k, e.loc, e.v)), dl); return E.every((e, i) => e.k === 'W' || v[i] === e.v) ? t : null;
+}
+const signed = (x, n) => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(n);
+function chord(kind, r, angle, n) { // shortest path between two points at radius r, as [radius, angle from the middle]
+  const T = kind === 1 ? Math.tan : kind === -1 ? Math.tanh : x => x, I = kind === 1 ? Math.atan : kind === -1 ? Math.atanh : x => x;
+  const h = T(r) * Math.cos(angle / 2);
+  return [...Array(n + 1)].map((_, i) => { const a = -angle / 2 + angle * i / n; return [I(h / Math.cos(a)), a]; });
+}
+const sphChord = (r, a) => chord(1, r, a, 40), flatChord = (r, a) => chord(0, r, a, 40), hypChord = (r, a) => chord(-1, r, a, 40);
+function legTime(w) { // time for a signal of speed 1 to the next of four stations on a unit circle turning at rate w along its way
+  let lo = 0, hi = 8; for (let i = 0; i < 60; i++) { const t = (lo + hi) / 2; 2 * Math.abs(Math.sin((Math.PI / 2 + w * t) / 2)) > t ? lo = t : hi = t; } return lo; }
+function loopTest(om) { // stations clockwise on screen: A left, x top, B right, y bottom
+  const place = {A: 0, x: 1, B: 2, y: 3}, cw = legTime(-om), ccw = legTime(om), D = (p, q) => (place[q] - place[p] + 4) % 4 === 1 ? cw : ccw;
+  const al = D('A', 'x') + D('x', 'B'), be = D('B', 'y') + D('y', 'A'), ga = D('A', 'y') + D('y', 'B'), de = D('B', 'x') + D('x', 'A');
+  const m = Math.min(de - be, ga - al), out = {first: al + be, second: ga + de, values: null};
+  if (m > 1e-9) { const h = m / 4, a = [1, 2, 3, 4].map(k => be + k * h), b = [0, h, a[3] + al, a[3] + al + h];
+    out.values = simulate([op('A', a[0], 'R', 'y'), op('A', a[1], 'W', 'y', 1), op('A', a[2], 'R', 'x'), op('A', a[3], 'W', 'x', 1), op('B', b[0], 'W', 'x', 2), op('B', b[1], 'W', 'y', 2), op('B', b[2], 'R', 'x'), op('B', b[3], 'R', 'y')], D);
+    if ([out.values[0], out.values[2], out.values[6], out.values[7]].join() !== '2,0,1,2') throw Error('loop test'); }
+  return out;
+}
+
+// ------------------------------------------------------------- navigation
+const slides = [...document.querySelectorAll('main > section')], done = new Set(); let cur = 0;
+document.querySelectorAll('[data-dlg]').forEach(b => b.onclick = () => b.nextElementSibling.showModal());
+const parts = [...new Set(slides.map(s => s.dataset.part))];
+parts.forEach(p => { const b = document.createElement('button'); b.textContent = p; b.onclick = () => go(slides.findIndex(s => s.dataset.part === p)); $('#parts').append(b); });
+const jump = id => { const i = slides.findIndex(s => s.id === id); if (i === cur) return; go(i, false); history.pushState(null, '', '#' + id); }; // so that Back returns
+document.querySelectorAll('a.to').forEach(a => { const id = a.hash.slice(1); a.textContent = 'slide ' + (slides.findIndex(s => s.id === id) + 1); a.onclick = e => { e.preventDefault(); jump(id); }; });
+$('#count').onclick = () => { // the list of all slides
+  $('#toc .l').innerHTML = parts.map(p => `<div class="g"><h4>${p}</h4>${slides.map((s, i) => s.dataset.part === p ? `<button value="${s.id}"${i === cur ? ' class="on"' : ''}><span>${i + 1}</span>${s.querySelector('h1,h2').innerHTML}</button>` : '').join('')}</div>`).join('');
+  document.querySelectorAll('#toc .l button').forEach(b => b.onclick = () => { $('#toc').close(); jump(b.value); });
+  $('#toc').showModal(); $('#toc .on').focus();
+};
+function go(i, push = true) {
+  cur = clamp(i, 0, slides.length - 1); slides.forEach((s, k) => s.classList.toggle('on', k === cur)); const s = slides[cur];
+  if (!done.has(s.id)) { done.add(s.id); init[s.id]?.(); }
+  [...$('#parts').children].forEach(b => b.classList.toggle('on', b.textContent === s.dataset.part));
+  $('#count').textContent = `${cur + 1} / ${slides.length}`; $('#prev').disabled = !cur; $('#next').disabled = cur === slides.length - 1;
+  fit(); scrollTo(0, 0); if (push) history.replaceState(null, '', '#' + s.id);
+}
+const MIN = 15, MAX = 20; // text size in px
+function fit() {
+  const s = slides[cur], m = $('main'), one = innerWidth < 760; document.body.classList.toggle('scroll', one);
+  if (one) m.style.fontSize = m.style.lineHeight = '';
+  else {
+    const ok = z => { m.style.fontSize = z + 'px';
+      return s.scrollHeight <= s.clientHeight + 1 && s.scrollWidth <= s.clientWidth + 1; };
+    const shrink = () => { let z = MAX; while (z > MIN && !ok(z)) z -= .5; return ok(z); };
+    m.style.lineHeight = ''; if (!shrink()) { m.style.lineHeight = 1.36; shrink(); } // small windows: closer lines before smaller text
+  }
+  for (const h of s.querySelectorAll('.hold')) { h.style.flex = ''; const w = one ? h.clientWidth : Math.min(h.clientWidth, h.clientHeight * 4 / 3); h.firstChild.style.width = w + 'px'; h.style.flex = 'none'; }
+  for (const g of s.querySelectorAll('figure svg, .pane svg')) { const b = g.getBoundingClientRect(), v = g.viewBox.baseVal, k = Math.min(b.width / v.width, b.height / v.height);
+    g.style.setProperty('--k', clamp(.97 / k, 1, 1.4).toFixed(3)); }
+}
+addEventListener('resize', fit); document.fonts?.ready.then(fit); document.fonts?.addEventListener('loadingdone', fit);
+const fromHash = () => Math.max(0, slides.findIndex(s => s.id === location.hash.slice(1)));
+$('#prev').onclick = () => go(cur - 1); $('#next').onclick = () => go(cur + 1);
+addEventListener('hashchange', () => go(fromHash(), false));
+addEventListener('keydown', e => { if (e.target.matches('input') || $('dialog[open]') || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (['ArrowRight', 'PageDown'].includes(e.key)) { go(cur + 1); e.preventDefault(); } if (['ArrowLeft', 'PageUp'].includes(e.key)) { go(cur - 1); e.preventDefault(); } });
+// Aa menu: theme and text weight, remembered in this browser
+for (const k of ['skin', 'weight']) document.querySelectorAll(`#look input[name=${k}]`).forEach(e => {
+  e.checked = e.value === (document.documentElement.dataset[k] || '');
+  e.onchange = () => { const r = document.documentElement; if (e.value) r.dataset[k] = e.value; else delete r.dataset[k];
+    try { e.value ? localStorage.setItem('look-' + k, e.value) : localStorage.removeItem('look-' + k); } catch {} fit(); };
+});
+addEventListener('pointerdown', e => { if (!e.target.closest('#look')) $('#look').open = false; });
+addEventListener('keydown', e => { if (e.key === 'Escape') $('#look').open = false; });
+go(fromHash());

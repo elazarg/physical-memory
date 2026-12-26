@@ -12,6 +12,7 @@ That is where the two proposed papers meet.
 
 | Start here | What to look for |
 |---|---|
+| [Slides](https://claude.ai/artifact/8VLbQqpUs8w9M3rwJ4Z7Ra) · [source](deck/README.md) | The current overview for a reader without the background, with figures to play with. Start with the slide "The theory on one page" if you know the setting. |
 | [Illustrated introduction](explainer/index.html) | Run the examples in a browser. This is the early, self-contained introduction. |
 | [Research guide](notes/README.md) · [theory](notes/THEORY.md) | The model, the main statements and their scope |
 | [Paper plans](papers/README.md) | The question for each paper, sources for the proofs and points to review |
