@@ -253,7 +253,13 @@ For the analogous results without time, see [Distances](#distances).
 
 **Conformal maps of products.** [Sonego](https://arxiv.org/abs/1004.1714) (2010) derives the Hessian
 equation behind [CLOSED](CLOSED.md) for conformal changes between products with time, for three-dimensional space and
-locally. [García-Heveling and Zeghib](https://arxiv.org/abs/2505.11148) (2025) conjecture that only time over the round
+locally. [Apostolopoulos and Tsamparlis](https://arxiv.org/abs/gr-qc/0211107) (1999) had already determined the conformal
+Killing fields of such products in every dimension (Theorem 2.1).
+[Sánchez and Senovilla](https://arxiv.org/abs/0709.0305) (2007), Theorem 5: a static spacetime with compact space has only
+one global static splitting, for a fixed metric. It cannot replace Theorem 6 of CLOSED, where the metric is known up to a factor. It
+does give the last step of the proof there, $b=0$: once $a$ is constant the factor does not depend on time, and both time
+directions are static for the same metric. So Theorem 6 is assembled from known results.
+[García-Heveling and Zeghib](https://arxiv.org/abs/2505.11148) (2025) conjecture that only time over the round
 sphere has an essential conformal group, in a class that contains our products. The argument of our
 manuscript for the order on all events confirms this for products with a closed space.
 [Frances](https://arxiv.org/abs/1008.2436) (2012) classifies the limits of sequences of conformal
@@ -262,8 +268,8 @@ immersions. Ours are maps of finite sets, so his theorem does not replace [COLLA
 **Not found**, in a search in December 2026: the set of possible finite orders as an invariant of a closed
 space, consequences of an inclusion between two such sets, the exception of the round sphere, the
 dimension of a curved closed space from finite orders, and an extension theorem without a dense image. The search
-does not show that these are new. It did not settle whether the step from a conformal isometry
-of the products to a similarity of the closed spaces was known.
+does not show that these are new. The step from a conformal isometry of the products to a similarity of
+the closed spaces was not found as a statement either, but its ingredients are known.
 
 **[Bachmat, Discrete spacetime and its applications](https://arxiv.org/abs/gr-qc/0702140)
 (2007).** Sample many events of a spacetime at random and keep only their causal order. The

@@ -162,8 +162,7 @@ With free motion, [one countable dense experiment](RECONSTRUCTION.md) suffices.
 
 - **Known.** That "before" fixes a spacetime up to a local factor. Obata's theorem. That maps
   with small fibres keep the topology. Conformal fields of products are a classical subject.
-  Sonego (2010) derives the Hessian equation in the proof of Theorem 6 and uses it locally, and
-  Theorem 6 may well be known. See [prior work](PRIOR.md#finite-patterns).
+  Theorem 6 is assembled from known results, though we did not find it stated. See [prior work](PRIOR.md#finite-patterns).
 - **New as far as our search shows.** The row of copies beside one event and what follows from
   it, and the finite orders of closed spaces. The search was short. No person has refereed the
   proofs.
