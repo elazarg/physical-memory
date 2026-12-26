@@ -36,12 +36,15 @@ care about the representation theorem before introducing all six laws.
 | `mem:examples` | Choose a small pair of distinguishing programs and state exactly which observations their witnesses require. | [Table](../notes/TABLE.md), [spaces](../notes/SPACES.md) | `table`, `spaces` |
 | `mem:decision` | Separate recognizing a complete order from deciding a partial pattern or a program outcome. Explain the change from a line to a plane. | [Hardness](../notes/HARDNESS.md), [at rest](../notes/COMPLETE.md) | `between`, `hardness`, `complete` |
 
-**Review first.** Check that the helper for a missing signal works when no
-reply can arrive. Check the passage from the finite extension laws to a
-world independently of the small enumerations. Cite the single-writer
+**Review first.** The helper for a missing signal and the passage from the
+finite extension laws to a world were rederived step by step by an AI reviewer in
+December 2026, without finding a gap. The helper's proof uses no reply. No person has read either.
+State the results for read values: writes that never land can differ in their order. Position the laws against
+Lamport's axioms for interprocess communication, and the program theorem
+against bounded litmus tests ([prior work](../notes/PRIOR.md#memory-models)). Cite the single-writer
 release-acquire equivalence only with its motion and placement hypotheses.
 The [prior work notes](../notes/PRIOR.md) flag unread work by Walker and
-others before making priority claims about echoes.
+others. It must be read before any priority claim about echoes, which this paper can leave out.
 
 Close with the specialization to freely moving parts. Explain what the
 second paper reconstructs from the resulting orders. Keep its proof and

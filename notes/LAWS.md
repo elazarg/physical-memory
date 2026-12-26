@@ -59,7 +59,9 @@ A set $\mathcal H$ of histories may obey the following.
    history of $\mathcal H$.
 4. **Company.** An event can be doubled: there is room right after $e$, on the same chain,
    for another event with the same relations to all the others. And a chain can have a
-   companion: a second chain at the same place that does everything a moment later.
+   companion: a second chain at the same place that does everything a moment later. If the chain is $e_1<\dots<e_n$,
+   the companion is $e_1'<\dots<e_n'$, where $e_i'$ has the relations of $e_i$ to all other chains, $e_i$ reaches $e_j'$
+   exactly when $i\le j$, and $e_i'$ reaches $e_j$ exactly when $i<j$.
 5. **In between.** Let $e<e'$ be events of one chain and let $e$ reach an event $f$ of
    another chain.
    - Some extension has an event on the chain of $f$ that $e$ reaches and $e'$ misses.
@@ -469,6 +471,8 @@ there is a separate question of [putting a traveller back together](FLAT.md#putt
   Moore](https://www.math.gatech.edu/~trotter/papers/14.pdf) and to
   [Kelly](https://www.cambridge.org/core/journals/canadian-journal-of-mathematics/article/3irreducible-partially-ordered-sets/78D50B049DFA11AF30505EAE764B6365),
   independently.
+- Lamport's axioms for "precedes" and "can affect" (1985) are the nearest earlier ones. They describe one execution.
+  See [prior work](PRIOR.md#memory-models).
 - Not found in a brief search: Theorem 1 with its corollary, the six systems of Proposition
   3 as one table, Theorem 6 for complexes, and Theorem 7 in space. Any of these may exist
   under another name.

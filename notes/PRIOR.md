@@ -52,6 +52,8 @@ experiment. We read only an abstract and a review.
 **Not read, and the main risk for these claims:** Walker's *Commutative functions* I and
 II (1946), Whitrow's *On equivalent observers* (Quarterly Journal of Mathematics 6, 1935,
 249–260), and the full paper of Milne and Whitrow (Zeitschrift für Astrophysik 15, 1938).
+A second attempt in December 2026 found no open copy. They concern echoes that commute, so they bear on
+[ECHOES](ECHOES.md) and [CLOSURE](CLOSURE.md), and not on the theorems on patterns, missing signals and laws.
 
 ## Deciding what is possible
 
@@ -299,6 +301,37 @@ communication joins them. They ask what is guaranteed, and [LADDER](LADDER.md) a
 is possible.
 
 Not found: sequential consistency, TSO and release-acquire as placements.
+
+**[Lamport, On interprocess communication](https://lamport.azurewebsites.net/pubs/interprocess.pdf) (1985).** The nearest
+earlier axioms. An operation is a set of events in a partial order, and two relations between operations are derived:
+"precedes" (all events before all) and "can affect" (some event before some). Axioms A1 to A5 govern them. Events of spacetime
+under "can causally affect" are named as an important class of models. Anger (1989) and Abraham, Ben-David and Magidor
+added A6. By [Lamport's account](https://lamport.azurewebsites.net/pubs/lamport-how-to-make.pdf) (1993),
+A1 to A6 are complete for operations as sets of events. We read Lamport's two papers and the abstract of
+[Anger's](https://doi.org/10.1145/65979.65982). Two differences from [LAWS](LAWS.md). These axioms speak of one
+execution, and ours of the whole set of histories one world allows. They allow any partial order, and ours
+construct lines with continuous arrival maps. Laws 1 and 2 are in the spirit of his. The paper has to start from this work.
+
+**[Mador-Haim, Alur and Martin](https://www.cis.upenn.edu/~alur/DAC11.pdf) (2011).** For memory models
+given by which pairs of operations may be reordered, two threads and six memory accesses suffice to tell any two apart (Theorem 1).
+They remark that no bound holds for models in general. Our worlds are outside their class:
+[LAWS, Theorem 7](LAWS.md#what-flat-space-forbids) has no finite list. Comparing models by the programs that
+separate them is theirs and older. Completeness of programs for worlds, with unknown places, was not found.
+
+**Relativity in distributed computing.** [Gilbert and Golab](https://doi.org/10.1007/978-3-662-45174-8_25)
+(2014) define linearizability by causality in place of a global clock. [Jayanti](https://doi.org/10.1145/3732772.3733563)
+(2025) and [Aeini and Golab](https://arxiv.org/abs/2606.30419) (2026) ask which algorithms correct
+in classical time stay correct. They fix the algorithm and ask about its safety. We fix nothing and ask what the possible outcomes say
+about the spacetime. We read the third, and only abstracts of the other two.
+
+**Petri's concurrency theory.** Petri imposed density conditions on the partial orders of concurrent processes, on
+the basis of axioms for special relativity, as [Bernardinello, Pomello and
+Rombolà](https://arxiv.org/abs/0911.2319) (2009) report. K-density: every maximal chain meets every maximal set of unrelated events.
+Our law In between is also a density condition, on what two chains can tell apart. We have not read Petri's papers.
+
+**Dimension two.** [Smythe, Threz and Wiebe](https://arxiv.org/abs/2412.18704) (2024): finite orders of dimension $n$, together
+with $n$ linear orders that realize them, form a Fraïssé class. For $n=2$ these are finite orders of events over a line with their
+light coordinates marked.
 
 ## Searched only briefly
 
