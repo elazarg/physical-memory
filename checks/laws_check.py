@@ -363,5 +363,22 @@ def check_moments():
     assert all(Q(P(z)) > P(Q(z)) for z in pts)
     print(f'  {words} routes compare the same way at every moment, yet the order of two trips matters')
 
+# ---------------------------------------------------------------- an endless life, with three lines
+def check_endless():
+    """p is seen whole by q before time 0, r is heard by q only after it. The history below has one placement."""
+    arr = lambda a, b, s: s if a == b else -math.exp(-s) if a + b == 'pq' else math.exp(s) if a + b == 'rq' else math.inf
+    grid = [-3, -2.1, -1.3, -.7, -.33, -.11, .29, .61, 1.2, 3.4, 8.1]
+    reach = {('c', 'f1'), ('c', 'f2'), ('h', 'f2')}; apart = [(a, b) for a in ('c', 'h') for b in ('f0', 'f1', 'f2')]
+    pairs = apart + [(b, a) for a, b in apart] + [('c', 'h'), ('h', 'c')]; found = set()
+    for lc, lf, lh in it.product('pqr', repeat=3):
+        L = dict(c=lc, h=lh, f0=lf, f1=lf, f2=lf)
+        for tc, th in it.product(grid, repeat=2):
+            for tf in it.combinations(grid, 3):
+                T = dict(zip(('c', 'h', 'f0', 'f1', 'f2'), (tc, th) + tf))
+                if all((arr(L[a], L[b], T[a]) < T[b]) == ((a, b) in reach) and arr(L[a], L[b], T[a]) != T[b] for a, b in pairs):
+                    found.add((lc, lf, lh, T['f2'] > 0))
+    assert found == {('p', 'q', 'r', True)}, found
+    print('  the chain of c is on p and f has seen all of it, in every placement')
+
 if __name__ == '__main__':
-    print('laws'); check_laws(); print('no finite list'); check_lists(); print('moments'); check_moments(); print('ok')
+    print('laws'); check_laws(); print('no finite list'); check_lists(); print('moments'); check_moments(); print('an endless life'); check_endless(); print('ok')

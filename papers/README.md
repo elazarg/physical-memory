@@ -9,10 +9,10 @@ in the independent `overleaf/` checkout. The geometry paper is in
 refereed them. The proof for two spaces of constant curvature is new there and
 differs from the notes. It uses limits of conformal maps instead of windings
 and rotation multiplicities, and needs only an inclusion of finite orders when
-the source is not a round sphere. The memory paper is in `memory.tex`: a
-draft introduction, the theorem on programs and patterns with its proof, the step to
-closed manifolds, and the six laws with a sketch of the construction. The proof
-of the laws, their independence and the named memory models are still to be written. The short labels below are for
+the source is not a round sphere. The memory paper is in `memory.tex`. It proves
+the theorem on programs and patterns, the six laws with their independence, and the equivalences with x86-TSO and
+single-writer release-acquire. The step to closed manifolds comes last and is the only part that uses the geometry
+paper. It uses other names for the laws than the notes, listed in a comment of the source. The short labels below are for
 tracking arguments while the section numbers change. They carry no claim of
 formal verification.
 

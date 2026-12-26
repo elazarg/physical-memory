@@ -303,6 +303,17 @@ $p$. For this to break law 6 the history has to make sure that the chain of $p$ 
 that line. It does so if $p$ reaches an event of $q$ and one of $r$ that miss each
 other, and a later event of $p$ misses both. $\square$
 
+*Two smaller examples.* The [memory paper](../papers/README.md) uses these instead, since they need no computation.
+For Company take all histories in which no event reaches another chain. For No last word take lines $p,q,r$ with
+$\alpha_{pq}(t)=-e^{-t}$, $\alpha_{rq}(t)=e^t$ and no other signals. Let $c$ and $h$ be single events, and $f_0<f_1<f$ a third
+chain, where $c$ reaches $f_1$ and $f$, $h$ reaches $f$, and nothing else is related. Then $c$ is on $p$, $h$ on $r$ and $f$
+on $q$ after time zero, so $f$ has heard of all of $p$. [The check](../checks/laws_check.py) tries placements on a grid.
+
+*Release-acquire from the laws.* With every cell on the line of its only writer, a read knows a write exactly when the
+write happens before it. The greatest world of Proposition 4 has every partial order, so it has every consistent
+release-acquire execution. This gives the equivalence of [FORWARD](FORWARD.md#when-the-only-writer-carries-the-location)
+for one world that serves all programs, but not that this world is a space.
+
 ### The two halves of In between
 
 Call the two clauses 5a and 5b in the order stated. Consider three clocks $P,Q$ on
