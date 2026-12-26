@@ -1,0 +1,108 @@
+# Two papers, one common question
+
+What information survives when an observer can repeat **any finite experiment**
+but cannot carry a clock or identify events across runs?
+
+These are proposed scopes and working titles. The manuscript sources will live
+in the independent `overleaf/` checkout. The short labels below are for
+tracking arguments while the section numbers change. They carry no claim of
+formal verification.
+
+## Spacetime as a Memory Model
+
+**Audience.** Programming languages and concurrency.
+
+**Proposed main result.** For two worlds in the model, every finite read
+outcome possible in the first is possible in the second exactly when every
+finite pattern of signal comparisons in the first occurs in the second.
+The characterization by six laws then asks which collections of complete
+histories can occur at all.
+
+Start with store buffering. Ask whether the two missed writes tell us how
+far apart the threads were. Build up to a program that tests a prescribed
+pattern without controlling where its registers sit. This gives a reason to
+care about the representation theorem before introducing all six laws.
+
+| Working label | Argument to present | Research source | Selected checks |
+|---|---|---|---|
+| `mem:model` | Separate the world's arrival rules, the register rule with forwarding, and restrictions on placement. | [Experiment](../notes/README.md#the-experiment), [placement](../notes/FORWARD.md) | `forward`, `ladder` |
+| `mem:patterns` | Derive a finite description of each outcome. Compile a requested reach or miss into fresh bits. Include signals that never arrive. | [Patterns](../notes/PATTERNS.md), [horizons, Theorems 1–2](../notes/HORIZONS.md#statements) | `pattern`, `horizon` |
+| `mem:laws` | Pass from partial patterns to complete histories on chains up to renaming. Prove necessity, representation and independence for nonempty families. | [Laws](../notes/LAWS.md#the-laws) | `laws` |
+| `mem:examples` | Choose a small pair of distinguishing programs and state exactly which observations their witnesses require. | [Table](../notes/TABLE.md), [spaces](../notes/SPACES.md) | `table`, `spaces` |
+| `mem:decision` | Separate recognizing a complete order from deciding a partial pattern or a program outcome. Explain the change from a line to a plane. | [Hardness](../notes/HARDNESS.md), [at rest](../notes/COMPLETE.md) | `between`, `hardness`, `complete` |
+
+**Review first.** Check that the helper for a missing signal works when no
+reply can arrive. Check the passage from the finite extension laws to a
+world independently of the small enumerations. Cite the single-writer
+release-acquire equivalence only with its motion and placement hypotheses.
+The [prior work notes](../notes/PRIOR.md) flag unread work by Walker and
+others before making priority claims about echoes.
+
+Close with the specialization to freely moving parts. Explain what the
+second paper reconstructs from the resulting orders. Keep its proof and
+the full shortest-test catalogue out of the main argument.
+
+## Recovering Closed Riemannian Manifolds from Finite Causal Orders
+
+**Audience.** Lorentzian geometry and metric geometry.
+
+**Proposed main result.** Let $X$ be a connected closed Riemannian manifold
+with ordinary time. In the ultrastatic product, define
+$(s,x) \prec (t,y)$ by $t-s>d_X(x,y)$. Require incomparable pairs to be
+strictly spacelike. Write $F(X)$ for the set of finite induced orders
+realizable with these conventions. The claim is
+
+$$
+F(X)=F(Y) \quad\Longleftrightarrow\quad
+(X,d_X)\text{ is isometric to }(Y,\lambda d_Y)
+\text{ for some }\lambda>0.
+$$
+
+Give this definition directly. A reader needs no register semantics.
+The hard step is that placements for different finite sets can be unrelated,
+and their margins can go to zero.
+
+| Working label | Role in the proof | Research source | Selected checks |
+|---|---|---|---|
+| `geo:local` | Recover the dimension and detect which experiments fit arbitrarily small regions. Separate constant and variable curvature. | [Closed spaces](../notes/CLOSED.md), [tides](../notes/TIDES.md), [dimension](../notes/WINDINGS.md#dimension-and-the-cost-of-a-second-route) | `closed`, `tides` |
+| `geo:constant` | Recover a common marking of loops in the nonpositive cases. For spherical quotients recover rotation multiplicities. | [Windings](../notes/WINDINGS.md), [space forms](../notes/SPACEFORMS.md) | `tori`, `spaceforms` |
+| `geo:limit` | Reduce the global result to keeping a countable family of strict margins positive in compatible finite placements. | [Reconstruction criterion](../notes/RECONSTRUCTION.md#one-countable-experiment-would-suffice) | Review the proof directly |
+| `geo:collapse` | For a variable-curvature source, exclude shrinking to a point or a null segment and analyze the plane-wave limit. | [Collapse](../notes/COLLAPSE.md), [cone estimates](../notes/CONE_LIMITS.md) | `collapse` |
+| `geo:inclusion` | Explain why inclusion suffices in equal dimensions for a variable-curvature source. Show the limit of that strengthening with a round sphere. | [Theorem 1 and Corollaries 2–3](../notes/COLLAPSE.md), [equator](../notes/EQUATOR.md) | `equator` |
+
+**Review first.** Read the countable-placement argument and its quantifiers
+alongside the noncollapse proof. Recheck the repaired finite construction
+in [Lemma 6](../notes/COLLAPSE.md#no-two-directions-at-one-point), the
+escaping apex and second magnification in the cone estimates, and the use
+of time reflection. In the constant-curvature branch check that one
+identification works for all loops simultaneously. The checks exercise
+examples and formulas. They cannot certify these limit arguments.
+
+The stopping point is equality of finite outcomes on this class. Time-varying
+metrics, noncompact spaces and bounds on distinguishing experiment size
+would require additional results.
+
+## Lean audit
+
+Choose the formalized subset after the statements stabilize. Keep the
+manuscripts useful without a Lean installation and the build reproducible
+without access to Overleaf.
+
+1. For each paper revision under review, record its commit, printed labels,
+   precise hypotheses and intended coverage. Mark each item as proved,
+   dependent on an external result, experimental or outside the chosen scope.
+   Track the status of its Lean counterpart separately.
+2. Make [Paper.lean](../Paper.lean) the reader's entry point. Use manuscript
+   order, stable labels and explicit statements. Restate definitions and
+   check their agreement with the library, ideally by `rfl`. Keep the proofs
+   in library modules. Split the audit into imported sections if needed.
+3. Compare the declared inventory with the labels in scope. Reject an empty
+   inventory, missing or duplicate labels, proof gaps and undeclared
+   assumptions. Inspect transitive axioms with the expected allowlist of
+   `propext`, `Classical.choice` and `Quot.sound`.
+4. Have a reader compare the displayed Lean statements with the manuscript,
+   especially quantifier order, strictness, dimension and motion hypotheses.
+   A successful build checks proofs against their Lean statements.
+
+No inventory, dependency choice or Lean build exists yet. A passing
+`./check.sh` reports only the executable experiments.
