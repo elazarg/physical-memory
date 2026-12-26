@@ -5,10 +5,11 @@ but cannot carry a clock or identify events across runs?
 
 These are proposed scopes and working titles. The manuscript sources live
 in the independent `overleaf/` checkout. The geometry paper is in
-`geometry.tex`. It proves that finite orders determine the dimension, that the
-order on all events determines the space, and the criterion with one countable
-experiment. The proofs for variable curvature, constant curvature and the
-round sphere are still to be written there. The memory paper has no source yet. The short labels below are for
+`geometry.tex`, which now contains proofs of all its statements. No person has
+refereed them. The proof for two spaces of constant curvature is new there and
+differs from the notes. It uses limits of conformal maps instead of windings
+and rotation multiplicities, and needs only an inclusion of finite orders when
+the source is not a round sphere. The memory paper has no source yet. The short labels below are for
 tracking arguments while the section numbers change. They carry no claim of
 formal verification.
 
@@ -89,7 +90,7 @@ See [prior work](../notes/PRIOR.md#finite-patterns).
 | Working label | Role in the proof | Research source | Selected checks |
 |---|---|---|---|
 | `geo:local` | Recover the dimension and detect which experiments fit arbitrarily small regions. Separate constant and variable curvature. | [Closed spaces](../notes/CLOSED.md), [tides](../notes/TIDES.md), [dimension](../notes/WINDINGS.md#dimension-and-the-cost-of-a-second-route) | `closed`, `tides` |
-| `geo:constant` | Recover a common marking of loops in the nonpositive cases. For spherical quotients recover rotation multiplicities. | [Windings](../notes/WINDINGS.md), [space forms](../notes/SPACEFORMS.md) | `tori`, `spaceforms` |
+| `geo:constant` | Exclude collapse unless the source is a round sphere: a deck transformation of the target would fix the light ray onto which a region collapses. The notes give a longer proof by marking loops and recovering rotation multiplicities. | [Windings](../notes/WINDINGS.md), [space forms](../notes/SPACEFORMS.md) | `tori`, `spaceforms` |
 | `geo:limit` | Reduce the global result to keeping a countable family of strict margins positive in compatible finite placements. | [Reconstruction criterion](../notes/RECONSTRUCTION.md#one-countable-experiment-would-suffice) | Review the proof directly |
 | `geo:collapse` | For a variable-curvature source, exclude shrinking to a point or a null segment and analyze the plane-wave limit. | [Collapse](../notes/COLLAPSE.md), [cone estimates](../notes/CONE_LIMITS.md) | `collapse` |
 | `geo:inclusion` | Explain why inclusion suffices in equal dimensions for a variable-curvature source. Show the limit of that strengthening with a round sphere. | [Theorem 1 and Corollaries 2–3](../notes/COLLAPSE.md), [equator](../notes/EQUATOR.md) | `equator` |
@@ -98,8 +99,9 @@ See [prior work](../notes/PRIOR.md#finite-patterns).
 alongside the noncollapse proof. Recheck the repaired finite construction
 in [Lemma 6](../notes/COLLAPSE.md#no-two-directions-at-one-point), the
 escaping apex and second magnification in the cone estimates, and the use
-of time reflection. In the constant-curvature branch check that one
-identification works for all loops simultaneously. The checks exercise
+of time reflection. In the constant-curvature section of the manuscript check
+that the placements are close to conformal maps, and that light from the
+collapsing region controls the images of events far from it. The checks exercise
 examples and formulas. They cannot certify these limit arguments.
 
 The stopping point is equality of finite outcomes on this class. Time-varying
