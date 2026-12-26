@@ -174,19 +174,21 @@ probabilities gives a pseudodistance between spacetimes for each $n$. He conject
 different distinguishing spacetimes of finite volume are told apart by some $n$. The use of
 finite orders as data about a spacetime, without identifying points, goes back at least to him.
 
-**[Braun](https://arxiv.org/abs/2507.01907) (2025).** We read the statements and the
+**[Braun](https://doi.org/10.1088/1361-6382/ae456c) (Classical and Quantum Gravity 43, 2026,
+045015; [preprint](https://arxiv.org/abs/2507.01907) 2025).** Numbers are those of the published
+version. We read the statements and the
 discussion of the conjecture, not every proof.
 
-- *Theorem 1.4.* Take two causally continuous, future chronocomplete spacetimes of the **same
-  finite volume**. If $k$ independent uniform events have the same distribution of orders
+- *Theorem 1.4.* Take two globally hyperbolic spacetimes of the **same finite volume**.
+  (The preprint assumes only causal continuity and future chronocompleteness.) If $k$ independent uniform events have the same distribution of orders
   for every $k$, the spacetimes are isometric. The common volume is a hypothesis. The samples
   are normalized, so they do not show the size.
 - *Theorem 1.5.* The volume may be replaced by a finite measure with a continuous positive
   density. Then the spacetimes themselves may have infinite volume. The conclusion is a
-  conformal isometry that preserves the measures. Globally hyperbolic spacetimes are covered
-  (Lemma 2.10), so this version applies to ordinary time over a closed space. Theorem 1.4
+  conformal isometry that preserves the measures. The spacetimes are globally
+  hyperbolic, so this version applies to ordinary time over a closed space. Theorem 1.4
   does not, because the volume is infinite.
-- The samples carry labels. Remark 3.10 treats orders without labels as a harder case.
+- The samples carry labels. Remark 3.9 (3.10 in the preprint) treats orders without labels as a harder case.
   *Our observation, to be checked with the author:* independent samples are exchangeable, so
   the distribution without labels determines the one with labels. For equal volumes the two
   hypotheses then seem to be equivalent.

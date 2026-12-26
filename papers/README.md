@@ -74,7 +74,7 @@ The classes of spacetimes differ, so state them.
 |---|---|---|
 | Chronology on all events | Distinguishing | Conformal geometry (Hawking, King, McCarthy, Malament) |
 | Chronology on a countable dense set | Globally hyperbolic | The spacetime as a topological space (Martin and Panangaden), hence with the row above its conformal geometry |
-| Probabilities of finite orders of random events | Causally continuous and future chronocomplete, with a finite weighted volume | Conformal geometry and the measure (Braun, Theorem 1.5). With equal finite volumes, the metric (Theorem 1.4) |
+| Probabilities of finite orders of random events | Globally hyperbolic, with a finite weighted volume | Conformal geometry and the measure (Braun, Theorem 1.5). With equal finite volumes, the metric (Theorem 1.4) |
 | Which finite orders occur | Ordinary time over a closed space | The spatial metric up to scale (this paper) |
 
 The bridge from the third row to the fourth is that, for any everywhere positive
