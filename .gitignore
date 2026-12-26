@@ -1,0 +1,8 @@
+# Independent manuscript repository
+/overleaf/
+
+# Local environments and generated artifacts
+/.venv/
+/.lake/
+__pycache__/
+*.py[cod]
