@@ -4,9 +4,11 @@ What information survives when an observer can repeat **any finite experiment**
 but cannot carry a clock or identify events across runs?
 
 These are proposed scopes and working titles. The manuscript sources live
-in the independent `overleaf/` checkout. The geometry paper is begun in
-`geometry.tex`, with its introduction, setting and main theorem. The memory
-paper has no source yet. The short labels below are for
+in the independent `overleaf/` checkout. The geometry paper is in
+`geometry.tex`. It proves that finite orders determine the dimension, that the
+order on all events determines the space, and the criterion with one countable
+experiment. The proofs for variable curvature, constant curvature and the
+round sphere are still to be written there. The memory paper has no source yet. The short labels below are for
 tracking arguments while the section numbers change. They carry no claim of
 formal verification.
 
