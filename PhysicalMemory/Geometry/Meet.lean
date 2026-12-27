@@ -128,6 +128,8 @@ structure LongPolar (k r h T : ℝ) (x : X) (D : EuclideanSpace ℝ (Fin n) → 
   path : ∀ u, ‖u‖ = 1 → LocalRay (D u) (2 * h) 0 T
   zero : ∀ u, ‖u‖ = 1 → D u 0 = x
   surj : ∀ G : ℝ → X, ∀ T', h ≤ T' → T' ≤ T → LocalRay G (2 * h) 0 T' → G 0 = x → ∃ u, ‖u‖ = 1 ∧ EqOn G (D u) (Icc 0 T')
+  early : ∀ u, ‖u‖ = 1 → ∀ u', ‖u'‖ = 1 → ∀ s ∈ Icc 0 h, ∀ t ∈ Icc 0 h,
+    vs k (dist (D u s) (D u' t)) = third k (inner ℝ u u') s t
   close : ∀ u, ‖u‖ = 1 → ∀ᶠ u' in 𝓝 u, ‖u'‖ = 1 → ∀ s ∈ Icc 0 T, dist (D u s) (D u' s) < r / 8
   third : ∀ u, ‖u‖ = 1 → ∀ᶠ u' in 𝓝 u, ‖u'‖ = 1 → ∀ s ∈ Icc 0 T, ∀ t ∈ Icc 0 T, |s - t| ≤ h →
     vs k (dist (D u s) (D u' t)) = third k (inner ℝ u u') s t
@@ -183,15 +185,17 @@ theorem Homogeneous.exists_longPolar (H : Homogeneous X k r e) (hs : Step k r h)
     have k4 := mul_right_cancel₀ hsn.ne' e2
     have k5 : δ = inner ℝ u u' := by linarith
     rwa [k5] at hδ
-  refine ⟨D', fun u hu => (hD u hu).2, z, fun G T' h1 h2 hG G0 => ?_,
+  refine ⟨D', fun u hu => (hD u hu).2, z, fun G T' h1 h2 hG G0 => ?_, fun u hu u' hu' s hs t ht => ?_,
     fun u hu => (near u hu).mono fun u' k hu' => (k hu').1, fun u hu => (near u hu).mono fun u' k hu' => (k hu').2⟩
-  have d1 : dist x (G h) = h := by
-    rw [← G0, hG 0 ⟨le_rfl, by linarith⟩ h ⟨h0.le, h1⟩ (by rw [sub_zero, abs_of_pos h0]; linarith), sub_zero,
-      abs_of_pos h0]
-  obtain ⟨u, hu, h3⟩ := P.surj (G h) (by rw [d1]; linarith)
-  rw [d1] at h3
-  exact ⟨u, hu, hG.eqOn_of_eq H.law hs h1 ((hD u hu).2.mono le_rfl le_rfl h2) (G0.trans (z u hu).symm)
-    (h3.symm.trans ((hD u hu).1 m1).symm)⟩
+  · have d1 : dist x (G h) = h := by
+      rw [← G0, hG 0 ⟨le_rfl, by linarith⟩ h ⟨h0.le, h1⟩ (by rw [sub_zero, abs_of_pos h0]; linarith), sub_zero,
+        abs_of_pos h0]
+    obtain ⟨u, hu, h3⟩ := P.surj (G h) (by rw [d1]; linarith)
+    rw [d1] at h3
+    exact ⟨u, hu, hG.eqOn_of_eq H.law hs h1 ((hD u hu).2.mono le_rfl le_rfl h2) (G0.trans (z u hu).symm)
+      (h3.symm.trans ((hD u hu).1 m1).symm)⟩
+  · rw [(hD u hu).1 ⟨hs.1, by linarith [hs.2]⟩, (hD u' hu').1 ⟨ht.1, by linarith [ht.2]⟩]
+    exact P.third u hu u' hu' s ⟨hs.1, by linarith [hs.2]⟩ t ⟨ht.1, by linarith [ht.2]⟩
 
 /-- Statement (P) of the notes. Geodesics from one point meet at the time `π / √k`. -/
 theorem ConstantSpace.meet (H : ConstantSpace X k r e n) (hn : 2 ≤ n) (hk : 0 < k) {T : ℝ} (hT : √k * T = Real.pi)

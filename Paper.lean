@@ -26,7 +26,8 @@ Every statement below must depend on no axioms besides `propext`, `Classical.cho
 
 namespace Paper
 
-open PhysicalMemory
+open PhysicalMemory Bundle
+open scoped Manifold
 
 /-- `thm:main`, Theorem 1.1. -/
 theorem thm_main (M M' : World) :
@@ -190,30 +191,30 @@ theorem cor_orders {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [No
       ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r :=
   possible_imp_iff_ordersSubset hX hY
 
-/-- `cor:manifold`, Corollary 1.3, with the theorem of the geometry paper as the hypothesis `geometry`. That
-theorem says that the hypothesis holds for connected closed Riemannian manifolds of positive dimension. It is not
-proved here. -/
-theorem cor_manifold {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y] (hX : ShortestPaths X)
-    (hY : ShortestPaths Y)
-    (geometry : (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) →
-      (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver Y r → OccursOver X r) →
-      ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y) :
+/-- `cor:manifold`, Corollary 1.3. `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of
+dimension `d`. The dimensions `d + 1` and `e + 1` are positive and need not be equal. The geometric part is Theorem 1.1
+of the geometry paper, `thm_main` in `PaperGeometry.lean`. -/
+theorem cor_manifold {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (e + 1))) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (e + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
+    (hY : IsClosedRiemannian (e + 1) Y) :
     (∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving X) P v ↔ Possible (World.moving Y) P v) ↔
       ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y :=
-  possible_iff_iff_similar hX hY geometry
+  possible_iff_iff_similar hX.shortestPaths hY.shortestPaths fun h h' => hX.similar hY fun E _ r _ => ⟨h E r, h' E r⟩
 
-/-- `cor:atwriter`, Corollary 7.3, with the same hypothesis. In the last line every register is on the line of its
-writer. -/
-theorem cor_atwriter {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y] (hX : ShortestPaths X)
-    (hY : ShortestPaths Y)
-    (geometry : (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) →
-      (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver Y r → OccursOver X r) →
-      ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y)
+/-- `cor:atwriter`, Corollary 7.3. In the last line every register is on the line of its writer. -/
+theorem cor_atwriter {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (e + 1))) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (e + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
+    (hY : IsClosedRiemannian (e + 1) Y)
     (hXY : ¬ ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y) :
     ∃ (P : Program) (v : P.Op → ℕ), P.SingleWriter ∧ (∀ w r a, P.act w = .write r a → a = 1) ∧
       (∀ r, ∃! w, P.IsWrite w r) ∧ (∀ r, ∃! i, P.act i = .read r) ∧
       ¬ (PossibleAtWriter (World.moving X) P v ↔ PossibleAtWriter (World.moving Y) P v) :=
-  exists_atWriter_of_not_similar hX hY geometry hXY
+  exists_atWriter_of_not_similar hX.shortestPaths hY.shortestPaths
+    (fun h h' => hX.similar hY fun E _ r _ => ⟨h E r, h' E r⟩) hXY
 
 /-- `prop:sphere`, Proposition 7.4. The program `spherePlane` has 38 operations. The outcome is possible on the sphere
 of every radius with everything at rest, and it is not possible in the plane. -/
@@ -228,16 +229,18 @@ theorem subsets_euclidean {d : ℕ} (hd : 0 < d) : ¬ OccursOver (EuclideanSpace
     fun S T : {S : Finset (Fin (d + 2)) // S.Nonempty ∧ S ≠ Finset.univ} => S.1 ⊂ T.1 :=
   not_occursOver_euclidean hd
 
-/-- `cor:incomparable`, Corollary 7.5, with the second theorem of the geometry paper as the hypothesis `geometry`. That
-theorem says that the hypothesis holds for connected closed Riemannian manifolds of the same dimension `d ≥ 2` if the
-first is not a round sphere. It is not proved here. -/
-theorem cor_incomparable {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y]
-    (hX : ShortestPaths X) (hY : ShortestPaths Y)
-    (geometry : (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) →
-      ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y)
+/-- `cor:incomparable`, Corollary 7.5. The dimension of the paper is `d + 1`. `UnitSphere V` is the set of the unit
+vectors of `V`, with the angle between two vectors as their distance. The geometric part is Theorem 1.2 of the geometry
+paper, `thm_inclusion` in `PaperGeometry.lean`. -/
+theorem cor_incomparable {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (d + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
+    (hY : IsClosedRiemannian (d + 1) Y)
     (h : ∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving X) P v → Possible (World.moving Y) P v) :
-    ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y :=
-  geometry ((cor_orders hX hY).1 h)
+    (∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y) ∨
+      ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ UnitSphere (EuclideanSpace ℝ (Fin (d + 2))), ∀ x y, dist (f x) (f y) = c * dist x y :=
+  similar_or_unitSphere hd hX hY ((cor_orders hX.shortestPaths hY.shortestPaths).1 h)
 
 /-- `cor:nobound`, Corollary 7.6. `FlatTorus a` is the product of circles of the lengths `1` and `a` with its flat
 metric. -/

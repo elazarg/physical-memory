@@ -1,7 +1,7 @@
 # Two shortest routes prevent a collapse
 
-A proof of the following statement. **Status: a proof on paper, not refereed by a person. Lemmas 1, 4, 5, 6 and Propositions 3 and 7 are proved
-in Lean. Lemma 2 and the end of the proof are not.**
+A proof of the following statement. **Status: proved in Lean (`thm_inclusion` in `PaperGeometry.lean`), with Section 5 in place of Lemma 2
+and of the end of the proof in Section 4. These two are proofs on paper, not refereed by a person.**
 
 Lean combines the propositions in `similar_or_focus` (`Geometry/Focus.lean`), for all closed $X$ and $Y$ and without curvature: if
 $\mathcal F(X)\subseteq\mathcal F(Y)$ and the spaces are not similar, then on some open set $U\ne\varnothing$ of places of $X$ either $|M(x)|\le1$ for all
@@ -157,7 +157,7 @@ For the round sphere $a+b=2\pi-\epsilon$, and the coefficient is negative, as it
 ## 5. A metric proof of the rest
 
 What remains is a statement about $X$ alone. Let $X$ have constant curvature $k$, and suppose that one of the two alternatives of `similar_or_focus` holds:
-$|M(x)|\le1$ for some $x$, or Proposition 7 holds for the short geodesics in an open set $U\ne\varnothing$. Then $X$ is a round sphere. **Status: a proof on paper, checked by one AI referee and meant for Lean. All steps up to the last one, the isometry with the sphere, are proved in Lean (`Geometry/Cosines.lean`, `TwoRays.lean`, `Distant.lean`, `Polar.lean`, `Meet.lean`, `Poles.lean`).** It
+$|M(x)|\le1$ for some $x$, or Proposition 7 holds for the short geodesics in an open set $U\ne\varnothing$. Then $X$ is a round sphere. **Status: proved in Lean (`Geometry/Cosines.lean`, `TwoRays.lean`, `Distant.lean`, `Polar.lean`, `Meet.lean`, `Poles.lean`, `Sphere.lean`).** It
 uses the curvature only for the law of cosines in small balls. It needs no covering, no Lemma 2, and no second derivative of a long distance.
 
 Let $S''=-kS$, $S(0)=0$, $S'(0)=1$, $C=S'$ and $m(t)=\int_0^tS$. So $C=1-km$ and $S^2=2m-km^2$. Write $\varpi=\pi/\sqrt k$ if $k>0$. A *ray* is a path of unit

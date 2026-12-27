@@ -109,9 +109,8 @@ See [prior work](../notes/PRIOR.md#finite-patterns).
 alongside the noncollapse proof. Recheck the repaired finite construction
 in [Lemma 6](../notes/COLLAPSE.md#no-two-directions-at-one-point), the
 escaping apex and second magnification in the cone estimates, and the use
-of time reflection. In the constant-curvature section of the manuscript check
-the cut points of a space of constant curvature (Lemma 10.1) and the second
-derivative at the end of the section, which are not checked in Lean. The checks exercise
+of time reflection. Theorems 1.1 and 1.2 are proved in Lean, in part by other arguments. Section 11 of the
+manuscript, the exception for the round sphere, is not, so review it first. The checks exercise
 examples and formulas. They cannot certify these limit arguments.
 
 The stopping point is equality of finite outcomes on this class. Time-varying

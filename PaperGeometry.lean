@@ -6,7 +6,7 @@ public import PhysicalMemory
 # Audit of the statements of the geometry paper
 
 The entry point for comparing Lean with the manuscript "Recovering Closed Riemannian Manifolds from Finite Causal
-Orders", in the same form as `Paper.lean`. Only a part of the manuscript is formalized. Definitions are in
+Orders", in the same form as `Paper.lean`. Theorem 1.3 is not formalized. Definitions are in
 `PhysicalMemory/Geometry/`, and `OccursOver` is in `PhysicalMemory/Free.lean`.
 
 Events over a space `X` are the pairs `ℝ × X`. `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian
@@ -14,7 +14,7 @@ manifold of dimension `d`, in terms of the Riemannian manifolds of Mathlib: `Cha
 `RiemannianBundle` the inner products of the tangent spaces, and the distance is the infimum of the lengths of paths.
 Where no more is used, the statements are for metric spaces.
 
-The proofs use only the following properties of closed Riemannian manifolds, which are proved in
+Sections 2 to 6 use only the following properties of closed Riemannian manifolds, which are proved in
 `PhysicalMemory/Geometry/Riemannian.lean`: any two points are joined by a shortest path, close to a point shortest
 paths do not branch and are determined by their ends, and close to a point finite sets of points of `ℝ^d` can be drawn
 on small scales with almost the right distances. Theorem 5.2 also uses that the square of the distance is twice
@@ -47,14 +47,8 @@ theorem prop_dimension {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
     [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)] [RiemannianBundle (fun y : Y => TangentSpace (𝓡 e) y)]
     (hX : IsClosedRiemannian d X) (hY : IsClosedRiemannian e Y)
     (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) :
-    d ≤ e := by
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · exact Nat.zero_le e
-  have := hX.connected
-  have := hY.connected
-  have := hY.compact
-  have : Nontrivial X := nontrivial_of_chartedSpace hd
-  exact dimension_le (hX.flatAt (Classical.arbitrary X)) hY.shortestPaths hY.locallyUniquePaths hXY
+    d ≤ e :=
+  hX.dimension_le hY hXY
 
 /-- `prop:support`, Proposition 3.2. The law `m` of one event only has to charge every nonempty open set. The set in the
 second line consists of the families of events whose order is isomorphic to `r`. -/
@@ -238,34 +232,27 @@ theorem prop_variable {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [Met
     Similar X Y :=
   (similar_or_constantCurvature hd hX hY hXY).resolve_right hvar
 
-/-- The part of `thm:main`, Theorem 1.1, that does not need Section 10. If the same finite orders occur over `X` and
-`Y`, then the spaces are similar, or they have the same dimension, at least two, and both have constant curvature. In
-dimension one the spaces are similar, because both are circles. The converse is `lem_similar`. The case of constant
-curvature in `thm:inclusion` is not formalized yet. -/
-theorem main_or_constant {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
+/-- `thm:inclusion`, Theorem 1.2. The dimension of the paper is `d + 1`. `UnitSphere V` is the set of the unit vectors
+of `V`, with the angle between two vectors as their distance. This is the length of the shortest arc between them. -/
+theorem thm_inclusion {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (d + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
+    (hY : IsClosedRiemannian (d + 1) Y)
+    (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) :
+    Similar X Y ∨ Similar X (UnitSphere (EuclideanSpace ℝ (Fin (d + 2)))) :=
+  similar_or_unitSphere hd hX hY hXY
+
+/-- `thm:main`, Theorem 1.1. The dimensions `d + 1` and `e + 1` are positive and need not be equal. In dimension one
+both spaces are circles. -/
+theorem thm_main {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
     [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (e + 1))) Y]
     [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
     [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (e + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
-    (hY : IsClosedRiemannian (e + 1) Y)
-    (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r ↔ OccursOver Y r) :
-    Similar X Y ∨ d = e ∧ 1 ≤ d ∧ (∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin (d + 1))) X k) ∧
-      ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin (e + 1))) Y k := by
-  have h1 := prop_dimension hX hY fun E _ r _ => (hXY E r).1
-  have h2 := prop_dimension hY hX fun E _ r _ => (hXY E r).2
-  obtain rfl : d = e := by omega
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · have := hX.compact
-    have := hX.connected
-    have := hY.compact
-    have := hY.connected
-    have : Nontrivial X := nontrivial_of_chartedSpace one_pos
-    have : Nontrivial Y := nontrivial_of_chartedSpace one_pos
-    exact .inl (similar_of_dimension_one hX.shortestPaths hX.locallyExtendable hY.shortestPaths hY.locallyExtendable)
-  rcases similar_or_constantCurvature hd hX hY fun E _ r _ => (hXY E r).1 with h | h
-  · exact .inl h
-  rcases similar_or_constantCurvature hd hY hX fun E _ r _ => (hXY E r).2 with h' | h'
-  · exact .inl h'.symm
-  · exact .inr ⟨rfl, hd, h, h'⟩
+    (hY : IsClosedRiemannian (e + 1) Y) :
+    (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r ↔ OccursOver Y r) ↔
+      Similar X Y :=
+  ⟨hX.similar hY, fun h E _ r _ => ⟨h.ordersSubset E r, h.symm.ordersSubset E r⟩⟩
 
 /-- A check of the definition of the curvature: the metric `(1 - (k / 2) |x|²) ⟨v, w⟩` has the curvature `k` at the
 origin. For `k = 1` it agrees up to second order with the unit sphere in stereographic coordinates. -/

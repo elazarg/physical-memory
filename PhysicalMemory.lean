@@ -129,3 +129,6 @@ public import PhysicalMemory.Geometry.Random
 public import PhysicalMemory.Geometry.Polar
 public import PhysicalMemory.Geometry.Meet
 public import PhysicalMemory.Geometry.Poles
+public import PhysicalMemory.Geometry.UnitSphere
+public import PhysicalMemory.Geometry.Sphere
+public import PhysicalMemory.Geometry.Main

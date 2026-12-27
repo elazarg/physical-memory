@@ -43,8 +43,8 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
   theorem of Hopf and Rinow, which is not formalized. The round sphere has angles as distances, and the plane is the Euclidean space of Mathlib.
 - **Limits of the finite placements** are taken along an ultrafilter on the finite subsets, in place of a diagonal
   sequence. The two limits of a map at an event are cluster values from the past and from the future.
-- **The geometry paper** enters the memory paper only through its main theorems. Until they are proved, results
-  that need them get an explicit hypothesis and no axiom.
+- **The geometry paper** enters the memory paper only through its Theorems 1.1 and 1.2, which are proved in
+  `Geometry/Main.lean`.
 
 ## Coverage of the memory paper
 
@@ -69,8 +69,8 @@ The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. Th
 | `thm:tso` | Theorem 6.1, half of 1.2 | proved, for every metric space in which some shortest path begins at the point of the registers |
 | `prop:free`, `cor:orders` | Proposition 7.1, Corollary 7.2 | proved, for metric spaces in which any two points are joined by a shortest path |
 | `prop:sphere` | Proposition 7.4 | proved. The order of the subsets is excluded in every dimension |
-| `cor:manifold` | Corollary 1.3 | proved with the theorem of the geometry paper as a hypothesis. Spaces of the same shape have the same outcomes without it |
-| `cor:atwriter`, `cor:incomparable` | Corollaries 7.3, 7.5 | proved with the theorems of the geometry paper as hypotheses. The remark on the round sphere after 7.5 is not formalized |
+| `cor:manifold` | Corollary 1.3 | proved for connected closed Riemannian manifolds of positive dimension, with Theorem 1.1 of the geometry paper |
+| `cor:atwriter`, `cor:incomparable` | Corollaries 7.3, 7.5 | proved, with Theorems 1.1 and 1.2 of the geometry paper. The remark on the round sphere after 7.5 is not formalized |
 | `cor:nobound` | Corollary 7.6 | proved, for the flat tori with sides `1` and `a`. Of infinitely many worlds, two always agree on the programs with at most `n` operations (`Count.lean`) |
 
 ## Coverage of the geometry paper
@@ -120,14 +120,14 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `prop:magnify` | Proposition 8.2 | proved as `prop_magnify`, except that the map is conformal. This is not needed: Theorem 8.1 uses only the order. The map is continuous, injective, and preserves and reflects the strict order. That its image is open is not stated |
 | `thm:collapse` | Theorem 8.1 | proved as `thm_collapse`, for samples as in `prop_magnify`. The proof does not use the Weyl and Cotton tensors or the theorem of Hawking, King, McCarthy and Malament ([argument](../notes/CURVATURE.md)): the symmetries of the plane wave come from its order, the map to it is twice differentiable, and the symmetries give conformal fields on the region that force constant curvature. The curvature is computed in charts (`HasConstantCurvatureOn`); `curvature_example` checks the definition |
 | `prop:variable`, `lem:margins` | Proposition 9.1, Lemma 9.2 | proved as `prop_variable`. This is Theorem 1.2 for a source of variable curvature. The proof in `Geometry/Spread.lean` is simpler than the one in the paper, see below. Lemma 9.2 has no separate statement |
-| `thm:inclusion` | Theorem 1.2 | partly. For a source of constant curvature the parts below are proved, but not the theorem |
+| `thm:inclusion` | Theorem 1.2 | proved as `thm_inclusion`. The round sphere is `UnitSphere`, the unit vectors with their angles as distances. That this is the distance of a Riemannian metric is not stated. For constant curvature the proof is that of [Section 5 of the notes](../notes/CUTPOINTS.md#5-a-metric-proof-of-the-rest), see below |
 | `prop:localmax`, `lem:unbounded`, `lem:halfspace`, `lem:images` | Proposition 10.7, Lemmas 10.5, 10.6, 10.2 | proved in `Geometry/LocalMax.lean` and `Geometry/Probe.lean`, by the [proof in the notes](../notes/CUTPOINTS.md), which does not need Lemma 7.2 in full |
-| `prop:ray`, `cor:point` | Proposition 10.3, Corollary 10.4 | Proposition 10.3 is proved in `Geometry/Ray.lean`, in the form that the events close to $z$ on the line on which only $u$ grows are before $y$. It follows that $K(x)$ has at most one point if $\nu>0$ (`Magnified.twoPaths_unique`). With Proposition 10.7 this gives `similar_or_focus` in `Geometry/Focus.lean`, for all closed $X$ and $Y$: they are similar, or on some open set of places of $X$ either all $K(x)$ have at most one point or the sums of two distances have the local maxima of Proposition 10.7. Corollary 10.4 is open, since it needs Lemma 10.1 |
-| `lem:cut` | Lemma 10.1 | open. A related statement is proved: if $K(x)$ has at most one point, all geodesics from $x$ are shortest paths until they meet in one point (`Geometry/Cut.lean`). So is the regularity of the distance before the cut point (`Geometry/Noncut.lean`) |
-| `thm:main` of the geometry paper | Theorem 1.1 | partly, as `main_or_constant`: if the same finite orders occur over $X$ and $Y$, they are similar, or the dimensions are equal and at least two and both have constant curvature. In dimension one the spaces are always similar (`Geometry/Circle.lean`). The paper uses there that a closed manifold of dimension one is a circle |
-| the rest | Section 11 and the second derivative of the distance at the end of Section 10 | open, needs Riemannian geometry that Mathlib does not have |
+| `prop:ray`, `cor:point` | Proposition 10.3, Corollary 10.4 | Proposition 10.3 is proved in `Geometry/Ray.lean`, in the form that the events close to $z$ on the line on which only $u$ grows are before $y$. It follows that $K(x)$ has at most one point if $\nu>0$ (`Magnified.twoPaths_unique`). With Proposition 10.7 this gives `similar_or_focus` in `Geometry/Focus.lean`, for all closed $X$ and $Y$: they are similar, or on some open set of places of $X$ either all $K(x)$ have at most one point or the sums of two distances have the local maxima of Proposition 10.7. Corollary 10.4 has no separate statement |
+| `lem:cut` | Lemma 10.1 | not needed and not formalized. The end of Section 10 in the paper is replaced by a metric proof that uses the curvature only for a law of cosines in small balls, see below |
+| `thm:main` of the geometry paper | Theorem 1.1 | proved as `thm_main`. In dimension one the paper uses that a closed manifold of dimension one is a circle, and Lean proves directly that the spaces are similar (`Geometry/Circle.lean`) |
+| `thm:sphere` | Theorem 1.3, Section 11 | open |
 
-Section 7 is in progress. It needs the square of the distance to be more than twice differentiable. In a metric of class
+Section 7 needs the square of the distance to be more than twice differentiable. In a metric of class
 $C^{n+1}$ this function is of class $C^{n+1}$ near the diagonal (`Segments.contDiffOn_sq_dist_of`), and `exists_chart_segments`
 gives this for every finite `n`. The neighborhood may depend on `n`, so this does not say that the function is smooth in
 one neighborhood. `RayChart` fixes `n = 5`. The coordinates `(s, z)` of `Geometry/Adapted.lean` do not use
@@ -253,6 +253,20 @@ events over $N$ on the light cone of an event between $p$ and $q$ that are space
 continuation. As in the paper, $\mathcal Y$ separates events and $f$ is constant, equal to $P$, close to an event $z$ between $p$ and $q$. Finally let $y\ll y'$ be samples
 over $N$ that are spacelike to $z$ and later than some other samples with value $P$. Then $P\le f(y)\ll f(y')$, but $f(z)=P\not\ll f(y')$. This does not use
 the extension of $f$ to all events over $N$, the invariance of domain, or the density of the places with constant curvature.
+
+For a source of constant curvature the last part of the proof is about $X$ alone. It uses no Jacobi fields, no covering by the sphere
+and no second derivative of a long distance:
+
+- `exists_lawOfCosines` (`Geometry/Cosines.lean`): in small balls the distance from a point to a moving point of a ray satisfies the law of cosines. This is the
+  only place where the curvature is used. The equation of the Hessian along the rays from the point is in `Geometry/Radial.lean`.
+- `exists_third` (`Geometry/TwoRays.lean`): two geodesics from one point satisfy the law of cosines at all times, as long as they are close.
+- `Homogeneous.sn_nonpos` (`Geometry/Distant.lean`): if the sum of the distances from two points has a local maximum at $p$, and the shortest
+  paths from them to $p$ are unique, then $k>0$ and the two paths have together at least the length $\pi/\sqrt k$.
+- `RayChart.exists_polar` (`Geometry/Polar.lean`) and `ConstantSpace.meet` (`Geometry/Meet.lean`): the directions at a point are the unit vectors of a Euclidean space,
+  and as they are connected, all geodesics from the point meet at the time $\pi/\sqrt k$.
+- `ConstantSpace.exists_poles` (`Geometry/Poles.lean`): each of the two alternatives of `similar_or_focus` gives two points such that all
+  points are on shortest paths of length $\pi/\sqrt k$ between them.
+- `Poles.similar` (`Geometry/Sphere.lean`): polar coordinates preserve small distances, and so all distances.
 
 The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
 of a sphere, where it had two. Lean does not triangulate the sphere. It covers it by small cubes in `2^d` colors, such that
