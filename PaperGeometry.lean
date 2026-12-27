@@ -204,6 +204,21 @@ theorem prop_magnify {d d' : ℕ} (hd : 2 ≤ d') {W X : Type} [MetricSpace W] [
   · exact (N.eventually_before hl ha hb P.2 Q.2 k).mono fun n k => before_delay.2 k
   · exact N.le_of_causal hl ha hb P.2 Q.2 (k.mono fun n k => causal_delay.1 k)
 
+/-- The part of `thm:inclusion`, Theorem 1.2, that does not mention curvature. If all finite orders over `X` occur over
+`Y`, then `X` and `Y` are similar, or every nonempty open set of events over `X` contains a region that is embedded in a
+plane wave. `WaveRegion Y O` says that there is a continuous injective map from `O` to the points of a limit order as in
+`prop_magnify`, for geodesics of `Y`, which preserves and reflects the strict order. That the regions force constant
+curvature, `thm:collapse`, is not formalized. -/
+theorem inclusion_or_waves {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (d + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
+    (hY : IsClosedRiemannian (d + 1) Y)
+    (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) :
+    Similar X Y ∨ ∀ O : Set (ℝ × X), IsOpen O → O.Nonempty → ∃ O' ⊆ O, IsOpen O' ∧ O'.Nonempty ∧
+      WaveRegion (d := d) Y O' :=
+  similar_or_waveRegion hd hX hY hXY
+
 /-- A check of the definition of `IsClosedRiemannian`: every compact connected smooth manifold has Riemannian metrics,
 and with the distance of any of them, `metricSpaceOf g`, it satisfies the definition. -/
 theorem closed_exists {d : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin d)) X]

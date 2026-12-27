@@ -119,7 +119,8 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `lem:notconstant`, `lem:notray` | Lemmas 8.8, 8.9 | proved in `Geometry/Constant.lean` and `Geometry/Strict.lean` under the assumptions listed in `Magnified.Setting`, see below. `exists_setting` proves that these assumptions hold in the proof of Proposition 8.2 |
 | `prop:magnify` | Proposition 8.2 | proved as `prop_magnify`, except that the map is conformal, which needs the theorem of Hawking, King, McCarthy and Malament. The map is continuous, injective, and preserves and reflects the strict order. That its image is open is not stated |
 | `thm:collapse` | Theorem 8.1 | open, needs the conformal map or a substitute for it |
-| the rest | Sections 8–10 | open, needs Riemannian geometry that Mathlib does not have |
+| `thm:inclusion`, `lem:margins` | Theorem 1.2, Lemma 9.1 | proved without curvature, as `inclusion_or_waves`: $X$ and $Y$ are similar, or every open set of events over $X$ contains a region that is embedded in a plane wave. The step from such regions to constant curvature is Theorem 8.1. The proof in `Geometry/Spread.lean` is simpler than the one in the paper, see below |
+| the rest | Sections 10 and 11 | open, needs Riemannian geometry that Mathlib does not have |
 
 Section 7 is in progress. It needs the square of the distance to be more than twice differentiable. In a metric of class
 $C^{n+1}$ this function is of class $C^{n+1}$ near the diagonal (`Segments.contDiffOn_sq_dist_of`), and `exists_chart_segments`
@@ -236,6 +237,17 @@ The choices at the beginning of the proof of Proposition 8.2 are in `Geometry/Pa
 them there is one with the least Lorentzian distance, because these pairs form a compact set (`exists_minimal_pair`), so the
 factor $1+\frac1n$ in the paper is not needed. `exists_magnified` gives a $\beta$ below any given bound, and this is used to make
 shortest paths of length $2\beta$ extendable. The limits are taken along an ultrafilter, so the set of samples need not be countable.
+
+In Section 9 the paper sends light from a region where the limit map might collapse to a distant open set where it does not, and
+this set must avoid a cut locus. In Lean (`WeakMap.strict`, `Geometry/Spread.lean`) light travels only a short way. Let $f$ be the limit map,
+$B$ a ball in which short paths can be extended, and $N\subseteq B$ open. If $f$ preserves the strict relations over $N$, then it does so over
+$B$. So the set of places with a neighborhood of this kind is open and closed, and all margins are positive if they are positive over some open
+set. The step from $N$ to $B$ uses only the properties (M1)–(M4) of the target. Suppose that $p\ll q$ are over $B$ and $f(p)\not\ll f(q)$. The
+values of $f$ between them are on one light ray. The events that lie on a continuation of this ray are pairwise related (`Continues.le_or_le`), but there are two
+events over $N$ on the light cone of an event between $p$ and $q$ that are spacelike separated. So one of them has a neighborhood $\mathcal Y$ in which no value is on a
+continuation. As in the paper, $\mathcal Y$ separates events and $f$ is constant, equal to $P$, close to an event $z$ between $p$ and $q$. Finally let $y\ll y'$ be samples
+over $N$ that are spacelike to $z$ and later than some other samples with value $P$. Then $P\le f(y)\ll f(y')$, but $f(z)=P\not\ll f(y')$. This does not use
+the extension of $f$ to all events over $N$, the invariance of domain, or the density of the places with constant curvature.
 
 The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
 of a sphere, where it had two. Lean does not triangulate the sphere. It covers it by small cubes in `2^d` colors, such that
