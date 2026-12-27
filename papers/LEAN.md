@@ -111,6 +111,7 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `prop:extension` | Proposition 6.3 | proved for closed Riemannian manifolds, with a weaker (M3): the time function need not be continuous, and is only needed on the sets of events between two given ones. The dense set need not be countable, and the target need not be a manifold |
 | `thm:criterion` | Theorem 6.1 | proved for closed Riemannian manifolds. The invariance of domain is proved in `Topology/Domain.lean` |
 | `thm:allevents` | Theorem 5.2 | proved for closed Riemannian manifolds, by the proof in Appendix A of the paper ([notes](../notes/ALL-EVENTS.md)). It uses neither the general spacetime theorem nor Obata's theorem |
+| `lem:waveorder` | Lemma 7.1 | proved in another form, see below. The limit is described by the function $S$, not by the plane wave metric, and part (1) and the statements on null geodesics are not formalized |
 | the rest | Sections 7–10 | open, needs Riemannian geometry that Mathlib does not have |
 
 Section 7 is in progress. It needs the square of the distance to be more than twice differentiable. In a metric of class
@@ -123,12 +124,30 @@ the chart, by a fixed frame projected orthogonally to the geodesic. This is enou
 - `RayChart.exists_form`: the square of the distance is $(s-s')^2$ plus $M[z,z']$, by `Geometry/Taylor.lean`. $M$ is $C^1$
   in the coordinates and in the position and velocity of the geodesic.
 - `IsFrame.exists_form_near`: $M[z,z']$ differs from $|z-z'|^2$ by at most $\varepsilon(|z|^2+|z'|^2)$ close to a
-  given geodesic. The bound is needed uniformly over the closed manifold, which follows by compactness and is not done yet.
+  given geodesic.
 - `IsFrame.exists_coordinates`: all points close to the geodesic have coordinates.
 
 The frames are not parallel, so the limit has the form $\Delta u\,\Delta v-m_{v,v'}[\zeta,\zeta']$, but not the
-standard form of a plane wave metric. Next are the limit of the rescaled orders and its properties
-(`lem:waveorder`), then the limits of pasts (`lem:cones`, `lem:generators`).
+standard form of a plane wave metric. For Lemma 7.1 this is enough:
+
+- `exists_magnified` (`Geometry/Region.lean`): a closed manifold has a number $\beta$ such that every sequence of pairs
+  $p_n\prec q_n$ with time differences at most $\beta/2$, whose Lorentzian distance tends to zero, has a subsequence with
+  the coordinates $(u,v,\zeta)$ of the paper. The geodesic is counted from the point in the middle, so $p_n$ and $q_n$ are
+  $\mp(\frac12,\frac12,0)$.
+- `Magnified.le_of_causal` and `Magnified.eventually_before` (`Geometry/Magnify.lean`): part (3), the two directions of the
+  convergence of the orders.
+- `Magnified.order` (`Geometry/Between.lean`): the limit is a `CausalOrder`, which is what Proposition 6.3 asks.
+
+The proof differs from the one in the paper and solves no variational problem. Transitivity passes to the limit by (3).
+So do the points with a given $v$ between two related points, from a chain of events on a shortest path. If
+$P\le Q\le R$ and $P\not\prec R$, then $Q$ minimizes a quadratic function of $\zeta$. The equation for its critical
+points determines $R$ by its coordinate $v$, and this gives the corner property (M2). The function in (M3) need not be
+continuous, and counting a dense sequence with weights gives one, so (M3) follows from the other properties
+(`WaveForm.exists_time`). That the derivative of $m_{v,v'}[\zeta,\zeta]$ in $v'$ vanishes at $v'=v$ follows from
+the symmetry of the distance.
+
+Next are the limits of pasts (`lem:cones`, `lem:generators`). In Section 8 the plane wave metric is used once more, for
+the curvature of the region.
 
 The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
 of a sphere, where it had two. Lean does not triangulate the sphere. It covers it by small cubes in `2^d` colors, such that

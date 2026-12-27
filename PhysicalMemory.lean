@@ -49,6 +49,7 @@ public import PhysicalMemory.Geometry.Clock
 public import PhysicalMemory.Geometry.Rays
 public import PhysicalMemory.Geometry.Axis
 public import PhysicalMemory.Geometry.Adapted
+public import PhysicalMemory.Geometry.Estimate
 public import PhysicalMemory.Geometry.Web
 public import PhysicalMemory.Geometry.Directions
 public import PhysicalMemory.Geometry.OrderMap
@@ -64,5 +65,9 @@ public import PhysicalMemory.Geometry.Pullback
 public import PhysicalMemory.Geometry.Minimum
 public import PhysicalMemory.Geometry.Similar
 public import PhysicalMemory.Geometry.Dimension
+public import PhysicalMemory.Geometry.Wave
+public import PhysicalMemory.Geometry.Magnify
+public import PhysicalMemory.Geometry.Between
+public import PhysicalMemory.Geometry.Region
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random
