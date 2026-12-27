@@ -48,7 +48,7 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `445a96d`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `0a05fc9`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
@@ -75,7 +75,7 @@ The printed numbers are those of `overleaf/memory.tex` at revision `445a96d`. Th
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `445a96d`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `0a05fc9`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
@@ -125,7 +125,7 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `prop:ray`, `cor:point` | Proposition 10.3, Corollary 10.4 | Proposition 10.3 is proved in `Geometry/Ray.lean`, in the form that the events close to $z$ on the line on which only $u$ grows are before $y$. It follows that $K(x)$ has at most one point if $\nu>0$ (`Magnified.twoPaths_unique`). With Proposition 10.7 this gives `similar_or_focus` in `Geometry/Focus.lean`, for all closed $X$ and $Y$: they are similar, or on some open set of places of $X$ either all $K(x)$ have at most one point or the sums of two distances have the local maxima of Proposition 10.7. Corollary 10.4 has no separate statement |
 | `lem:cut` | Lemma 10.1 | not needed and not formalized. The end of Section 10 in the paper is replaced by a metric proof that uses the curvature only for a law of cosines in small balls, see below |
 | `thm:main` of the geometry paper | Theorem 1.1 | proved as `thm_main`. In dimension one the paper uses that a closed manifold of dimension one is a circle, and Lean proves directly that the spaces are similar (`Geometry/Circle.lean`) |
-| `thm:sphere` | Theorem 1.3, Section 11 | the strict inclusion is proved as `thm_sphere`, by an argument that needs no map from $M$ to the sphere, see below. Open: the curvature is not constant, and for $M=S^d$ the metric can be real analytic and close to the round one |
+| `thm:sphere` | Theorem 1.3, Section 11 | the first part is proved as `thm_sphere`: on every closed manifold there is a metric of variable curvature with the strict inclusion, see below. Open: for $M=S^d$ the metric can be real analytic and close to the round one |
 
 Section 7 needs the square of the distance to be more than twice differentiable. In a metric of class
 $C^{n+1}$ this function is of class $C^{n+1}$ near the diagonal (`Segments.contDiffOn_sq_dist_of`), and `exists_chart_segments`
@@ -315,8 +315,12 @@ path of the sphere, so no map from $M$ to the sphere is needed. Shortest paths b
 length as on the sphere.
 
 The inclusion is strict for some $s$. Otherwise all these metrics would have the same orders, and by Theorem 1.1 they would be
-similar to the one for $s=2\pi$. In each of them two points at distance $\pi$ are joined by two shortest paths, and close
+similar to one of them. In each of them two points at distance $\pi$ are joined by two shortest paths, and close
 points of a closed manifold are not. This bounds the factors of the similarities, while the diameters are at least $s/2$.
+
+`Geometry/CapCurvature.lean` shows that the curvature is not constant for $s>2\pi$. Two great circles in the cap start at one point
+and meet again at distance $\pi$, so by the law of cosines a constant curvature would be at least one. Then no distance
+would be greater than $\pi$, but some distance is at least $s/2$.
 
 ## The theorems of Hawking, King, McCarthy and Malament
 

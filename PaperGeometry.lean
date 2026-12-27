@@ -254,13 +254,16 @@ theorem thm_main {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
       Similar X Y :=
   ⟨hX.similar hY, fun h E _ r _ => ⟨h.ordersSubset E r, h.symm.ordersSubset E r⟩⟩
 
-/-- `thm:sphere`, Theorem 1.3, the strict inclusion. Every closed manifold of dimension at least two has a metric for
-which all finite orders over the round sphere occur, and other ones. That its curvature is not constant is not stated, and
-the metrics close to the round one are missing. -/
+/-- `thm:sphere`, Theorem 1.3, first part. Every closed manifold of dimension at least two has a metric of variable
+curvature for which all finite orders over the round sphere occur, and other ones. The curvature is not constant: for
+no `k` is the curvature tensor that of the constant curvature `k` at all points of all charts. The second part, on
+metrics close to the round one, is missing. -/
 theorem thm_sphere {d : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 2))) X]
     [IsManifold (𝓡 (d + 2)) ∞ X] [CompactSpace X] [T3Space X] [ConnectedSpace X] :
     ∃ g : SmoothMetric (d + 2) X,
+      letI : RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 2)) x) := ⟨g.toRiemannianMetric⟩
       letI : MetricSpace X := metricSpaceOf g
+      (∀ k, ¬ IsConstantCurvature (d + 2) X k) ∧
       (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r],
         OccursOver (UnitSphere (EuclideanSpace ℝ (Fin (d + 3)))) r → OccursOver X r) ∧
       ¬ ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r],
