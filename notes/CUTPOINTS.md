@@ -74,6 +74,7 @@ $d(x,w)<d(x,w')$, then $w$ is an interior point of a shortest path from $x$, so 
 equal, then $w=w'$.
 
 **Lemma 3.** Let $x$ be an interior point of a shortest path in $Y$ from $a$ to $w$. Then $d^2$ is $C^2$ near $(x,w)$.
+This is proved in Lean (`smoothDist_of_between` in `Geometry/Noncut.lean`), by the following argument.
 
 *Proof.* This is true if $x,w$ are close (`Geometry/Distance.lean`), and then the mixed second
 derivative of $d^2$ is not degenerate. Let $y$ be the point that divides the path from $x$ to $w$ in the ratio $\sigma:1-\sigma$, let $x,y$ be close, and

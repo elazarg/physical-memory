@@ -110,5 +110,8 @@ public import PhysicalMemory.Geometry.Compare
 public import PhysicalMemory.Geometry.ConstantCurvature
 public import PhysicalMemory.Geometry.CurvatureOfWaves
 public import PhysicalMemory.Geometry.CurvatureExample
+public import PhysicalMemory.Geometry.Minimize
+public import PhysicalMemory.Geometry.Mixed
+public import PhysicalMemory.Geometry.Noncut
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random
