@@ -36,7 +36,7 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `b261ad6`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `b94103b`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
