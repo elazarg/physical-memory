@@ -6,8 +6,8 @@ public import PhysicalMemory.Geometry.Riemannian
 /-!
 # The derivative of the distance
 
-Close to a point of a chart, the square of the distance is as often continuously differentiable as the metric. Its derivative in the two
-points is given by the velocities of the shortest path at its ends.
+Close to a point of a chart, the square of the distance is as often continuously differentiable as the metric. Its
+derivative in the two points is given by the velocities of the shortest path at its ends.
 -/
 
 set_option maxSynthPendingDepth 3

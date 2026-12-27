@@ -110,7 +110,8 @@ omit [FiniteDimensional ℝ E] hU hg in
 theorem contDiffOn_momentum_of {n : ℕ} (hg : ContDiffOn ℝ (n + 1) g U) :
     ContDiffOn ℝ n (momentum g) (U ×ˢ univ) := by
   have h1 : ContDiffOn ℝ n (fun y : E × E => g y.1 y.2) (U ×ˢ univ) :=
-    ((hg.of_le (by exact_mod_cast n.le_succ)).comp (t := U) contDiffOn_fst fun _ h => (mem_prod.1 h).1).clm_apply contDiffOn_snd
+    ((hg.of_le (by exact_mod_cast n.le_succ)).comp (t := U) contDiffOn_fst
+      fun _ h => (mem_prod.1 h).1).clm_apply contDiffOn_snd
   exact h1.const_smul (2 : ℝ)
 
 omit [FiniteDimensional ℝ E] hU in

@@ -47,6 +47,8 @@ public import PhysicalMemory.Geometry.Separated
 public import PhysicalMemory.Geometry.Position
 public import PhysicalMemory.Geometry.Clock
 public import PhysicalMemory.Geometry.Rays
+public import PhysicalMemory.Geometry.Axis
+public import PhysicalMemory.Geometry.Adapted
 public import PhysicalMemory.Geometry.Web
 public import PhysicalMemory.Geometry.Directions
 public import PhysicalMemory.Geometry.OrderMap

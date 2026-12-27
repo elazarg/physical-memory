@@ -116,9 +116,19 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 Section 7 is in progress. It needs the square of the distance to be more than twice differentiable. In a metric of class
 $C^{n+1}$ this function is of class $C^{n+1}$ near the diagonal (`Segments.contDiffOn_sq_dist_of`), and `exists_chart_segments`
 gives this for every finite `n`. The neighborhood may depend on `n`, so this does not say that the function is smooth in
-one neighborhood. `RayChart` fixes `n = 4`. The coordinates do not need parallel frames or the exponential map in the
-directions orthogonal to the geodesic: a frame orthogonal to it, close to an orthonormal one, is enough for the form $M$
-of the paper, and `Geometry/Taylor.lean` gives this form as the remainder of second order.
+one neighborhood. `RayChart` fixes `n = 4`. The coordinates `(s, z)` of `Geometry/Adapted.lean` do not use
+parallel frames or the exponential map in the directions orthogonal to the geodesic. The point is displaced linearly in
+the chart, by a fixed frame projected orthogonally to the geodesic. This is enough for the form $M$ in the paper:
+
+- `RayChart.exists_form`: the square of the distance is $(s-s')^2$ plus $M[z,z']$, by `Geometry/Taylor.lean`. $M$ is $C^1$
+  in the coordinates and in the position and velocity of the geodesic.
+- `IsFrame.exists_form_near`: $M[z,z']$ differs from $|z-z'|^2$ by at most $\varepsilon(|z|^2+|z'|^2)$ close to a
+  given geodesic. The bound is needed uniformly over the closed manifold, which follows by compactness and is not done yet.
+- `IsFrame.exists_coordinates`: all points close to the geodesic have coordinates.
+
+The frames are not parallel, so the limit has the form $\Delta u\,\Delta v-m_{v,v'}[\zeta,\zeta']$, but not the
+standard form of a plane wave metric. Next are the limit of the rescaled orders and its properties
+(`lem:waveorder`), then the limits of pasts (`lem:cones`, `lem:generators`).
 
 The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
 of a sphere, where it had two. Lean does not triangulate the sphere. It covers it by small cubes in `2^d` colors, such that

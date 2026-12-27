@@ -102,7 +102,8 @@ theorem eq_add_remainder (hU : IsOpen U) (hf : ContDiffOn ℝ 2 f U) {x : P × F
     (contDiffOn_hessian (k := 0) hU (by simpa using hf)).continuousOn
   have hc : ∀ τ, HasDerivAt (fun τ : ℝ => (p, τ • z)) ((0 : P), z) τ := fun τ => by
     have k1 : HasDerivAt (fun τ : ℝ => τ • z) z τ := by simpa using (hasDerivAt_id τ).smul_const z
-    have k2 : HasFDerivAt (fun τ : ℝ => (p, τ • z)) ((0 : ℝ →L[ℝ] P).prod (ContinuousLinearMap.toSpanSingleton ℝ z)) τ :=
+    have k2 : HasFDerivAt (fun τ : ℝ => (p, τ • z))
+        ((0 : ℝ →L[ℝ] P).prod (ContinuousLinearMap.toSpanSingleton ℝ z)) τ :=
       HasFDerivAt.prodMk (hasFDerivAt_const p τ) k1.hasFDerivAt
     exact k2.hasDerivAt.congr_deriv (by simp)
   have h1 : ∀ τ ∈ Icc (0 : ℝ) 1, HasDerivAt (fun τ => f (p, τ • z)) (fderiv ℝ f (p, τ • z) (0, z)) τ := fun τ hτ =>

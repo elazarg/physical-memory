@@ -293,7 +293,8 @@ theorem LocalMetric.exists_segments [FiniteDimensional ℝ E] (H : LocalMetric D
     obtain ⟨v', k1, k2, k3, k4⟩ := key _ h2
     obtain rfl : v' = v := e₀.injOn k1 h1 k3
     exact ⟨k2, k4⟩
-  refine ⟨S, e, hn1, (hsrc _).2 ⟨m0, by rw [hP0]; exact mem_ball_self hδ⟩, hP0, fun v hv => (key' v hv).1.contDiffWithinAt,
+  refine ⟨S, e, hn1, (hsrc _).2 ⟨m0, by rw [hP0]; exact mem_ball_self hδ⟩, hP0,
+    fun v hv => (key' v hv).1.contDiffWithinAt,
     fun v hv => (hP v (key' v hv).1).contDiffWithinAt, fun q hq => ?_, fun v _ => rfl, fun v hv hne => ?_,
     fun hγ hp hd hq => ?_, fun v hv => ?_, fun v hv h => (key' v hv).2.1 h⟩
   · exact (hT₀ (ball_subset_ball (min_le_left _ _) ((htgt q).1 hq).2)).2.1.contDiffWithinAt
