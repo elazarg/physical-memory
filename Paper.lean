@@ -7,7 +7,8 @@ public import PhysicalMemory
 
 The entry point for comparing Lean with the manuscript "Spacetime as a Memory Model". Statements appear in
 print order under their manuscript labels. The proofs are in the library. Definitions are in
-`PhysicalMemory/World.lean`, `Program.lean` and `Pattern.lean`; read them first.
+`PhysicalMemory/World.lean`, `Program.lean` and `Pattern.lean`; read them first. Histories and the laws are in
+`History.lean`.
 
 Formulation:
 
@@ -119,6 +120,38 @@ theorem prop_nobound (n : ℕ) : ∃ M M' : World,
     (∃ (P : Program) (v : P.Op → ℕ), Possible M P v ∧ ¬ Possible M' P v) ∧
       ∀ (P : Program) (v : P.Op → ℕ), Nat.card P.Op ≤ n → (Possible M P v ↔ Possible M' P v) :=
   exists_large_test n
+
+/-- Section 5: every outcome possible in `M` is possible in `M'` if and only if every history that occurs in `M`
+occurs in `M'`. -/
+theorem hist_subset (M M' : World) :
+    (∀ (P : Program) (v : P.Op → ℕ), Possible M P v → Possible M' P v) ↔ M.Hist ⊆ M'.Hist :=
+  possible_imp_iff_hist_subset
+
+/-- `thm:laws`, Theorem 5.1, which contains Lemma 5.2. -/
+theorem thm_laws (𝓗 : Set History) : (∃ M : World, M.Hist = 𝓗) ↔
+    𝓗.Nonempty ∧ LawOrder 𝓗 ∧ LawRestriction 𝓗 ∧ LawJointEmbedding 𝓗 ∧ LawDuplication 𝓗 ∧
+      LawInterpolation 𝓗 ∧ LawUnboundedness 𝓗 :=
+  exists_hist_eq_iff
+
+/-- `cor:union`, Corollary 5.4. -/
+theorem cor_union (𝓗 : Set History) : (∃ S : Set World, S.Nonempty ∧ ⋃ M ∈ S, M.Hist = 𝓗) ↔
+    𝓗.Nonempty ∧ LawOrder 𝓗 ∧ LawRestriction 𝓗 ∧ LawDuplication 𝓗 ∧ LawInterpolation 𝓗 ∧
+      LawUnboundedness 𝓗 :=
+  exists_iUnion_hist_iff
+
+/-- `prop:greatest`, Proposition 5.5. -/
+theorem prop_greatest :
+    ∃ M : World, (∀ H : History, H ∈ M.Hist ↔ ∀ e f g, H.lt e f → H.lt f g → H.lt e g) ∧
+      ∀ (M' : World) (P : Program) (v : P.Op → ℕ), Possible M' P v → Possible M P v :=
+  let ⟨M, h, h'⟩ := exists_greatest; ⟨M, fun H => by rw [h]; exact Iff.rfl, h'⟩
+
+/-- `thm:ra`, Theorem 6.2, and the second part of `thm:models`, Theorem 1.2. The second statement is for the
+world of `prop_greatest`. -/
+theorem thm_ra (P : Program) (hP : P.SingleWriter) (v : P.Op → ℕ) :
+    (RAConsistent P v ↔ ∃ M : World, PossibleAtWriter M P v) ∧
+      ∀ M : World, (∀ H : History, H ∈ M.Hist ↔ ∀ e f g, H.lt e f → H.lt f g → H.lt e g) →
+        (RAConsistent P v ↔ PossibleAtWriter M P v) :=
+  ⟨(raConsistent_iff hP).1, fun M hM => (raConsistent_iff hP).2 M (Set.ext hM)⟩
 
 /-- `prop:lb`, Proposition 6.3. The operations `0` and `2` are the reads. -/
 theorem prop_lb (M : World) (v : Fin 4 → ℕ) (hx : v 0 = 1) (hy : v 2 = 1) :

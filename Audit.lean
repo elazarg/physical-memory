@@ -11,7 +11,8 @@ open Lean Elab Command
 /-- In the order of `Paper.lean`. -/
 def statements : List Name :=
   [`thm_main, `thm_main_inclusion, `read_value, `prop_sb, `thm_program, `thm_program_size, `lem_strict,
-    `lem_trace, `cor_bits, `prop_oneread, `prop_atwriter, `prop_atwriter_program, `prop_nobound, `prop_lb]
+    `lem_trace, `cor_bits, `prop_oneread, `prop_atwriter, `prop_atwriter_program, `prop_nobound,
+    `hist_subset, `thm_laws, `cor_union, `prop_greatest, `thm_ra, `prop_lb]
 
 run_cmd do
   let env ← getEnv

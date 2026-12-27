@@ -1,6 +1,7 @@
 module
 
 public import PhysicalMemory.Trace
+public import PhysicalMemory.StoreBuffering
 
 /-!
 # Registers at their writers
@@ -76,6 +77,38 @@ theorem Execution.time_le_iff (E : Execution P M) {w w' : P.Op} (h : P.thread w 
     · exact le_rfl
     · exact (E.time_lt w w' ⟨h, hlt⟩).le
 
+open Classical in
+/-- The execution with the given lines and times, and every register at its writer. -/
+noncomputable def Execution.atWriter (hP : P.SingleWriter) (line : P.Thread → M.Line)
+    (time : ∀ o, M.clock (line (P.thread o)))
+    (time_lt : ∀ o o', P.Before o o' → (time o : ℝ) < time o') : Execution P M where
+  line := line
+  regLine r := if h : ∃ w, P.IsWrite w r then line (P.thread h.choose) else M.nonempty.some
+  time := time
+  time_lt := time_lt
+  land_ne := by
+    intro r w w' hw hw' hne
+    have hreg : ∀ w, P.IsWrite w r → (if h : ∃ w, P.IsWrite w r then line (P.thread h.choose) else
+        M.nonempty.some) = line (P.thread w) := fun w hw => by
+      have h : ∃ w, P.IsWrite w r := ⟨w, hw⟩
+      exact (dite_eq_left h).trans (congrArg line (hP r _ _ h.choose_spec hw))
+    have key : ∀ (p q x : M.Line) (s : M.clock p) (t : M.clock q), x = p → x = q → (s : ℝ) ≠ t →
+        ∀ ℓ : M.clock x, M.arr p x s = ℓ → M.arr q x t ≠ ℓ := by
+      rintro _ _ x s t rfl rfl hst ℓ h h'
+      rw [M.arr_self] at h h'
+      exact hst (congrArg Subtype.val (WithTop.coe_injective (h.trans h'.symm)))
+    refine key _ _ _ _ _ (hreg w hw) (hreg w' hw') ?_
+    rcases lt_or_gt_of_ne hne with h | h
+    · exact (time_lt _ _ ⟨hP r _ _ hw hw', h⟩).ne
+    · exact (time_lt _ _ ⟨hP r _ _ hw' hw, h⟩).ne'
+
+theorem Execution.atWriter_atWriter (hP : P.SingleWriter) (line : P.Thread → M.Line)
+    (time : ∀ o, M.clock (line (P.thread o)))
+    (time_lt : ∀ o o', P.Before o o' → (time o : ℝ) < time o') :
+    (Execution.atWriter hP line time time_lt).AtWriter := fun r w hw => by
+  have h : ∃ w, P.IsWrite w r := ⟨w, hw⟩
+  exact (dite_eq_left h).trans (congrArg line (hP r _ _ h.choose_spec hw))
+
 /-! ### Every outcome comes from a pattern -/
 
 /-- The pattern that records which writes of other threads are known to each read. -/
@@ -105,31 +138,8 @@ theorem exists_pattern_atWriter (hP : P.SingleWriter) (h : PossibleAtWriter M P 
   · rintro w i ⟨-, r, hw, hi, hk⟩
     exact not_le.1 ((hA.known_iff hw i).not.1 hk)
   rintro M' ⟨O⟩
-  obtain ⟨p₀⟩ := M'.nonempty
-  let line : P.Thread → M'.Line := O.line
-  let time : ∀ o, M'.clock (line (P.thread o)) := O.time
-  have htime : ∀ o o', P.Before o o' → (time o : ℝ) < time o' := fun o o' h => O.time_lt o o' h.1 h.2
-  let regLine : P.Reg → M'.Line := fun r => if h : ∃ w, P.IsWrite w r then line (P.thread h.choose) else p₀
-  have hreg : ∀ r w, P.IsWrite w r → regLine r = line (P.thread w) := fun r w hw => by
-    have h : ∃ w, P.IsWrite w r := ⟨w, hw⟩
-    exact (dite_eq_left h).trans (congrArg line (hP r _ _ h.choose_spec hw))
-  let E' : Execution P M' :=
-    { line := line
-      regLine := regLine
-      time := time
-      time_lt := htime
-      land_ne := by
-        intro r w w' hw hw' hne
-        have key : ∀ (p q x : M'.Line) (s : M'.clock p) (t : M'.clock q), x = p → x = q → (s : ℝ) ≠ t →
-            ∀ ℓ : M'.clock x, M'.arr p x s = ℓ → M'.arr q x t ≠ ℓ := by
-          rintro _ _ x s t rfl rfl hst ℓ h h'
-          rw [M'.arr_self] at h h'
-          exact hst (congrArg Subtype.val (WithTop.coe_injective (h.trans h'.symm)))
-        refine key _ _ _ _ _ (hreg r w hw) (hreg r w' hw') ?_
-        rcases lt_or_gt_of_ne hne with h | h
-        · exact (htime _ _ ⟨hP r _ _ hw hw', h⟩).ne
-        · exact (htime _ _ ⟨hP r _ _ hw' hw, h⟩).ne' }
-  have hA' : E'.AtWriter := hreg
+  let E' : Execution P M' := .atWriter hP O.line O.time fun o o' h => O.time_lt o o' h.1 h.2
+  have hA' : E'.AtWriter := Execution.atWriter_atWriter _ _ _ _
   refine ⟨E', hA', fun i r hi => Execution.returns_congr (E := E) (fun w hw => ?_) ?_ (hE i r hi)⟩
   · by_cases ht : P.thread w = P.thread i
     · have own : ∀ {N : World} (F : Execution P N), F.AtWriter → (F.Known r w i ↔ w ≤ i) := by

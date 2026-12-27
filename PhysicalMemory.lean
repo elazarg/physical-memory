@@ -9,3 +9,8 @@ public import PhysicalMemory.Examples
 public import PhysicalMemory.StoreBuffering
 public import PhysicalMemory.NoBound
 public import PhysicalMemory.AtWriter
+public import PhysicalMemory.History
+public import PhysicalMemory.Frame
+public import PhysicalMemory.Laws
+public import PhysicalMemory.Greatest
+public import PhysicalMemory.ReleaseAcquire

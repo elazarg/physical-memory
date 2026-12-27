@@ -25,6 +25,12 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 - **The pattern of an outcome** (Lemma 3.4) has as events the operations and finitely many moments on the lines of the
   registers. The manuscript now follows this proof. In Lean the pattern records all comparisons with these moments, and in
   the manuscript only those that are used.
+- **A history** is a finite set with a map to chains and one relation, the `<` of the paper. A chain without events has no
+  meaning, and histories with the same events up to renaming are identified by law II.
+- **The world of the laws** (Theorem 5.1). The countable history $U$ is the union of an ideal in the finite histories with
+  numbers as names, which meets countably many cofinal sets (`Frame.lean`). The arrival time at $s$ is the infimum of the
+  $t$ such that some $e$ after $s$ reaches some $f$ before $t$ (`Laws.lean`). This replaces the extension of a map between
+  dense sets, and the arrival map from a line to itself needs no separate definition.
 - **The geometry paper** enters the memory paper only through its main theorems. Until they are proved, results
   that need them get an explicit hypothesis and no axiom.
 
@@ -43,10 +49,12 @@ The printed numbers are those of `overleaf/memory.tex` at revision `b261ad6`. Th
 | `prop:atwriter` | Proposition 4.3 | proved, with a program that tests a given pattern |
 | `prop:nobound` | Proposition 4.4 | proved |
 | `prop:lb` | Proposition 6.3 | proved |
-| `thm:laws` with its lemmas, `cor:union`, `prop:greatest` | Section 5 | next. Cantor's theorem is `Order.iso_of_countable_dense` in Mathlib |
-| `prop:independent` | Proposition 5.6 | open, six separate examples |
-| `thm:ra` | Theorem 6.2 | open, short once the greatest world exists |
-| `thm:tso` | Theorems 6.1, 1.2 | open. (1)⇔(2) needs no geometry |
+| `thm:laws`, `lem:lawshold` | Theorem 5.1, Lemma 5.2 | proved |
+| `lem:nofirst` | Lemma 5.3 | not stated separately, a step in `Laws.lean` |
+| `cor:union`, `prop:greatest` | Corollary 5.4, Proposition 5.5 | proved, and that outcomes and histories give the same comparison of worlds |
+| `prop:independent` | Proposition 5.6 | next, six separate examples |
+| `thm:ra` | Theorem 6.2, half of 1.2 | proved |
+| `thm:tso` | Theorem 6.1, half of 1.2 | open. (1)⇔(2) needs no geometry |
 | `prop:free`, `cor:orders` | Section 7 | open. State them for metric spaces in which any two points are joined by a shortest path |
 | `prop:sphere` | Proposition 7.4 | open. The proof for discs in [COMPACT](../notes/COMPACT.md#dimension-with-35-operations) is linear algebra and avoids the citation |
 | `cor:manifold`, `cor:atwriter`, `cor:incomparable` | Corollaries 1.3, 7.3, 7.5 | open, with the theorems of the geometry paper as hypotheses |
