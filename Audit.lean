@@ -25,7 +25,8 @@ def geometryStatements : List Name :=
   [`lem_strict, `lem_conformal, `lem_similar, `prop_dimension, `prop_support, `prop_local, `thm_allevents, `lem_chains,
     `prop_extension,
     `thm_criterion, `finite_maps, `lem_waveorder, `prop_magnify, `thm_collapse, `prop_variable,
-    `thm_inclusion, `thm_main, `cor_equivalent, `thm_sphere, `curvature_example, `closed_exists, `sphere_closed]
+    `thm_inclusion, `thm_main, `cor_equivalent, `thm_sphere, `thm_sphere_analytic,
+    `curvature_example, `closed_exists, `sphere_closed, `sphere_round]
 
 def badAxioms (n : Name) : CommandElabM (Array Name) := do
   return (← liftCoreM (collectAxioms n)).filter (· ∉ [``propext, ``Classical.choice, ``Quot.sound])

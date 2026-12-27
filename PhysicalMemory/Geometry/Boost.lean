@@ -121,9 +121,11 @@ noncomputable def boostPlace {τ : ℝ} (hτ : |τ| < 1) (t : ℝ) (x : UnitSphe
       inv_mul_cancel₀ (norm_ne_zero_iff.2 (boostFactor_ne_zero J hτ t x.norm_eq))]
 
 /-- The form in terms of times and distances. -/
-theorem cos_boost {τ : ℝ} (hτ : |τ| < 1) (t s : ℝ) (x y : UnitSphere V) :
-    ∃ c > 0, Real.cos (dist (boostPlace J hτ t x) (boostPlace J hτ s y)) -
-      Real.cos (boostTime J τ s y.val - boostTime J τ t x.val) = c * (Real.cos (dist x y) - Real.cos (s - t)) := by
+theorem cos_boost_eq {τ : ℝ} (hτ : |τ| < 1) (t s : ℝ) (x y : UnitSphere V) :
+    Real.cos (dist (boostPlace J hτ t x) (boostPlace J hτ s y)) -
+      Real.cos (boostTime J τ s y.val - boostTime J τ t x.val) =
+        (1 - τ ^ 2) / (‖boostFactor J τ t x.val‖ * ‖boostFactor J τ s y.val‖) *
+          (Real.cos (dist x y) - Real.cos (s - t)) := by
   set a := boostFactor J τ t x.val with ha
   set b := boostFactor J τ s y.val with hb
   have ha0 := boostFactor_ne_zero J hτ t x.norm_eq
@@ -131,7 +133,6 @@ theorem cos_boost {τ : ℝ} (hτ : |τ| < 1) (t s : ℝ) (x y : UnitSphere V) :
   have h1 := inner_boostVec J hτ t s x.val y.val
   have ha1 : 0 < ‖a‖ := norm_pos_iff.2 ha0
   have hb1 : 0 < ‖b‖ := norm_pos_iff.2 hb0
-  have hτ2 : 0 < 1 - τ ^ 2 := by have := (sq_lt_one_iff_abs_lt_one τ).2 hτ; linarith
   have h2 : ∀ (t : ℝ) (a : ℂ), a ≠ 0 → exp (t * I) * a = ‖a‖ * exp ((t + arg a : ℝ) * I) := fun t a ha => by
     conv_lhs => rw [← Complex.norm_mul_exp_arg_mul_I a]
     push_cast
@@ -145,13 +146,20 @@ theorem cos_boost {τ : ℝ} (hτ : |τ| < 1) (t s : ℝ) (x y : UnitSphere V) :
       show ((t + arg a : ℝ) : ℂ) * I + ((s + arg b : ℝ) : ℂ) * -I =
         ((-(boostTime J τ s y.val - boostTime J τ t x.val) : ℝ) : ℂ) * I by simp only [boostTime]; push_cast; ring,
       ← Complex.ofReal_mul, Complex.re_ofReal_mul, Complex.exp_ofReal_mul_I_re, Real.cos_neg]
-  refine ⟨(1 - τ ^ 2) / (‖a‖ * ‖b‖), by positivity, ?_⟩
   rw [UnitSphere.cos_dist, UnitSphere.cos_dist]
   rw [h3] at h1
   change inner ℝ (‖a‖⁻¹ • _) (‖b‖⁻¹ • _) - _ = _
   rw [real_inner_smul_left, real_inner_smul_right]
   field_simp
   linear_combination h1
+
+theorem cos_boost {τ : ℝ} (hτ : |τ| < 1) (t s : ℝ) (x y : UnitSphere V) :
+    ∃ c > 0, Real.cos (dist (boostPlace J hτ t x) (boostPlace J hτ s y)) -
+      Real.cos (boostTime J τ s y.val - boostTime J τ t x.val) = c * (Real.cos (dist x y) - Real.cos (s - t)) := by
+  have ha1 := norm_pos_iff.2 (boostFactor_ne_zero J hτ t x.norm_eq)
+  have hb1 := norm_pos_iff.2 (boostFactor_ne_zero J hτ s y.norm_eq)
+  have hτ2 : 0 < 1 - τ ^ 2 := by have := (sq_lt_one_iff_abs_lt_one τ).2 hτ; linarith
+  exact ⟨_, by positivity, cos_boost_eq J hτ t s x y⟩
 
 theorem continuous_boostVec (t : ℝ) (x : V) : Continuous fun τ : ℝ => boostVec J τ t x := by
   unfold boostVec
@@ -320,14 +328,35 @@ theorem abs_inner_le_transverse {N : V} (hN : ‖N‖ = 1) (h : ∀ z, inner ℝ
   have h1 := abs_real_inner_le_norm N (x - J (planar J x))
   rwa [inner_sub_right, h, sub_zero, hN, one_mul] at h1
 
-/-- Lemma 11.1 of the geometry paper, without the rates. A finite order that occurs over the round sphere occurs with
-all places as close as we want to a great circle, in comparison with the sines of the distances between them. -/
+/-- The distance of the image of a place from the plane. -/
+theorem transverse_boostPlace {τ : ℝ} (hτ : |τ| < 1) (t : ℝ) (x : UnitSphere V) :
+    transverse J (boostPlace J hτ t x).val =
+      √(1 - τ ^ 2) * (‖boostFactor J τ t x.val‖⁻¹ * transverse J x.val) := by
+  have hadd : ∀ u v : V, planar J (u + v) = planar J u + planar J v := fun u v => by
+    apply Complex.ext <;> simp [planar, inner_add_right]
+  have hsub : ∀ u v : V, planar J (u - v) = planar J u - planar J v := fun u v => by
+    apply Complex.ext <;> simp [planar, inner_sub_right]
+  have hsmul : ∀ (c : ℝ) (v : V), planar J (c • v) = c • planar J v := fun c v => by
+    apply Complex.ext <;> simp [planar, real_inner_smul_right]
+  have h1 : (boostPlace J hτ t x).val - J (planar J (boostPlace J hτ t x).val) =
+      ‖boostFactor J τ t x.val‖⁻¹ • √(1 - τ ^ 2) • (x.val - J (planar J x.val)) := by
+    change ‖boostFactor J τ t x.val‖⁻¹ • boostVec J τ t x.val - J (planar J (_ • _)) = _
+    rw [hsmul, J.map_smul, ← smul_sub, boostVec, hadd, hsmul, hsub, planar_plane, planar_plane, sub_self, smul_zero,
+      add_zero, add_sub_cancel_left]
+  rw [transverse, h1, norm_smul, norm_smul, norm_inv, norm_norm, Real.norm_of_nonneg (Real.sqrt_nonneg _), transverse]
+  ring
+
+/-- Lemma 11.1 of the geometry paper, in terms of limits. A finite order that occurs over the round sphere occurs with
+all places as close as we want to a great circle, in comparison with the sines of the distances between them. The fourth
+powers of the distances to the circle are small in comparison with the margins. -/
 theorem exists_concentrated {E : Type} [Finite E] {r : E → E → Prop} (h : OccursOver (UnitSphere V) r)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ (t : E → ℝ) (x : E → UnitSphere V), (∀ e f, r e f → e ≠ f → dist (x e) (x f) < t f - t e) ∧
       (∀ e f, e ≠ f → ¬ r e f → ¬ r f e → |t f - t e| < dist (x e) (x f)) ∧
       ∀ e f, e ≠ f → 0 < Real.sin (dist (x e) (x f)) ∧
-        transverse J (x e).val + transverse J (x f).val < ε * Real.sin (dist (x e) (x f)) := by
+        transverse J (x e).val + transverse J (x f).val < ε * Real.sin (dist (x e) (x f)) ∧
+        (transverse J (x e).val + transverse J (x f).val) ^ 4 < ε * Real.sin (dist (x e) (x f)) ^ 4 *
+          |Real.cos (dist (x e) (x f)) - Real.cos (t f - t e)| := by
   classical
   obtain ⟨t₀, x, h1, h2⟩ := h
   -- times in general position
@@ -366,7 +395,13 @@ theorem exists_concentrated {E : Type} [Finite E] {r : E → E → Prop} (h : Oc
     have := exp_mul_boostFactor J 1 (t i) (x i).val
     rw [h, mul_zero, Complex.ofReal_one, one_mul] at this
     exact this.symm)
-  have ev : ∀ p : {p : E × E // p.1 ≠ p.2}, ∀ᶠ τ in 𝓝 (1 : ℝ),
+  let S (p : {p : E × E // p.1 ≠ p.2}) (τ : ℝ) : ℝ := Real.sin (InnerProductGeometry.angle
+    (boostVec J τ (t p.1.1) (x p.1.1).val) (boostVec J τ (t p.1.2) (x p.1.2).val))
+  let N (i : E) (τ : ℝ) : ℝ := ‖boostFactor J τ (t i) (x i).val‖⁻¹ * transverse J (x i).val
+  let B (p : {p : E × E // p.1 ≠ p.2}) : ℝ := |Real.cos (dist (x p.1.1) (x p.1.2)) - Real.cos (t p.1.2 - t p.1.1)|
+  have ev : ∀ p : {p : E × E // p.1 ≠ p.2}, ∀ᶠ τ in 𝓝 (1 : ℝ), ((1 - τ ^ 2) * (N p.1.1 τ + N p.1.2 τ) ^ 4 <
+      ε * S p τ ^ 4 * (‖boostFactor J τ (t p.1.1) (x p.1.1).val‖⁻¹ *
+        ‖boostFactor J τ (t p.1.2) (x p.1.2).val‖⁻¹ * B p)) ∧
       0 < Real.sin (InnerProductGeometry.angle (boostVec J τ (t p.1.1) (x p.1.1).val)
         (boostVec J τ (t p.1.2) (x p.1.2).val)) ∧
       transverse J (‖boostFactor J τ (t p.1.1) (x p.1.1).val‖⁻¹ • boostVec J τ (t p.1.1) (x p.1.1).val) +
@@ -388,8 +423,25 @@ theorem exists_concentrated {E : Type} [Finite E] {r : E → E → Prop} (h : Oc
         transverse J (‖boostFactor J τ (t i) (x i).val‖⁻¹ • boostVec J τ (t i) (x i).val)) 1 := fun i =>
       (continuous_transverse J).continuousAt.comp (((continuous_boostFactor J _ _).continuousAt.norm.inv₀
         (norm_ne_zero_iff.2 (f1 i))).smul (continuous_boostVec J _ _).continuousAt)
-    refine (c1.eventually (lt_mem_nhds s1)).and
-      (((c2 p.1.1).add (c2 p.1.2)).eventually_lt (continuousAt_const.mul c1) ?_)
+    have cf : ∀ i, ContinuousAt (fun τ : ℝ => ‖boostFactor J τ (t i) (x i).val‖⁻¹) 1 := fun i =>
+      (continuous_boostFactor J _ _).continuousAt.norm.inv₀ (norm_ne_zero_iff.2 (f1 i))
+    have hf0 : ∀ i, 0 < ‖boostFactor J 1 (t i) (x i).val‖⁻¹ := fun i => inv_pos.2 (norm_pos_iff.2 (f1 i))
+    have hB : 0 < B p := abs_pos.2 (sub_ne_zero.2 (g5 p))
+    refine Eventually.and ?_ ((c1.eventually (lt_mem_nhds s1)).and ?_)
+    · have cN : ∀ i, ContinuousAt (N i) 1 := fun i => (cf i).mul continuousAt_const
+      have k1 : ContinuousAt (fun τ : ℝ => (1 - τ ^ 2) * (N p.1.1 τ + N p.1.2 τ) ^ 4) 1 :=
+        (by fun_prop : Continuous fun τ : ℝ => 1 - τ ^ 2).continuousAt.mul (((cN _).add (cN _)).pow 4)
+      have k2 : ContinuousAt (fun τ : ℝ => ε * S p τ ^ 4 * (‖boostFactor J τ (t p.1.1) (x p.1.1).val‖⁻¹ *
+          ‖boostFactor J τ (t p.1.2) (x p.1.2).val‖⁻¹ * B p)) 1 :=
+        (continuousAt_const.mul (c1.pow 4)).mul (((cf _).mul (cf _)).mul continuousAt_const)
+      refine k1.eventually_lt k2 ?_
+      have h1 := hf0 p.1.1
+      have h2 := hf0 p.1.2
+      have h3 : 0 < S p 1 := s1
+      simp only [one_pow, sub_self, zero_mul]
+      positivity
+    refine
+      ((c2 p.1.1).add (c2 p.1.2)).eventually_lt (continuousAt_const.mul c1) ?_
     simp only [Pi.add_apply, v1, ← J.map_smul, transverse_plane, add_zero]
     rw [← v1, ← v1]; positivity
   have e1 := (eventually_all.2 ev).filter_mono (nhdsWithin_le_nhds (s := Iio 1))
@@ -400,7 +452,18 @@ theorem exists_concentrated {E : Type} [Finite E] {r : E → E → Prop} (h : Oc
     fun e f h h' h'' => ?_, fun e f hef => ?_⟩
   · exact (order_boost J h3.1.le hτ (g5 ⟨(e, f), hef⟩)).1 (g1 e f h)
   · exact (order_boost J h3.1.le hτ (g5 ⟨(e, f), h⟩)).2 (g2 e f h h' h'')
-  · rw [dist_boostPlace]
-    exact h4 ⟨(e, f), hef⟩
+  · obtain ⟨k1, k2, k3⟩ := h4 ⟨(e, f), hef⟩
+    have hw : 0 < 1 - τ ^ 2 := by have := (sq_lt_one_iff_abs_lt_one τ).2 hτ; linarith
+    rw [cos_boost_eq, dist_boostPlace]
+    refine ⟨k2, k3, ?_⟩
+    rw [transverse_boostPlace, transverse_boostPlace, ← mul_add, mul_pow,
+      show √(1 - τ ^ 2) ^ 4 = (1 - τ ^ 2) * (1 - τ ^ 2) by
+        rw [show 4 = 2 * 2 from rfl, pow_mul, Real.sq_sqrt hw.le, sq], mul_assoc, abs_mul, abs_of_pos (by
+          have := norm_pos_iff.2 (boostFactor_ne_zero J hτ (t e) (x e).norm_eq)
+          have := norm_pos_iff.2 (boostFactor_ne_zero J hτ (t f) (x f).norm_eq)
+          positivity)]
+    refine (mul_lt_mul_of_pos_left k1 hw).trans_eq ?_
+    simp only [S, B]
+    rw [div_eq_mul_inv, mul_inv]; ring
 
 end PhysicalMemory

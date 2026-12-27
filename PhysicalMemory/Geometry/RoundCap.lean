@@ -407,7 +407,7 @@ theorem ordersSubset (hs : 2 * Real.pi ≤ s) (j : ℂ →ₗᵢ[ℝ] E) : Order
     simpa [WithLp.prod_inner_apply] using abs_inner_le_transverse (equator j) hN
       (fun z => by simp [equator, WithLp.prod_inner_apply]) (x e).val
   have h4 : ∀ e f, e ≠ f → dist (Z (stereo (x e))) (Z (stereo (x f))) = dist (x e) (x f) := fun e f hef => by
-    exact H.dist_eq hs (h3 e f hef).1 ((add_le_add (h5 e) (h5 f)).trans_lt (h3 e f hef).2)
+    exact H.dist_eq hs (h3 e f hef).1 ((add_le_add (h5 e) (h5 f)).trans_lt (h3 e f hef).2.1)
   refine ⟨t, fun e => Z (stereo (x e)), fun e f h => ?_, fun e f h h' h'' => ?_⟩
   · have hef : e ≠ f := fun h' => irrefl_of r f (h' ▸ h)
     rw [h4 e f hef]; exact h1 e f h hef

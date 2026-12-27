@@ -48,7 +48,7 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `542c540`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `4ff0ad1`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
@@ -75,7 +75,7 @@ The printed numbers are those of `overleaf/memory.tex` at revision `542c540`. Th
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `542c540`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `4ff0ad1`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
@@ -120,13 +120,13 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `prop:magnify` | Proposition 8.2 | proved as `prop_magnify`, except that the map is conformal. This is not needed: Theorem 8.1 uses only the order. The map is continuous, injective, and preserves and reflects the strict order. That its image is open is not stated |
 | `thm:collapse` | Theorem 8.1 | proved as `thm_collapse`, for samples as in `prop_magnify`. The proof does not use the Weyl and Cotton tensors or the theorem of Hawking, King, McCarthy and Malament ([argument](../notes/CURVATURE.md)): the symmetries of the plane wave come from its order, the map to it is twice differentiable, and the symmetries give conformal fields on the region that force constant curvature. The curvature is computed in charts (`HasConstantCurvatureOn`); `curvature_example` checks the definition |
 | `prop:variable`, `lem:margins` | Proposition 9.1, Lemma 9.2 | proved as `prop_variable`. This is Theorem 1.2 for a source of variable curvature. The proof in `Geometry/Spread.lean` is simpler than the one in the paper, see below. Lemma 9.2 has no separate statement |
-| `thm:inclusion` | Theorem 1.2 | proved as `thm_inclusion`. The round sphere is `UnitSphere`, the unit vectors with their angles as distances. That this is the distance of a Riemannian metric is not stated. For constant curvature the proof is that of [Section 5 of the notes](../notes/CUTPOINTS.md#5-a-metric-proof-of-the-rest), see below |
+| `thm:inclusion` | Theorem 1.2 | proved as `thm_inclusion`. The round sphere is `UnitSphere`, the unit vectors with their angles as distances. This is the distance of the metric of the sphere as a submanifold (`sphere_round`). For constant curvature the proof is that of [Section 5 of the notes](../notes/CUTPOINTS.md#5-a-metric-proof-of-the-rest), see below |
 | `prop:localmax`, `lem:unbounded`, `lem:halfspace`, `lem:images` | Proposition 10.7, Lemmas 10.5, 10.6, 10.2 | proved in `Geometry/LocalMax.lean` and `Geometry/Probe.lean`, by the [proof in the notes](../notes/CUTPOINTS.md), which does not need Lemma 7.2 in full |
 | `prop:ray`, `cor:point` | Proposition 10.3, Corollary 10.4 | Proposition 10.3 is proved in `Geometry/Ray.lean`, in the form that the events close to $z$ on the line on which only $u$ grows are before $y$. It follows that $K(x)$ has at most one point if $\nu>0$ (`Magnified.twoPaths_unique`). With Proposition 10.7 this gives `similar_or_focus` in `Geometry/Focus.lean`, for all closed $X$ and $Y$: they are similar, or on some open set of places of $X$ either all $K(x)$ have at most one point or the sums of two distances have the local maxima of Proposition 10.7. Corollary 10.4 has no separate statement |
 | `lem:cut` | Lemma 10.1 | not needed and not formalized. The end of Section 10 in the paper is replaced by a metric proof that uses the curvature only for a law of cosines in small balls, see below |
 | `thm:main` of the geometry paper | Theorem 1.1 | proved as `thm_main`. In dimension one the paper uses that a closed manifold of dimension one is a circle, and Lean proves directly that the spaces are similar (`Geometry/Circle.lean`) |
 | `cor:equivalent` | Corollary 1.4 | proved as `cor_equivalent`, all four statements, see [below](#conformal-isometries-and-random-events) |
-| `thm:sphere` | Theorem 1.3, Section 11 | the first part is proved as `thm_sphere`: on every closed manifold there is a metric of variable curvature with the strict inclusion, see below. Open: for $M=S^d$ the metric can be real analytic and close to the round one |
+| `thm:sphere` | Theorem 1.3, Section 11 | proved. The first part is `thm_sphere`: on every closed manifold there is a metric of variable curvature with the strict inclusion. The second is `thm_sphere_analytic`, for the metrics $(1+a\lvert q\rvert^4)^2h$ on the sphere, see [below](#the-exceptional-metrics) |
 
 Section 7 needs the square of the distance to be more than twice differentiable. In a metric of class
 $C^{n+1}$ this function is of class $C^{n+1}$ near the diagonal (`Segments.contDiffOn_sq_dist_of`), and `exists_chart_segments`
@@ -325,7 +325,8 @@ the isomorphism types.
 
 `Geometry/Boost.lean` has the maps $\Phi_r$ of Lemma 11.1 with an explicit formula for the new time, so that no choice of a
 continuous branch is needed. It proves that the distances of all places from the plane of a great circle become as small
-as we want, in comparison with the sines of the distances between the places, and not the rates of the lemma.
+as we want, in comparison with the sines of the distances between the places. In place of the rates of the lemma it says that
+the fourth powers of these distances become small in comparison with the margins.
 
 `Geometry/RoundCap.lean` and `Geometry/Exception.lean` have the metric. In one chart it is conformal to the flat one. With $y$
 the stereographic coordinate, it is the round metric for $|y|<3/2$, which contains the equator $|y|=1$, and its factor is at
@@ -342,6 +343,21 @@ points of a closed manifold are not. This bounds the factors of the similarities
 `Geometry/CapCurvature.lean` shows that the curvature is not constant for $s>2\pi$. Two great circles in the cap start at one point
 and meet again at distance $\pi$, so by the law of cosines a constant curvature would be at least one. Then no distance
 would be greater than $\pi$, but some distance is at least $s/2$.
+
+The metrics $h_a=(1+a|q|^4)^2h$ on the sphere are in `Geometry/ThickMetric.lean`, as analytic metrics in the sense of Mathlib. The
+other arguments (`ThickSphere`, `Geometry/ThickSphere.lean`) use only that shortest paths exist and that $h_a$ multiplies small distances by
+$1+a|q|^4$. The paper compares volumes to show that the curvature is not constant. Lean uses no volume:
+
+- Opposite points $p,-p$ of the circle $C$ have distance $\pi$ for $h_a$, and they are not poles (`ThickSphere.not_poles`): if
+  $d_a(p,y)+d_a(y,-p)=\pi$ for all $y$, then $d_a(p,\cdot)$ is the angle from $p$, but close to a point $y\notin C$ it grows faster along
+  a shortest path from $p$ to $y$.
+- A similarity to the unit sphere has the factor one, since $p$ and $-p$ are joined by two shortest paths. Then they would be poles
+  (`ThickSphere.not_similar`). With Theorem 1.1 this gives the strict inclusion, because the unit sphere is itself a closed Riemannian
+  manifold (`sphere_round`).
+- If the curvature is a constant $k$, the law of cosines holds in small balls. For a triangle with one side of length $2\rho$ on $C$ and its
+  third vertex at height $\eta\to0$ above the midpoint, the terms of order $\eta^2$ are those of the round sphere. This gives
+  $\tan_k\rho=\tan\rho$ for small $\rho$, so $k=1$ (`ThickSphere.curvature_eq_one`). Then the geodesics from $p$ meet again at
+  distance $\pi$, and $p,-p$ would be poles.
 
 ## The theorems of Hawking, King, McCarthy and Malament
 

@@ -136,7 +136,10 @@ public import PhysicalMemory.Geometry.Boost
 public import PhysicalMemory.Geometry.RoundCap
 public import PhysicalMemory.Geometry.CapCurvature
 public import PhysicalMemory.Geometry.Exception
+public import PhysicalMemory.Geometry.ThickSphere
+public import PhysicalMemory.Geometry.ThickCurvature
 public import PhysicalMemory.Geometry.ConformalIsometry
+public import PhysicalMemory.Geometry.ThickMetric
 public import PhysicalMemory.Geometry.SimilaritySmooth
 public import PhysicalMemory.Geometry.Volume
 public import PhysicalMemory.Geometry.Equivalent

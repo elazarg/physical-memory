@@ -6,8 +6,8 @@ public import PhysicalMemory
 # Audit of the statements of the geometry paper
 
 The entry point for comparing Lean with the manuscript "Recovering Closed Riemannian Manifolds from Finite Causal
-Orders", in the same form as `Paper.lean`. Of Theorem 1.3 the second part is missing. Definitions are in
-`PhysicalMemory/Geometry/`, and `OccursOver` is in `PhysicalMemory/Free.lean`.
+Orders", in the same form as `Paper.lean`. Definitions are in `PhysicalMemory/Geometry/`, and `OccursOver` is in
+`PhysicalMemory/Free.lean`.
 
 Events over a space `X` are the pairs `ℝ × X`. `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian
 manifold of dimension `d`, in terms of the Riemannian manifolds of Mathlib: `ChartedSpace` gives the charts,
@@ -290,7 +290,7 @@ theorem cor_equivalent {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
 
 /-- `thm:sphere`, Theorem 1.3, first part. Every closed manifold of dimension at least two has a metric of variable
 curvature for which all finite orders over the round sphere occur, and other ones. Constant curvature is defined as in
-`prop_variable`. The second part, on metrics close to the round one, is missing. -/
+`prop_variable`. -/
 theorem thm_sphere {d : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 2))) X]
     [IsManifold (𝓡 (d + 2)) ∞ X] [CompactSpace X] [T3Space X] [ConnectedSpace X] :
     ∃ g : SmoothMetric (d + 2) X,
@@ -302,6 +302,33 @@ theorem thm_sphere {d : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (Eucl
       ¬ ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r],
         OccursOver X r → OccursOver (UnitSphere (EuclideanSpace ℝ (Fin (d + 3)))) r :=
   exists_ordersSubset_unitSphere
+
+/-- `thm:sphere`, Theorem 1.3, second part. On the sphere of dimension at least two there is an analytic function `f` with
+values in `[0, 1]` such that for every `a > 0` the metric `(1 + a f) ^ 2 h` has these properties, where `h` is the round
+metric. These metrics are real analytic, and they converge to `h` for `a → 0`, since `f` does not depend on `a`. The
+differential of the inclusion of the sphere in the Euclidean space is `derivTo Subtype.val`. By `sphere_round` the
+distance of `h` is the angle. -/
+theorem thm_sphere_analytic {d : ℕ} :
+    ∃ f : sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1 → ℝ,
+      ContMDiff (𝓡 (d + 2)) 𝓘(ℝ, ℝ) ω f ∧ (∀ x, 0 ≤ f x ∧ f x ≤ 1) ∧ ∀ a > 0,
+      ∃ g : ContMDiffRiemannianMetric (𝓡 (d + 2)) ω (EuclideanSpace ℝ (Fin (d + 2)))
+          (fun x : sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1 => TangentSpace (𝓡 (d + 2)) x),
+        (∀ x v w, g.inner x v w = (1 + a * f x) ^ 2 *
+          inner ℝ (derivTo (d := d + 2) Subtype.val x v) (derivTo (d := d + 2) Subtype.val x w)) ∧
+        haveI := connectedSpace_sphere (d := d + 2) (by omega)
+        letI : RiemannianBundle
+            (fun x : sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1 => TangentSpace (𝓡 (d + 2)) x) :=
+          ⟨(smoothOfAnalytic g).toRiemannianMetric⟩
+        letI : MetricSpace (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1) := metricSpaceOf (smoothOfAnalytic g)
+        (¬ ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin (d + 2)))
+          (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1) k) ∧
+        (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r],
+          OccursOver (UnitSphere (EuclideanSpace ℝ (Fin (d + 3)))) r →
+            OccursOver (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1) r) ∧
+        ¬ ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r],
+          OccursOver (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1) r →
+            OccursOver (UnitSphere (EuclideanSpace ℝ (Fin (d + 3)))) r :=
+  exists_analytic_ordersSubset
 
 /-- A check of the definition of the curvature: the metric `(1 - (k / 2) |x|²) ⟨v, w⟩` has the curvature `k` at the
 origin. For `k = 1` it agrees up to second order with the unit sphere in stereographic coordinates. -/
@@ -327,5 +354,16 @@ theorem sphere_closed {d : ℕ} (hd : 1 ≤ d) : ∃ g : SmoothMetric d (sphere 
     letI : MetricSpace (sphere (0 : EuclideanSpace ℝ (Fin (d + 1))) 1) := metricSpaceOf g
     IsClosedRiemannian d (sphere (0 : EuclideanSpace ℝ (Fin (d + 1))) 1) :=
   exists_isClosedRiemannian_sphere hd
+
+/-- A check of the definition of `UnitSphere`: the angle between two unit vectors is their distance for the metric that
+the unit sphere has as a submanifold of the Euclidean space. -/
+theorem sphere_round {d : ℕ} :
+    ∃ h : ContMDiffRiemannianMetric (𝓡 (d + 1)) ω (EuclideanSpace ℝ (Fin (d + 1)))
+        (fun x : sphere (0 : EuclideanSpace ℝ (Fin (d + 2))) 1 => TangentSpace (𝓡 (d + 1)) x),
+      (∀ x v w, h.inner x v w =
+        inner ℝ (derivTo (d := d + 1) Subtype.val x v) (derivTo (d := d + 1) Subtype.val x w)) ∧
+      haveI := connectedSpace_sphere (d := d + 1) (by omega)
+      ∀ x y, dist (toUnitSphere x) (toUnitSphere y) = (metricSpaceOf (smoothOfAnalytic h)).dist x y :=
+  exists_roundMetric
 
 end PaperGeometry
