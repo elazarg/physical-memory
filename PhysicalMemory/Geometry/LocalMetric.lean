@@ -277,10 +277,11 @@ theorem apply_le {x y u w : E} {ε M : ℝ} (hx : x ∈ ball x₀ R) (hy : x + �
   have e' := mul_le_mul_of_nonneg_left e (sq_nonneg ε)
   linear_combination a3 + e' + ε * hsym
 
-/-- The first variation of the energy vanishes. -/
-theorem variation (hγ : IsShortest D x₀ R γ ℓ) (hp : Continuous p) (hd : ∀ t, HasDerivAt γ (p t) t) (v : E)
-    {ψ ψ' : ℝ → ℝ} (hψ' : Continuous ψ') (hψ : ∀ t, HasDerivAt ψ (ψ' t) t) (h0 : ψ 0 = 0) (h1 : ψ ℓ = 0) :
-    ∫ t in (0)..ℓ, (2 * g (γ t) (p t) v * ψ' t + g' (γ t) v (p t) (p t) * ψ t) = 0 := by
+/-- The square of the distance of the ends, up to second order, if the path is moved by `ε ψ` in the direction `v`. -/
+theorem sq_dist_le (hγ : IsShortest D x₀ R γ ℓ) (hp : Continuous p) (hd : ∀ t, HasDerivAt γ (p t) t) (v : E)
+    {ψ ψ' : ℝ → ℝ} (hψ' : Continuous ψ') (hψ : ∀ t, HasDerivAt ψ (ψ' t) t) :
+    ∃ C, 0 ≤ C ∧ ∃ η > 0, ∀ ε : ℝ, |ε| ≤ η → D (γ 0 + ε • ψ 0 • v) (γ ℓ + ε • ψ ℓ • v) ^ 2 ≤ ℓ ^ 2 +
+      ℓ * (ε * (∫ t in (0)..ℓ, (2 * g (γ t) (p t) v * ψ' t + g' (γ t) v (p t) (p t) * ψ t)) + C * ε ^ 2) := by
   have hℓ := hγ.pos
   have hγc : Continuous γ := continuous_iff_continuousAt.2 fun t => (hd t).continuousAt
   have hψc : Continuous ψ := continuous_iff_continuousAt.2 fun t => (hψ t).continuousAt
@@ -304,8 +305,13 @@ theorem variation (hγ : IsShortest D x₀ R γ ℓ) (hp : Continuous p) (hd : �
     (image_subset_iff.2 hγ.mem)
   let C : ℝ := ℓ * (8 * K * M ^ 4)
   have hC : 0 ≤ C := by positivity
-  have key : ∀ ε : ℝ, |ε| ≤ 1 → |ε| * M < δ → 0 ≤ ε * (∫ t in (0)..ℓ, F t) + C * ε ^ 2 := by
-    intro ε hε hεδ
+  refine ⟨C, hC, min 1 (δ / (2 * M)), by positivity, fun ε hε' => ?_⟩
+  have hε : |ε| ≤ 1 := hε'.trans (min_le_left _ _)
+  have hεδ : |ε| * M < δ := by
+    have := hε'.trans (min_le_right _ _)
+    rw [le_div_iff₀ (by positivity)] at this
+    nlinarith
+  · change _ ≤ ℓ ^ 2 + ℓ * (ε * (∫ t in (0)..ℓ, F t) + C * ε ^ 2)
     have hin : ∀ t ∈ Icc 0 ℓ, γ t + ε • ψ t • v ∈ ball x₀ R := fun t ht => hball (by
       refine mem_thickening_iff.2 ⟨γ t, mem_image_of_mem _ ht, ?_⟩
       rw [dist_self_add_left, norm_smul, Real.norm_eq_abs]
@@ -314,8 +320,6 @@ theorem variation (hγ : IsShortest D x₀ R γ ℓ) (hp : Continuous p) (hd : �
     have hcd : ∀ t, HasDerivAt (fun t => γ t + ε • ψ t • v) (p t + ε • ψ' t • v) t := fun t =>
       (hd t).add (((hψ t).smul_const v).const_smul ε)
     have h2 := H.energy _ _ ℓ hℓ hc' hcd hin
-    simp only [h0, h1, zero_smul, smul_zero, add_zero] at h2
-    rw [hγ.dist 0 ⟨le_rfl, hℓ.le⟩ ℓ ⟨hℓ.le, le_rfl⟩ hℓ.le, sub_zero] at h2
     have hcc : Continuous fun t => γ t + ε • ψ t • v := by fun_prop
     have h3 : ∫ t in (0)..ℓ, g (γ t + ε • ψ t • v) (p t + ε • ψ' t • v) (p t + ε • ψ' t • v) ≤
         ∫ t in (0)..ℓ, (1 + 8 * K * M ^ 4 * ε ^ 2 + ε * F t) := by
@@ -334,26 +338,31 @@ theorem variation (hγ : IsShortest D x₀ R γ ℓ) (hp : Continuous p) (hd : �
     rw [integral_add (continuous_const.intervalIntegrable _ _) hF', intervalIntegral.integral_const,
       intervalIntegral.integral_const_mul, sub_zero, smul_eq_mul] at h3
     have h4 := h2.trans (mul_le_mul_of_nonneg_left h3 hℓ.le)
-    have h5 : 0 ≤ ℓ * (ε * (∫ t in (0)..ℓ, F t) + C * ε ^ 2) := by simp only [C]; linarith
-    exact nonneg_of_mul_nonneg_right h5 hℓ
+    refine h4.trans_eq ?_
+    simp only [C]; ring
+
+/-- The first variation of the energy vanishes. -/
+theorem variation (hγ : IsShortest D x₀ R γ ℓ) (hp : Continuous p) (hd : ∀ t, HasDerivAt γ (p t) t) (v : E)
+    {ψ ψ' : ℝ → ℝ} (hψ' : Continuous ψ') (hψ : ∀ t, HasDerivAt ψ (ψ' t) t) (h0 : ψ 0 = 0) (h1 : ψ ℓ = 0) :
+    ∫ t in (0)..ℓ, (2 * g (γ t) (p t) v * ψ' t + g' (γ t) v (p t) (p t) * ψ t) = 0 := by
+  have hℓ := hγ.pos
+  obtain ⟨C, hC, η, hη, key⟩ := H.sq_dist_le hγ hp hd v hψ' hψ
+  simp only [h0, h1, zero_smul, smul_zero, add_zero] at key
+  rw [hγ.dist 0 ⟨le_rfl, hℓ.le⟩ ℓ ⟨hℓ.le, le_rfl⟩ hℓ.le, sub_zero] at key
+  set A := ∫ t in (0)..ℓ, (2 * g (γ t) (p t) v * ψ' t + g' (γ t) v (p t) (p t) * ψ t)
+  have key : ∀ ε : ℝ, |ε| ≤ η → 0 ≤ ε * A + C * ε ^ 2 := fun ε hε =>
+    nonneg_of_mul_nonneg_right (by linarith [key ε hε]) hℓ
   -- the linear term dominates for small `ε` of both signs
   by_contra hne
-  change ¬ (∫ t in (0)..ℓ, F t) = 0 at hne
-  set A := ∫ t in (0)..ℓ, F t
   have hA : 0 < |A| := abs_pos.2 hne
-  let e : ℝ := min 1 (min (δ / (2 * M)) (|A| / (2 * (C + 1))))
-  have he : 0 < e := lt_min one_pos (lt_min (by positivity) (by positivity))
-  have he1 : e ≤ 1 := min_le_left _ _
-  have he2 : e * M < δ := by
-    have : e ≤ δ / (2 * M) := (min_le_right _ _).trans (min_le_left _ _)
-    rw [le_div_iff₀ (by positivity)] at this
-    nlinarith
+  let e : ℝ := min η (|A| / (2 * (C + 1)))
+  have he : 0 < e := lt_min hη (by positivity)
   have he3 : C * e < |A| := by
-    have : e ≤ |A| / (2 * (C + 1)) := (min_le_right _ _).trans (min_le_right _ _)
+    have : e ≤ |A| / (2 * (C + 1)) := min_le_right _ _
     rw [le_div_iff₀ (by positivity)] at this
     nlinarith
-  have k1 := key e (by rwa [abs_of_pos he]) (by rwa [abs_of_pos he])
-  have k2 := key (-e) (by rwa [abs_neg, abs_of_pos he]) (by rwa [abs_neg, abs_of_pos he])
+  have k1 := key e (by rw [abs_of_pos he]; exact min_le_left _ _)
+  have k2 := key (-e) (by rw [abs_neg, abs_of_pos he]; exact min_le_left _ _)
   have k3 : |A| ≤ C * e := by
     refine abs_le.2 ⟨?_, ?_⟩ <;> refine le_of_mul_le_mul_left ?_ he <;> linarith
   exact he3.not_ge k3

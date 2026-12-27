@@ -38,6 +38,10 @@ public import PhysicalMemory.Geometry.CurveLength
 public import PhysicalMemory.Geometry.ChartMetric
 public import PhysicalMemory.Geometry.Riemannian
 public import PhysicalMemory.Geometry.Existence
+public import PhysicalMemory.Geometry.Superposition
+public import PhysicalMemory.Geometry.Flow
+public import PhysicalMemory.Geometry.Endpoints
+public import PhysicalMemory.Geometry.Distance
 public import PhysicalMemory.Geometry.Dimension
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random

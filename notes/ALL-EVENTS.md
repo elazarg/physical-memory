@@ -2,8 +2,8 @@
 
 An alternative proof of [CLOSED, Theorem 6](CLOSED.md#with-all-events-the-shape-is-determined)
 and of Theorem 5.2 of the geometry paper. This is a proof draft for the Lean
-formalization. It has been read independently and no gap was found. It has not
-been checked in Lean. `./check.sh allevents` tests equations (1) and (2), the
+formalization. It has been read independently and no gap was found. §1 is
+proved in Lean, the rest is not. `./check.sh allevents` tests equations (1) and (2), the
 bracket of §4 and the least mean on the round sphere $S^2$.
 
 **Theorem.** Let $X,Y$ be connected closed smooth Riemannian manifolds of
@@ -30,43 +30,38 @@ $[0,1]$ with constant speed. The integral equation
 $$
   2(h_z(p,\cdot))'=Dh_z[\cdot](p,p).
 $$
-Indeed the right side is continuous, so the momentum is $C^1$, and
-inverting $h_z$ gives $p\in C^1$. Thus $\dot p=A(z,p)$, with $A$ smooth
-and quadratic in $p$.
-
-For ends $x,y$ write $If(s)=\int_0^s f(r)\,dr$ and
-$Jf=If-\int_0^1 If(u)\,du$. Solve just one equation in the Banach space
-of continuous velocities with the sup norm,
+Now take the times $[-1,1]$, and give the position $m$ and the velocity $w$
+at time $0$. Write $If(s)=\int_0^sf$. The equation for a continuous velocity
+$p$ on $[-1,1]$ is
 $$
-  p=y-x+J\big(A(x+Ip,p)\big).
+  2h_z(p,\cdot)-2h_m(w,\cdot)=I\big(Dh_z[\cdot](p,p)\big),\qquad z=m+Ip.
 $$
-The derivative of left minus right in $p$ at $(x,y,p)=(o,o,0)$ is the
-identity. The equation is $C^1$ since $I,J$ are bounded linear and
-pointwise application of $A$ has derivative given pointwise by $DA$
-(use the uniform first order remainder on a compact ball). The implicit
-function theorem gives a unique small solution $p(x,y)$ of class $C^1$.
-Every shortest segment between nearby ends stays in the chart and has
-small coordinate speed by the metric lower bound, so it gives this solution.
-The constant path works on the diagonal.
+The difference of the two sides is a $C^1$ map between spaces of continuous maps
+with the sup norm, since a $C^1$ function acts on continuous maps by a $C^1$
+map (use the uniform first order remainder on a compact set). Its derivative
+at $(m,w,p)=(o,0,0)$ is $(\mu,\omega,\varphi)\mapsto2h_o(\varphi-\omega,\cdot)$,
+because the right side is quadratic in $p$. The implicit function theorem gives
+a unique small solution $p(m,w)$ of class $C^1$, with derivative
+$(\mu,\omega)\mapsto\omega$ at rest. The map from $(m,w)$ to the two ends
+$z(-1),z(1)$ has the derivative $(\mu-\omega,\mu+\omega)$ there, so it has a
+$C^1$ inverse close to $(o,o)$.
 
-In particular the position and velocity at a fixed fraction of the segment
-are $C^1$ in the ends. The position is also jointly $C^1$ in the fraction
-and the ends, by integration. The derivative of $p(x,y)(0)$ in $y$ at the
-diagonal is the identity. Inverting $(x,y)\mapsto(x,p(x,y)(0))$ gives
-short segments in every direction, continuously in the initial data.
-They fit together by uniqueness for the smooth equation
-$(\dot z,\dot p)=(p,A(z,p))$. Rescaling time rescales the initial velocity
-by the same factor since $A$ is quadratic. Thus a unit direction gives a
-two-sided locally minimizing arc. A sufficiently short piece across the
-center is minimizing too, by applying the same local inverse at its start.
-The available lengths can be chosen uniformly on a compact space by
-shrinking the chart neighborhoods and taking a finite cover.
+A shortest segment between nearby ends stays in the chart and has small
+coordinate speed by the metric lower bound, so its middle data are the
+solution with these ends. So every small solution is a shortest segment, and
+a constant one on the diagonal. In particular the positions and velocities
+are $C^1$ in the ends, and there are shortest segments through every point in
+every direction, with the point in the middle. Positions are also jointly
+$C^1$ in the fraction and the ends, by integration. The available lengths can
+be chosen uniformly on a compact space by a finite cover.
 
-Finally $d^2=\int_0^1h_z(p,p)$ is $C^1$. Differentiating in the ends and
-integrating by parts cancels the interior terms by the momentum equation,
-leaving
+Finally $d^2=4h_m(w,w)$ is $C^1$ in the ends. Moving a shortest segment by
+$\varepsilon\psi v$ with a linear function $\psi$ of time bounds $d^2$ from above
+up to $O(\varepsilon^2)$, and the two sides are equal at $\varepsilon=0$. So they
+have the same derivative. With the equation this gives, for the velocities
+$p$ on $[-1,1]$,
 $$
-  D(d^2)(\xi,\eta)=2h_y(p(1),\eta)-2h_x(p(0),\xi).
+  D(d^2)(\xi,\eta)=4h_y(p(1),\eta)-4h_x(p(-1),\xi).
 $$
 This is $C^1$ in the ends. Hence $d$ is $C^2$ for distinct nearby ends,
 with endpoint derivatives given by the final and negative initial unit
@@ -310,10 +305,12 @@ and compactness. $\square$
 
 ## Lean entry points
 
-- The first missing local result is $C^1$ dependence of short velocities
-  on the ends. The Banach space argument in §1 uses Mathlib's
-  `ContDiffAt.implicitFunction` and `ContDiffAt.contDiffAt_implicitFunction`.
-  It needs a lemma on pointwise composition on continuous maps.
+- §1 is proved. `Segments` in
+  [Endpoints.lean](../PhysicalMemory/Geometry/Endpoints.lean) has the two
+  coordinate systems for short segments, by the middle and by the ends.
+  `Segments.hasFDerivAt_sq_dist` and `Segments.contDiffOn_sq_dist` in
+  [Distance.lean](../PhysicalMemory/Geometry/Distance.lean) are the statements
+  on $d^2$, and `exists_chart_segments` applies them to closed manifolds.
 - The scalar argument in §2 uses `MonotoneOn.ae_differentiableWithinAt`
   on an open interval. One differentiability point suffices for each
   coordinate. No regularity of the inverse clock function is assumed.

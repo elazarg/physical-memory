@@ -109,7 +109,7 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `lem:envelopes`, `lem:conejumps`, `lem:nojumps` | Lemmas 6.4, 6.5, 6.6 | not stated separately, steps in `Extension.lean`. Lemma 6.5 is replaced by its consequence for distances |
 | `prop:extension` | Proposition 6.3 | proved for closed Riemannian manifolds, with a weaker (M3): the time function need not be continuous, and is only needed on the sets of events between two given ones. The dense set need not be countable, and the target need not be a manifold |
 | `thm:criterion` | Theorem 6.1 | proved for closed Riemannian manifolds, with Theorem 5.2 as a hypothesis. The invariance of domain is proved in `Topology/Domain.lean` |
-| `thm:allevents` | Theorem 5.2 | open in Lean. A [direct proof draft for products](../notes/ALL-EVENTS.md) avoids the general spacetime theorem and Obata's theorem |
+| `thm:allevents` | Theorem 5.2 | open. A [direct proof for products](../notes/ALL-EVENTS.md), so far proved in Lean only in its local part, avoids the general spacetime theorem and Obata's theorem |
 | the rest | Sections 7–10 | open, needs Riemannian geometry that Mathlib does not have |
 
 The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
@@ -154,10 +154,12 @@ The geometry paper uses one statement: an isomorphism of the chronological order
 the same dimension at least three is a smooth conformal isometry. It is applied to maps
 between products $\mathbb R\times X$, and to maps from the events between two given ones in such a product to a plane wave.
 
-For Theorem 5.2 alone, [the product argument](../notes/ALL-EVENTS.md) starts from
-`LocalMetric.equation`. The next lemma would give $C^1$ dependence of the velocity of a short minimizing segment
-on its two ends. This gives $C^2$ distance off the diagonal locally. Short light rays then give coordinates
-for the order map and a finite-dimensional space of vector fields in which to minimize the mean time component.
+For Theorem 5.2 alone, [the product argument](../notes/ALL-EVENTS.md) does without this statement. Its first
+section is proved. Close to a point, shortest paths have coordinates by their ends and by the position and velocity in
+the middle, with continuously differentiable changes (`Segments` in `Geometry/Endpoints.lean`), and the square of the
+distance is twice continuously differentiable (`Geometry/Distance.lean`). The next steps are the coordinates from short
+light rays, in which the order map is twice differentiable, and the finite-dimensional space of vector fields in which
+the mean time component is minimized.
 The argument does not cover the later application to a plane wave.
 
 - **Base.** `pseudo-riemannian` (above). It has cone structures after Minguzzi, the relations $I$ and $J$, the causal
