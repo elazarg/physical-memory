@@ -75,7 +75,7 @@ The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. Th
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `e15daf0`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `0984466`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
@@ -112,6 +112,13 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `thm:criterion` | Theorem 6.1 | proved for closed Riemannian manifolds. The invariance of domain is proved in `Topology/Domain.lean` |
 | `thm:allevents` | Theorem 5.2 | proved for closed Riemannian manifolds, by the proof in Appendix A of the paper ([notes](../notes/ALL-EVENTS.md)). It uses neither the general spacetime theorem nor Obata's theorem |
 | the rest | Sections 7–10 | open, needs Riemannian geometry that Mathlib does not have |
+
+Section 7 is in progress. It needs the square of the distance to be more than twice differentiable. In a metric of class
+$C^{n+1}$ this function is of class $C^{n+1}$ near the diagonal (`Segments.contDiffOn_sq_dist_of`), and `exists_chart_segments`
+gives this for every finite `n`. The neighborhood may depend on `n`, so this does not say that the function is smooth in
+one neighborhood. `RayChart` fixes `n = 4`. The coordinates do not need parallel frames or the exponential map in the
+directions orthogonal to the geodesic: a frame orthogonal to it, close to an orthonormal one, is enough for the form $M$
+of the paper, and `Geometry/Taylor.lean` gives this form as the remainder of second order.
 
 The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
 of a sphere, where it had two. Lean does not triangulate the sphere. It covers it by small cubes in `2^d` colors, such that

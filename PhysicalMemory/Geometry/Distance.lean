@@ -6,7 +6,7 @@ public import PhysicalMemory.Geometry.Riemannian
 /-!
 # The derivative of the distance
 
-Close to a point of a chart, the square of the distance is twice continuously differentiable. Its derivative in the two
+Close to a point of a chart, the square of the distance is as often continuously differentiable as the metric. Its derivative in the two
 points is given by the velocities of the shortest path at its ends.
 -/
 
@@ -109,21 +109,21 @@ end LocalMetric
 namespace Segments
 
 variable {D : E → E → ℝ} {g : E → E →L[ℝ] E →L[ℝ] ℝ} {g' : E → E →L[ℝ] E →L[ℝ] E →L[ℝ] ℝ} {o : E} {R K : ℝ}
-  {S : E × E → C(Times, E)} {e : OpenPartialHomeomorph (E × E) (E × E)}
+  {S : E × E → C(Times, E)} {e : OpenPartialHomeomorph (E × E) (E × E)} {n : ℕ}
 
 /-- The ends and the middle are in the ball. -/
-theorem mem_ball (P : Segments D o R S e) {v : E × E} (hv : v ∈ e.source) (hne : (e v).1 ≠ (e v).2) {t : ℝ}
+theorem mem_ball (P : Segments D o R S e n) {v : E × E} (hv : v ∈ e.source) (hne : (e v).1 ≠ (e v).2) {t : ℝ}
     (ht : t ∈ Icc (-1 : ℝ) 1) : position S v t ∈ ball o R := by
   obtain ⟨γ, p, h1, -, -, h4⟩ := P.path v hv hne
   rw [(h4 t ht).1]; exact h1.mem _ (mem_Icc_rescale h1.pos ht)
 
-theorem fst_mem_ball (P : Segments D o R S e) {v : E × E} (hv : v ∈ e.source) (hne : (e v).1 ≠ (e v).2) :
+theorem fst_mem_ball (P : Segments D o R S e n) {v : E × E} (hv : v ∈ e.source) (hne : (e v).1 ≠ (e v).2) :
     v.1 ∈ ball o R := by
   have := P.mem_ball hv hne (t := 0) (by norm_num)
   rwa [position, integral_same, add_zero] at this
 
 /-- The length is twice the speed. -/
-theorem speed (P : Segments D o R S e) (H : LocalMetric D g g' o R K) {v : E × E} (hv : v ∈ e.source)
+theorem speed (P : Segments D o R S e n) (H : LocalMetric D g g' o R K) {v : E × E} (hv : v ∈ e.source)
     (hne : (e v).1 ≠ (e v).2) {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1) :
     4 * g (position S v t) (extend (S v) t) (extend (S v) t) = D (e v).1 (e v).2 ^ 2 := by
   obtain ⟨γ, p, h1, h2, h3, h4⟩ := P.path v hv hne
@@ -136,7 +136,7 @@ noncomputable def sqDeriv (g : E → E →L[ℝ] E →L[ℝ] ℝ) (S : E × E �
     (e : OpenPartialHomeomorph (E × E) (E × E)) (q : E × E) : E × E →L[ℝ] ℝ :=
   (4 : ℝ) • ((g q.2 (S (e.symm q) last)).comp (.snd ℝ E E) - (g q.1 (S (e.symm q) first)).comp (.fst ℝ E E))
 
-theorem sq_dist_eq (P : Segments D o R S e) (H : LocalMetric D g g' o R K) {q : E × E} (hq : q ∈ e.target)
+theorem sq_dist_eq (P : Segments D o R S e n) (H : LocalMetric D g g' o R K) {q : E × E} (hq : q ∈ e.target)
     (h : q.1 ∈ ball o R) : D q.1 q.2 ^ 2 = 4 * g (e.symm q).1 (e.symm q).2 (e.symm q).2 := by
   have hv := e.map_target hq
   have he := e.right_inv hq
@@ -149,7 +149,7 @@ theorem sq_dist_eq (P : Segments D o R S e) (H : LocalMetric D g g' o R K) {q : 
     exact h1.symm
 
 /-- The square of the distance has a derivative off the diagonal and on it. -/
-theorem hasFDerivAt_sq_dist (P : Segments D o R S e) (H : LocalMetric D g g' o R K) (hg : ContDiffOn ℝ 2 g (ball o R))
+theorem hasFDerivAt_sq_dist (P : Segments D o R S e n) (H : LocalMetric D g g' o R K) (hg : ContDiffOn ℝ 2 g (ball o R))
     {q : E × E} (hq : q ∈ e.target) (h1 : q.1 ∈ ball o R) :
     HasFDerivAt (fun q : E × E => D q.1 q.2 ^ 2) (sqDeriv g S e q) q := by
   have hv := e.map_target hq
@@ -159,7 +159,8 @@ theorem hasFDerivAt_sq_dist (P : Segments D o R S e) (H : LocalMetric D g g' o R
     · have h2 := (P.rest _ hv (by rw [he]; exact hne)).1
       rw [h2, he]; exact h1
     · exact P.fst_mem_ball hv (by rwa [he])
-  have hs := (P.contDiffOn_symm.contDiffAt (e.open_target.mem_nhds hq))
+  have hs := (P.contDiffOn_symm.contDiffAt (e.open_target.mem_nhds hq)).of_le (m := 1)
+    (by exact_mod_cast P.one_le)
   have hd : DifferentiableAt ℝ (fun q : E × E => D q.1 q.2 ^ 2) q := by
     have k1 : ContDiffAt ℝ 1 (fun q => 4 * g (e.symm q).1 (e.symm q).2 (e.symm q).2) q :=
       contDiffAt_const.mul (((((hg.of_le one_le_two).contDiffAt (isOpen_ball.mem_nhds hm)).comp q
@@ -195,25 +196,39 @@ theorem hasFDerivAt_sq_dist (P : Segments D o R S e) (H : LocalMetric D g g' o R
     rw [show q.1 = γ 0 from congrArg Prod.fst hq', show q.2 = γ ℓ from congrArg Prod.snd hq']
     ring
 
-/-- The square of the distance is twice continuously differentiable. -/
-theorem contDiffOn_sq_dist (P : Segments D o R S e) (H : LocalMetric D g g' o R K) (hg : ContDiffOn ℝ 2 g (ball o R)) :
-    ContDiffOn ℝ 2 (fun q : E × E => D q.1 q.2 ^ 2) (e.target ∩ ball o R ×ˢ ball o R) := by
+/-- The square of the distance is continuously differentiable `n + 1` times. -/
+theorem contDiffOn_sq_dist_of (P : Segments D o R S e n) (H : LocalMetric D g g' o R K)
+    (hn : ContDiffOn ℝ (n + 1) g (ball o R)) :
+    ContDiffOn ℝ (n + 1) (fun q : E × E => D q.1 q.2 ^ 2) (e.target ∩ ball o R ×ˢ ball o R) := by
+  have hg : ContDiffOn ℝ 2 g (ball o R) := hn.of_le (by exact_mod_cast Nat.succ_le_succ P.one_le)
   have hO : IsOpen (e.target ∩ ball o R ×ˢ ball o R) := e.open_target.inter (isOpen_ball.prod isOpen_ball)
   have hD : ∀ q ∈ e.target ∩ ball o R ×ˢ ball o R,
       HasFDerivAt (fun q : E × E => D q.1 q.2 ^ 2) (sqDeriv g S e q) q := fun q hq =>
     P.hasFDerivAt_sq_dist H hg hq.1 hq.2.1
-  refine (contDiffOn_succ_iff_fderiv_of_isOpen (n := 1) hO).2
+  refine (contDiffOn_succ_iff_fderiv_of_isOpen (n := n) hO).2
     ⟨fun q hq => (hD q hq).differentiableAt.differentiableWithinAt, by simp, ?_⟩
   refine ContDiffOn.congr ?_ fun q hq => (hD q hq).fderiv
-  have h1 : ContDiffOn ℝ 1 (fun q => S (e.symm q)) (e.target ∩ ball o R ×ˢ ball o R) :=
+  have h1 : ContDiffOn ℝ n (fun q => S (e.symm q)) (e.target ∩ ball o R ×ˢ ball o R) :=
     P.contDiffOn_velocity.comp (P.contDiffOn_symm.mono inter_subset_left) fun q hq => e.map_target hq.1
-  have h2 : ∀ s : Times, ContDiffOn ℝ 1 (fun q => S (e.symm q) s) (e.target ∩ ball o R ×ˢ ball o R) := fun s =>
+  have h2 : ∀ s : Times, ContDiffOn ℝ n (fun q => S (e.symm q) s) (e.target ∩ ball o R ×ˢ ball o R) := fun s =>
     (ContinuousMap.evalCLM (M := E) ℝ s).contDiff.comp_contDiffOn h1
-  have h3 : ∀ f : E × E → E, ContDiff ℝ 1 f → (∀ q ∈ ball o R ×ˢ ball o R, f q ∈ ball o R) →
-      ContDiffOn ℝ 1 (fun q => g (f q)) (e.target ∩ ball o R ×ˢ ball o R) := fun f hf hm =>
-    (hg.of_le one_le_two).comp hf.contDiffOn fun q hq => hm q hq.2
+  have h3 : ∀ f : E × E → E, ContDiff ℝ n f → (∀ q ∈ ball o R ×ˢ ball o R, f q ∈ ball o R) →
+      ContDiffOn ℝ n (fun q => g (f q)) (e.target ∩ ball o R ×ˢ ball o R) := fun f hf hm =>
+    (hn.of_le (by exact_mod_cast n.le_succ)).comp hf.contDiffOn fun q hq => hm q hq.2
   exact ((((h3 _ contDiff_snd fun q hq => hq.2).clm_apply (h2 last)).clm_comp contDiffOn_const).sub
     (((h3 _ contDiff_fst fun q hq => hq.1).clm_apply (h2 first)).clm_comp contDiffOn_const)).const_smul (4 : ℝ)
+
+theorem of_le (P : Segments D o R S e n) {m : ℕ} (h1 : 1 ≤ m) (hm : m ≤ n) : Segments D o R S e m := { P with
+  one_le := h1
+  contDiffOn_velocity := P.contDiffOn_velocity.of_le (by exact_mod_cast hm)
+  contDiffOn := P.contDiffOn.of_le (by exact_mod_cast hm)
+  contDiffOn_symm := P.contDiffOn_symm.of_le (by exact_mod_cast hm) }
+
+/-- The square of the distance is twice continuously differentiable. -/
+theorem contDiffOn_sq_dist (P : Segments D o R S e n) (H : LocalMetric D g g' o R K)
+    (hg : ContDiffOn ℝ 2 g (ball o R)) :
+    ContDiffOn ℝ 2 (fun q : E × E => D q.1 q.2 ^ 2) (e.target ∩ ball o R ×ˢ ball o R) := by
+  exact_mod_cast (P.of_le le_rfl P.one_le).contDiffOn_sq_dist_of H (by exact_mod_cast hg)
 
 end Segments
 
@@ -228,13 +243,13 @@ variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensiona
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
 
 /-- Every point of a closed Riemannian manifold has a chart with coordinates for the short paths. The square of the
-distance is twice continuously differentiable there by `Segments.contDiffOn_sq_dist`. -/
-theorem exists_chart_segments (q : X) : ∃ g g' R K S e, IsForm q g ∧ 0 < R ∧
+distance is continuously differentiable `n + 1` times there by `Segments.contDiffOn_sq_dist_of`. -/
+theorem exists_chart_segments (q : X) {n : ℕ} (hn : 1 ≤ n) : ∃ g g' R K S e, IsForm q g ∧ 0 < R ∧
     ball (extChartAt 𝓘(ℝ, E) q q) R ⊆ (extChartAt 𝓘(ℝ, E) q).target ∧
     LocalMetric (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b)) g g'
       (extChartAt 𝓘(ℝ, E) q q) R K ∧
     Segments (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b))
-      (extChartAt 𝓘(ℝ, E) q q) R S e := by
+      (extChartAt 𝓘(ℝ, E) q q) R S e n := by
   obtain ⟨g, hg⟩ := exists_isForm (E := E) q
   obtain ⟨g', R, K, hR, hT, H⟩ := hg.exists_localMetric
   set φ := extChartAt 𝓘(ℝ, E) q
@@ -244,7 +259,8 @@ theorem exists_chart_segments (q : X) : ∃ g g' R K S e, IsForm q g ∧ 0 < R �
     (continuousAt_extChartAt_symm (I := 𝓘(ℝ, E)) q).preimage_mem_nhds
       (by rw [extChartAt_to_inv (I := 𝓘(ℝ, E)) q]; exact ball_mem_nhds q (by positivity))
   have h2 := h1.and ((isOpen_extChartAt_target (I := 𝓘(ℝ, E)) q).mem_nhds (mem_extChartAt_target q))
-  obtain ⟨S, e, P⟩ := H.exists_segments hR (hg.contDiffOn.mono hT) (by
+  obtain ⟨S, e, P⟩ := H.exists_segments hR hn ((hg.contDiffOn.mono hT).of_le
+    (WithTop.coe_le_coe.2 (le_top : ((n + 1 : ℕ) : ℕ∞) ≤ ⊤))) (by
     filter_upwards [h2.prod_nhds h2] with ⟨a, b⟩ ⟨⟨ha, ha'⟩, hb, hb'⟩ hne
     simp only at ha ha' hb hb' hne ⊢
     obtain ⟨σ, s0, s1, hσ⟩ := shortestPaths_of_riemannian E (X := X) (φ.symm a) (φ.symm b)

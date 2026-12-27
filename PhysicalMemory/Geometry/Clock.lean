@@ -79,17 +79,17 @@ noncomputable def lastVelocity (D : E → E → ℝ) (S : E × E → C(Times, E)
     (q : E × E) : E := (2 / D q.1 q.2) • S (e.symm q) last
 
 variable [FiniteDimensional ℝ E] {D : E → E → ℝ} {g : E → E →L[ℝ] E →L[ℝ] ℝ} {g' : E → E →L[ℝ] E →L[ℝ] E →L[ℝ] ℝ}
-  {o : E} {R K : ℝ} {S : E × E → C(Times, E)} {e : OpenPartialHomeomorph (E × E) (E × E)}
+  {o : E} {R K : ℝ} {S : E × E → C(Times, E)} {e : OpenPartialHomeomorph (E × E) (E × E)} {n : ℕ}
 
 omit [FiniteDimensional ℝ E] in
-theorem dist_pos (P : Segments D o R S e) {q : E × E} (hq : q ∈ e.target) (hne : q.1 ≠ q.2) : 0 < D q.1 q.2 := by
+theorem dist_pos (P : Segments D o R S e n) {q : E × E} (hq : q ∈ e.target) (hne : q.1 ≠ q.2) : 0 < D q.1 q.2 := by
   obtain ⟨γ, p, h, -⟩ := P.path _ (e.map_target hq) (by rwa [e.right_inv hq])
   rw [e.right_inv hq] at h
   exact h.pos
 
 omit [FiniteDimensional ℝ E] in
 /-- The derivative of the distance off the diagonal. -/
-theorem hasFDerivAt_dist (P : Segments D o R S e) (H : LocalMetric D g g' o R K) (hg : ContDiffOn ℝ 2 g (ball o R))
+theorem hasFDerivAt_dist (P : Segments D o R S e n) (H : LocalMetric D g g' o R K) (hg : ContDiffOn ℝ 2 g (ball o R))
     (hD : ∀ a b, 0 ≤ D a b) {q : E × E} (hq : q ∈ e.target) (h1 : q.1 ∈ ball o R) (hne : q.1 ≠ q.2) :
     HasFDerivAt (fun q : E × E => D q.1 q.2) ((g q.2 (lastVelocity D S e q)).comp (.snd ℝ E E) -
       (g q.1 (firstVelocity D S e q)).comp (.fst ℝ E E)) q := by
@@ -103,7 +103,7 @@ theorem hasFDerivAt_dist (P : Segments D o R S e) (H : LocalMetric D g g' o R K)
   ring
 
 omit [FiniteDimensional ℝ E] in
-theorem contDiffAt_dist (P : Segments D o R S e) (H : LocalMetric D g g' o R K) (hg : ContDiffOn ℝ 2 g (ball o R))
+theorem contDiffAt_dist (P : Segments D o R S e n) (H : LocalMetric D g g' o R K) (hg : ContDiffOn ℝ 2 g (ball o R))
     (hD : ∀ a b, 0 ≤ D a b) {q : E × E} (hq : q ∈ e.target) (h1 : q.1 ∈ ball o R) (h2 : q.2 ∈ ball o R)
     (hne : q.1 ≠ q.2) : ContDiffAt ℝ 2 (fun q : E × E => D q.1 q.2) q := by
   have h3 := (P.contDiffOn_sq_dist H hg).contDiffAt
@@ -112,7 +112,7 @@ theorem contDiffAt_dist (P : Segments D o R S e) (H : LocalMetric D g g' o R K) 
   simpa only [Real.sqrt_sq (hD _ _)] using h4
 
 /-- The time at which a signal leaves the path `c` in order to arrive at an event. -/
-theorem exists_clock (P : Segments D o R S e) (H : LocalMetric D g g' o R K) (hg : ContDiffOn ℝ 2 g (ball o R))
+theorem exists_clock (P : Segments D o R S e n) (H : LocalMetric D g g' o R K) (hg : ContDiffOn ℝ 2 g (ball o R))
     (hD : ∀ a b, 0 ≤ D a b) {c : ℝ → E} {c' y x : E} {t τ : ℝ} (hc : ContDiffAt ℝ 2 c τ) (hc' : HasDerivAt c c' τ)
     (hy : c τ = y) (hq : (y, x) ∈ e.target) (hyR : y ∈ ball o R) (hxR : x ∈ ball o R) (hne : y ≠ x)
     (ht : t - τ = D y x) (htr : g y (firstVelocity D S e (y, x)) c' ≠ 1) :

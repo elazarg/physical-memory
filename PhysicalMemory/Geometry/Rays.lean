@@ -49,11 +49,11 @@ structure RayChart (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] {X : Ty
   R_pos : 0 < R
   r_pos : 0 < r
   subset : ball (extChartAt 𝓘(ℝ, E) q q) R ⊆ (extChartAt 𝓘(ℝ, E) q).target
-  contDiffOn : ContDiffOn ℝ 2 g (ball (extChartAt 𝓘(ℝ, E) q q) R)
+  contDiffOn_five : ContDiffOn ℝ 5 g (ball (extChartAt 𝓘(ℝ, E) q q) R)
   metric : LocalMetric (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b)) g g'
     (extChartAt 𝓘(ℝ, E) q q) R K
-  segments : Segments (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b))
-    (extChartAt 𝓘(ℝ, E) q q) R S e
+  segments_four : Segments (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b))
+    (extChartAt 𝓘(ℝ, E) q q) R S e 4
   near : ∀ x ∈ ball q r, x ∈ (extChartAt 𝓘(ℝ, E) q).source ∧ extChartAt 𝓘(ℝ, E) q x ∈ ball (extChartAt 𝓘(ℝ, E) q q) R
   near₂ : ∀ x ∈ ball q r, ∀ y ∈ ball q r, (extChartAt 𝓘(ℝ, E) q x, extChartAt 𝓘(ℝ, E) q y) ∈ e.target
 
@@ -61,7 +61,7 @@ theorem exists_rayChart [FiniteDimensional ℝ E] {X : Type} [MetricSpace X] [Co
     [IsManifold 𝓘(ℝ, E) ∞ X] [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
     [IsRiemannianManifold 𝓘(ℝ, E) X] [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
     (q : X) : ∃ C : RayChart E q, IsForm q C.g := by
-  obtain ⟨g, g', R, K, S, e, hg, hR, hT, H, P⟩ := exists_chart_segments (E := E) q
+  obtain ⟨g, g', R, K, S, e, hg, hR, hT, H, P⟩ := exists_chart_segments (E := E) q (n := 4) (by norm_num)
   have h0 : (extChartAt 𝓘(ℝ, E) q q, extChartAt 𝓘(ℝ, E) q q) ∈ e.target := by
     rw [← P.apply_rest]; exact e.map_source P.mem_source
   have hc := continuousAt_extChartAt (I := 𝓘(ℝ, E)) q
@@ -72,13 +72,22 @@ theorem exists_rayChart [FiniteDimensional ℝ E] {X : Type} [MetricSpace X] [Co
   obtain ⟨U, hU, hU'⟩ := h1
   obtain ⟨r, hr, hr'⟩ := Metric.mem_nhds_iff.1 (inter_mem hU (inter_mem (extChartAt_source_mem_nhds (I := 𝓘(ℝ, E)) q)
     (hc.preimage_mem_nhds (ball_mem_nhds _ hR))))
-  exact ⟨⟨g, g', R, K, S, e, r, hR, hr, hT, hg.contDiffOn.mono hT, H, P, fun x hx => (hr' hx).2,
+  exact ⟨⟨g, g', R, K, S, e, r, hR, hr, hT,
+    (hg.contDiffOn.mono hT).of_le (WithTop.coe_le_coe.2 (le_top : (5 : ℕ∞) ≤ ⊤)), H, P, fun x hx => (hr' hx).2,
     fun x hx y hy => hU' (mk_mem_prod (hr' hx).1 (hr' hy).1)⟩, hg⟩
 
 namespace RayChart
 
 variable [FiniteDimensional ℝ E] {X : Type} [MetricSpace X] [ChartedSpace E X] {q : X} (C : RayChart E q)
   {σ σ₁ : ℝ → X} {a b s t τ : ℝ}
+
+omit [FiniteDimensional ℝ E] in
+theorem contDiffOn : ContDiffOn ℝ 2 C.g (ball (extChartAt 𝓘(ℝ, E) q q) C.R) :=
+  C.contDiffOn_five.of_le (by norm_num)
+
+omit [FiniteDimensional ℝ E] in
+theorem segments : Segments (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b))
+    (extChartAt 𝓘(ℝ, E) q q) C.R C.S C.e 1 := C.segments_four.of_le le_rfl (by norm_num)
 
 /-- The position in the chart. -/
 noncomputable def coord (_ : RayChart E q) (x : X) : E := extChartAt 𝓘(ℝ, E) q x
@@ -180,6 +189,26 @@ theorem velocity_ends (hσ : IsRay σ a b) (hm : ∀ s ∈ Icc a b, σ s ∈ bal
     rw [smul_smul, show 2 / (t - s) * ((t - s) / 2) = 1 by field_simp, one_smul]
     congr 1; ring
 
+/-- A short ray has its ends at the values of `C.e` for its position and velocity in the middle. -/
+theorem symm_middle {ε : ℝ} (hε : 0 < ε) (hσ : IsRay σ (τ - ε) (τ + ε))
+    (hm : ∀ s ∈ Icc (τ - ε) (τ + ε), σ s ∈ ball q C.r) :
+    (C.coord (σ (τ - ε)), C.coord (σ (τ + ε))) ∈ C.e.target ∧
+      C.e.symm (C.coord (σ (τ - ε)), C.coord (σ (τ + ε))) = (C.coord (σ τ), ε • C.velocity σ τ) := by
+  have hlt : τ - ε < τ + ε := by linarith
+  obtain ⟨γ, p, h1, h2, h3, h4⟩ := C.exists_path hσ hlt hm
+  have e0 := h4 (τ - ε) ⟨le_rfl, hlt.le⟩
+  have e1 := h4 (τ + ε) ⟨hlt.le, le_rfl⟩
+  have em := h4 τ ⟨by linarith, by linarith⟩
+  rw [sub_self] at e0
+  have ht : (C.coord (σ (τ - ε)), C.coord (σ (τ + ε))) ∈ C.e.target :=
+    C.near₂ _ (hm _ ⟨le_rfl, hlt.le⟩) _ (hm _ ⟨hlt.le, le_rfl⟩)
+  refine ⟨ht, ?_⟩
+  obtain ⟨h5, -⟩ := C.segments.unique h1 h2 h3 (by rw [← e0, ← e1]; exact ht)
+  have hv := C.velocity_eq hlt h3 h4 (t := τ) ⟨by linarith, by linarith⟩
+    (C.hasDerivAt_ray hσ hm ⟨by linarith, by linarith⟩)
+  rw [e0, e1, h5, em, hv]
+  rw [show (τ + ε - (τ - ε)) / 2 = ε by ring, show τ - (τ - ε) = ε by ring]
+
 /-- Rays with the same position and velocity at one time are equal close to it. -/
 theorem eq_of_velocity_eq {r : ℝ} (hσ : IsRay σ (τ - r) (τ + r)) (hσ₁ : IsRay σ₁ (τ - r) (τ + r))
     (hm : ∀ s ∈ Icc (τ - r) (τ + r), σ s ∈ ball q C.r) (hm₁ : ∀ s ∈ Icc (τ - r) (τ + r), σ₁ s ∈ ball q C.r)
@@ -187,24 +216,9 @@ theorem eq_of_velocity_eq {r : ℝ} (hσ : IsRay σ (τ - r) (τ + r)) (hσ₁ :
   -- the middle of a short piece
   have key : ∀ {σ : ℝ → X}, IsRay σ (τ - r) (τ + r) → (∀ s ∈ Icc (τ - r) (τ + r), σ s ∈ ball q C.r) →
       ∀ ε, 0 < ε → ε ≤ r → (C.coord (σ (τ - ε)), C.coord (σ (τ + ε))) ∈ C.e.target ∧
-        C.e.symm (C.coord (σ (τ - ε)), C.coord (σ (τ + ε))) = (C.coord (σ τ), ε • C.velocity σ τ) := by
-    intro σ hσ hm ε hε hεr
-    have hsub : ∀ s ∈ Icc (τ - ε) (τ + ε), σ s ∈ ball q C.r := fun s hs =>
+        C.e.symm (C.coord (σ (τ - ε)), C.coord (σ (τ + ε))) = (C.coord (σ τ), ε • C.velocity σ τ) :=
+    fun hσ hm ε hε hεr => C.symm_middle hε (hσ.mono (by linarith) (by linarith)) fun s hs =>
       hm s ⟨by linarith [hs.1], by linarith [hs.2]⟩
-    have hlt : τ - ε < τ + ε := by linarith
-    obtain ⟨γ, p, h1, h2, h3, h4⟩ := C.exists_path (hσ.mono (by linarith) (by linarith)) hlt hsub
-    have e0 := h4 (τ - ε) ⟨le_rfl, hlt.le⟩
-    have e1 := h4 (τ + ε) ⟨hlt.le, le_rfl⟩
-    have em := h4 τ ⟨by linarith, by linarith⟩
-    rw [sub_self] at e0
-    have ht : (C.coord (σ (τ - ε)), C.coord (σ (τ + ε))) ∈ C.e.target :=
-      C.near₂ _ (hsub _ ⟨le_rfl, hlt.le⟩) _ (hsub _ ⟨hlt.le, le_rfl⟩)
-    refine ⟨ht, ?_⟩
-    obtain ⟨h5, -⟩ := C.segments.unique h1 h2 h3 (by rw [← e0, ← e1]; exact ht)
-    have hv := C.velocity_eq hlt h3 h4 (t := τ) ⟨by linarith, by linarith⟩
-      (C.hasDerivAt_ray hσ hm ⟨by linarith, by linarith⟩)
-    rw [e0, e1, h5, em, hv]
-    rw [show (τ + ε - (τ - ε)) / 2 = ε by ring, show τ - (τ - ε) = ε by ring]
   have pair : ∀ ε, 0 < ε → ε ≤ r → σ (τ - ε) = σ₁ (τ - ε) ∧ σ (τ + ε) = σ₁ (τ + ε) := by
     intro ε hε hεr
     obtain ⟨t1, k1⟩ := key hσ hm ε hε hεr

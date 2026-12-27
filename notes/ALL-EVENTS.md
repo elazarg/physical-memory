@@ -321,7 +321,8 @@ rays to light rays, and the map on the directions at an event is a homeomorphism
 spheres of dimension $n-2\ge1$. Sections of such a sphere by a hyperplane have no
 interior, so the $n+1$ rays of §2 exist.
 
-Let $\sigma(p,q)$ be the square of the geodesic distance. The clock $u$ of a light ray
+Let $\sigma(p,q)=g(w,w)$ for the initial velocity $w$ of the geodesic from $p$ to $q$
+on $[0,1]$, which is smooth across the null cone. The clock $u$ of a light ray
 $L$ is the solution $s$ of $\sigma(p,L(s))=0$. If $k$ is the initial velocity of the
 geodesic from $L(s)$ to $p$, the derivative in $s$ is $-2g(k,\dot L)$. It is not zero,
 since null vectors that are not proportional are not orthogonal. The differential in
@@ -334,8 +335,8 @@ The plane wave needs no normal neighborhoods. There the function
 $S(P,P')=(u'-u)(v'-v)-m_{v,v'}[\zeta,\zeta']$ of the geometry paper, Section 7, takes
 the place of $-\sigma$. It is smooth, also at $v=v'$, and vanishes at lightlike pairs.
 This is the way to do Section 8 in Lean without the general theorem. The proposition is not
-proved in Lean, where §2 is done for products and up to $C^2$, since the distance is
-only known to be $C^2$ there.
+proved in Lean, where §2 is done for products and up to $C^2$. There $d^2$ is
+$C^{n+1}$ near the diagonal for every $n$, but in a neighborhood that may depend on $n$.
 
 ## Lean entry points
 

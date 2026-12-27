@@ -116,7 +116,8 @@ theorem IsForm.exists_localMetric {q : X} {g : E → E →L[ℝ] E →L[ℝ] ℝ
   set φ := extChartAt 𝓘(ℝ, E) q
   set x₀ := φ q
   have hTo : IsOpen φ.target := isOpen_extChartAt_target q
-  obtain ⟨R₁, hR₁, K₀, hK, hT, b1, b2, b3, b4, b5⟩ := exists_bounds hTo (mem_extChartAt_target q) hg.contDiffOn hg.pos
+  obtain ⟨R₁, hR₁, K₀, hK, hT, b1, b2, b3, b4, b5⟩ := exists_bounds hTo (mem_extChartAt_target q)
+    (hg.contDiffOn.of_le (WithTop.coe_le_coe.2 (le_top : (2 : ℕ∞) ≤ ⊤))) hg.pos
   have hK0 : 0 ≤ K₀ := zero_le_one.trans hK
   have B : FormBounds g x₀ R₁ K₀ := ⟨hK, hg.contDiffOn.continuousOn.mono hT, b1, fun x hx y hy =>
     (convex_ball x₀ R₁).norm_image_sub_le_of_norm_hasFDerivWithin_le (fun z hz => (b2 z hz).hasFDerivWithinAt) b3 hy hx,

@@ -7,7 +7,8 @@ public import PhysicalMemory.Geometry.LocalMetric
 /-!
 # Short paths and their ends
 
-Close to a point of a chart, the shortest path between two points is continuously differentiable in the two points. It
+Close to a point of a chart, the shortest path between two points is continuously differentiable `n` times in the two
+points, if the metric is so `n + 1` times. It
 is also determined by its position and velocity in the middle, and every point and small velocity occur. So there are
 shortest paths through every point in every direction, on both sides of the point.
 -/
@@ -35,14 +36,15 @@ noncomputable def rescale {p : ℝ → E} (hp : Continuous p) (ℓ : ℝ) : C(Ti
   ⟨fun s => (ℓ / 2) • p (ℓ / 2 * s + ℓ / 2), by fun_prop⟩
 
 /-- Coordinates for the short paths close to `o`. The map `e` takes the position and the velocity in the middle to the
-two ends, and `S` gives the velocity at all times. -/
+two ends, and `S` gives the velocity at all times. They are continuously differentiable `n` times. -/
 structure Segments (D : E → E → ℝ) (o : E) (R : ℝ) (S : E × E → C(Times, E))
-    (e : OpenPartialHomeomorph (E × E) (E × E)) : Prop where
+    (e : OpenPartialHomeomorph (E × E) (E × E)) (n : ℕ) : Prop where
+  one_le : 1 ≤ n
   mem_source : (o, 0) ∈ e.source
   apply_rest : e (o, 0) = (o, o)
-  contDiffOn_velocity : ContDiffOn ℝ 1 S e.source
-  contDiffOn : ContDiffOn ℝ 1 e e.source
-  contDiffOn_symm : ContDiffOn ℝ 1 e.symm e.target
+  contDiffOn_velocity : ContDiffOn ℝ n S e.source
+  contDiffOn : ContDiffOn ℝ n e e.source
+  contDiffOn_symm : ContDiffOn ℝ n e.symm e.target
   apply : ∀ v ∈ e.source, e v = (position S v (-1), position S v 1)
   path : ∀ v ∈ e.source, (e v).1 ≠ (e v).2 → ∃ γ p : ℝ → E, IsShortest D o R γ (D (e v).1 (e v).2) ∧ Continuous p ∧
     (∀ t, HasDerivAt γ (p t) t) ∧ ∀ s ∈ Icc (-1 : ℝ) 1,
@@ -139,25 +141,27 @@ noncomputable def endsEquiv (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ 
     (by ext x <;> simp <;> module)
 
 theorem LocalMetric.exists_segments [FiniteDimensional ℝ E] (H : LocalMetric D g g' o R K) (hR : 0 < R)
-    (hg : ContDiffOn ℝ 2 g (ball o R)) (hS : ∀ᶠ q : E × E in 𝓝 (o, o), q.1 ≠ q.2 →
+    {n : ℕ} (hn1 : 1 ≤ n) (hn : ContDiffOn ℝ (n + 1) g (ball o R)) (hS : ∀ᶠ q : E × E in 𝓝 (o, o), q.1 ≠ q.2 →
       ∃ c, IsShortest D o R c (D q.1 q.2) ∧ c 0 = q.1 ∧ c (D q.1 q.2) = q.2) :
-    ∃ S e, Segments D o R S e := by
+    ∃ S e, Segments D o R S e n := by
+  have hg : ContDiffOn ℝ 2 g (ball o R) := hn.of_le (by exact_mod_cast (by omega : 2 ≤ n + 1))
+  have hn0 : (n : WithTop ℕ∞) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
   have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hK := H.one_le
   have ho : o ∈ ball o R := mem_ball_self hR
-  obtain ⟨S, hS1, hS0, hS', hS2⟩ := exists_flow isOpen_ball hg ho fun v hv => by
+  obtain ⟨S, hS1, hS0, hS', hS2⟩ := exists_flow isOpen_ball hg ho hn1 hn fun v hv => by
     have h1 := H.lower o ho v
     have h2 : 0 < ‖v‖ ^ 2 := by have := norm_pos_iff.2 hv; positivity
     by_contra! h3
     nlinarith
   let P (v : E × E) : E × E := (v.1 + primitive E (S v) first, v.1 + primitive E (S v) last)
-  have hPev : ∀ s, ContDiff ℝ 1 fun φ : C(Times, E) => primitive E φ s := fun s =>
+  have hPev : ∀ s, ContDiff ℝ n fun φ : C(Times, E) => primitive E φ s := fun s =>
     ((ContinuousMap.evalCLM ℝ s).comp (primitive E)).contDiff
-  have hP : ∀ v, ContDiffAt ℝ 1 S v → ContDiffAt ℝ 1 P v := fun v hv =>
+  have hP : ∀ v, ContDiffAt ℝ n S v → ContDiffAt ℝ n P v := fun v hv =>
     (contDiffAt_fst.add ((hPev first).contDiffAt.comp v hv)).prodMk
       (contDiffAt_fst.add ((hPev last).contDiffAt.comp v hv))
   have hP' : HasFDerivAt P (endsEquiv E : E × E →L[ℝ] E × E) (o, 0) := by
-    have h1 := (hS1.differentiableAt one_ne_zero).hasFDerivAt
+    have h1 := (hS1.differentiableAt hn0).hasFDerivAt
     have h2 : ∀ s, HasFDerivAt (fun v => v.1 + primitive E (S v) s)
         (ContinuousLinearMap.fst ℝ E E + ((ContinuousMap.evalCLM ℝ s).comp (primitive E)).comp (fderiv ℝ S (o, 0)))
         (o, 0) := fun s =>
@@ -170,12 +174,12 @@ theorem LocalMetric.exists_segments [FiniteDimensional ℝ E] (H : LocalMetric D
     · change v.1 + primitive E (fderiv ℝ S (o, 0) v) last = v.1 + v.2
       rw [h3, primitive_const, last, one_smul]
   have hP0 : P (o, 0) = (o, o) := by simp only [P, hS0, map_zero, zero_apply, add_zero]
-  let e₀ := (hP _ hS1).toOpenPartialHomeomorph P hP' one_ne_zero
+  let e₀ := (hP _ hS1).toOpenPartialHomeomorph P hP' hn0
   have he₀ : ∀ v, e₀ v = P v := fun v => rfl
-  have m0 : (o, (0 : E)) ∈ e₀.source := (hP _ hS1).mem_toOpenPartialHomeomorph_source hP' one_ne_zero
+  have m0 : (o, (0 : E)) ∈ e₀.source := (hP _ hS1).mem_toOpenPartialHomeomorph_source hP' hn0
   have m1 : (o, o) ∈ e₀.target := by rw [← hP0]; exact e₀.map_source m0
-  have hsymm : ContDiffAt ℝ 1 e₀.symm (o, o) := by
-    have := (hP _ hS1).to_localInverse hP' one_ne_zero
+  have hsymm : ContDiffAt ℝ n e₀.symm (o, o) := by
+    have := (hP _ hS1).to_localInverse hP' hn0
     rw [hP0] at this
     exact this
   -- a neighborhood in which the solution is unique
@@ -195,7 +199,7 @@ theorem LocalMetric.exists_segments [FiniteDimensional ℝ E] (H : LocalMetric D
   -- the middle of a shortest path
   have mid : ∀ {γ p : ℝ → E} {ℓ : ℝ}, IsShortest D o R γ ℓ → ∀ hp : Continuous p, (∀ t, HasDerivAt γ (p t) t) →
       (γ 0, γ ℓ) ∈ ball (o, o) δ → (γ (ℓ / 2), (ℓ / 2) • p (ℓ / 2)) ∈ e₀.source ∧
-        ContDiffAt ℝ 1 S (γ (ℓ / 2), (ℓ / 2) • p (ℓ / 2)) ∧ P (γ (ℓ / 2), (ℓ / 2) • p (ℓ / 2)) = (γ 0, γ ℓ) ∧
+        ContDiffAt ℝ n S (γ (ℓ / 2), (ℓ / 2) • p (ℓ / 2)) ∧ P (γ (ℓ / 2), (ℓ / 2) • p (ℓ / 2)) = (γ 0, γ ℓ) ∧
         S (γ (ℓ / 2), (ℓ / 2) • p (ℓ / 2)) = rescale hp ℓ := by
     intro γ p ℓ hγ hp hd hq
     have hℓ := hγ.pos
@@ -245,7 +249,7 @@ theorem LocalMetric.exists_segments [FiniteDimensional ℝ E] (H : LocalMetric D
       rw [h5]
       refine (integral_rescale hp hd ℓ last.2).trans ?_
       rw [show ℓ / 2 * (last : ℝ) + ℓ / 2 = ℓ by simp [last]]
-  have key : ∀ q ∈ ball (o, o) δ, ∃ v ∈ e₀.source, ContDiffAt ℝ 1 S v ∧ P v = q ∧
+  have key : ∀ q ∈ ball (o, o) δ, ∃ v ∈ e₀.source, ContDiffAt ℝ n S v ∧ P v = q ∧
       (q.1 = q.2 → v = (q.1, 0) ∧ S v = 0) ∧
       (q.1 ≠ q.2 → ∃ γ p : ℝ → E, ∃ hp : Continuous p, IsShortest D o R γ (D q.1 q.2) ∧
         (∀ t, HasDerivAt γ (p t) t) ∧
@@ -279,7 +283,7 @@ theorem LocalMetric.exists_segments [FiniteDimensional ℝ E] (H : LocalMetric D
     change q ∈ (e₀.symm.restr (ball (o, o) δ)).source ↔ _
     simp [isOpen_ball.interior_eq]
   have hev : ∀ v, e v = P v := fun v => rfl
-  have key' : ∀ v ∈ e.source, ContDiffAt ℝ 1 S v ∧ ((P v).1 = (P v).2 → v = ((P v).1, 0) ∧ S v = 0) ∧
+  have key' : ∀ v ∈ e.source, ContDiffAt ℝ n S v ∧ ((P v).1 = (P v).2 → v = ((P v).1, 0) ∧ S v = 0) ∧
       ((P v).1 ≠ (P v).2 → ∃ γ p : ℝ → E, ∃ hp : Continuous p, IsShortest D o R γ (D (P v).1 (P v).2) ∧
         (∀ t, HasDerivAt γ (p t) t) ∧
         v = (γ (D (P v).1 (P v).2 / 2), (D (P v).1 (P v).2 / 2) • p (D (P v).1 (P v).2 / 2)) ∧
@@ -289,7 +293,7 @@ theorem LocalMetric.exists_segments [FiniteDimensional ℝ E] (H : LocalMetric D
     obtain ⟨v', k1, k2, k3, k4⟩ := key _ h2
     obtain rfl : v' = v := e₀.injOn k1 h1 k3
     exact ⟨k2, k4⟩
-  refine ⟨S, e, (hsrc _).2 ⟨m0, by rw [hP0]; exact mem_ball_self hδ⟩, hP0, fun v hv => (key' v hv).1.contDiffWithinAt,
+  refine ⟨S, e, hn1, (hsrc _).2 ⟨m0, by rw [hP0]; exact mem_ball_self hδ⟩, hP0, fun v hv => (key' v hv).1.contDiffWithinAt,
     fun v hv => (hP v (key' v hv).1).contDiffWithinAt, fun q hq => ?_, fun v _ => rfl, fun v hv hne => ?_,
     fun hγ hp hd hq => ?_, fun v hv => ?_, fun v hv h => (key' v hv).2.1 h⟩
   · exact (hT₀ (ball_subset_ball (min_le_left _ _) ((htgt q).1 hq).2)).2.1.contDiffWithinAt

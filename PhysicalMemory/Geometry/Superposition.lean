@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Topology.ContinuousMap.Compact
 
@@ -8,14 +8,18 @@ public import Mathlib.Topology.ContinuousMap.Compact
 # Applying a function at every point
 
 A function `F` on an open set acts on the continuous maps from a compact space into this set, by `p ↦ F ∘ p`. If `F` is
-continuously differentiable, then so is this map between spaces of continuous maps.
+continuously differentiable `n` times, then so is this map between spaces of continuous maps.
 -/
+
+set_option maxSynthPendingDepth 3
 
 @[expose] public section
 
 namespace PhysicalMemory
 
 open Set Filter Topology Metric
+
+universe u
 
 variable {α : Type*} [TopologicalSpace α] [CompactSpace α] {Z W : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
   [NormedAddCommGroup W] [NormedSpace ℝ W]
@@ -100,12 +104,22 @@ theorem hasFDerivAt_superpose {F : Z → W} {F' : Z → Z →L[ℝ] W} {U : Set 
   rw [add_sub_cancel_left] at h1
   exact h1.trans (by gcongr; exact ContinuousMap.norm_coe_le_norm φ a)
 
-theorem contDiffAt_superpose {F : Z → W} {U : Set Z} (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U) {p : C(α, Z)}
-    (hp : ∀ a, p a ∈ U) : ContDiffAt ℝ 1 (superpose α F) p := by
-  have h1 : ContinuousOn (fderiv ℝ F) U := hF.continuousOn_fderiv_of_isOpen hU le_rfl
-  refine contDiffAt_one_iff.2 ⟨fun p => applyAt α Z W (superpose α (fderiv ℝ F) p), {p | ∀ a, p a ∈ U},
-    (isOpen_setOf_forall_mem hU).mem_nhds hp, (applyAt α Z W).continuous.comp_continuousOn
-      (continuousOn_superpose hU h1), fun q hq => hasFDerivAt_superpose hU (fun z hz => ?_) h1 hq⟩
-  exact ((hF.contDiffAt (hU.mem_nhds hz)).differentiableAt one_ne_zero).hasFDerivAt
+theorem contDiffAt_superpose {Z W : Type u} [NormedAddCommGroup Z] [NormedSpace ℝ Z] [NormedAddCommGroup W]
+    [NormedSpace ℝ W] {n : ℕ} {F : Z → W} {U : Set Z} (hU : IsOpen U) (hF : ContDiffOn ℝ n F U) {p : C(α, Z)}
+    (hp : ∀ a, p a ∈ U) : ContDiffAt ℝ n (superpose α F) p := by
+  induction n generalizing W with
+  | zero =>
+    exact contDiffAt_zero.2 ⟨_, (isOpen_setOf_forall_mem hU).mem_nhds hp, continuousOn_superpose hU hF.continuousOn⟩
+  | succ n ih =>
+    push_cast at hF ⊢
+    have h1 : ContDiffOn ℝ n (fderiv ℝ F) U := hF.fderiv_of_isOpen hU le_rfl
+    have h2 : ∀ q ∈ {p : C(α, Z) | ∀ a, p a ∈ U}, HasFDerivAt (superpose α F)
+        (applyAt α Z W (superpose α (fderiv ℝ F) q)) q := fun q hq =>
+      hasFDerivAt_superpose hU (fun z hz =>
+        ((hF.contDiffAt (hU.mem_nhds hz)).differentiableAt (by simp)).hasFDerivAt) h1.continuousOn hq
+    have h3 : ContDiff ℝ n (applyAt α Z W) := ContinuousLinearMap.contDiff _
+    exact contDiffAt_succ_iff_hasFDerivAt.2 ⟨fun p => applyAt α Z W (superpose α (fderiv ℝ F) p),
+      ⟨_, (isOpen_setOf_forall_mem hU).mem_nhds hp, h2⟩,
+      ContDiffAt.comp (g := applyAt α Z W) (f := superpose α (fderiv ℝ F)) p h3.contDiffAt (ih h1)⟩
 
 end PhysicalMemory

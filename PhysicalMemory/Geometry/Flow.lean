@@ -10,7 +10,7 @@ public import PhysicalMemory.Geometry.Superposition
 
 The velocity of a shortest path satisfies the integral equation `LocalMetric.equation`. Here the equation is solved on
 the times `[-1, 1]` for a given position and a given small velocity at time `0`. By the implicit function theorem in the
-space of continuous maps, the solution is continuously differentiable in both.
+space of continuous maps, the solution is continuously differentiable in both, once less often than the metric.
 -/
 
 set_option maxSynthPendingDepth 3
@@ -106,18 +106,27 @@ variable [FiniteDimensional ℝ E] {g : E → E →L[ℝ] E →L[ℝ] ℝ} {U : 
 
 include hU hg
 
-omit [FiniteDimensional ℝ E] hU in
-theorem contDiffOn_momentum : ContDiffOn ℝ 1 (momentum g) (U ×ˢ univ) := by
-  have h1 : ContDiffOn ℝ 1 (fun y : E × E => g y.1 y.2) (U ×ˢ univ) :=
-    ((hg.of_le one_le_two).comp (t := U) contDiffOn_fst fun _ h => (mem_prod.1 h).1).clm_apply contDiffOn_snd
+omit [FiniteDimensional ℝ E] hU hg in
+theorem contDiffOn_momentum_of {n : ℕ} (hg : ContDiffOn ℝ (n + 1) g U) :
+    ContDiffOn ℝ n (momentum g) (U ×ˢ univ) := by
+  have h1 : ContDiffOn ℝ n (fun y : E × E => g y.1 y.2) (U ×ˢ univ) :=
+    ((hg.of_le (by exact_mod_cast n.le_succ)).comp (t := U) contDiffOn_fst fun _ h => (mem_prod.1 h).1).clm_apply contDiffOn_snd
   exact h1.const_smul (2 : ℝ)
 
-theorem contDiffOn_force : ContDiffOn ℝ 1 (force g) (U ×ˢ univ) := by
-  have h1 : ContDiffOn ℝ 1 (fderiv ℝ g) U := hg.fderiv_of_isOpen hU (by norm_num)
+omit [FiniteDimensional ℝ E] hU in
+theorem contDiffOn_momentum : ContDiffOn ℝ 1 (momentum g) (U ×ˢ univ) := by
+  exact_mod_cast contDiffOn_momentum_of (n := 1) (by exact_mod_cast hg)
+
+omit hg in
+theorem contDiffOn_force_of {n : ℕ} (hg : ContDiffOn ℝ (n + 1) g U) : ContDiffOn ℝ n (force g) (U ×ˢ univ) := by
+  have h1 : ContDiffOn ℝ n (fderiv ℝ g) U := hg.fderiv_of_isOpen hU le_rfl
   refine contDiffOn_clm_apply.2 fun v => ?_
   simp only [force_apply]
   exact (((h1.comp (t := U) contDiffOn_fst fun _ h => (mem_prod.1 h).1).clm_apply contDiffOn_const).clm_apply
     contDiffOn_snd).clm_apply contDiffOn_snd
+
+theorem contDiffOn_force : ContDiffOn ℝ 1 (force g) (U ×ˢ univ) := by
+  exact_mod_cast contDiffOn_force_of hU (n := 1) (by exact_mod_cast hg)
 
 variable {o : E} (ho : o ∈ U)
 
@@ -157,19 +166,19 @@ theorem lift_rest (s : Times) : lift E ((o, 0), 0) s = (o, 0) := by
   rw [lift_apply]
   simp [extend]
 
-theorem contDiffAt_defect : ContDiffAt ℝ 1 (defect g) ((o, 0), 0) := by
+theorem contDiffAt_defect {n : ℕ} (hn : ContDiffOn ℝ (n + 1) g U) : ContDiffAt ℝ n (defect g) ((o, 0), 0) := by
   have hUU := hU.prod (isOpen_univ (X := E))
   have hr := lift_mem_rest hU hg ho
-  have h1 : ContDiffAt ℝ 1 (fun v => superpose Times (momentum g) (lift E v)) ((o, 0), 0) :=
-    (contDiffAt_superpose hUU (contDiffOn_momentum hg) hr).comp _ (lift E).contDiff.contDiffAt
-  have h2 : ContDiffAt ℝ 1 (fun v => superpose Times (force g) (lift E v)) ((o, 0), 0) :=
-    (contDiffAt_superpose hUU (contDiffOn_force hU hg) hr).comp _ (lift E).contDiff.contDiffAt
-  have h3 : ContDiffAt ℝ 1 (momentum g) (o, 0) := (contDiffOn_momentum hg).contDiffAt (hUU.mem_nhds ⟨ho, mem_univ _⟩)
-  have h4 : ContDiffAt ℝ 1 (fun v : (E × E) × C(Times, E) => momentum g v.1) ((o, 0), 0) :=
+  have h1 : ContDiffAt ℝ n (fun v => superpose Times (momentum g) (lift E v)) ((o, 0), 0) :=
+    (contDiffAt_superpose hUU (contDiffOn_momentum_of hn) hr).comp _ (lift E).contDiff.contDiffAt
+  have h2 : ContDiffAt ℝ n (fun v => superpose Times (force g) (lift E v)) ((o, 0), 0) :=
+    (contDiffAt_superpose hUU (contDiffOn_force_of hU hn) hr).comp _ (lift E).contDiff.contDiffAt
+  have h3 : ContDiffAt ℝ n (momentum g) (o, 0) := (contDiffOn_momentum_of hn).contDiffAt (hUU.mem_nhds ⟨ho, mem_univ _⟩)
+  have h4 : ContDiffAt ℝ n (fun v : (E × E) × C(Times, E) => momentum g v.1) ((o, 0), 0) :=
     ContDiffAt.comp (g := momentum g) (f := Prod.fst) ((o, (0 : E)), (0 : C(Times, E))) h3 contDiffAt_fst
-  have h5 : ContDiffAt ℝ 1 (fun v : (E × E) × C(Times, E) => constant (E →L[ℝ] ℝ) (momentum g v.1)) ((o, 0), 0) :=
+  have h5 : ContDiffAt ℝ n (fun v : (E × E) × C(Times, E) => constant (E →L[ℝ] ℝ) (momentum g v.1)) ((o, 0), 0) :=
     (constant (E →L[ℝ] ℝ)).contDiff.contDiffAt.comp _ h4
-  have h6 : ContDiffAt ℝ 1 (fun v => primitive (E →L[ℝ] ℝ) (superpose Times (force g) (lift E v))) ((o, 0), 0) :=
+  have h6 : ContDiffAt ℝ n (fun v => primitive (E →L[ℝ] ℝ) (superpose Times (force g) (lift E v))) ((o, 0), 0) :=
     (primitive (E →L[ℝ] ℝ)).contDiff.contDiffAt.comp _ h2
   exact (h1.sub h5).sub h6
 
@@ -220,8 +229,8 @@ theorem fderiv_defect (v : (E × E) × C(Times, E)) (s : Times) :
   rw [e1, e2, map_zero, zero_apply, sub_zero]
 
 /-- For a given position and small velocity in the middle, the equation has exactly one small solution. -/
-theorem exists_flow (pos : ∀ v, v ≠ 0 → 0 < g o v v) : ∃ S : E × E → C(Times, E),
-    ContDiffAt ℝ 1 S (o, 0) ∧ S (o, 0) = 0 ∧
+theorem exists_flow {n : ℕ} (hn1 : 1 ≤ n) (hn : ContDiffOn ℝ (n + 1) g U) (pos : ∀ v, v ≠ 0 → 0 < g o v v) :
+    ∃ S : E × E → C(Times, E), ContDiffAt ℝ n S (o, 0) ∧ S (o, 0) = 0 ∧
     (∀ v s, fderiv ℝ S (o, 0) v s = v.2) ∧
     ∀ᶠ v in 𝓝 (((o, 0), 0) : (E × E) × C(Times, E)), defect g v = 0 ↔ S v.1 = v.2 := by
   have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
@@ -237,7 +246,8 @@ theorem exists_flow (pos : ∀ v, v ≠ 0 → 0 < g o v v) : ∃ S : E × E → 
   let e : E ≃L[ℝ] (E →L[ℝ] ℝ) :=
     (LinearEquiv.ofInjectiveOfFinrankEq ((2 : ℝ) • g o).toLinearMap hinj hfin).toContinuousLinearEquiv
   have he : ∀ v, e v = (2 : ℝ) • g o v := fun v => rfl
-  have hd := contDiffAt_defect hU hg ho
+  have hd := contDiffAt_defect hU hg ho hn
+  have hn0 : (n : WithTop ℕ∞) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
   have hinv : (fderiv ℝ (defect g) ((o, 0), 0) ∘L .inr ℝ (E × E) C(Times, E)).IsInvertible := by
     refine ⟨ContinuousLinearEquiv.ofContinuousLinearMap ((e : E →L[ℝ] E →L[ℝ] ℝ).compLeftContinuous ℝ Times)
       ((e.symm : (E →L[ℝ] ℝ) →L[ℝ] E).compLeftContinuous ℝ Times)
@@ -247,24 +257,24 @@ theorem exists_flow (pos : ∀ v, v ≠ 0 → 0 < g o v v) : ∃ S : E × E → 
     refine Eq.trans ?_ (fderiv_defect hU hg ho (0, φ) s).symm
     change e (φ s) = _
     rw [he]; simp
-  refine ⟨hd.implicitFunction one_ne_zero hinv, hd.contDiffAt_implicitFunction one_ne_zero hinv,
-    hd.implicitFunction_apply_self one_ne_zero hinv, fun v s => ?_, ?_⟩
-  · set S := hd.implicitFunction one_ne_zero hinv
+  refine ⟨hd.implicitFunction hn0 hinv, hd.contDiffAt_implicitFunction hn0 hinv,
+    hd.implicitFunction_apply_self hn0 hinv, fun v s => ?_, ?_⟩
+  · set S := hd.implicitFunction hn0 hinv
     have h1 : HasFDerivAt S (fderiv ℝ S (o, 0)) (o, 0) :=
-      ((hd.contDiffAt_implicitFunction one_ne_zero hinv).differentiableAt one_ne_zero).hasFDerivAt
-    have h0 : S (o, 0) = 0 := hd.implicitFunction_apply_self one_ne_zero hinv
+      ((hd.contDiffAt_implicitFunction hn0 hinv).differentiableAt hn0).hasFDerivAt
+    have h0 : S (o, 0) = 0 := hd.implicitFunction_apply_self hn0 hinv
     have h2 : HasFDerivAt (defect g) (fderiv ℝ (defect g) ((o, 0), 0)) ((o, 0), S (o, 0)) := by
-      rw [h0]; exact (hd.differentiableAt one_ne_zero).hasFDerivAt
+      rw [h0]; exact (hd.differentiableAt hn0).hasFDerivAt
     have h3 := h2.comp (o, (0 : E)) ((hasFDerivAt_id (𝕜 := ℝ) (o, (0 : E))).prodMk h1)
     have h4 : (defect g ∘ fun x => (id x, S x)) =ᶠ[𝓝 (o, 0)] fun _ => 0 := by
-      filter_upwards [hd.eventually_apply_implicitFunction one_ne_zero hinv] with x hx
+      filter_upwards [hd.eventually_apply_implicitFunction hn0 hinv] with x hx
       exact hx.trans (defect_rest hU hg ho)
     have h5 := (h3.congr_of_eventuallyEq h4.symm).unique (hasFDerivAt_const 0 _)
     have h6 := congrArg (fun T => T v s) h5
     have h7 := (fderiv_defect hU hg ho (v, fderiv ℝ S (o, 0) v) s).symm.trans h6
     refine hinj ?_
     exact sub_eq_zero.1 h7
-  · have := hd.eventually_apply_eq_iff_implicitFunction one_ne_zero hinv
+  · have := hd.eventually_apply_eq_iff_implicitFunction hn0 hinv
     rwa [defect_rest hU hg ho] at this
 
 end

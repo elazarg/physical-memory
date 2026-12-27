@@ -44,6 +44,11 @@ def point():
     return RNG.uniform(0, 6), x, unit(np.cross(x, RNG.normal(size=3)))
 
 
+def conjugate(g):
+    """the field of the translation of time, pulled back by g"""
+    return np.linalg.solve(g, J @ g)
+
+
 def mean(m, x):
     return np.mean([field(m, t, x)[0] for t in np.arange(16) * np.pi / 8])
 
@@ -61,10 +66,15 @@ for _ in range(100):
     bracket = rate(m) @ m - m @ rate(m)
     assert abs(field(bracket, t, x)[0] - (a * att + b @ btt - at ** 2 - bt @ bt)) < 1e-11
 
+# one boost by hand: a = 5/4 + 3/4 cos t at the place (1, 0, 0)
+g = np.eye(5); g[0, 0] = g[2, 2] = 5 / 4; g[0, 2] = g[2, 0] = 3 / 4
+k, e1 = conjugate(g), np.array([1.0, 0, 0])
+assert np.allclose([field(k, 0, e1)[0], field(k, np.pi, e1)[0], mean(k, e1)], [2, 1 / 2, 5 / 4])
+
 # conjugates of the translation of time have the mean at least one, equal at every place
 least = np.inf
 for _ in range(300):
-    g = exp(RNG.normal() * 0.4 * generator()); k = np.linalg.solve(g, J @ g)
+    g = exp(RNG.normal() * 0.4 * generator()); k = conjugate(g)
     m = mean(k, point()[1])
     assert abs(m - mean(k, point()[1])) < 1e-8 * abs(m)
     # the pulled back translation is timelike and points to the future

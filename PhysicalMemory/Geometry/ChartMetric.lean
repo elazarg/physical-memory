@@ -33,12 +33,12 @@ noncomputable def chartDeriv (q : X) (x : E) :
 
 omit [FiniteDimensional ℝ E] [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)] in
 theorem contMDiffOn_chartDeriv (q : X) (v : E) :
-    ContMDiffOn 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, E)) 2
+    ContMDiffOn 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, E)) ∞
       (fun x : E => (⟨(extChartAt 𝓘(ℝ, E) q).symm x, chartDeriv q x v⟩ : TangentBundle 𝓘(ℝ, E) X))
       (extChartAt 𝓘(ℝ, E) q).target := by
-  have h1 := (contMDiffOn_extChartAt_symm (I := 𝓘(ℝ, E)) (n := ∞) q).contMDiffOn_tangentMapWithin (m := 2)
-    (by norm_cast) (isOpen_extChartAt_target q).uniqueMDiffOn
-  have h2 : ContMDiff 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, E)) 2
+  have h1 := (contMDiffOn_extChartAt_symm (I := 𝓘(ℝ, E)) (n := ∞) q).contMDiffOn_tangentMapWithin (m := ∞)
+    (by simp) (isOpen_extChartAt_target q).uniqueMDiffOn
+  have h2 : ContMDiff 𝓘(ℝ, E) (𝓘(ℝ, E).prod 𝓘(ℝ, E)) ∞
       (fun x : E => (⟨x, v⟩ : TangentBundle 𝓘(ℝ, E) E)) :=
     contMDiff_vectorSpace_iff_contDiff.2 contDiff_const
   exact h1.comp h2.contMDiffOn fun x hx => hx
@@ -47,16 +47,15 @@ variable [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : X => TangentSp
 
 theorem exists_form (q : X) : ∃ g : E → E →L[ℝ] E →L[ℝ] ℝ,
     (∀ x v w, g x v w = inner ℝ (chartDeriv q x v) (chartDeriv q x w)) ∧
-    ContDiffOn ℝ 2 g (extChartAt 𝓘(ℝ, E) q).target := by
+    ContDiffOn ℝ ∞ g (extChartAt 𝓘(ℝ, E) q).target := by
   obtain ⟨G, -, hG⟩ := IsContMDiffRiemannianBundle.exists_contMDiff (IB := 𝓘(ℝ, E)) (n := ∞) (F := E)
     (E := fun x : X => TangentSpace 𝓘(ℝ, E) x)
   let g (x : E) : E →L[ℝ] E →L[ℝ] ℝ := (G _).bilinearComp (chartDeriv q x) (chartDeriv q x)
   have hg : ∀ x v w, g x v w = inner ℝ (chartDeriv q x v) (chartDeriv q x w) := fun x v w => (hG _ _ _).symm
   refine ⟨g, hg, contDiffOn_clm_apply.2 fun v => contDiffOn_clm_apply.2 fun w => ?_⟩
   rw [← contMDiffOn_iff_contDiffOn]
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 2 E (fun x : X => TangentSpace 𝓘(ℝ, E) x) :=
-    .of_le (n := ∞) (by norm_cast)
-  exact (ContMDiffOn.inner_bundle (h := this) (E := fun x : X => TangentSpace 𝓘(ℝ, E) x)
+  have h := ‹IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : X => TangentSpace 𝓘(ℝ, E) x)›
+  exact (ContMDiffOn.inner_bundle (h := h) (E := fun x : X => TangentSpace 𝓘(ℝ, E) x)
     (b := (extChartAt 𝓘(ℝ, E) q).symm) (v := fun x => chartDeriv q x v) (w := fun x => chartDeriv q x w)
     (contMDiffOn_chartDeriv q v) (contMDiffOn_chartDeriv q w)).congr fun x _ => hg x v w
 
@@ -92,7 +91,7 @@ theorem chartDeriv_injective (q : X) {x : E} (hx : x ∈ (extChartAt 𝓘(ℝ, E
 
 /-- What the proofs use about the metric in the chart at `q`. -/
 structure IsForm (q : X) (g : E → E →L[ℝ] E →L[ℝ] ℝ) : Prop where
-  contDiffOn : ContDiffOn ℝ 2 g (extChartAt 𝓘(ℝ, E) q).target
+  contDiffOn : ContDiffOn ℝ ∞ g (extChartAt 𝓘(ℝ, E) q).target
   symm : ∀ x v w, g x v w = g x w v
   nonneg : ∀ x v, 0 ≤ g x v v
   pos : ∀ x ∈ (extChartAt 𝓘(ℝ, E) q).target, ∀ v ≠ 0, 0 < g x v v
