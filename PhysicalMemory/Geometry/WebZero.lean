@@ -166,7 +166,8 @@ theorem web_zero {n : ℕ} (hn2 : 2 ≤ n) (hn : finrank ℝ W = n) {U : Fin (n 
   refine ⟨e.source ∩ e ⁻¹' Metric.ball (e z₀) ε, inter_mem (e.open_source.mem_nhds hz)
     (he1.continuousAt.preimage_mem_nhds (Metric.ball_mem_nhds _ hε)), fun K k hk hk0 hk0' heq z hz' => ?_⟩
   -- the derivative of the coordinates
-  have hz1 : ∀ r ∈ Metric.ball (e z₀) ε, HasFDerivAt e (.pi fun j => fderiv ℝ (U (Fin.castSucc j)) (e.symm r)) (e.symm r) :=
+  have hz1 : ∀ r ∈ Metric.ball (e z₀) ε,
+      HasFDerivAt e (.pi fun j => fderiv ℝ (U (Fin.castSucc j)) (e.symm r)) (e.symm r) :=
     fun r hr => by
       rw [show (e : W → Fin n → ℝ) = fun z j => U j.castSucc z from funext he]
       exact hasFDerivAt_pi.2 fun j =>
@@ -198,7 +199,8 @@ theorem web_zero {n : ℕ} (hn2 : 2 ≤ n) (hn : finrank ℝ W = n) {U : Fin (n 
     exact h10.symm
   · obtain ⟨c1, c2, c3, c4, c5⟩ := h3 (lt_of_lt_of_le hr (min_le_right _ _))
     refine ⟨fun j => hk _ _ (by rw [← hcoord r hr j]; exact c5 _), hk _ _ (c5 _), ?_⟩
-    have h5 : HasFDerivAt (U (Fin.last n) ∘ e.symm) ((fderiv ℝ (U (Fin.last n)) (e.symm r)).comp (fderiv ℝ e.symm r)) r :=
+    have h5 : HasFDerivAt (U (Fin.last n) ∘ e.symm)
+        ((fderiv ℝ (U (Fin.last n)) (e.symm r)).comp (fderiv ℝ e.symm r)) r :=
       HasFDerivAt.comp r ((c4 _).differentiableAt two_ne_zero).hasFDerivAt (c3.differentiableAt two_ne_zero).hasFDerivAt
     have h6 := (HasFDerivAt.comp (e.symm r) (g := e.symm) (by
       rw [e.right_inv c1]; exact (c3.differentiableAt two_ne_zero).hasFDerivAt) (hz1 r hr)).unique

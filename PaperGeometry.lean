@@ -17,7 +17,8 @@ Where no more is used, the statements are for metric spaces.
 The proofs use only the following properties of closed Riemannian manifolds, which are proved in
 `PhysicalMemory/Geometry/Riemannian.lean`: any two points are joined by a shortest path, close to a point shortest
 paths do not branch and are determined by their ends, and close to a point finite sets of points of `ℝ^d` can be drawn
-on small scales with almost the right distances.
+on small scales with almost the right distances. Theorem 5.2 also uses that the square of the distance is twice
+continuously differentiable close to the diagonal (`PhysicalMemory/Geometry/Distance.lean`).
 -/
 
 @[expose] public section
@@ -70,6 +71,15 @@ theorem prop_local {X : Type} [MetricSpace X] [CompactSpace X] [Nontrivial X] {�
     LocalOver X r ↔ ∀ k, OccursOver X (Stack r k) :=
   localOver_iff
 
+/-- `thm:allevents`, Theorem 5.2: if the orders on all events are isomorphic, the spaces are similar. -/
+theorem thm_allevents {d : ℕ} (h2 : 2 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) X] [ChartedSpace (EuclideanSpace ℝ (Fin d)) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)] [RiemannianBundle (fun y : Y => TangentSpace (𝓡 d) y)]
+    (hX : IsClosedRiemannian d X) (hY : IsClosedRiemannian d Y)
+    (h : ∃ Φ : ℝ × X ≃ ℝ × Y, ∀ p q, Before p q ↔ Before (Φ p) (Φ q)) :
+    ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y :=
+  similar_of_order h2 hX hY h
+
 /-- `lem:chains`, Lemma 6.2. -/
 theorem lem_chains {X : Type} [MetricSpace X] [ConnectedSpace X] [Nontrivial X] (E : Set (ℝ × X)) (hE : Dense E)
     (e₁ e : ℝ × X) (h₁ : e₁ ∈ E) (h : e ∈ E) :
@@ -93,14 +103,12 @@ theorem prop_extension {d : ℕ} (h2d : 2 ≤ d) {X M : Type} [MetricSpace X]
   let ⟨F, h3, h4, h5, h6, h7⟩ := Extension.Data.exists_extension ⟨hO, hD, hdense, h1, h2⟩ (hX.wide h2d)
   ⟨F, h3, h4, h5, h6, fun p hp q hq h => ⟨h7 p hp q hq h, h7 q hq p hp h.symm⟩⟩
 
-/-- `thm:criterion`, Theorem 6.1. The hypothesis `all` is Theorem 5.2, which is not proved here. -/
+/-- `thm:criterion`, Theorem 6.1. -/
 theorem thm_criterion {d : ℕ} (h2 : 2 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y]
     [ChartedSpace (EuclideanSpace ℝ (Fin d)) X] [ChartedSpace (EuclideanSpace ℝ (Fin d)) Y]
     [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)] [RiemannianBundle (fun y : Y => TangentSpace (𝓡 d) y)]
     (hX : IsClosedRiemannian d X) (hY : IsClosedRiemannian d Y)
     (hd : Metric.diam (univ : Set X) = Metric.diam (univ : Set Y))
-    (all : (∃ Φ : ℝ × X ≃ ℝ × Y, ∀ p q, Before p q ↔ Before (Φ p) (Φ q)) →
-      ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y)
     {E : Set (ℝ × X)} (hE : Dense E) {ι : Type} (a b : ι → ℝ × X) (ha : ∀ i, a i ∈ E) (hb : ∀ i, b i ∈ E)
     (hab : ∀ U : Set (ℝ × X), IsOpen U → U.Nonempty → ∃ i, a i ∈ U ∧ b i ∈ U) (hlt : ∀ i, Before (a i) (b i)) :
     [Nonempty (X ≃ᵢ Y), ∃ φ : ℝ × X → ℝ × Y, PreservesStrict φ E,
@@ -113,7 +121,7 @@ theorem thm_criterion {d : ℕ} (h2 : 2 ≤ d) {X Y : Type} [MetricSpace X] [Met
   have := hY.compact
   have : Nontrivial X := nontrivial_of_chartedSpace (d := d) (by omega)
   criterion hd (hX.wide h2) (hY.locallyNonBranching.nonBranching hY.shortestPaths)
-    (fun _ => surjective_of_injective d) all hE a b ha hb hab hlt
+    (fun _ => surjective_of_injective d) (similar_of_order h2 hX hY) hE a b ha hb hab hlt
 
 /-- The remark after `thm:criterion`: without the numbers `c i`, statement (3) follows from the inclusion of the sets
 of finite orders. -/

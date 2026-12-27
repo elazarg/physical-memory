@@ -156,6 +156,7 @@ map takes lines of rest to lines of rest and $h_N=\alpha^2h_{N'}$. $\square$
 
 [An alternative proof for products](ALL-EVENTS.md) varies the order isomorphism and
 recovers a similarity without classifying the spaces that admit moving time slices.
+It is the proof that was checked in Lean.
 
 At rest, [finite results are enough](COMPLETE.md#closed-spaces) for the same conclusion.
 With free motion, [one countable dense experiment](RECONSTRUCTION.md) suffices.

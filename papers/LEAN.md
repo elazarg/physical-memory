@@ -75,14 +75,15 @@ The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. Th
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `ae67701`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `506d939`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
 compact connected smooth manifold has a Riemannian metric, by a partition of unity, and with the distance of any such
 metric it satisfies `IsClosedRiemannian` (`closed_exists`). The spheres are examples (`sphere_closed`), but their usual round
-metric is not constructed there. Statements that use less are for metric spaces. The proofs use four properties of closed
-Riemannian manifolds, which are proved in `Geometry/Riemannian.lean`:
+metric is not constructed there. Statements that use less are for metric spaces. Apart from Theorem 5.2, for which see
+[below](#the-theorems-of-hawking-king-mccarthy-and-malament), the proofs use four properties of closed Riemannian
+manifolds, which are proved in `Geometry/Riemannian.lean`:
 
 - Any two points are joined by a shortest path (`ShortestPaths`). The path is a limit of almost shortest ones.
 - Close to a point, two shortest paths of the same length with a common beginning have the same end
@@ -108,8 +109,8 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `lem:chains` | Lemma 6.2 | proved |
 | `lem:envelopes`, `lem:conejumps`, `lem:nojumps` | Lemmas 6.4, 6.5, 6.6 | not stated separately, steps in `Extension.lean`. Lemma 6.5 is replaced by its consequence for distances |
 | `prop:extension` | Proposition 6.3 | proved for closed Riemannian manifolds, with a weaker (M3): the time function need not be continuous, and is only needed on the sets of events between two given ones. The dense set need not be countable, and the target need not be a manifold |
-| `thm:criterion` | Theorem 6.1 | proved for closed Riemannian manifolds, with Theorem 5.2 as a hypothesis. The invariance of domain is proved in `Topology/Domain.lean` |
-| `thm:allevents` | Theorem 5.2 | open. A [direct proof for products](../notes/ALL-EVENTS.md), so far proved in Lean only in its local part, avoids the general spacetime theorem and Obata's theorem |
+| `thm:criterion` | Theorem 6.1 | proved for closed Riemannian manifolds. The invariance of domain is proved in `Topology/Domain.lean` |
+| `thm:allevents` | Theorem 5.2 | proved for closed Riemannian manifolds, by another [proof for products](../notes/ALL-EVENTS.md) than the main one in the paper. It uses neither the general spacetime theorem nor Obata's theorem |
 | the rest | Sections 7–10 | open, needs Riemannian geometry that Mathlib does not have |
 
 The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
@@ -154,12 +155,13 @@ The geometry paper uses one statement: an isomorphism of the chronological order
 the same dimension at least three is a smooth conformal isometry. It is applied to maps
 between products $\mathbb R\times X$, and to maps from the events between two given ones in such a product to a plane wave.
 
-For Theorem 5.2 alone, [the product argument](../notes/ALL-EVENTS.md) does without this statement. Its first
-section is proved. Close to a point, shortest paths have coordinates by their ends and by the position and velocity in
-the middle, with continuously differentiable changes (`Segments` in `Geometry/Endpoints.lean`), and the square of the
-distance is twice continuously differentiable (`Geometry/Distance.lean`). The next steps are the coordinates from short
-light rays, in which the order map is twice differentiable, and the finite-dimensional space of vector fields in which
-the mean time component is minimized.
+Theorem 5.2 is proved without this statement, by [an argument for products](../notes/ALL-EVENTS.md). Close to a point,
+shortest paths have coordinates by their ends, and the square of the distance is twice continuously differentiable
+(`Geometry/Distance.lean`). In coordinates from short light rays every isomorphism of the orders is then twice
+continuously differentiable (`OrderMap.contMDiff`). The velocity fields of families of isomorphisms form a space of finite
+dimension (`Geometry/Finite.lean`), and a limit of such fields with the least mean time component does not depend on the
+time (`Geometry/Minimum.lean`). Isomorphisms close to this limit give the distances up to one factor
+(`Geometry/Similar.lean`).
 The argument does not cover the later application to a plane wave.
 
 - **Base.** `pseudo-riemannian` (above). It has cone structures after Minguzzi, the relations $I$ and $J$, the causal

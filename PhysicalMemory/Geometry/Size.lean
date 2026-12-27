@@ -29,7 +29,8 @@ theorem size_smul (g : E →L[ℝ] E →L[ℝ] ℝ) (c : ℝ) (w : ℝ × E) : s
   rw [← mul_assoc, Real.sqrt_mul (mul_self_nonneg c), Real.sqrt_mul_self_eq_abs]
   ring
 
-theorem size_le [Nontrivial E] {g : E →L[ℝ] E →L[ℝ] ℝ} (hpos : ∀ v ≠ 0, 0 < g v v) {w : ℝ × E} {B : ℝ} (h : ∀ v, g v v = 1 → |w.1 - g v w.2| ≤ B) : size g w ≤ B := by
+theorem size_le [Nontrivial E] {g : E →L[ℝ] E →L[ℝ] ℝ} (hpos : ∀ v ≠ 0, 0 < g v v) {w : ℝ × E}
+    {B : ℝ} (h : ∀ v, g v v = 1 → |w.1 - g v w.2| ≤ B) : size g w ≤ B := by
   obtain ⟨e, he⟩ : ∃ e : E, g e e = 1 ∧ g e w.2 = √(g w.2 w.2) := by
     by_cases hw : w.2 = 0
     · obtain ⟨v, hv⟩ := exists_ne (0 : E)

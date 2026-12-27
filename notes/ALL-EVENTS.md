@@ -1,9 +1,9 @@
 # Recovering space by changing the order isomorphism
 
 An alternative proof of [CLOSED, Theorem 6](CLOSED.md#with-all-events-the-shape-is-determined)
-and of Theorem 5.2 of the geometry paper. This is a proof draft for the Lean
-formalization. It has been read independently and no gap was found. §1 is
-proved in Lean, the rest is not. `./check.sh allevents` tests equations (1) and (2), the
+and of Theorem 5.2 of the geometry paper. The theorem is
+proved in Lean along these lines, as `thm_allevents` in
+[PaperGeometry.lean](../PaperGeometry.lean). `./check.sh allevents` tests equations (1) and (2), the
 bracket of §4 and the least mean on the round sphere $S^2$.
 
 **Theorem.** Let $X,Y$ be connected closed smooth Riemannian manifolds of
@@ -311,20 +311,26 @@ and compactness. $\square$
   `Segments.hasFDerivAt_sq_dist` and `Segments.contDiffOn_sq_dist` in
   [Distance.lean](../PhysicalMemory/Geometry/Distance.lean) are the statements
   on $d^2$, and `exists_chart_segments` applies them to closed manifolds.
-- Of §2, four parts are proved. `contDiffAt_separated` in
-  [Separated.lean](../PhysicalMemory/Geometry/Separated.lean) is the argument
-  on the functional equation. `exists_general_position` in
-  [Position.lean](../PhysicalMemory/Geometry/Position.lean) chooses the
-  directions. `Segments.exists_clock` in
-  [Clock.lean](../PhysicalMemory/Geometry/Clock.lean) gives a clock $u$ and
-  its differential. [Rays.lean](../PhysicalMemory/Geometry/Rays.lean) has the
-  short rays through a point. They are not yet applied to an isomorphism.
-- The scalar argument in §2 uses `MonotoneOn.ae_differentiableWithinAt`
-  on an open interval. One differentiability point suffices for each
-  coordinate. No regularity of the inverse clock function is assumed.
-- Sections 3–4 use only fields arising from order maps. One can work in
-  product charts with first derivatives and the ordinary bracket formula.
-  There is no need to integrate an arbitrary vector field.
-- The last estimate and compactness argument can be formalized independently.
-  `surjective_of_injective` already supplies the last step. The target is
-  exactly the hypothesis `all` of `PaperGeometry.thm_criterion`.
+- §2 is `OrderMap.contMDiff` in [Family.lean](../PhysicalMemory/Geometry/Family.lean).
+  `contDiffAt_separated` in [Separated.lean](../PhysicalMemory/Geometry/Separated.lean) is the
+  argument on the functional equation, and `exists_general_position` in
+  [Position.lean](../PhysicalMemory/Geometry/Position.lean) chooses the directions. The clocks are in
+  [Clock.lean](../PhysicalMemory/Geometry/Clock.lean), the short rays in [Rays.lean](../PhysicalMemory/Geometry/Rays.lean),
+  and [Regular.lean](../PhysicalMemory/Geometry/Regular.lean) applies them to an isomorphism.
+- §3 is in [Transport.lean](../PhysicalMemory/Geometry/Transport.lean) for equations (1) and (2),
+  [Size.lean](../PhysicalMemory/Geometry/Size.lean) for the norm, and
+  [Finite.lean](../PhysicalMemory/Geometry/Finite.lean) for the dimension. A field is given at each
+  event in the chart at its own place. Only velocities of families of
+  isomorphisms occur, so no vector field has to be integrated.
+- §4 is `FieldSpace.exists_limit_field` in
+  [Minimum.lean](../PhysicalMemory/Geometry/Minimum.lean). The facts on groups of isometries of a
+  space of finite dimension are in [Recurrence.lean](../PhysicalMemory/Geometry/Recurrence.lean), and
+  the derivative of the pullback in [Pullback.lean](../PhysicalMemory/Geometry/Pullback.lean).
+- §5 is in [Similar.lean](../PhysicalMemory/Geometry/Similar.lean). Two steps are shorter there. The
+  spatial component $B$ is removed with $|B|$ in place of $|B|^2$. At a
+  maximum of $\tau_l+L|B|$ follow the short geodesic in the direction of $B$.
+  Along it $|B|$ is nowhere smaller than at its start, so $\tau_l$ has a
+  local maximum there and $d\tau_l(B)=0$. The formula for $d\tau_l$ is not
+  needed, only that the derivative of $\Phi_l$ takes null vectors to null
+  vectors. The estimate for the distances has the factor $2\epsilon_l$, since
+  the errors in time and in space are added.

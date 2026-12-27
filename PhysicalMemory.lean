@@ -55,6 +55,11 @@ public import PhysicalMemory.Geometry.Transport
 public import PhysicalMemory.Geometry.Size
 public import PhysicalMemory.Geometry.Tangent
 public import PhysicalMemory.Geometry.WebZero
+public import PhysicalMemory.Geometry.Finite
+public import PhysicalMemory.Geometry.Recurrence
+public import PhysicalMemory.Geometry.Pullback
+public import PhysicalMemory.Geometry.Minimum
+public import PhysicalMemory.Geometry.Similar
 public import PhysicalMemory.Geometry.Dimension
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random

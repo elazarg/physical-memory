@@ -135,7 +135,8 @@ theorem tangent {K : ℝ × X → ℝ × E} (hK : K ∈ fields E X) {σ : ℝ �
     have k2 := HasFDerivAt.comp_hasDerivAt (0 : ℝ) k1.hasFDerivAt hv
     rw [map_zero] at k2
     exact k2
-  let f (u : ℝ) : ℝ := 2 * (((F.local' q (u, (T + s, C.coord (σ s)))).1 - (F.local' q (u, (T + s₀, C.coord (σ s₀)))).1) /
+  let f (u : ℝ) : ℝ :=
+    2 * (((F.local' q (u, (T + s, C.coord (σ s)))).1 - (F.local' q (u, (T + s₀, C.coord (σ s₀)))).1) /
     ((F.local' q (u, (T + s₁, C.coord (σ s₁)))).1 - (F.local' q (u, (T + s₀, C.coord (σ s₀)))).1)) - 1
   have hf0 : f 0 = 2 * ((s - s₀) / (s₁ - s₀)) - 1 := by
     simp only [f, z0, z1, zs, add_sub_add_left_eq_sub]

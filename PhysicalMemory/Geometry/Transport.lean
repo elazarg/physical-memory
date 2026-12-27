@@ -158,10 +158,11 @@ theorem fderiv_fst_ray (hK : K ∈ fields E X) (hσ : IsRay σ a b) (hm : ∀ s 
   have k2 : HasDerivAt (fun s => inChart q K (T - s, C.coord (σ s))) (L (-1, C.velocity σ 0)) 0 :=
     HasFDerivAt.comp_hasDerivAt (0 : ℝ) (f := fun s => (T - s, C.coord (σ s))) (l := inChart q K)
       (by simpa using hL) (hasDerivAt_pair ((hasDerivAt_id (0 : ℝ)).const_sub T) hc)
-  have e1 := HasDerivAt.unique (hasDerivAt_sub' (hasDerivAt_fst' k1) (hG.clm_apply (hasDerivAt_snd' k1))) ((hasDerivAt_const (0 : ℝ) (C.pairing K σ (T + 0) 0)
-    ).congr_of_eventuallyEq (by
+  have e1 := HasDerivAt.unique (hasDerivAt_sub' (hasDerivAt_fst' k1) (hG.clm_apply (hasDerivAt_snd' k1)))
+    ((hasDerivAt_const (0 : ℝ) (C.pairing K σ (T + 0) 0)).congr_of_eventuallyEq (by
       filter_upwards [isOpen_Ioo.mem_nhds h0] with s hs using C.pairing_eq hK hσ hm hs h0 T))
-  have e2 := HasDerivAt.unique (hasDerivAt_add' (hasDerivAt_fst' k2) (hG.clm_apply (hasDerivAt_snd' k2))) ((hasDerivAt_const (0 : ℝ) _).congr_of_eventuallyEq (by
+  have e2 := HasDerivAt.unique (hasDerivAt_add' (hasDerivAt_fst' k2) (hG.clm_apply (hasDerivAt_snd' k2)))
+    ((hasDerivAt_const (0 : ℝ) _).congr_of_eventuallyEq (by
       filter_upwards [isOpen_Ioo.mem_nhds h0] with s hs using C.pairing_eq_neg hK hσ hm hs h0 T))
   have d1 : L (1, C.velocity σ 0) = L (1, 0) + L (0, C.velocity σ 0) := by rw [← map_add]; simp
   have d2 : L (-1, C.velocity σ 0) = -L (1, 0) + L (0, C.velocity σ 0) := by rw [← map_neg, ← map_add]; simp
