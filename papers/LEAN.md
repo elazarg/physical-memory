@@ -75,7 +75,7 @@ The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. Th
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `f27c0a5`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `5f520dd`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
@@ -122,7 +122,8 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `prop:variable`, `lem:margins` | Proposition 9.1, Lemma 9.2 | proved as `prop_variable`. This is Theorem 1.2 for a source of variable curvature. The proof in `Geometry/Spread.lean` is simpler than the one in the paper, see below. Lemma 9.2 has no separate statement |
 | `thm:inclusion` | Theorem 1.2 | partly. For a source of constant curvature the parts below are proved, but not the theorem |
 | `prop:localmax`, `lem:unbounded`, `lem:halfspace`, `lem:images` | Proposition 10.7, Lemmas 10.5, 10.6, 10.2 | proved in `Geometry/LocalMax.lean` and `Geometry/Probe.lean`, by the [proof in the notes](../notes/CUTPOINTS.md), which does not need Lemma 7.2 in full |
-| `lem:cut`, `prop:ray`, `cor:point` | Lemma 10.1, Proposition 10.3, Corollary 10.4 | open. A related statement is proved: if $K(x)$ has at most one point, all geodesics from $x$ are shortest paths until they meet in one point (`Geometry/Cut.lean`). So is the regularity of the distance before the cut point (`Geometry/Noncut.lean`) |
+| `prop:ray`, `cor:point` | Proposition 10.3, Corollary 10.4 | Proposition 10.3 is proved in `Geometry/Ray.lean`, in the form that the events close to $z$ on the line on which only $u$ grows are before $y$. It follows that $K(x)$ has at most one point if $\nu>0$ (`Magnified.twoPaths_unique`). With Proposition 10.7 this gives `similar_or_focus` in `Geometry/Focus.lean`, for all closed $X$ and $Y$: they are similar, or on some open set of places of $X$ either all $K(x)$ have at most one point or the sums of two distances have the local maxima of Proposition 10.7. Corollary 10.4 is open, since it needs Lemma 10.1 |
+| `lem:cut` | Lemma 10.1 | open. A related statement is proved: if $K(x)$ has at most one point, all geodesics from $x$ are shortest paths until they meet in one point (`Geometry/Cut.lean`). So is the regularity of the distance before the cut point (`Geometry/Noncut.lean`) |
 | `thm:main` of the geometry paper | Theorem 1.1 | partly, as `main_or_constant`: if the same finite orders occur over $X$ and $Y$, they are similar, or the dimensions are equal and at least two and both have constant curvature. In dimension one the spaces are always similar (`Geometry/Circle.lean`). The paper uses there that a closed manifold of dimension one is a circle |
 | the rest | Section 11 and the second derivative of the distance at the end of Section 10 | open, needs Riemannian geometry that Mathlib does not have |
 

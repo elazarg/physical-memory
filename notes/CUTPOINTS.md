@@ -1,7 +1,11 @@
 # Two shortest routes prevent a collapse
 
-A proof of the following statement. **Status: a proof on paper, not refereed by a person. Lemmas 1, 4, 5, 6 and Proposition 7 are proved
-in Lean. Lemma 2, Proposition 3 and the end of the proof are not.**
+A proof of the following statement. **Status: a proof on paper, not refereed by a person. Lemmas 1, 4, 5, 6 and Propositions 3 and 7 are proved
+in Lean. Lemma 2 and the end of the proof are not.**
+
+Lean combines the propositions in `similar_or_focus` (`Geometry/Focus.lean`), for all closed $X$ and $Y$ and without curvature: if
+$\mathcal F(X)\subseteq\mathcal F(Y)$ and the spaces are not similar, then on some open set $U\ne\varnothing$ of places of $X$ either $|M(x)|\le1$ for all
+$x\in U$, or Proposition 7 holds for the short geodesics in $U$. What remains is a statement about $X$ alone.
 
 **Theorem.** Let $X,Y$ be closed connected Riemannian manifolds of the same dimension $D\ge2$, and let
 $\mathcal F(X)\subseteq\mathcal F(Y)$. Then $X$ and $Y$ are similar, or $X$ is a round sphere.
@@ -152,7 +156,7 @@ For the round sphere $a+b=2\pi-\epsilon$, and the coefficient is negative, as it
 
 ## 5. What Lean still needs
 
-* Proposition 3 and Lemma 2.
+* Lemma 2.
 * The formula for the second derivative of the distance in constant curvature along a shortest path. A variation of a
   geodesic with $|\sigma'(0)|=1$ has a derivative of length $S_k(r)$. This follows from the commutator of covariant
   derivatives, because $S_k'J-S_kD_rJ$ and $kS_kJ+S_k'D_rJ$ are parallel.

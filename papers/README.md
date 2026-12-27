@@ -110,9 +110,8 @@ alongside the noncollapse proof. Recheck the repaired finite construction
 in [Lemma 6](../notes/COLLAPSE.md#no-two-directions-at-one-point), the
 escaping apex and second magnification in the cone estimates, and the use
 of time reflection. In the constant-curvature section of the manuscript check
-the comparison of three events in the collapse to a light ray (Proposition 10.3),
-which is not checked in Lean, and the limits of pasts for events far from the
-collapsing region. The checks exercise
+the cut points of a space of constant curvature (Lemma 10.1) and the second
+derivative at the end of the section, which are not checked in Lean. The checks exercise
 examples and formulas. They cannot certify these limit arguments.
 
 The stopping point is equality of finite outcomes on this class. Time-varying
