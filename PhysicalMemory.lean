@@ -31,6 +31,12 @@ public import PhysicalMemory.Geometry.Local
 public import PhysicalMemory.Geometry.Extension
 public import PhysicalMemory.Geometry.Criterion
 public import PhysicalMemory.Geometry.Paths
+public import PhysicalMemory.Geometry.Length
+public import PhysicalMemory.Geometry.Calculus
+public import PhysicalMemory.Geometry.LocalMetric
+public import PhysicalMemory.Geometry.CurveLength
+public import PhysicalMemory.Geometry.ChartMetric
+public import PhysicalMemory.Geometry.Riemannian
 public import PhysicalMemory.Geometry.Dimension
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random

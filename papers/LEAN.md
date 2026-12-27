@@ -37,9 +37,9 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 - **TSO** (Theorem 6.1). Between the machine and the worlds there is a third description, `Schedule`, that gives every
   operation a time and every write a time at which it is moved to the memory (`Machine.lean`). A thread has to be at given
   distances from the registers only when it writes, so its motion is a Lipschitz extension (`Moving.lean`).
-- **Spaces** (Section 7) are metric spaces, with a hypothesis on shortest paths where it is needed. No statement about
-  a Riemannian manifold is formalized yet. That a complete connected manifold satisfies the hypothesis is the theorem of Hopf
-  and Rinow. The round sphere has angles as distances, and the plane is the Euclidean space of Mathlib.
+- **Spaces** (Section 7) are metric spaces, with a hypothesis on shortest paths where it is needed. Closed
+  Riemannian manifolds satisfy it (`IsClosedRiemannian.shortestPaths`). For complete connected manifolds this is the
+  theorem of Hopf and Rinow, which is not formalized. The round sphere has angles as distances, and the plane is the Euclidean space of Mathlib.
 - **Limits of the finite placements** are taken along an ultrafilter on the finite subsets, in place of a diagonal
   sequence. The two limits of a map at an event are cluster values from the past and from the future.
 - **The geometry paper** enters the memory paper only through its main theorems. Until they are proved, results
@@ -74,26 +74,37 @@ The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. Th
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `01e5c09`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `ae67701`.
 
-Everything is stated for metric spaces. That a space is a topological manifold of dimension `d` is expressed with
-Mathlib's `ChartedSpace`. In place of the Riemannian metric there are the properties that the proofs use:
-`ShortestPaths`, `LocallyNonBranching`, `LocallyUniquePaths` and `FlatAt`. The last one says that finite sets of points
-of `ℝ^d` can be drawn close to a point on small scales with almost the right distances. All of them are checked for
-Euclidean spaces (`Geometry/Flat.lean`). For closed Riemannian manifolds none of them is proved yet. Proposition 6.3
-uses a consequence, `Wide`, that holds in dimension at least two (`Geometry/Paths.lean`).
+`IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
+`IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. Statements that use less are for metric spaces. The proofs
+use four properties of closed Riemannian manifolds, which are proved in `Geometry/Riemannian.lean`:
+
+- Any two points are joined by a shortest path (`ShortestPaths`). The path is a limit of almost shortest ones.
+- Close to a point, two shortest paths of the same length with a common beginning have the same end
+  (`LocallyNonBranching`), and close points are joined by only one shortest path (`LocallyUniquePaths`).
+- Close to a point, finite sets of points of `ℝ^d` can be drawn on small scales with almost the right distances
+  (`FlatAt`).
+
+Mathlib has no geodesics or exponential map, and the proof of the second property does without them. In a chart the
+squared distance of `a` and `b` is $g_a(b-a,b-a)$ up to a term of third order (`IsForm.exists_localMetric`). By the
+parallelogram law, consecutive pieces of a shortest path of length $h$ then differ in direction by order $\sqrt h$, so
+the path has a continuous derivative. The first variation of the energy gives an equation for the derivative, and for
+two short paths with a common beginning or with the same ends it shows that the difference of the derivatives is at most
+half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`, that holds in dimension at least two
+(`Geometry/Paths.lean`).
 
 | Label | Printed | Status |
 |---|---|---|
 | `lem:strict` | Lemma 2.2 | proved |
 | `lem:conformal` | Lemma 2.3 | proved for similar spaces, not for conformal isometries |
-| `prop:dimension` | Proposition 3.1 | proved. The theorem of Borsuk and Ulam is proved in `Topology/Odd.lean` |
+| `prop:dimension` | Proposition 3.1 | proved for closed Riemannian manifolds. The theorem of Borsuk and Ulam is proved in `Topology/Odd.lean` |
 | `prop:support` | Proposition 3.3 | proved. The law of the events only has to charge every nonempty open set |
 | `prop:local` | Proposition 4.1 | proved, for compact metric spaces with at least two points |
 | `lem:chains` | Lemma 6.2 | proved |
 | `lem:envelopes`, `lem:conejumps`, `lem:nojumps` | Lemmas 6.4, 6.5, 6.6 | not stated separately, steps in `Extension.lean`. Lemma 6.5 is replaced by its consequence for distances |
-| `prop:extension` | Proposition 6.3 | proved, with a weaker (M3): the time function need not be continuous, and is only needed on the sets of events between two given ones. The dense set need not be countable, and the target need not be a manifold |
-| `thm:criterion` | Theorem 6.1 | proved, with Theorem 5.2 as a hypothesis. The invariance of domain is proved in `Topology/Domain.lean` |
+| `prop:extension` | Proposition 6.3 | proved for closed Riemannian manifolds, with a weaker (M3): the time function need not be continuous, and is only needed on the sets of events between two given ones. The dense set need not be countable, and the target need not be a manifold |
+| `thm:criterion` | Theorem 6.1 | proved for closed Riemannian manifolds, with Theorem 5.2 as a hypothesis. The invariance of domain is proved in `Topology/Domain.lean` |
 | `thm:allevents` | Theorem 5.2 | open, needs the theorem of Hawking, King, McCarthy and Malament, and Obata's theorem |
 | the rest | Sections 7–10 | open, needs Riemannian geometry that Mathlib does not have |
 
@@ -125,7 +136,7 @@ sectional curvature or Weyl tensor, no invariance of domain, and nothing on Lore
 | Causal relations, strong causality, limit curves, null cones, exponential map, conformal metrics, Weyl tensor | [pseudo-riemannian](https://github.com/or4nge19/pseudo-riemannian) | Apache-2.0, 4.36.0 |
 | Invariance of domain (proved here in the meantime) | [scottish-book-ulam](https://github.com/mateuszrajzermath-dot/scottish-book-ulam-164-165-lean), a few small files, a local version for the ball | Apache-2.0, 4.37.0-rc2 |
 | | [formal-papers](https://github.com/google-deepmind/formal-papers), `PaperLib/Topology/BorsukUlam`, injective continuous maps of a Euclidean space are open | Apache-2.0, 4.37.0 |
-| Shortest geodesics (Hopf–Rinow) | [differential-geometry](https://github.com/qinz1yang/differential-geometry) | Apache-2.0, 4.36.0 |
+| Shortest geodesics (Hopf–Rinow; proved here for closed manifolds) | [differential-geometry](https://github.com/qinz1yang/differential-geometry) | Apache-2.0, 4.36.0 |
 | Orders of balls | [formal-papers](https://github.com/google-deepmind/formal-papers), `PaperLib/Order/Dimension/Containment`, definitions | Apache-2.0, 4.37.0 |
 
 `formal-papers` and the other large collections are over 1 GB, so copy the few files that are needed with their notices,
