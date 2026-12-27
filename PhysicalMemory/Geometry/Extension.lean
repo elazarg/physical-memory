@@ -39,15 +39,17 @@ structure CausalOrder (M : Type*) [TopologicalSpace M] where
   time : ∀ A B, ∃ θ : M → ℝ, ∀ C C', le A C → le C' B → le C C' → C ≠ C' → θ C < θ C'
   isCompact_diamond : ∀ A B, IsCompact {C | le A C ∧ le C B}
 
-/-- `σ` moves away from `x` at unit speed until the time `ε`, and `z` and `z'` are two points close to `x`. The path
-never moves toward `z` or `z'` at unit speed, and they are not in line with a point of the path. -/
+/-- The point `σ r` has distance `r` from `x`, for `0 < r < ε`, and `z` and `z'` are two points close to `x`. A signal
+that leaves `σ r` at time `r` arrives at `z` and at `z'` at two spacelike separated events, and later for larger `r`.
+The function `σ` need not be continuous. In the applications it is a shortest path. -/
 def IsSide {X : Type*} [MetricSpace X] (x : X) (ρ ε : ℝ) (σ : ℝ → X) : Prop :=
   ∃ z z' : X, dist x z < ρ ∧ dist x z' < ρ ∧ (∀ r ∈ Ioo 0 ε, dist x (σ r) = r) ∧
     (∀ r ∈ Ioo 0 ε, |dist (σ r) z - dist (σ r) z'| < dist z z') ∧
     ∀ r ∈ Ioo 0 ε, ∀ s ∈ Ioo 0 ε, r < s → dist (σ r) z < s - r + dist (σ s) z ∧ dist (σ r) z' < s - r + dist (σ s) z'
 
-/-- Close to every point `x` there are two paths as in `IsSide` in different directions. For shortest paths that do not
-branch it is enough that small spheres have three points, see `wide_of_nonBranching`. -/
+/-- Close to every point `x` there are two functions as in `IsSide`, and the events `(r, σ r)` and `(s, σ' s)` are
+always spacelike separated. For shortest paths that do not branch it is enough that small spheres have three points, see
+`wide_of_nonBranching`. -/
 def Wide (X : Type*) [MetricSpace X] : Prop :=
   ∀ x : X, ∀ ρ > 0, ∃ ε > 0, ε < ρ ∧ ∃ σ σ' : ℝ → X, IsSide x ρ ε σ ∧ IsSide x ρ ε σ' ∧
     ∀ r ∈ Ioo 0 ε, ∀ s ∈ Ioo 0 ε, |r - s| < dist (σ r) (σ' s)

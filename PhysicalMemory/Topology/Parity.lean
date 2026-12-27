@@ -13,9 +13,10 @@ public import Mathlib.GroupTheory.Perm.Fin
 
 The combinatorial part of the Borsuk--Ulam theorem, which is Tucker's lemma in the form of Ky Fan. The cube `[-N,
 N]^k` is cut into simplices. The points of the grid have labels in `Fin n × Bool`, read as `±1, …, ±n`. Modulo two we
-count the simplices whose labels have distinct absolute values and alternating signs. If the labels on opposite sides
-of the cubes are related as in `Labels`, the count is one for every `k`. For `k = n` it is zero, since `n + 1` labels
-cannot have distinct absolute values.
+count the simplices whose labels have distinct absolute values and alternating signs. Suppose that the labels on
+opposite sides of the cubes are related as in `Labels`, and that neighboring points never have opposite labels
+(`Compatible`). Then the count is one for every `k ≤ n`. But for `k = n` it is zero, since `n + 1` labels cannot have
+distinct absolute values. So some neighboring points have opposite labels (`Labels.not_compatible`).
 
 Copied and changed from `PaperLib/Topology/BorsukUlam/KuhnParity.lean` and `SphereLabeling.lean` in
 <https://github.com/google-deepmind/formal-papers>, revision `a83cc06`, under the Apache License 2.0. The changes: the

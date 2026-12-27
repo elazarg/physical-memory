@@ -5,8 +5,9 @@ import PaperGeometry
 Checks `Paper.lean` and `PaperGeometry.lean` against lists of the statements that they must contain. Each must be a
 theorem that is declared in the file itself, and must use no axioms besides the three standard ones, so in particular
 no `sorry`. It is an error if a statement is missing or became an axiom, and if one of the files has any other
-declaration, in whatever namespace.
-Update the lists by hand.
+declaration, in whatever namespace. Update the lists by hand.
+The library is checked too: no declaration of a module `PhysicalMemory.…` may use another axiom, so this includes
+results that no statement needs, such as the checks of the definitions in flat space.
 -/
 
 open Lean Elab Command
@@ -22,7 +23,10 @@ def statements : List Name :=
 /-- In the order of `PaperGeometry.lean`. -/
 def geometryStatements : List Name :=
   [`lem_strict, `lem_similar, `prop_dimension, `prop_support, `prop_local, `lem_chains, `prop_extension, `thm_criterion,
-    `finite_maps]
+    `finite_maps, `closed_exists, `sphere_closed]
+
+def badAxioms (n : Name) : CommandElabM (Array Name) := do
+  return (← liftCoreM (collectAxioms n)).filter (· ∉ [``propext, ``Classical.choice, ``Quot.sound])
 
 /-- The module and its namespace have the same name. -/
 def audit (module : Name) (statements : List Name) : CommandElabM Unit := do
@@ -47,10 +51,22 @@ def audit (module : Name) (statements : List Name) : CommandElabM Unit := do
       unless user.isInternalDetail && expected.any fun m => m != user && m.isPrefixOf user do
         throwError "{n} is not on the list"
       if (← findDeclarationRangesCore? n).isSome then throwError "{n} is declared by hand and is not on the list"
-    let bad := (← liftCoreM (collectAxioms n)).filter
-      (· ∉ [``propext, ``Classical.choice, ``Quot.sound])
+    let bad ← badAxioms n
     unless bad.isEmpty do throwError "{n} depends on {bad}"
   logInfo m!"{expected.length} statements, standard axioms only: {expected}"
 
+/-- All declarations of the modules below `root`. -/
+def auditLibrary (root : Name) : CommandElabM Unit := do
+  let env ← getEnv
+  let isLib (i : ModuleIdx) : Bool := root.isPrefixOf env.header.moduleNames[i.toNat]!
+  let names := env.constants.fold (init := #[]) fun l n _ =>
+    if (env.getModuleIdxFor? n).any isLib then l.push n else l
+  if names.isEmpty then throwError "{root} has no declarations"
+  for n in names do
+    let bad ← badAxioms n
+    unless bad.isEmpty do throwError "{n} depends on {bad}"
+  logInfo m!"{names.size} declarations of the library {root}, standard axioms only"
+
 run_cmd audit `Paper statements
 run_cmd audit `PaperGeometry geometryStatements
+run_cmd auditLibrary `PhysicalMemory

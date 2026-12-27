@@ -24,7 +24,8 @@ on small scales with almost the right distances.
 
 namespace PaperGeometry
 
-open PhysicalMemory Set Manifold Bundle
+open PhysicalMemory Set Manifold Bundle Metric
+open scoped ContDiff
 
 /-- `lem:strict`, Lemma 2.2, for a finite set of events: `OccursOver` does not allow lightlike related events, and the
 order of the events occurs nevertheless. -/
@@ -120,5 +121,24 @@ theorem finite_maps {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty Y]
     (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r)
     (S : Finset (ℝ × X)) : ∃ φ : ℝ × X → ℝ × Y, PreservesStrict φ S :=
   exists_preservesStrict hXY S
+
+/-- A check of the definition of `IsClosedRiemannian`: every compact connected smooth manifold has Riemannian metrics,
+and with the distance of any of them, `metricSpaceOf g`, it satisfies the definition. -/
+theorem closed_exists {d : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin d)) X]
+    [IsManifold (𝓡 d) ∞ X] [CompactSpace X] [T3Space X] [ConnectedSpace X] :
+    Nonempty (SmoothMetric d X) ∧ ∀ g : SmoothMetric d X,
+      letI : RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x) := ⟨g.toRiemannianMetric⟩
+      letI : MetricSpace X := metricSpaceOf g
+      IsClosedRiemannian d X :=
+  ⟨exists_metric, isClosedRiemannian_of_metric⟩
+
+/-- The spheres of dimension `d ≥ 1` are examples. -/
+theorem sphere_closed {d : ℕ} (hd : 1 ≤ d) : ∃ g : SmoothMetric d (sphere (0 : EuclideanSpace ℝ (Fin (d + 1))) 1),
+    letI : RiemannianBundle (fun x : sphere (0 : EuclideanSpace ℝ (Fin (d + 1))) 1 => TangentSpace (𝓡 d) x) :=
+      ⟨g.toRiemannianMetric⟩
+    haveI := connectedSpace_sphere hd
+    letI : MetricSpace (sphere (0 : EuclideanSpace ℝ (Fin (d + 1))) 1) := metricSpaceOf g
+    IsClosedRiemannian d (sphere (0 : EuclideanSpace ℝ (Fin (d + 1))) 1) :=
+  exists_isClosedRiemannian_sphere hd
 
 end PaperGeometry

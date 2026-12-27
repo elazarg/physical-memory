@@ -10,8 +10,9 @@ public import Mathlib.Analysis.InnerProductSpace.Convex
 /-!
 # The conditions on spaces hold in flat space
 
-A check of the definitions `Wide` and `NonBranching`: they hold in every strictly convex normed space, for example a
-Euclidean space, of dimension at least two for the first one.
+Checks of the definitions that stand for the Riemannian metric. Shortest paths of a strictly convex normed space do not
+branch and are determined by their ends, and the space is `Wide` if its dimension is at least two. The Euclidean space
+`ℝ^d` satisfies `FlatAt d`.
 -/
 
 @[expose] public section
@@ -41,6 +42,37 @@ theorem shortestPaths_of_normedSpace {V : Type} [NormedAddCommGroup V] [NormedSp
     refine ⟨fun s => x + (s / dist x y) • (y - x), by simp, by simp [h0], fun s _ t _ => ?_⟩
     rw [dist_add_left, dist_eq_norm, ← sub_smul, norm_smul, ← dist_eq_norm y x, dist_comm y x, ← sub_div, norm_div,
       Real.norm_of_nonneg dist_nonneg, div_mul_cancel₀ _ h0, Real.norm_eq_abs, abs_sub_comm]
+
+/-- Every sphere has points in three directions if there are two independent ones. -/
+theorem threePoints_of_linearIndependent {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] {u v : V}
+    (huv : LinearIndependent ℝ ![u, v]) : ThreePoints V := by
+  intro x ρ hρ
+  have hpair : ∀ a b : ℝ, a • u + b • v = 0 → a = 0 ∧ b = 0 := LinearIndependent.pair_iff.1 huv
+  have hu : 0 < ‖u‖ := norm_pos_iff.2 (huv.ne_zero 0)
+  have hv : 0 < ‖v‖ := norm_pos_iff.2 (huv.ne_zero 1)
+  let ε := ρ / 2
+  have hε : 0 < ε := by positivity
+  let a := ε / ‖u‖
+  let b := ε / ‖v‖
+  have ha : 0 < a := by positivity
+  have hb : 0 < b := by positivity
+  have na : ‖a • u‖ = ε := by rw [norm_smul, Real.norm_of_nonneg ha.le, div_mul_cancel₀ _ hu.ne']
+  have nb : ‖b • v‖ = ε := by rw [norm_smul, Real.norm_of_nonneg hb.le, div_mul_cancel₀ _ hv.ne']
+  refine ⟨ε, hε, half_lt_self hρ, x + a • u, x + b • v, x + -(a • u), fun h => ?_, fun h => ?_, fun h => ?_,
+    by rw [dist_self_add_right, na], by rw [dist_self_add_right, nb], by rw [dist_self_add_right, norm_neg, na]⟩
+  · refine ha.ne' (hpair a (-b) ?_).1
+    rw [neg_smul, ← sub_eq_add_neg, sub_eq_zero]; exact add_left_cancel h
+  · have h1 := (hpair (2 * a) 0 (by
+      have := add_left_cancel h
+      rw [zero_smul, add_zero, mul_smul, two_smul]; nth_rewrite 1 [this]; exact neg_add_cancel _)).1
+    linarith
+  · refine hb.ne' (hpair a b ?_).2
+    rw [add_left_cancel h, add_neg_cancel]
+
+theorem wide_of_strictConvexSpace {V : Type} [NormedAddCommGroup V] [NormedSpace ℝ V] [StrictConvexSpace ℝ V]
+    {u v : V} (huv : LinearIndependent ℝ ![u, v]) : Wide V :=
+  wide_of_nonBranching shortestPaths_of_normedSpace nonBranching_of_strictConvexSpace
+    (threePoints_of_linearIndependent huv)
 
 theorem wide_euclidean {d : ℕ} (hd : 2 ≤ d) : Wide (EuclideanSpace ℝ (Fin d)) :=
   wide_of_nonBranching shortestPaths_of_normedSpace nonBranching_of_strictConvexSpace (threePoints_of_chartedSpace hd)

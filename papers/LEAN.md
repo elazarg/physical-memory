@@ -4,7 +4,8 @@
 paper, under their manuscript labels. `Audit.lean` has its own lists of their names. The build fails if one of them is
 missing, is not a theorem, or uses an axiom besides `propext`, `Classical.choice` and `Quot.sound`, or if one of the
 two files declares anything else, in whatever namespace. Each statement has to be declared in its file and not in a
-library module. A successful build shows that the proofs fit the Lean statements. Whether these say what the
+library module. The axioms of all declarations of the library are checked too, whether or not a statement uses them.
+A successful build shows that the proofs fit the Lean statements. Whether these say what the
 manuscript says is for a reader to judge, starting with the definitions in `World.lean`, `Program.lean` and
 `Pattern.lean`.
 
@@ -77,8 +78,11 @@ The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. Th
 The printed numbers are those of `overleaf/geometry.tex` at revision `ae67701`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
-`IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. Statements that use less are for metric spaces. The proofs
-use four properties of closed Riemannian manifolds, which are proved in `Geometry/Riemannian.lean`:
+`IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
+compact connected smooth manifold has a Riemannian metric, by a partition of unity, and with the distance of any such
+metric it satisfies `IsClosedRiemannian` (`closed_exists`). The spheres are examples (`sphere_closed`), but their usual round
+metric is not constructed there. Statements that use less are for metric spaces. The proofs use four properties of closed
+Riemannian manifolds, which are proved in `Geometry/Riemannian.lean`:
 
 - Any two points are joined by a shortest path (`ShortestPaths`). The path is a limit of almost shortest ones.
 - Close to a point, two shortest paths of the same length with a common beginning have the same end
