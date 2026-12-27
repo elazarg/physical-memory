@@ -112,7 +112,7 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `thm:criterion` | Theorem 6.1 | proved for closed Riemannian manifolds. The invariance of domain is proved in `Topology/Domain.lean` |
 | `thm:allevents` | Theorem 5.2 | proved for closed Riemannian manifolds, by the proof in Appendix A of the paper ([notes](../notes/ALL-EVENTS.md)). It uses neither the general spacetime theorem nor Obata's theorem |
 | `lem:waveorder` | Lemma 7.1 | proved in another form, see below. The limit is described by the function $S$, not by the plane wave metric. Part (1) is not formalized, and in part (2) null lines are defined by the order and not as geodesics |
-| `lem:cones`, `lem:generators` | Lemmas 7.2, 7.3 | in part, see below. The limits of pasts exist, have the properties that follow from the order, and have a direction at each boundary point. That the direction is null, the form of $J$ for unbounded $y_n$, and the null geodesic of Lemma 7.3 are open |
+| `lem:cones`, `lem:generators` | Lemmas 7.2, 7.3 | in part and in another form, see below. The limits of pasts are taken along an ultrafilter. In place of the functions $H_n$ there is a first-order inequality at each boundary point to which $y_n$ does not converge. The convergence of $H_n$ in $C^1$, that the direction is null, the form of $J$ for unbounded $y_n$, and the null geodesic of Lemma 7.3 are open |
 | the rest | Sections 8–10 | open, needs Riemannian geometry that Mathlib does not have |
 
 Section 7 is in progress. It needs the square of the distance to be more than twice differentiable. In a metric of class
@@ -139,6 +139,9 @@ is the result of these steps:
 - `Magnified.le_of_causal` and `Magnified.eventually_before` (`Geometry/Magnify.lean`): part (3), the two directions of the
   convergence of the orders.
 - `Magnified.order` (`Geometry/Between.lean`): the limit is a `CausalOrder`, which is what Proposition 6.3 asks.
+- `Magnified.exists_compact` (`Geometry/Between.lean`): for large $n$ every event between $p_n$ and $q_n$ has coordinates, in a
+  compact set of points of the limit that does not depend on $n$. Section 8 needs this for the images of the samples: a
+  subsequence of their coordinates converges to a point to which (3) applies.
 
 The proof differs from the one in the paper and solves no variational problem. Transitivity passes to the limit by (3).
 So do the points with a given $v$ between two related points, from a chain of events on a shortest path. If
@@ -159,16 +162,24 @@ Then the first statement of the lemma, the case of convergent $y_n$, and the rem
 of Lemma 7.1, for any order with such limits. The limit is taken along an ultrafilter, so no subsequence depends on
 $y_n$. Reversing time gives the limits of futures.
 
-`Magnified.exists_direction` (`Geometry/Direction.lean`) gives the direction of $J$ at a boundary point $P$ to which $y_n$
-does not converge. It is a linear function $f\ne0$ that is not positive on the future directed timelike vectors at $P$. If
-$a_n$ and $b_n$ converge to $P$, $a_n$ is before $y_n$ and $b_n$ is not, then
-$f(a_n-b_n)\ge-\varepsilon\lVert a_n-b_n\rVert$ for every $\varepsilon>0$ and large $n$. As in the paper, $S_n(\cdot,y_n)$ is
-divided by $L_n=1+|U_n|+|V_n|$ if $y_n$ is unbounded. The proof does not distinguish $\nu>0$ and $\nu=0$, and it uses no
-second derivatives: the derivative is a continuous function of bounded quantities (`RayChart.grad`), which converge along the
-ultrafilter. The limit is not zero because the region is small compared to the derivatives of $M$.
+The second part of the lemma is replaced on purpose. The paper passes to a subsequence and finds functions $H_n$ that
+converge in $C^1$ near a boundary point $P$, such that $H_n(P')\ge0$ if and only if $P'\le y_n$, for all $P'$ near
+$P$. Lean has a statement about pairs of sequences that converge to $P$, along an ultrafilter.
+`Magnified.exists_direction` (`Geometry/Direction.lean`) gives the direction of $J$ at a boundary point $P$ to which
+$y_n$ does not converge. It is a linear function $f\ne0$ that is not positive on the future directed timelike vectors
+at $P$. If $a_n$ and $b_n$ converge to $P$, $a_n$ is before $y_n$ and $b_n$ is not, then
+$f(a_n-b_n)\ge-\varepsilon\lVert a_n-b_n\rVert$ for every $\varepsilon>0$ and large $n$. As in the paper,
+$S_n(\cdot,y_n)$ is divided by $L_n=1+|U_n|+|V_n|$ if $y_n$ is unbounded. The proof does not distinguish $\nu>0$ and
+$\nu=0$, and it uses no second derivatives: the derivative is a continuous function of bounded quantities
+(`RayChart.grad`), which converge along the ultrafilter. The limit is not zero because the region is small compared to
+the derivatives of $M$.
 
-What remains of Section 7 is that the direction is null, that $J$ is bounded by a null hypersurface if $y_n$ is unbounded, and
-the null geodesic in Lemma 7.3. In Section 8 the plane wave metric is used once more, for the curvature of the region.
+The proof of Lemma 8.7 uses $H_n$ only to compare the images of two samples, divided by their greatest distance. For this the
+inequality is enough: if $(a_n-b_n)/\varepsilon_n\to w$, then $f(w)\ge0$ (`Magnified.nonneg_of_rescaled`).
+
+These statements of the paper are not formalized: the convergence of $H_n$ in $C^1$ on a neighborhood, that the direction is
+null, that $J=\{h\le h_0\}$ if $y_n$ is unbounded, and the null geodesic in Lemma 7.3. In Section 8 the plane wave metric
+is used once more, for the curvature of the region.
 
 Two steps of the proof of Lemma 8.7 are done in advance. They are about points that converge to the same point $P$:
 

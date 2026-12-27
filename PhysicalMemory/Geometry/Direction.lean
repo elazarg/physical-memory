@@ -7,9 +7,11 @@ public import PhysicalMemory.Geometry.Past
 /-!
 # The direction of a limit of pasts
 
-The second part of Lemma 7.2 of the geometry paper. Let `J` be the limit of the pasts of events `y n`, and let `P` be a
-point on its boundary to which `y n` does not converge. Then `J` has a direction at `P`: a linear function `f`, not
-zero, such that `f (A - B)` is almost not negative if `A` is before `y n` and `B` is not, for `A` and `B` close to `P`.
+This takes the place of the second part of Lemma 7.2 of the geometry paper, which has functions `H n` that converge in
+`C¹` and whose sign says which events close to `P` are before `y n`. Let `J` be the limit of the pasts of events `y
+n`, and let `P` be a point on its boundary to which `y n` does not converge. Then `J` has a direction at `P`: a linear
+function `f`, not zero, such that `f (A - B)` is almost not negative if `A` is before `y n` and `B` is not, for `A`
+and `B` close to `P`.
 
 The coordinates of `y n` may be unbounded. We divide `S n` by the size `L n` of `u` and `v`. The derivatives then
 converge along an ultrafilter by compactness, and the limit is not zero because the region is small.
@@ -405,6 +407,23 @@ theorem eventually_before_add (hP : P.2.1 ∈ N.dom) {w : ℝ × ℝ × F} (hv :
 /-! ### The direction -/
 
 omit [FiniteDimensional ℝ F] in
+/-- The form in which the direction is used in Lemma 8.7: the limit of rescaled differences. -/
+theorem nonneg_of_rescaled {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {l : Filter ℕ} [l.NeBot]
+    {f : G →L[ℝ] ℝ} {a b : ℕ → G}
+    (h : ∀ ε > 0, ∀ᶠ n in l, -(ε * ‖a n - b n‖) ≤ f (a n - b n)) {r : ℕ → ℝ} (hr : ∀ n, 0 < r n) {w : G}
+    (hw : Tendsto (fun n => (r n)⁻¹ • (a n - b n)) l (𝓝 w)) : 0 ≤ f w := by
+  have h1 : ∀ ε > 0, -(ε * ‖w‖) ≤ f w := fun ε hε =>
+    le_of_tendsto_of_tendsto (hw.norm.const_mul ε).neg ((f.continuous.tendsto w).comp hw) ((h ε hε).mono fun n k => by
+      have k1 := mul_le_mul_of_nonneg_left k (inv_pos.2 (hr n)).le
+      simp only [Function.comp_apply, map_smul, smul_eq_mul, norm_smul, Real.norm_of_nonneg (inv_pos.2 (hr n)).le]
+      linarith)
+  refine le_of_forall_pos_le_add fun ε hε => ?_
+  have h2 := h1 (ε / (‖w‖ + 1)) (by positivity)
+  have h3 : ε / (‖w‖ + 1) * ‖w‖ ≤ ε := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]; nlinarith [norm_nonneg w]
+  linarith
+
+omit [FiniteDimensional ℝ F] in
 theorem sepTo_nonneg {Y D : ℝ × ℝ × F} (h : N.args n D Y ∈ ball (C.base F v₀) ρ)
     (hc : Causal (N.event n D) (N.event n Y)) : 0 ≤ N.sepTo n Y D := sub_nonneg.2 ((N.causal_iff h).1 hc).2
 
@@ -418,9 +437,9 @@ theorem sepTo_neg {Y D : ℝ × ℝ × F} (h : N.args n D Y ∈ ball (C.base F v
   have h5 : N.a n ^ 2 * N.sepTo n Y D < 0 := by simp only [sepTo]; linarith
   exact neg_of_mul_neg_right h5 (sq_nonneg _)
 
-/-- Lemma 7.2, the direction of the boundary. Let `P` be on the boundary of the limit of the pasts of the events `y n`,
-which do not converge to `P`. If `a n` and `b n` converge to `P`, `a n` is before `y n` and `b n` is not, then `f` is
-almost not negative on `a n - b n`. -/
+/-- The direction of the boundary, in place of the functions `H n` in Lemma 7.2. Let `P` be on the boundary of the
+limit of the pasts of the events `y n`, which do not converge to `P`. If `a n` and `b n` converge to `P`, `a n` is
+before `y n` and `b n` is not, then `f` is almost not negative on `a n - b n`. -/
 theorem exists_direction (hX : ShortestPaths X) (hl : (l : Filter ℕ) ≤ atTop) {y : ℕ → ℝ × X}
     (hy : ∀ᶠ n in (l : Filter ℕ), N.Near n (y n)) {P : N.wave.Point}
     (hP : P ∈ OrderLimit.limitPast (N.order hX).before (fun n P => N.event n P.1) l y \

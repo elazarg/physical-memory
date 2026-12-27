@@ -177,6 +177,61 @@ theorem eventually_dist_lt (hP : P.2.1 ∈ N.dom) :
   rw [← h0]
   exact lt_of_pow_lt_pow_left₀ 2 N.β_pos.le (by linarith)
 
+/-- All events between two given ones have coordinates, in one compact set of points of the limit. -/
+theorem exists_compact [ProperSpace F] (hP : P.2.1 ∈ N.dom) (hQ : Q.2.1 ∈ N.dom) :
+    ∃ S : Set N.wave.Point, IsCompact S ∧ ∀ᶠ n in atTop, ∀ y : ℝ × X, Causal (N.event n P) y →
+      Causal y (N.event n Q) → ∃ D ∈ S, N.event n D.1 = y := by
+  obtain ⟨L, hL0, hL⟩ := N.exists_bound P Q
+  have hdom : IsOpen N.dom := N.wave.isOpen_dom
+  obtain ⟨δ₁, hδ₁, h1⟩ := Metric.isOpen_iff.1 hdom _ hP
+  obtain ⟨δ₂, hδ₂, h2⟩ := Metric.isOpen_iff.1 hdom _ hQ
+  set δ := min δ₁ δ₂ / 2
+  have hδ : 0 < δ := by positivity
+  have hδ1 : δ < δ₁ := (half_lt_self (by positivity)).trans_le (min_le_left _ _)
+  have hδ2 : δ < δ₂ := (half_lt_self (by positivity)).trans_le (min_le_right _ _)
+  have hI : Icc (P.2.1 - δ) (Q.2.1 + δ) ⊆ N.dom := N.ordConnected_dom.out
+    (h1 (by rw [mem_ball, Real.dist_eq, sub_sub_cancel_left, abs_neg, abs_of_pos hδ]; exact hδ1))
+    (h2 (by rw [mem_ball, Real.dist_eq, add_sub_cancel_left, abs_of_pos hδ]; exact hδ2))
+  set S : Set (ℝ × ℝ × F) := closedBall 0 L ∩ {D | D.2.1 ∈ Icc (P.2.1 - δ) (Q.2.1 + δ)}
+  have hS : IsCompact S := (isCompact_closedBall _ _).inter_right (isClosed_Icc.preimage (by fun_prop))
+  refine ⟨Subtype.val ⁻¹' S, WaveForm.isInducing_val.isCompact_preimage' hS fun D hD =>
+    ⟨⟨D, hI hD.2⟩, rfl⟩, ?_⟩
+  have hT : ∀ᶠ n in atTop, N.t n Q - N.t n P < N.β := by
+    refine ((N.tendsto_t Q).sub (N.tendsto_t P)).eventually_lt_const ?_
+    have k1 : |N.ν₀ * P.2.1| < N.β := hP
+    have k2 : |N.ν₀ * Q.2.1| < N.β := hQ
+    linarith [(abs_lt.1 k1).1, (abs_lt.1 k2).2]
+  set B := max (max ‖P.2.2‖ ‖Q.2.2‖) L
+  have hμ : ∀ᶠ n in atTop, K * B ^ 2 * N.μ n < δ :=
+    (N.tendsto_μ.const_mul (K * B ^ 2)).eventually_lt_const (by rwa [mul_zero])
+  filter_upwards [hT, hμ, N.cover, N.eventually_small hP, N.eventually_small hQ, N.eventually_dist_lt hP,
+    N.tendsto_θ.eventually_mem (isOpen_ball.mem_nhds N.mem₀)] with n hT hμ hc ⟨sP, zP⟩ ⟨sQ, zQ⟩ hd hθ y hy hy'
+  have k1 : dist (N.event n P).2 y.2 ≤ y.1 - N.t n P := hy
+  have k2 : dist y.2 (N.event n Q).2 ≤ N.t n Q - y.1 := hy'
+  have k3 := dist_triangle ((extChartAt 𝓘(ℝ, E) q).symm (C.axis (N.θ n) 0)) (N.event n P).2 y.2
+  have k4 : 0 ≤ dist y.2 (N.event n Q).2 := dist_nonneg
+  obtain ⟨s, z, a1, a2, a3⟩ := hc y.2 (by linarith)
+  obtain ⟨D, b1, b2, b3⟩ := N.exists_coordinates y.1 a1 a2 a3
+  have m1 := N.mem_args hθ sP b2 zP b3
+  have m2 := N.mem_args hθ b2 sQ b3 zQ
+  have b1' : N.event n D = y := b1
+  rw [← b1'] at hy hy'
+  obtain ⟨c1, c2, c3⟩ := hL n D m1 m2 hy hy'
+  have key : ∀ {D D' : ℝ × ℝ × F}, N.args n D D' ∈ ball (C.base F v₀) ρ → Causal (N.event n D) (N.event n D') →
+      ‖D.2.2‖ ≤ B → ‖D'.2.2‖ ≤ B → -δ ≤ D'.2.1 - D.2.1 := fun {D D'} m h e1 e2 => by
+    have hK := N.good.bound_nonneg
+    refine LE.le.trans ?_ (N.increments m h (ε := K * B ^ 2) (by positivity) ?_).2
+    · linarith
+    · refine le_trans ?_ (N.lower m)
+      rw [neg_le_neg_iff]
+      gcongr
+      exact max_le e1 e2
+  have d0 : ‖D.2.2‖ ≤ B := c3.trans (le_max_right _ _)
+  have d1 := key m1 hy ((le_max_left _ _).trans (le_max_left _ _)) d0
+  have d2 := key m2 hy' d0 ((le_max_right _ _).trans (le_max_left _ _))
+  have d3 : D.2.1 ∈ Icc (P.2.1 - δ) (Q.2.1 + δ) := ⟨by linarith, by linarith⟩
+  exact ⟨⟨D, hI d3⟩, ⟨mem_closedBall_zero_iff.2 (max_le c1 (max_le c2 c3)), d3⟩, b1⟩
+
 /-- An event between two given ones with nearly the given value of `v`. -/
 theorem eventually_exists_between (hX : ShortestPaths X) (hP : P.2.1 ∈ N.dom) (hQ : Q.2.1 ∈ N.dom) {L : ℝ}
     (hL : ∀ n, ∀ D, N.args n P D ∈ ball (C.base F v₀) ρ →

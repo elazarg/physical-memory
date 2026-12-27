@@ -120,7 +120,8 @@ section Order
 variable (hm : m.IsOrder) (hA : A.2.1 ∈ m.dom) (hB : B.2.1 ∈ m.dom) (hC : C.2.1 ∈ m.dom) (hC' : C'.2.1 ∈ m.dom)
 
 include hm hA hB hC in
-/-- Between two null related points there is only one point with a given `v`. -/
+/-- Between two null related points `A` and `B` there is at most one point with a given `v`, if `v` is strictly between
+the values at `A` and `B`. The condition is needed: `v` can be constant between `A` and `B`. -/
 theorem eq_of_between (hC' : C'.2.1 ∈ m.dom) (hAB : ¬ m.Before A B) (h1 : m.Le A C) (h2 : m.Le C B) (h1' : m.Le A C')
     (h2' : m.Le C' B) (k1 : A.2.1 < C.2.1) (k2 : C.2.1 < B.2.1) (hv : C.2.1 = C'.2.1) : C = C' := by
   have hc : _ * m.lin₂ A C (C'.2.2 - C.2.2) + _ * m.lin₁ C B (C'.2.2 - C.2.2) = 0 :=

@@ -349,6 +349,8 @@ theorem IsClosedRiemannian.exists_limit_order {d : ℕ} {X : Type} [MetricSpace 
           m.Null C C') ∧
         P₀.1 = (-1 / 2, -1 / 2, 0) ∧ Q₀.1 = (1 / 2, 1 / 2, 0) ∧
         (∀ n, χ n P₀ = p (φ n) ∧ χ n Q₀ = p' (φ n)) ∧
+        (∃ K : Set m.Point, IsCompact K ∧ ∀ᶠ n in atTop, ∀ y : ℝ × X, Causal (p (φ n)) y → Causal y (p' (φ n)) →
+          ∃ D ∈ K, χ n D.1 = y) ∧
         ∀ (P Q : m.Point) (a b : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d)), Tendsto a atTop (𝓝 P.1) →
           Tendsto b atTop (𝓝 Q.1) →
           Tendsto (fun n => (((χ n (b n)).1 - (χ n (a n)).1) ^ 2 - dist (χ n (a n)).2 (χ n (b n)).2 ^ 2) /
@@ -390,10 +392,22 @@ theorem IsClosedRiemannian.exists_limit_order {d : ℕ} {X : Type} [MetricSpace 
     simp only [add_sub_add_left_eq_sub]
     refine k1.trans ?_
     norm_num
+  obtain ⟨S, hS, hcov⟩ : ∃ S : Set N.wave.Point, IsCompact S ∧ ∀ᶠ n in atTop, ∀ y : ℝ × X, Causal (p (φ n)) y →
+      Causal y (p' (φ n)) → ∃ D ∈ S, χ n D.1 = y := by
+    obtain ⟨S, hS, h⟩ := N.exists_compact (P := (-1 / 2, -1 / 2, 0)) (Q := (1 / 2, 1 / 2, 0))
+      (hdom (by norm_num [abs_div])) (hdom (by norm_num))
+    refine ⟨S, hS, h.mono fun n h y h1 h2 => ?_⟩
+    rw [(hτ n).1] at h1
+    rw [(hτ n).2] at h2
+    obtain ⟨D, hD, hDy⟩ := h (y.1 - τ n, y.2) (by simp only [Causal] at h1 ⊢; linarith)
+      (by simp only [Causal] at h2 ⊢; linarith)
+    refine ⟨D, hD, ?_⟩
+    simp only [χ, hDy, add_sub_cancel]
   refine ⟨φ, hφ, N.wave, N.order hX.shortestPaths, χ, ⟨(-1 / 2, -1 / 2, 0), hdom (by norm_num [abs_div])⟩,
     ⟨(1 / 2, 1 / 2, 0), hdom (by norm_num)⟩, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl,
     fun A B C D k => WaveForm.Null.trans (N.isOrder hX.shortestPaths) A.2 B.2 C.2 D.2 fun e => k (Subtype.ext e),
-    rfl, rfl, fun n => ⟨(hτ n).1.symm, (hτ n).2.symm⟩, fun P Q a b ha hb => ⟨?_, fun k => ?_, fun k => ?_⟩⟩
+    rfl, rfl, fun n => ⟨(hτ n).1.symm, (hτ n).2.symm⟩, ⟨S, hS, hcov⟩,
+    fun P Q a b ha hb => ⟨?_, fun k => ?_, fun k => ?_⟩⟩
   · have k1 := ((hb.fst_nhds.sub ha.fst_nhds).mul (hb.snd_nhds.fst_nhds.sub ha.snd_nhds.fst_nhds)).sub
       (N.tendsto_val le_rfl ha hb P.2 Q.2)
     refine k1.congr' (((N.eventually_mem le_rfl ha hb P.2 Q.2).and hμν).mono fun n ⟨k, k4⟩ => ?_)

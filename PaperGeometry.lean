@@ -132,14 +132,16 @@ theorem finite_maps {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty Y]
 
 /-- `lem:waveorder`, Lemma 7.1, in another form: the orders on the events between `p n` and `p' n` converge when the
 Lorentzian distance of the two tends to zero. The points of the limit are triples `(u, v, ζ)`, and `v` is in an open
-interval `m.dom`. `χ n` gives the event with these coordinates. The function `m.sep` is `S` of the paper: `S(P, Q)` is
-the product of the differences of `u` and of `v`, minus `m.form` at `v, v'`, a quadratic form in `(ζ, ζ')`. It is the
-limit of the squared Lorentzian distances, in units of the distance of `p n` and `p' n`. The last two lines are part (3)
-of the lemma. For part (2), `CausalOrder` has the properties (M1)–(M4), with (M3) as in `prop_extension`. `m.Null P Q`
-says that one of the points is before the other, but not strictly. Two different points with this relation determine a
-null line, whose points all have this relation to each other. That these lines are the null geodesics of a plane wave
-metric, and part (1), which finds `S` from a variational problem for this metric, are not formalized. The origin of the
-coordinates is in the middle between the two events, not at the first. -/
+interval `m.dom`. `χ n` gives the event with these coordinates. For large `n` every event between `p n` and `p' n` has
+coordinates, in a compact set `K` that does not depend on `n`. That they are unique is not stated. The function
+`m.sep` is `S` of the paper: `S(P, Q)` is the product of the differences of `u` and of `v`, minus `m.form` at `v, v'`,
+a quadratic form in `(ζ, ζ')`. It is the limit of the squared time difference minus the squared distance of the
+places, divided by the same quantity for `p n` and `p' n`. It is negative for some pairs that are not related. The
+last two lines are part (3) of the lemma. For part (2), `CausalOrder` has the properties (M1)–(M4), with (M3) as in
+`prop_extension`. `m.Null P Q` says that one of the points is before the other, but not strictly. Two different points
+with this relation determine a null line, whose points all have this relation to each other. That these lines are the
+null geodesics of a plane wave metric, and part (1), which finds `S` from a variational problem for this metric, are
+not formalized. The origin of the coordinates is in the middle between the two events, not at the first. -/
 theorem lem_waveorder {d : ℕ} {X : Type} [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X]
     [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)] (hX : IsClosedRiemannian (d + 1) X) :
     ∃ β > 0, ∀ p p' : ℕ → ℝ × X, (∀ n, Before (p n) (p' n)) → (∀ n, (p' n).1 - (p n).1 ≤ β / 2) →
@@ -152,6 +154,8 @@ theorem lem_waveorder {d : ℕ} {X : Type} [MetricSpace X] [ChartedSpace (Euclid
           m.Null C C') ∧
         P₀.1 = (-1 / 2, -1 / 2, 0) ∧ Q₀.1 = (1 / 2, 1 / 2, 0) ∧
         (∀ n, χ n P₀ = p (φ n) ∧ χ n Q₀ = p' (φ n)) ∧
+        (∃ K : Set m.Point, IsCompact K ∧ ∀ᶠ n in atTop, ∀ y : ℝ × X, Causal (p (φ n)) y → Causal y (p' (φ n)) →
+          ∃ D ∈ K, χ n D.1 = y) ∧
         ∀ (P Q : m.Point) (a b : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d)), Tendsto a atTop (𝓝 P.1) →
           Tendsto b atTop (𝓝 Q.1) →
           Tendsto (fun n => (((χ n (b n)).1 - (χ n (a n)).1) ^ 2 - dist (χ n (a n)).2 (χ n (b n)).2 ^ 2) /
