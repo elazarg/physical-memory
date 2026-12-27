@@ -219,6 +219,36 @@ theorem inclusion_or_waves {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X]
       WaveRegion (d := d) Y O' :=
   similar_or_waveRegion hd hX hY hXY
 
+/-- The part of `thm:main`, Theorem 1.1, that does not mention curvature. If the same finite orders occur over `X` and
+`Y`, then the spaces are similar, or they have the same dimension, which is at least two, and the regions of
+`inclusion_or_waves` are everywhere in both directions. In dimension one the spaces are similar, because both are
+circles. The converse is `lem_similar`. -/
+theorem main_or_waves {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (e + 1))) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (e + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
+    (hY : IsClosedRiemannian (e + 1) Y)
+    (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r ↔ OccursOver Y r) :
+    Similar X Y ∨ d = e ∧ 1 ≤ d ∧
+      (∀ O : Set (ℝ × X), IsOpen O → O.Nonempty → ∃ O' ⊆ O, IsOpen O' ∧ O'.Nonempty ∧ WaveRegion (d := e) Y O') ∧
+      ∀ O : Set (ℝ × Y), IsOpen O → O.Nonempty → ∃ O' ⊆ O, IsOpen O' ∧ O'.Nonempty ∧ WaveRegion (d := d) X O' := by
+  have h1 := prop_dimension hX hY fun E _ r _ => (hXY E r).1
+  have h2 := prop_dimension hY hX fun E _ r _ => (hXY E r).2
+  obtain rfl : d = e := by omega
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · have := hX.compact
+    have := hX.connected
+    have := hY.compact
+    have := hY.connected
+    have : Nontrivial X := nontrivial_of_chartedSpace one_pos
+    have : Nontrivial Y := nontrivial_of_chartedSpace one_pos
+    exact .inl (similar_of_dimension_one hX.shortestPaths hX.locallyExtendable hY.shortestPaths hY.locallyExtendable)
+  rcases similar_or_waveRegion hd hX hY fun E _ r _ => (hXY E r).1 with h | h
+  · exact .inl h
+  rcases similar_or_waveRegion hd hY hX fun E _ r _ => (hXY E r).2 with h' | h'
+  · exact .inl h'.symm
+  · exact .inr ⟨rfl, hd, h, h'⟩
+
 /-- A check of the definition of `IsClosedRiemannian`: every compact connected smooth manifold has Riemannian metrics,
 and with the distance of any of them, `metricSpaceOf g`, it satisfies the definition. -/
 theorem closed_exists {d : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin d)) X]

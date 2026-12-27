@@ -120,6 +120,7 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `prop:magnify` | Proposition 8.2 | proved as `prop_magnify`, except that the map is conformal, which needs the theorem of Hawking, King, McCarthy and Malament. The map is continuous, injective, and preserves and reflects the strict order. That its image is open is not stated |
 | `thm:collapse` | Theorem 8.1 | open, needs the conformal map or a substitute for it |
 | `thm:inclusion`, `lem:margins` | Theorem 1.2, Lemma 9.1 | proved without curvature, as `inclusion_or_waves`: $X$ and $Y$ are similar, or every open set of events over $X$ contains a region that is embedded in a plane wave. The step from such regions to constant curvature is Theorem 8.1. The proof in `Geometry/Spread.lean` is simpler than the one in the paper, see below |
+| `thm:main` of the geometry paper | Theorem 1.1 | proved without curvature, as `main_or_waves`: if the same finite orders occur over $X$ and $Y$, they are similar, or the dimensions are equal and at least two and there are regions as in the previous row everywhere in both directions. In dimension one the spaces are always similar (`Geometry/Circle.lean`). The paper uses there that a closed manifold of dimension one is a circle |
 | the rest | Sections 10 and 11 | open, needs Riemannian geometry that Mathlib does not have |
 
 Section 7 is in progress. It needs the square of the distance to be more than twice differentiable. In a metric of class

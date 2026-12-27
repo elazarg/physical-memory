@@ -92,5 +92,6 @@ public import PhysicalMemory.Geometry.Minimal
 public import PhysicalMemory.Geometry.Collapse
 public import PhysicalMemory.Geometry.Spread
 public import PhysicalMemory.Geometry.Inclusion
+public import PhysicalMemory.Geometry.Circle
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random
