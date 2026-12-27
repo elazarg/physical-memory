@@ -91,8 +91,8 @@ theorem collapse_constantCurvature (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 
 
 /-- If there are regions of plane waves everywhere, the curvature is constant. -/
 theorem exists_hasConstantCurvature (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X) (hY : IsClosedRiemannian (d + 1) Y)
-    (h : ∀ O : Set (ℝ × X), IsOpen O → O.Nonempty → ∃ O' ⊆ O, IsOpen O' ∧ O'.Nonempty ∧ WaveRegion (d := d) Y O') :
-    ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin (d + 1))) X k := by
+    (h : ∀ U : Set X, IsOpen U → U.Nonempty → ∃ O : Set (ℝ × X), IsOpen O ∧ O.Nonempty ∧ (∀ e ∈ O, e.2 ∈ U) ∧
+      WaveRegion (d := d) Y O) : ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin (d + 1))) X k := by
   have := hX.compact
   have := hX.connected
   have := hX.manifold
@@ -115,16 +115,16 @@ theorem exists_hasConstantCurvature (hd : 1 ≤ d) (hX : IsClosedRiemannian (d +
       (convex_ball _ _).isPreconnected (hform.contDiffOn.mono fun x hx => (C q).subset (hδ' x hx).2)
       (fun x hx => (C q).metric.symm x (hδ' x hx).2) (fun x hx _ hv => (C q).form_pos (hδ' x hx).2 hv)
       fun O hO hOo ⟨y, hy⟩ => by
-        have ho : IsOpen {a : ℝ × X | a.2 ∈ ball q (r q) ∩ (C q).coord ⁻¹' O} :=
-          (((C q).continuousOn_coord.mono (hbig q)).isOpen_inter_preimage isOpen_ball hOo).preimage continuous_snd
+        have ho : IsOpen (ball q (r q) ∩ (C q).coord ⁻¹' O) :=
+          ((C q).continuousOn_coord.mono (hbig q)).isOpen_inter_preimage isOpen_ball hOo
         have e : (C q).coord ((extChartAt (𝓡 (d + 1)) q).symm y) = y :=
           (extChartAt (𝓡 (d + 1)) q).right_inv ((C q).subset (hδ' y (hO hy)).2)
-        obtain ⟨O', h1, h3, ⟨a, ha⟩, h4⟩ := h _ ho ⟨(0, (extChartAt (𝓡 (d + 1)) q).symm y),
+        obtain ⟨O', h3, ⟨a, ha⟩, h1, h4⟩ := h _ ho ⟨(extChartAt (𝓡 (d + 1)) q).symm y,
           (hδ' y (hO hy)).1, by rw [mem_preimage, e]; exact hy⟩
         obtain ⟨m, Ψ, hΨ⟩ := h4.exists_waveMap hY h3
-        obtain ⟨ρ, hρ, k, -, h5⟩ := hΨ.exists_curvature hdim (C q) hform (hfine q) (fun a ha => (h1 ha).1) ha
+        obtain ⟨ρ, hρ, k, -, h5⟩ := hΨ.exists_curvature hdim (C q) hform (hfine q) (fun a ha => (h1 a ha).1) ha
         exact ⟨O ∩ ball ((C q).coord a.2) ρ, inter_subset_left, hOo.inter isOpen_ball,
-          ⟨_, (h1 ha).2, mem_ball_self hρ⟩, k, fun x hx => h5 x hx.2⟩
+          ⟨_, (h1 a ha).2, mem_ball_self hρ⟩, k, fun x hx => h5 x hx.2⟩
     refine ⟨k, ?_⟩
     have hcq : ContinuousAt (C q).coord q := continuousAt_extChartAt q
     filter_upwards [hcq.eventually_mem (ball_mem_nhds _ hδ)] with x hx
@@ -135,10 +135,10 @@ theorem exists_hasConstantCurvature (hd : 1 ≤ d) (hX : IsClosedRiemannian (d +
     filter_upwards [eventually_eventually_nhds.2 (hκ q), isOpen_ball.mem_nhds (mem_ball_self (hr q))] with q' h1 h2
     obtain ⟨U, hU, hUo, hqU⟩ := _root_.mem_nhds_iff.1 (inter_mem (inter_mem h1 (hκ q'))
       (inter_mem (isOpen_ball.mem_nhds h2) (ball_mem_nhds q' (hr q'))))
-    obtain ⟨O', h3, h4, ⟨a, ha⟩, h5⟩ := h (Prod.snd ⁻¹' U) (hUo.preimage continuous_snd) ⟨(0, q'), hqU⟩
+    obtain ⟨O', h4, ⟨a, ha⟩, h3, h5⟩ := h U hUo ⟨q', hqU⟩
     obtain ⟨m, Ψ, hΨ⟩ := h5.exists_waveMap hY h4
-    exact (hΨ.curvature_eq hdim (C q) (hC q) (hfine q) (fun a ha => (hU (h3 ha)).2.1) (C q') (hC q') (hfine q')
-      (fun a ha => (hU (h3 ha)).2.2) ha (hU (h3 ha)).1.1 (hU (h3 ha)).1.2).symm
+    exact (hΨ.curvature_eq hdim (C q) (hC q) (hfine q) (fun a ha => (hU (h3 a ha)).2.1) (C q') (hC q') (hfine q')
+      (fun a ha => (hU (h3 a ha)).2.2) ha (hU (h3 a ha)).1.1 (hU (h3 a ha)).1.2).symm
   obtain ⟨x₀⟩ : Nonempty X := inferInstance
   refine ⟨κ x₀, fun q _ g hg => ?_⟩
   have e : g = (C q).g := funext fun x => ContinuousLinearMap.ext fun v => ContinuousLinearMap.ext fun w =>

@@ -113,5 +113,7 @@ public import PhysicalMemory.Geometry.CurvatureExample
 public import PhysicalMemory.Geometry.Minimize
 public import PhysicalMemory.Geometry.Mixed
 public import PhysicalMemory.Geometry.Noncut
+public import PhysicalMemory.Geometry.Cut
+public import PhysicalMemory.Geometry.CutSamples
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random

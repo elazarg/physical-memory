@@ -168,25 +168,53 @@ def WaveRegion (Y : Type) [MetricSpace Y] [ChartedSpace (EuclideanSpace ℝ (Fin
     (ρ K : ℝ) (N : Magnified C A v₀ ρ K) (Ψ : ℝ × X → N.wave.Point), ContinuousOn Ψ O ∧ InjOn Ψ O ∧
       ∀ a ∈ O, ∀ b ∈ O, Before a b ↔ N.wave.Before (Ψ a) (Ψ b)
 
-omit [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
-  [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (d + 1)) y)] in
-/-- Regions can be translated in time. -/
-theorem WaveRegion.delay {O : Set (ℝ × X)} (h : WaveRegion (d := d) Y O) (s : ℝ) :
-    WaveRegion (d := d) Y (delay s ⁻¹' O) := by
-  obtain ⟨o, C, A, v₀, ρ, K, N, Ψ, h1, h2, h3⟩ := h
-  refine ⟨o, C, A, v₀, ρ, K, N, fun e => Ψ (PhysicalMemory.delay s e), h1.comp (continuous_delay s).continuousOn
-    fun _ k => k, fun a ha b hb k => (delayHomeo X s).injective (h2 ha hb k), fun a ha b hb => ?_⟩
-  rw [← before_delay (s := s)]; exact h3 _ ha _ hb
+/-- If the limit of the maps preserves strict comparisons, the spaces are similar. -/
+theorem similar_of_strict [CompactSpace Y] (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X)
+    (hY : IsClosedRiemannian (d + 1) Y) {e : ℕ → ℝ × X} (he : Dense (range e)) {f : ℝ × X → ℝ × Y}
+    (hw : WeakMap (productOrder (hY.locallyNonBranching.nonBranching hY.shortestPaths)) f (range e))
+    (hall : ∀ p ∈ range e, ∀ q ∈ range e, Before p q → Before (f p) (f q)) : Similar X Y := by
+  have := hX.compact
+  have := hX.connected
+  have := hY.connected
+  have : Nontrivial X := nontrivial_of_chartedSpace (d := d + 1) (by omega)
+  have hYN := hY.locallyNonBranching.nonBranching hY.shortestPaths
+  -- the limit preserves strict comparisons, and the theorem on all events applies
+  have hP : PreservesStrict f (range e) := fun p hp q hq => ⟨hall p hp q hq, fun h => spacelike_iff.2
+    ⟨hw.not_le he isOpen_univ (fun a ha b hb _ _ => hall a ha b hb) hp hq (mem_univ _) h,
+      hw.not_le he isOpen_univ (fun a ha b hb _ _ => hall a ha b hb) hq hp (mem_univ _) h.symm⟩⟩
+  refine similar_of_order (d := d + 1) (by omega) hX hY (exists_isomorphism
+    (ι := {x : (ℝ × X) × (ℝ × X) // (x.1 ∈ range e ∧ x.2 ∈ range e) ∧ Before x.1 x.2}) (hX.wide (by omega)) hYN
+    (fun _ => surjective_of_injective (d + 1)) he (fun i => i.1.1) (fun i => i.1.2) (fun i => i.2.1.1)
+    (fun i => i.2.1.2) (fun U hU hne => ?_) (fun i => margin (f i.1.1) (f i.1.2))
+    (fun i => sub_pos.2 (hall _ i.2.1.1 _ i.2.1.2 i.2.2)) fun S hS =>
+      ⟨f, fun p hp q hq => hP p (hS hp) q (hS hq), fun _ _ _ => le_rfl⟩)
+  obtain ⟨a, a1, a2⟩ := he.inter_open_nonempty U hU hne
+  obtain ⟨x, b1, b2⟩ := exists_after (hU.mem_nhds a1)
+  obtain ⟨b, ⟨c1, c2⟩, c3⟩ := he.inter_open_nonempty _ (hU.inter
+    (isOpen_before.preimage (by fun_prop : Continuous fun y => (a, y)))) ⟨x, b1, b2⟩
+  exact ⟨⟨(a, b), ⟨a2, c3⟩, c2⟩, a1, c1⟩
 
-/-- Theorem 1.2 up to the step from regions of plane waves to constant curvature. -/
-theorem similar_or_waveRegion (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X) (hY : IsClosedRiemannian (d + 1) Y)
-    (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) :
-    Similar X Y ∨ ∀ O : Set (ℝ × X), IsOpen O → O.Nonempty → ∃ O' ⊆ O, IsOpen O' ∧ O'.Nonempty ∧
-      WaveRegion (d := d) Y O' := by
+/-- The maps `φ` of the samples `S` collapse to a plane wave over `U`: a subsequence, after translations of the time,
+converges at the samples in an open set `O` of events over `U`, in the coordinates of a limit of the orders over `Y`
+close to light rays, and the limit extends to an embedding of `O`. -/
+def CollapsesOver (d : ℕ) {X Y : Type} [MetricSpace X] [MetricSpace Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) Y] (l : Ultrafilter ℕ) (S : Set (ℝ × X)) (φ : ℕ → ℝ × X → ℝ × Y)
+    (U : Set X) (O : Set (ℝ × X)) : Prop :=
+  IsOpen O ∧ O.Nonempty ∧ _root_.IsPreconnected O ∧ (∀ e ∈ O, e.2 ∈ U) ∧
+    ∃ ψ : ℕ → ℕ, StrictMono ψ ∧ ∃ (o : Y) (C : RayChart (EuclideanSpace ℝ (Fin (d + 1))) o)
+      (A : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin (d + 1))) (v₀ : EuclideanSpace ℝ (Fin (d + 1)))
+      (ρ K : ℝ) (N : Magnified C A v₀ ρ K) (τ : ℕ → ℝ) (Ψ : ℝ × X → N.wave.Point),
+      ContinuousOn Ψ O ∧ InjOn Ψ O ∧ (∀ a ∈ O, ∀ b ∈ O, Before a b ↔ N.wave.Before (Ψ a) (Ψ b)) ∧
+      ∀ e ∈ S, e ∈ O → N.TendsTo l (fun n e => delay (τ n) (φ (ψ n) e)) e (Ψ e)
+
+/-- If the spaces are not similar, the maps of any dense set of samples collapse to a plane wave, over all places. -/
+theorem similar_or_collapses (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X) (hY : IsClosedRiemannian (d + 1) Y)
+    (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r)
+    {e : ℕ → ℝ × X} (he : Dense (range e)) (hgen : ∀ m n, m ≠ n → NotLight (e m) (e n)) {l : Ultrafilter ℕ}
+    (hl : (l : Filter ℕ) ≤ atTop) :
+    Similar X Y ∨ ∃ φ : ℕ → ℝ × X → ℝ × Y, Preserves (range e) φ ∧
+      ∀ U : Set X, IsOpen U → U.Nonempty → ∃ O, CollapsesOver d l (range e) φ U O := by
   classical
-  refine or_iff_not_imp_right.2 fun hO => ?_
-  push Not at hO
-  obtain ⟨O, hOo, ⟨⟨t₀, x₀⟩, hx₀⟩, hO⟩ := hO
   have := hX.compact
   have := hX.connected
   have := hY.compact
@@ -194,7 +222,6 @@ theorem similar_or_waveRegion (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X)
   have : Nontrivial X := nontrivial_of_chartedSpace (d := d + 1) (by omega)
   have hYN := hY.locallyNonBranching.nonBranching hY.shortestPaths
   -- the maps of finite sets of samples
-  obtain ⟨e, he, hgen⟩ := exists_samples X
   choose φ hφ using fun n : ℕ => exists_preservesStrict (Y := Y) hXY ((Finset.range n).image e)
   have hmem : ∀ p ∈ range e, ∀ᶠ n in atTop, p ∈ (Finset.range n).image e := by
     rintro _ ⟨i, rfl⟩
@@ -202,8 +229,9 @@ theorem similar_or_waveRegion (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X)
   have H : Preserves (range e) φ :=
     ⟨fun p hp q hq h => ((hmem p hp).and (hmem q hq)).mono fun n k => (hφ n p k.1 q k.2).1 h,
       fun p hp q hq h => ((hmem p hp).and (hmem q hq)).mono fun n k => (hφ n p k.1 q k.2).2 h⟩
-  let l : Ultrafilter ℕ := Ultrafilter.of atTop
-  have hl : (l : Filter ℕ) ≤ atTop := Ultrafilter.of_le _
+  refine or_iff_not_imp_right.2 fun hO => ?_
+  push Not at hO
+  obtain ⟨U₀, hOo, ⟨x₀, hx₀⟩, hO⟩ := hO φ H
   obtain ⟨s, f, hf⟩ := exists_limit_map he H hl
   have hw := weakMap_of_tendsto hYN H hl hf
   have hrel : ∀ p ∈ range e, ∀ q ∈ range e, p ≠ q → Before p q ∨ Before q p ∨ Spacelike p q := by
@@ -221,44 +249,36 @@ theorem similar_or_waveRegion (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X)
     obtain ⟨⟨a3, a4⟩, a5⟩ := hU a a1
     refine (productOrder hYN).before_of_before_of_le _ _ _ ?_ (hw.le a a2 q hq a3)
     by_contra hcon
-    obtain ⟨O', b1, b2, -, b3, ψ, -, o, C, A, v₀, ρ, K, N, τ, Ψ, c1, c2, c3, -⟩ :=
+    obtain ⟨O', b1, b2, b4, b3, ψ, hψ, o, C, A, v₀, ρ, K, N, τ, Ψ, c⟩ :=
       exists_embedding (d := d) (d' := d + 1) (by omega) hX hY he hrel H hp a2 a4
         (fun ε hε => frequently_margin_lt hl hf hp a2 hcon hε) hl
-    -- the region is translated to `O`
-    refine hO (delay (p.1 - t₀) ⁻¹' O') (fun y hy => hball ?_) (b1.preimage (continuous_delay _)) ?_
-      (WaveRegion.delay ⟨o, C, A, v₀, ρ, K, N, Ψ, c1, c2, c3⟩ _)
-    · obtain ⟨k1, k2⟩ := b3 _ hy
-      have k3 := dist_le_of_between k1.causal k2.causal
-      have k4 : a.1 - p.1 < δ / 2 := by
-        have := (le_max_left _ _).trans_lt (Prod.dist_eq (x := a) (y := p) ▸ mem_ball.1 a5)
-        rw [Real.dist_eq] at this
-        exact (le_abs_self _).trans_lt this
-      have k5 : dist y (t₀, p.2) = dist (delay (p.1 - t₀) y) p := by
-        have e1 : delay (p.1 - t₀) ((t₀, p.2) : ℝ × X) = p := Prod.ext (by simp [delay]) rfl
-        rw [← dist_delay (s := p.1 - t₀), e1]
-      have k6 : dist ((t₀, p.2) : ℝ × X) (t₀, x₀) < δ / 2 := by
-        rw [Prod.dist_eq, dist_self]; exact max_lt (by positivity) hpN
-      rw [mem_ball]
-      linarith [dist_triangle y (t₀, p.2) (t₀, x₀)]
-    · obtain ⟨y, hy⟩ := b2
-      exact ⟨delay (-(p.1 - t₀)) y, by rw [mem_preimage, delay_delay_neg]; exact hy⟩
+    refine hO O' ⟨b1, b2, b4, fun y hy => hball ?_, ψ, hψ, o, C, A, v₀, ρ, K, N, τ, Ψ, c⟩
+    obtain ⟨k1, k2⟩ := b3 _ hy
+    have k3 := dist_le_of_between k1.causal k2.causal
+    have k4 : a.1 - p.1 < δ / 2 := by
+      have := (le_max_left _ _).trans_lt (Prod.dist_eq (x := a) (y := p) ▸ mem_ball.1 a5)
+      rw [Real.dist_eq] at this
+      exact (le_abs_self _).trans_lt this
+    have k5 : dist y.2 p.2 ≤ dist y p := (le_max_right _ _).trans_eq Prod.dist_eq.symm
+    have k6 : dist p.2 x₀ < δ / 2 := hpN
+    rw [mem_ball]
+    linarith [dist_triangle y.2 p.2 x₀]
   have hall := hw.strict he hX.shortestPaths (hX.locallyNonBranching.nonBranching hX.shortestPaths)
     (threePoints_of_chartedSpace (d := d + 1) (by omega)) hX.locallyExtendable isOpen_ball
     ⟨x₀, mem_ball_self (show 0 < δ / 2 by positivity)⟩ hstrict
-  -- the limit preserves strict comparisons, and the theorem on all events applies
-  have hP : PreservesStrict f (range e) := fun p hp q hq => ⟨hall p hp q hq, fun h => spacelike_iff.2
-    ⟨hw.not_le he isOpen_univ (fun a ha b hb _ _ => hall a ha b hb) hp hq (mem_univ _) h,
-      hw.not_le he isOpen_univ (fun a ha b hb _ _ => hall a ha b hb) hq hp (mem_univ _) h.symm⟩⟩
-  refine similar_of_order (d := d + 1) (by omega) hX hY (exists_isomorphism
-    (ι := {x : (ℝ × X) × (ℝ × X) // (x.1 ∈ range e ∧ x.2 ∈ range e) ∧ Before x.1 x.2}) (hX.wide (by omega)) hYN
-    (fun _ => surjective_of_injective (d + 1)) he (fun i => i.1.1) (fun i => i.1.2) (fun i => i.2.1.1)
-    (fun i => i.2.1.2) (fun U hU hne => ?_) (fun i => margin (f i.1.1) (f i.1.2))
-    (fun i => sub_pos.2 (hall _ i.2.1.1 _ i.2.1.2 i.2.2)) fun S hS =>
-      ⟨f, fun p hp q hq => hP p (hS hp) q (hS hq), fun _ _ _ => le_rfl⟩)
-  obtain ⟨a, a1, a2⟩ := he.inter_open_nonempty U hU hne
-  obtain ⟨x, b1, b2⟩ := exists_after (hU.mem_nhds a1)
-  obtain ⟨b, ⟨c1, c2⟩, c3⟩ := he.inter_open_nonempty _ (hU.inter
-    (isOpen_before.preimage (by fun_prop : Continuous fun y => (a, y)))) ⟨x, b1, b2⟩
-  exact ⟨⟨(a, b), ⟨a2, c3⟩, c2⟩, a1, c1⟩
+  exact similar_of_strict hd hX hY he hw hall
+
+/-- Theorem 1.2 up to the step from regions of plane waves to constant curvature. -/
+theorem similar_or_waveRegion (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X) (hY : IsClosedRiemannian (d + 1) Y)
+    (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) :
+    Similar X Y ∨ ∀ U : Set X, IsOpen U → U.Nonempty → ∃ O : Set (ℝ × X), IsOpen O ∧ O.Nonempty ∧
+      (∀ e ∈ O, e.2 ∈ U) ∧ WaveRegion (d := d) Y O := by
+  have := hX.compact
+  have := hX.connected
+  obtain ⟨e, he, hgen⟩ := exists_samples X
+  refine (similar_or_collapses hd hX hY hXY he hgen (Ultrafilter.of_le atTop)).imp_right ?_
+  rintro ⟨φ, -, h⟩ U hU hne
+  obtain ⟨O, h1, h2, -, h3, ψ, -, o, C, A, v₀, ρ, K, N, τ, Ψ, c1, c2, c3, -⟩ := h U hU hne
+  exact ⟨O, h1, h2, h3, o, C, A, v₀, ρ, K, N, Ψ, c1, c2, c3⟩
 
 end PhysicalMemory
