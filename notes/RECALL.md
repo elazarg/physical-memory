@@ -79,6 +79,9 @@ Signals may fail to arrive, as in [HORIZONS](HORIZONS.md#setting).
 * **With two reads per register nothing is lost**, by [HORIZONS, Theorem 1](HORIZONS.md#statements).
 * **Five operations show the difference, and four do not.** `x:=1; y:=1` against `read y; read x; read x` with answers
   1, 0, 1 is possible with two bodies at rest apart and impossible with two lines that no signal joins.
+  With four operations some register that is written must be read twice, by the first point. One operation is left, so no other
+  register is both written and read. In every thread the reads of the first register turn from 0 to 1 at most once, and in the
+  writing thread this happens at the write. So the outcome is sequentially consistent.
 * **If every register stays with its writer, one read per register loses nothing.** For a miss from $e$ to $f$ the thread of $e$
   writes a fresh register just before $e$, and the thread of $f$ reads 0 just after $f$. So each comparison takes two operations and
   no helper. The helper and the second read are the price of not knowing where registers are.
