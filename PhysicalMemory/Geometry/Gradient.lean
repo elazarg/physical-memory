@@ -143,6 +143,32 @@ theorem exists_approx [FiniteDimensional ℝ F] {l : Filter ℕ} {L : ℕ → �
   · exact (N.hasFDerivAt_sepTo (hL n) (hab (hr' hD) hn).2).hasFDerivWithinAt
   · exact (mem_ball_iff_norm.1 (hab (hr' hD) hn).1).le
 
+/-- If the slopes have the same limit at all points of a compact convex set, the differences of `S n` are almost linear
+on the whole set. -/
+theorem eventually_approx [FiniteDimensional ℝ F] {l : Filter ℕ} {L : ℕ → ℝ} (hL : ∀ n, 0 < L n)
+    {Y : ℕ → ℝ × ℝ × F} {T : Set (ℝ × ℝ × F)} (hT : IsCompact T) (hTc : Convex ℝ T) {p : Slopes E F}
+    (h : ∀ P ∈ T, Tendsto (fun x : (ℝ × ℝ × F) × ℕ => N.slopes x.2 (L x.2) (Y x.2) x.1) (𝓝 P ×ˢ l) (𝓝 p))
+    (hp : p.1 ∈ ball (C.base F v₀) ρ) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n in l, ∀ D ∈ T, ∀ D' ∈ T, N.args n D (Y n) ∈ ball (C.base F v₀) ρ ∧
+      |(L n)⁻¹ * N.sepTo n (Y n) D - (L n)⁻¹ * N.sepTo n (Y n) D' - C.grad A p (D - D')| ≤ ε * ‖D - D'‖ := by
+  have key : ∀ᶠ n in l, ∀ D ∈ T, C.grad A (N.slopes n (L n) (Y n) D) ∈ ball (C.grad A p) ε ∧
+      N.args n D (Y n) ∈ ball (C.base F v₀) ρ := by
+    refine hT.induction_on (p := fun s => ∀ᶠ n in l, ∀ D ∈ s, C.grad A (N.slopes n (L n) (Y n) D) ∈
+      ball (C.grad A p) ε ∧ N.args n D (Y n) ∈ ball (C.base F v₀) ρ) (by simp)
+      (fun s t hst ht => ht.mono fun n k D hD => k D (hst hD)) (fun s t hs ht => ?_) fun P hP => ?_
+    · filter_upwards [hs, ht] with n k1 k2 D hD using hD.elim (k1 D) (k2 D)
+    · have h1 := ((N.good.continuousAt_grad hp).tendsto.comp (h P hP)).eventually (ball_mem_nhds _ hε)
+      have h2 : ∀ᶠ x : (ℝ × ℝ × F) × ℕ in 𝓝 P ×ˢ l, N.args x.2 x.1 (Y x.2) ∈ ball (C.base F v₀) ρ :=
+        (h P hP).fst_nhds.eventually (isOpen_ball.mem_nhds hp)
+      obtain ⟨pa, ha, pb, hb, hab⟩ := eventually_prod_iff.1 (h1.and h2)
+      exact ⟨{D | pa D}, mem_nhdsWithin_of_mem_nhds ha, hb.mono fun n hn D hD => hab hD hn⟩
+  filter_upwards [key] with n hn D hD D' hD'
+  refine ⟨(hn D hD).2, ?_⟩
+  refine hTc.norm_image_sub_le_of_norm_hasFDerivWithin_le' (f := fun D => (L n)⁻¹ * N.sepTo n (Y n) D)
+    (f' := fun D => C.grad A (N.slopes n (L n) (Y n) D)) (fun D hD => ?_) (fun D hD => ?_) hD' hD
+  · exact (N.hasFDerivAt_sepTo (hL n) (hn D hD).2).hasFDerivWithinAt
+  · exact (mem_ball_iff_norm.1 (hn D hD).1).le
+
 end Magnified
 
 end PhysicalMemory

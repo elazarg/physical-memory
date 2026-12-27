@@ -1,83 +1,96 @@
 # Two shortest routes prevent a collapse
 
-A plan for a second proof of Theorem 3.2 of the geometry paper (two spaces of constant curvature), without covering
-spaces, the quadric or the group $O(2,d+1)$. **Status: a proof sketch. It has not been reviewed, and nothing in it is
-proved in Lean unless stated.** Together with [Theorem 1.2](CURVATURE.md), which is proved in Lean, it would give Theorem 1.1.
+A proof of the following statement. **Status: a proof on paper, not refereed by a person. Lemmas 1, 4, 5, 6 and Proposition 7 are proved
+in Lean. Lemma 2, Proposition 3 and the end of the proof are not.**
 
-Let $X,Y$ be closed Riemannian manifolds of the same dimension $D\ge2$. For $x,w\in X$ let $D(x,w)$ be the set of
-initial directions at $x$ of the shortest paths to $w$, and $M(x)=\{w:|D(x,w)|\ge2\}$.
+**Theorem.** Let $X,Y$ be closed connected Riemannian manifolds of the same dimension $D\ge2$, and let
+$\mathcal F(X)\subseteq\mathcal F(Y)$. Then $X$ and $Y$ are similar, or $X$ is a round sphere.
 
-## 1. What has to be shown
+There is no assumption on the curvature of $Y$. The theorem contains Theorem 3.2 of the geometry paper and answers the
+question in its Section 12 for closed manifolds of the same dimension. Theorem 1.1 follows in dimension at least two: if $\mathcal F(X)=\mathcal F(Y)$ and
+the spaces are not similar, both are round spheres, and these are similar. The proof starts from
+[Theorem 1.2](CURVATURE.md), which is proved in Lean: we may assume that $X$ has constant curvature $k\in\{-1,0,1\}$. It uses
+no covering of the space of events, no quadric and no group $O(2,d+1)$.
+
+For $x,w\in X$ let $D(x,w)$ be the set of initial directions at $x$ of the shortest paths to $w$, and $M(x)=\{w:|D(x,w)|\ge2\}$.
+
+## 1. Cut points in constant curvature
 
 **Lemma 1.** If $|M(x)|\le1$, then $M(x)=\{w\}$ for some $w$, and all geodesics from $x$ are shortest paths up to the
-length $d(x,w)$, where they end at $w$.
+length $d(x,w)$, where they end at $w$. This is proved in Lean (`exists_antipode` in `Geometry/Cut.lean`), in the form
+$d(x,y)+d(y,w)=d(x,w)$ for all $y$.
 
-*Proof.* The map $y\mapsto$ (direction at $x$, distance) from $X\setminus M(x)$ to $T_xX$ is continuous and injective, so
-its image is open, by the invariance of domain. If $M(x)=\varnothing$, the image is also compact, which is impossible. So
-$M(x)=\{w\}$. As the image is open, each shortest path from $x$ to a point other than $w$ can be extended. $\square$
+*Proof.* The map from $y\in X\setminus M(x)$ to the initial vector of the shortest path, of length $d(x,y)$, is continuous and
+injective, and $M(x)$ is closed because it has at most one point, so the image is open, by the invariance of domain. If $M(x)=\varnothing$, the image is also
+compact, which is impossible. So $M(x)=\{w\}$. As the image is open, each shortest path from $x$ to a point other
+than $w$ can be extended. The extensions have a largest length, by compactness, and there they end at $w$. $\square$
 
-If also the curvature of $X$ is constant, then $X$ is a round sphere: on $X\setminus\{w\}$ the metric in polar
-coordinates at $x$ is that of the model space. If the curvature is not positive, a
-geodesic through $w$ gives a contradiction. The function $\cosh d(x,\cdot)$, or $d(x,\cdot)^2$, is convex on nearby geodesics
-that avoid $w$, but has a concave corner at $w$.
+If also the curvature is constant, then $X$ is a round sphere. The end point at the length $L=d(x,w)$ does not depend on the
+direction, so its derivative $S_k(L)$ in the direction vanishes, where $S_k=\sin,\mathrm{id},\sinh$ for $k=1,0,-1$. So $k=1$ and
+$L$ is a multiple of $\pi$. A shortest path is not longer than $\pi$, so $L=\pi$, and the metric in polar coordinates at $x$ is that of the sphere.
 
-So for Theorem 3.2 it is enough to find one $x$ with $|M(x)|\le1$, if the spaces are not similar.
+**Lemma 2.** Let $X$ have constant curvature and not be a round sphere. For a unit vector $\sigma$ at $x$ let $r(\sigma)$ be the largest
+length up to which the geodesic is a shortest path. Its end point is in $M(x)$, and $r(\sigma)\le\pi/2$ if $k=1$.
 
-## 2. The samples
+*Proof.* Let $k=1$, so $X=S^D/\Gamma$ with $\Gamma\ne1$ finite and acting freely. The sum of an orbit is a fixed vector, so it is
+$0$. So for $a,b\in S^D$ some $\gamma b$ has $\langle a,\gamma b\rangle\ge0$, and all distances in $X$ are at most $\pi/2$. For every $k$, then, the end point is not
+conjugate to $x$. If there was only one shortest path to it, the shortest paths to points a little further on the geodesic would
+converge to it, and they would be continuations of it because the exponential map is injective near $r(\sigma)\sigma$. $\square$
 
-The set $R=\{(x,w):w\in M(x)\}$ has a countable dense subset $\{(x_i,w_i)\}$. We put into the
-countable dense set $E$ of samples, for each $i$, the events $(t,w_i)$ for a dense set of times $t$. The times can be chosen so
-that no two samples are lightlike related. Suppose that $X$ and $Y$ are not similar. Then in every open
-set of events there is an open set $O$ with an embedding $\Psi$ into a plane wave $W$, and for samples $e\in O$ we have
-$\phi_n(e)=\chi_n(P_n)$ with $P_n\to\Psi(e)$. This is proved in Lean (`exists_embedding`), so far for a set $E$ that is
-chosen in the proof. Here $\chi_n(u,v,\zeta)$ has the time $\frac12(\mu_nu+\nu_nv)$, and the place has the coordinates
-$\frac12(\nu_nv-\mu_nu)$ along a geodesic $\gamma$ of $Y$ and $a_n\zeta$ across, with $a_n^2=\mu_n\nu_n$, $\mu_n\le\nu_n$, $\mu_n\to0$ and
-$\nu_n\to\nu_0\ge0$. So $\chi_n(P)\to\hat\gamma(v)$, an event on one light ray, or a fixed event if $\nu_0=0$.
+## 2. A collapse and its probes
 
-Let $z=(t,x)\in O$, $w\in M(x)$ and $y=(t+d(x,w),w)$, and let $y$ be a sample. Some samples of $O$ are spacelike to $y$, so
-$\phi_n(y)$ is bounded, and $\phi_n(y)\to y_*$ along an ultrafilter. For $e\in O$:
+Suppose that $X$ and $Y$ are not similar. Take a countable dense set of samples, no two of them lightlike related, and maps
+$\phi_n:\mathbb R\times X\to\mathbb R\times Y$ that preserve the strict and spacelike relations of any two samples for large $n$. Over every open set of places
+there are, after passing to a subsequence and translating the time in $Y$, an open connected set $O$ of events and an open
+embedding $\Psi$ of $O$ into a plane wave $W$ that preserves and reflects the strict order, and so also the causal order and light, such that $\phi_n(e)=\chi_n(P_n)$ with $P_n\to\Psi(e)$ for samples
+$e\in O$. This is proved in Lean (`similar_or_collapses`), with limits along an ultrafilter; a diagonal sequence gives
+ordinary limits. One set $O$ is enough for the proof. Here $\chi_n(u,v,\zeta)$ has the time $\frac12(\mu_nu+\nu_nv)$, and the place has the
+coordinates $\frac12(\nu_nv-\mu_nu)$ along a geodesic $\gamma_n$ of $Y$ and $a_n\zeta$ across, where $\gamma_n\to\gamma$, with $a_n^2=\mu_n\nu_n$, $\mu_n\le\nu_n$, $\mu_n\to0$ and $\nu_n\to\nu_0\ge0$.
+So $\chi_n(P)\to\hat\gamma(v)=(\frac12\nu_0v,\gamma(\frac12\nu_0v))$, an event on one light ray, or one fixed event $c$ if $\nu_0=0$. Nothing is assumed about $\mu_n/\nu_n$.
 
-* if $e\le y$, then $\hat\gamma(v(\Psi(e)))\le y_*$,
-* if $e$ is a limit of events that are spacelike to $y$, then $\hat\gamma(v(\Psi(e)))\prec y_*$ does not hold.
-
-Both follow by moving $e$ to a sample.
+Let $y$ be any event of $\mathbb R\times X$. Let $q_1,q_2,\ldots$ be the samples in $O$, and let $p_j\to y$ be samples such that $p_j$ has the strict and spacelike relations of $y$ to
+$q_1,\ldots,q_j$. Let $y_n=\phi_n(p_j)$, where $j$ grows so slowly with $n$ that $\phi_n$ preserves these relations. Then for each $e\in O$, but not uniformly in $e$ (`exists_images` in Lean),
+$$e\prec y\ \Rightarrow\ \chi_n(\Psi(e))\prec y_n\ \text{for large }n,\qquad e,y\text{ spacelike}\ \Rightarrow\ \chi_n(\Psi(e)),y_n\text{ spacelike for large }n.\tag{1}$$
+For the first statement put a sample strictly between $e$ and $y$, for the second put $e$ between two samples that are spacelike
+to $y$. The same holds for events after $y$. So $y$ need not be a sample. Some events of $O$ are spacelike to $y$ in all cases below, so $y_n$ is bounded, and $y_n\to y_*$ along an ultrafilter.
 
 ## 3. Collapse to a ray
 
-Let $\nu_0>0$ and $v_0=v(\Psi(z))$. Let $\sigma_0$ be the direction at $x$ of the light ray that $\Psi$ maps to the line through
+Let $\nu_0>0$, $z=(t,x)\in O$ and $v_0=v(\Psi(z))$. Let $\sigma_0$ be the direction at $x$ of the light ray that $\Psi$ maps to the line through
 $\Psi(z)$ on which only $u$ changes.
 
-**Proposition 2.** $\sigma_0\in D(x,w)$. This holds for every $Y$.
+**Proposition 3.** $\sigma_0\in D(x,w)$ for all $w\in M(x)$. Hence $|M(x)|\le1$.
 
-*Proof.* By Section 2 the events $\hat\gamma(v_0)$ and $y_*$ are lightlike related or equal.
+*Proof of the second statement.* If $w,w'\in M(x)$ and $d(x,w)<d(x,w')$, then $w$ is an interior point of a shortest path from $x$, so $w\notin M(x)$. If the
+distances are equal, then $w=w'$.
+
+*Proof of the first statement.* Let $y=(t+d(x,w),w)$. By (1), $\hat\gamma(v(\Psi(e)))\le y_*$ if $e\le y$, and $\hat\gamma(v(\Psi(e)))\prec y_*$ does not hold if $e$ is a limit of events
+that are spacelike to $y$. So $\hat\gamma(v_0)$ and $y_*$ are lightlike related or equal.
 
 *Case B: $\hat\gamma(v)\prec y_*$ for all $v<v_0$.* Then every $e\in O$ near $z$ with $v(\Psi(e))<v_0$ satisfies $e\le y$. By closure this
 holds for the events on the ray in the direction $\sigma_0$. If $(t+s,x_s)$ is one of them, then $s=d(x,x_s)$ and
 $d(x_s,w)\le d(x,w)-s$. So this ray is on a shortest path to $w$.
 
-*Case A (if $w_*$ is close to $\gamma(v_0)$, this is also `exists_direction`): $\hat\gamma(v_1)$ and $y_*$ are lightlike related for some $v_1<v_0$.* Suppose $\sigma_0\notin D(x,w)$, and let
-$\sigma_1\neq\sigma_2$ be in $D(x,w)$. The events $r_i(s)=(t+s,\sigma_i(s))$ are limits of events spacelike to $y$, and $r_i(s)\le y$. The points
-$P_i=\Psi(r_i(s))$ have $v(P_i)>v_0$, since they are not on the line of $\sigma_0$. So $\gamma(v_0)$ is an interior point of a shortest path from
-$\gamma(v_1)$ to the place $w_*$ of $y_*$. By Lemma 3 below, $d_Y^2$ is $C^2$ near $(\gamma(v_0),w_*)$. Hence, for places near $\gamma(v_0)$ and
-$w_n$ near $w_*$,
-$$d(x_+,w_n)+d(x_-,w_n)-2d(x_0,w_n)\ge\text{(first order term in }x_++x_--2x_0)-K\,(\text{size})^2 .$$
+*Case A: $\hat\gamma(v_-)$ and $y_*$ are lightlike related for some $v_-<v_0$.* Suppose $\sigma_0\notin D(x,w)$, and let
+$\sigma_1\neq\sigma_2$ be in $D(x,w)$. The events $r_i(s)=(t+s,\sigma_i(s))$ satisfy $r_i(s)\le y$ and are limits of events spacelike to $y$. The points
+$P_i=\Psi(r_i(s))$ have $v(P_i)>v_0$, since they are not on the line of $\sigma_0$. In
+$\hat\gamma(v_-)\le\hat\gamma(v_0)\le\hat\gamma(v(P_i))\le y_*$ the first and the last event are lightlike related, so all are on one light ray. So the place $x_0$ of $\hat\gamma(v_0)$ is an interior point of a shortest path from
+the place of $\hat\gamma(v_-)$ along $\gamma$ to the place $w_*$ of $y_*$, and $w_*\ne x_0$. By Lemma 4 below, $L_n=d_Y(\cdot,w_n)$ is $C^2$ near $x_0$ with uniform bounds, where $w_n\to w_*$ is the place of $y_n$. Its
+derivative along the axis tends to $-1$.
+
 Let $\psi_i(\zeta)$ be the largest $u$ for which $(u,v_0,\zeta)\le P_i$. Then $\psi_i(\zeta_0)=u_0$ at $\Psi(z)=(u_0,v_0,\zeta_0)$, and the
-gradients of $\psi_1$ and $\psi_2$ at $\zeta_0$ differ. Choose $h$ with $(d\psi_1-d\psi_2)(h)>0$. For $\delta>0$ and large $n$ the events
-$\chi_n(\psi_1(\zeta_0+h)-\delta,v_0,\zeta_0+h)$ and $\chi_n(\psi_2(\zeta_0-h)-\delta,v_0,\zeta_0-h)$ are before $\phi_n(y)$, and $\chi_n(u_0+\delta,v_0,\zeta_0)$ is
-not. The inequality for $d$ gives
-$$\mu_n\bigl(\psi_1(\zeta_0+h)+\psi_2(\zeta_0-h)-2u_0-4\delta\bigr)(1-o(1))\le K'a_n^2|h|^2 ,$$
-and $a_n^2=\mu_n\nu_n$. The left side is at least $\mu_n(c|h|-O(|h|^2)-4\delta)$ with $c>0$. This is false for small $h$ and $\delta$. $\square$
+derivatives of $\psi_1$ and $\psi_2$ at $\zeta_0$ differ, since they determine the directions of the light rays from $\Psi(z)$ to $P_1$ and $P_2$. Choose $H$ with $(d\psi_1-d\psi_2)(H)=c>0$, and for small $\rho>0$ let $h=\rho H$, $\delta=\rho^2$. By (1), for large $n$ the events
+$\chi_n(\psi_1(\zeta_0+h)-\delta,v_0,\zeta_0+h)$ and $\chi_n(\psi_2(\zeta_0-h)-\delta,v_0,\zeta_0-h)$ are before $y_n$, and $\chi_n(u_0+\delta,v_0,\zeta_0)$ is not, since
+its preimage under $\Psi$ is on the ray in the direction $\sigma_0$, so it is spacelike to $y$. Let $B=\psi_1(\zeta_0+h)+\psi_2(\zeta_0-h)-2u_0-4\delta$. The second difference of the time is $\frac12\mu_nB$, that of the coordinate along the axis is
+$-\frac12\mu_nB$, and that of the coordinate across is $0$. The three comparisons and Taylor's formula for $L_n$ give
+$$\tfrac12(1-\partial_sL_n)\,\mu_nB\le C\bigl(a_n^2\rho^2+\mu_n^2\rho^2\bigr).$$
+We divide by $\mu_n$ and let $n\to\infty$. Then $c\rho-O(\rho^2)\le C\nu_0\rho^2$, which is false for small $\rho$. $\square$
 
-**Corollary.** If $\nu_0>0$ for some region, then $|M(x)|\le1$ for the places $x$ of its events. Indeed $\sigma_0$ depends continuously on $z$, and
-$D$ has a closed graph, so $\sigma_0\in D(x,w)$ holds for every $w\in M(x)$, also if $(t+d(x,w),w)$ is not a sample. If $w,w'\in M(x)$ and
-$d(x,w)<d(x,w')$, then $w$ is an interior point of a shortest path from $x$, so $w\notin M(x)$. If the distances are
-equal, then $w=w'$.
-
-**Lemma 3.** Let $x$ be an interior point of a shortest path in $Y$ from $a$ to $w$. Then $d^2$ is $C^2$ near $(x,w)$.
+**Lemma 4.** Let $x$ be an interior point of a shortest path in $Y$ from $a$ to $w$. Then $d^2$ is $C^2$ near $(x,w)$.
 This is proved in Lean (`smoothDist_of_between` in `Geometry/Noncut.lean`), by the following argument.
 
 *Proof.* This is true if $x,w$ are close (`Geometry/Distance.lean`), and then the mixed second
-derivative of $d^2$ is not degenerate. Let $y$ be the point that divides the path from $x$ to $w$ in the ratio $\sigma:1-\sigma$, let $x,y$ be close, and
+derivative of $d^2$ is not degenerate. We may take $a$ close to $x$. Let $y$ be the point that divides the path from $x$ to $w$ in the ratio $\sigma:1-\sigma$, let $x,y$ be close, and
 let $d^2$ be $C^2$ near $(y,w)$. Near $(x,w)$
 $$d(x',w')^2=\min_\eta\Bigl(\tfrac1\sigma d(x',\eta)^2+\tfrac1{1-\sigma}d(\eta,w')^2\Bigr),$$
 and the minimum is attained near $y$, because the shortest path from $x$ to $w$ is unique. The second derivative in $\eta$ is
@@ -88,27 +101,61 @@ $C^1$ function $\eta(x',w')$, and the derivative of the minimum is $C^1$. Induct
 
 ## 4. Collapse to a point
 
-Let $\nu_0=0$ for all regions. Then $W$ is the Minkowski space, and $\Psi(O)$ is near a single event $c$ of $\mathbb R\times Y$ for large $n$. Let $f(e)=\lim\phi_n(e)$.
-Suppose that $Y$ has constant curvature.
+Let $\nu_0=0$. Then $W$ is Minkowski space, with the coordinates $(u,v,\zeta)\in\mathbb R\times\mathbb R\times\mathbb R^{D-1}$ and the interval $uv-|\zeta|^2$.
 
-*(a) If $f(y)=c$*, then $D_n=d(\phi_n(y),c)\to0$, so $\phi_n(y)$ is in the chart near $c$. The limit of its past cones then has one
-tangent hyperplane at $\Psi(z)$. This is proved in Lean (`exists_direction` in `Geometry/Direction.lean`), and contradicts the two directions, as in Case A.
+**Lemma 5.** Let $z=(t,x)\in O$, $w\in M(x)$ and $y=(t+d(x,w),w)$. Then no subsequence of $y_n$ has bounded coordinates.
 
-*(b) If $Y$ is a round sphere*, then $d(\cdot,w)=\pi-d(\cdot,-w)$. So if $f(y)\neq c$ the past cone of $\phi_n(y)$ is close to $c$ a future cone. Its limit has
-only one generator through each point except at a vertex, where all directions occur. So $D(x,w)$ contains all directions. This is so for all
-$w\in M(x)$, and $|M(x)|\le1$.
+*Proof.* Otherwise let $Q\in W$ be a limit. Let $r_1,r_2\in O$ be events at a small time $t+s$ on two shortest paths from $x$ to $w$. By (1)
+and closure $\Psi(z)\le\Psi(r_i)\le Q$, and $\Psi(z)\prec Q$ does not hold. So $\Psi(r_1),\Psi(r_2)$ are on the light ray from $\Psi(z)$ to $Q$, and they are causally
+related. But $r_1$ and $r_2$ are spacelike. $\square$
 
-*(c) If $Y$ is not a round sphere*, then $D(c,c')$ is finite for all $c'$, and near $c$ the function $d(\cdot,c'_n)$ is a minimum of finitely many $C^2$ functions. Let $e'$
-be after $e\in O$ on a ray, and let $e''$ be further on the same ray, with only one shortest path from $e$ to each.
-Suppose $f(e')\ne c$, so also $f(e'')\ne c$. In the limit, the past cones of $e'$ and $e''$ in $\Psi(O)$ are bounded by finitely many null hyperplanes. They are smooth at
-$\Psi(e)$, so each is one null hyperplane that contains the image of the ray. There is only one such hyperplane, but the two cones are
-different. So $f(e')=c$. This holds on the rays from $z$ up to $y$. For small $\epsilon>0$ the event
-$(t+d(x,w)-\epsilon,w)$ is before an event of such a ray and after $(t-\epsilon,x)\in O$, so its image under $f$ is $c$. Now (a) applies to this event and
-$(t-\epsilon,x)$.
+**Lemma 6.** Let $y$ be as in Lemma 5, and let $m\ne z$ be an event of $O$ on a shortest light ray from $z$ to $y$, before $y$. Let $n=\Psi(m)-\Psi(z)$, a null vector.
+If $e\in O$ and $\Psi(e)$ is strictly on the past side of the null hyperplane through $\Psi(m)$ that contains $n$, then $e\le y$.
 
-## 5. Open
+Lemmas 5 and 6 are proved in Lean (`Probe.not_tendsto` and `Probe.exists_halfSpace` in `Geometry/Probe.lean`).
 
-For $\nu_0=0$ and general $Y$ the argument is not complete. If it can be completed, then
-$\mathcal F(X)\subseteq\mathcal F(Y)$ implies that $X$ and $Y$ are similar unless $X$ is a round sphere, for all closed $X,Y$ of the same dimension
-$D\ge2$. The paper asks this for constant curvature in Section 12. What is missing is the case in which $c$ and $f(y)$ are
-joined by infinitely many shortest paths in $Y$.
+*Proof.* Choose $P_n\to\Psi(m)$ with $\chi_n(P_n)\le y_n$, by (1) for events before $m$. On a causal path from $\chi_n(P_n)$ to $y_n$ let $b_n$ be the event after the time $\sqrt{\nu_n}$, or
+$y_n$ if this comes earlier. Then $b_n$ converges to the event to which $O$ collapses, and so it has coordinates $(U_n,V_n,\omega_n)$. They are unbounded along every subsequence,
+because bounded coordinates give time differences $O(\nu_n)$, and by Lemma 5. As $\chi_n(P_n)\le b_n$, we have $|\omega_n|^2\le C(1+|U_n|)(1+|V_n|)$. So $L_n=1+|U_n|+|V_n|\to\infty$, and
+$\nu_n|\omega_n|^2/L_n\le C\nu_n(1+|V_n|)\to0$.
+
+Let $S_n(A)$ be the squared time difference between $\chi_n(A)$ and $b_n$ minus the squared distance, divided by $a_n^2$. By these estimates the
+derivative of $S_n/L_n$ is $(-V_n,-U_n,2\omega_n)/L_n+o(1)$, uniformly on bounded sets. For a subsequence it converges to a constant linear function $f$, and $f\ne0$ because
+$(|U_n|+|V_n|)/L_n\to1$. So $S_n(A)/L_n-S_n(A')/L_n\to f(A-A')$, uniformly on bounded sets.
+
+There is also a sequence $R_n\to\Psi(m)$ such that $\chi_n(R_n)$ is not before $y_n$, and so not before $b_n$, because $m$ is a limit of events that are spacelike to $y$. Further, no fixed
+$\chi_n(A)$ is after $b_n$ for infinitely many $n$, since then $b_n$ would be between events with bounded coordinates. So $S_n(P_n)\ge0$ and $S_n(R_n)<0$, and we get
+$$f(A-\Psi(m))>0\ \Rightarrow\ \chi_n(A)\le b_n\ \text{for large }n,\qquad f(A-\Psi(m))<0\ \Rightarrow\ \chi_n(A)\not\le b_n\ \text{for large }n.$$
+If $A\prec\Psi(m)$, then $\chi_n(A)\prec\chi_n(P_n)\le b_n$, so $f(A-\Psi(m))\ge0$. So $f\ge0$ on past vectors, and $f(n)\le0$. If $f(n)<0$, then $f(\Psi(z')-\Psi(m))>0$ for some $z'$ near $z$ that is spacelike
+to $y$, so $\chi_n(\Psi(z'))\le b_n\le y_n$, which contradicts (1). So $f(n)=0$. A linear function $f\ne0$ that is $\ge0$
+on past vectors and vanishes at the null vector $n$ has as its kernel the null hyperplane that contains $n$. If $f(\Psi(e)-\Psi(m))>0$, then $\chi_n(\Psi(e))\le y_n$ for large $n$, so $e$ is not
+spacelike to $y$. If $y\le e$, then $m\le e$, which contradicts the sign of $f$. So $e\le y$. $\square$
+
+The same is true with past and future exchanged.
+
+**Proposition 7.** Let $G$ be a geodesic of $X$ with unit speed, $a,b>0$ and $\epsilon>0$ such that the null segment from $z=(t,G(0))$ to $z_2=(t+\epsilon,G(\epsilon))$ is in
+$O$. Let $G$ be a shortest path on $[0,a]$ and on $[-b,\epsilon]$, let $w=G(a)\in M(G(0))$ and $w'=G(-b)\in M(G(\epsilon))$. Then for $0<r<\epsilon$ the function $d(\cdot,w)+d(\cdot,w')$ has a local maximum
+at $G(r)$. This is proved in Lean (`eventually_dist_add_le` in `Geometry/LocalMax.lean`).
+
+*Proof.* We have $\epsilon<a$: if $a<\epsilon$, then $G(a)$ is an interior point of the shortest path from $G(0)$ to $G(\epsilon)$, and if $a=\epsilon$, then $G(0)$ is an
+interior point of the one from $G(-b)$ to $G(\epsilon)$. In both cases $G(a)\notin M(G(0))$. Let $y=(t+a,w)$, $y'=(t-b,w')$ and $m=(t+r,G(r))$. We apply Lemma 6 to $z,m,y$, and its reverse to $z_2,m,y'$. The points
+$\Psi(z),\Psi(m),\Psi(z_2)$ are lightlike related in pairs, so they are on one null line, and both statements are about the same hyperplane. So $e\le y$ or
+$e\ge y'$ for a dense set of $e\in O$, and hence for all $e\in O$. If $d(p,w)+d(p,w')>a+b$ for some $p$ close to $G(r)$, there is a time $t'$ close to $t+r$ with
+$t+a-d(p,w)<t'<t-b+d(p,w')$, and the event $(t',p)$ is neither before $y$ nor after $y'$. $\square$
+
+*End of the proof.* Suppose that $X$ is not a round sphere. Then by Lemma 1 and Proposition 3 $\nu_0=0$. Take any $z\in O$, any geodesic $G$ through its place and an $\epsilon>0$ that is so small that the
+light ray from $z$ of length $\epsilon$ is in $O$ and all geodesics of length $\epsilon$ are shortest paths. Let $a$ be the largest length up to which $G$ is a shortest path from $G(0)$, and $b+\epsilon$ the same from
+$G(\epsilon)$ in the opposite direction. By Lemma 2 these are as in Proposition 7, and if $k=1$, then $a\le\pi/2$ and $b+\epsilon\le\pi/2$. By Lemma 4 both distances are $C^2$ near $G(r)$. For $p$ at the distance $h$ from $G(r)$ in a direction across $G$
+$$d(p,w)+d(p,w')=a+b+\tfrac{h^2}2\bigl(\mathrm{ct}_k(a-r)+\mathrm{ct}_k(b+r)\bigr)+o(h^2),$$
+where $\mathrm{ct}_k(s)=\cot s,1/s,\coth s$ for $k=1,0,-1$. If $k\le0$, the coefficient is positive. If $k=1$, it is positive because $a+b<\pi$. This contradicts Proposition 7. $\square$
+
+For the round sphere $a+b=2\pi-\epsilon$, and the coefficient is negative, as it must be, since a round sphere does collapse.
+
+## 5. What Lean still needs
+
+* Proposition 3 and Lemma 2.
+* The formula for the second derivative of the distance in constant curvature along a shortest path. A variation of a
+  geodesic with $|\sigma'(0)|=1$ has a derivative of length $S_k(r)$. This follows from the commutator of covariant
+  derivatives, because $S_k'J-S_kD_rJ$ and $kS_kJ+S_k'D_rJ$ are parallel.
+* The sphere: the map from $S^D$ to $X$ given by the geodesics from one point is a local isometry if $k=1$. It replaces the
+  covering in Lemma 2, and Lemma 1 makes it an isometry. At the antipode this needs an argument.

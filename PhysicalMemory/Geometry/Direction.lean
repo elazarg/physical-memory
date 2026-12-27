@@ -121,6 +121,31 @@ theorem exists_tendsto_of_between [ProperSpace F] (hl : (l : Filter ℕ) ≤ atT
   obtain ⟨b1, b2, b3⟩ := hL n _ (a4 _ a1).1 (a5 _ a1).2 a2 a3
   exact max_le b1 (max_le b2 b3)
 
+/-- If the coordinates `u` and `v` of events after a fixed one are bounded, the events converge. -/
+theorem exists_tendsto_of_uv_bounded [ProperSpace F] (hl : (l : Filter ℕ) ≤ atTop)
+    (hY : ∀ᶠ n in (l : Filter ℕ), N.NearCoord n (Y n)) (hP : P.2.1 ∈ N.dom)
+    (h : ∀ᶠ n in (l : Filter ℕ), Causal (N.event n P) (N.event n (Y n))) {B : ℝ}
+    (hB : ∀ᶠ n in (l : Filter ℕ), 1 + |(Y n).1| + |(Y n).2.1| ≤ B) :
+    ∃ R : ℝ × ℝ × F, R.2.1 ∈ N.dom ∧ Tendsto Y l (𝓝 R) := by
+  refine N.exists_tendsto_of_bounded hl hY (B := B + (4 * ((B + |P.1|) * (B + |P.2.1|)) + 8 * ‖P.2.2‖ ^ 2 + 1)) ?_
+  filter_upwards [hB, hY, h, hl (N.eventually_args_mem hP)] with n a1 a2 a3 a4
+  have k1 := (N.quarter_le (a4 _ a2).1).1
+  have k2 := ((N.causal_iff (a4 _ a2).1).1 a3).2
+  have n1 := abs_nonneg (Y n).1
+  have n2 := abs_nonneg (Y n).2.1
+  have k3 : ((Y n).1 - P.1) * ((Y n).2.1 - P.2.1) ≤ (B + |P.1|) * (B + |P.2.1|) := by
+    refine (le_abs_self _).trans ?_
+    rw [abs_mul]
+    exact mul_le_mul ((abs_sub _ _).trans (by linarith)) ((abs_sub _ _).trans (by linarith)) (abs_nonneg _)
+      (by linarith [abs_nonneg P.1])
+  have k4 : 0 ≤ (B + |P.1|) * (B + |P.2.1|) :=
+    mul_nonneg (by linarith [abs_nonneg P.1]) (by linarith [abs_nonneg P.2.1])
+  have k5 := sq_nonneg ‖P.2.2‖
+  refine max_le ?_ (max_le ?_ ?_)
+  · rw [Real.norm_eq_abs]; linarith
+  · rw [Real.norm_eq_abs]; linarith
+  · nlinarith [sq_nonneg (‖(Y n).2.2‖ - 1)]
+
 /-! ### The limits of the derivatives -/
 
 /-- The limit of the parameters of the derivative. -/
@@ -219,12 +244,15 @@ theorem exists_approx_of_tendsto (hl : (l : Filter ℕ) ≤ atTop) (hP : P.2.1 �
   simp at k2
   exact hu (by linarith)
 
-/-- The case of events whose coordinates `u` and `v` are not bounded. `P₀` is a point whose events are before them. -/
-theorem exists_approx_of_atTop (hl : (l : Filter ℕ) ≤ atTop) (hP : P.2.1 ∈ N.dom) {P₀ : ℝ × ℝ × F}
+/-- The case of events whose coordinates `u` and `v` are not bounded. `P₀` is a point whose events are before them. The
+limit of the derivatives at `P` depends only on the coordinate `v` of `P`, and it is constant if `ν₀ = 0`. -/
+theorem exists_slopes_of_atTop (hl : (l : Filter ℕ) ≤ atTop) {P₀ : ℝ × ℝ × F}
     (hP₀ : P₀.2.1 ∈ N.dom) (hY : ∀ᶠ n in (l : Filter ℕ), N.NearCoord n (Y n))
     (h : ∀ᶠ n in (l : Filter ℕ), Causal (N.event n P₀) (N.event n (Y n)))
     (hL : Tendsto (fun n => 1 + |(Y n).1| + |(Y n).2.1|) l atTop) :
-    ∃ f : ℝ × ℝ × F →L[ℝ] ℝ, f ≠ 0 ∧ N.Approx l Y P f := by
+    ∃ L : ℕ → ℝ, (∀ n, 0 < L n) ∧ ∃ p : ℝ → Slopes E F, (N.ν₀ = 0 → ∀ v, p v = p 0) ∧
+      ∀ P : ℝ × ℝ × F, P.2.1 ∈ N.dom → (p P.2.1).1 ∈ ball (C.base F v₀) ρ ∧ C.grad A (p P.2.1) ≠ 0 ∧
+        Tendsto (fun x : (ℝ × ℝ × F) × ℕ => N.slopes x.2 (L x.2) (Y x.2) x.1) (𝓝 P ×ˢ l) (𝓝 (p P.2.1)) := by
   have hβ := N.β_pos
   have hν := N.tendsto_ν.mono_left hl
   set L : ℕ → ℝ := fun n => 1 + |(Y n).1| + |(Y n).2.1| with hLdef
@@ -313,14 +341,17 @@ theorem exists_approx_of_atTop (hl : (l : Filter ℕ) ≤ atTop) (hP : P.2.1 ∈
       exact mul_le_mul_of_nonneg_left k1 (abs_nonneg _)
     simp only [mul_zero, zero_mul, add_zero] at hw2 k2
     linarith
+  refine ⟨L, hL0, fun x => (((N.θ₀, (N.ν₀ * x / 2, σ)), (0, η)), κ, (0, w), (0, z), (u, v)),
+    fun h0 x => by simp only [h0, zero_mul], fun P hP => ?_⟩
   have hlim := N.tendsto_slopes (P := P) hl hσ hη hκ hr hw hc hz hu hv
+  simp only [zero_smul, zero_mul, sub_zero] at hlim
   have hp : (((N.θ₀, (N.ν₀ * P.2.1 / 2, σ)), ((0 : F), η)) : Args E F) ∈ ball (C.base F v₀) ρ := by
     have k1 := N.args₀_mem hP hP
     have k2 := N.β_le
     rw [Real.norm_eq_abs] at hσ1
     simp only [mem_ball, Prod.dist_eq, max_lt_iff, args₀, dist_zero_right, Prod.norm_def, Real.norm_eq_abs] at k1 ⊢
     exact ⟨⟨k1.1.1, k1.1.2.1, by linarith⟩, by rw [norm_zero]; exact N.good.pos, by linarith⟩
-  refine ⟨_, fun k => ?_, L, hL0, fun ε hε => N.exists_approx hL0 hlim hp hε⟩
+  refine ⟨hp, fun k => ?_, hlim⟩
   -- the derivatives in `u` and `v`
   have hK := N.good.bound_nonneg
   have hKβ : K * N.β ≤ 1 / 100 := (mul_le_mul_of_nonneg_left N.β_le hK).trans N.good.small
@@ -343,7 +374,7 @@ theorem exists_approx_of_atTop (hl : (l : Filter ℕ) ≤ atTop) (hP : P.2.1 ∈
       _ ≤ 1 / 25 := by linarith
   have k1 := congrArg (fun f : ℝ × ℝ × F →L[ℝ] ℝ => f (1, 0, 0)) k
   have k2 := congrArg (fun f : ℝ × ℝ × F →L[ℝ] ℝ => f (0, 1, 0)) k
-  simp only [RayChart.grad_apply, shift_apply, zero_apply, zero_smul, zero_mul, sub_zero] at k1 k2
+  simp only [RayChart.grad_apply, shift_apply, zero_apply] at k1 k2
   have e : (((0 : F), (0 : F)) : F × F) = 0 := rfl
   simp only [e, map_zero, zero_apply, smul_zero, add_zero, mul_one, mul_zero, zero_add, sub_zero, zero_sub] at k1 k2
   have b1 := key (-κ ^ 2 / 2) (by rw [abs_div, abs_neg, abs_of_nonneg (sq_nonneg κ), abs_two]; linarith)
@@ -351,6 +382,15 @@ theorem exists_approx_of_atTop (hl : (l : Filter ℕ) ≤ atTop) (hP : P.2.1 ∈
   have c1 : |v| ≤ 1 / 25 := by rw [← abs_neg]; refine le_trans (le_of_eq ?_) b1; congr 1; linarith
   have c2 : |u| ≤ 1 / 25 := by rw [← abs_neg]; refine le_trans (le_of_eq ?_) b2; congr 1; linarith
   linarith
+
+theorem exists_approx_of_atTop (hl : (l : Filter ℕ) ≤ atTop) (hP : P.2.1 ∈ N.dom) {P₀ : ℝ × ℝ × F}
+    (hP₀ : P₀.2.1 ∈ N.dom) (hY : ∀ᶠ n in (l : Filter ℕ), N.NearCoord n (Y n))
+    (h : ∀ᶠ n in (l : Filter ℕ), Causal (N.event n P₀) (N.event n (Y n)))
+    (hL : Tendsto (fun n => 1 + |(Y n).1| + |(Y n).2.1|) l atTop) :
+    ∃ f : ℝ × ℝ × F →L[ℝ] ℝ, f ≠ 0 ∧ N.Approx l Y P f := by
+  obtain ⟨L, hL0, p, -, hp⟩ := N.exists_slopes_of_atTop hl hP₀ hY h hL
+  obtain ⟨h1, h2, h3⟩ := hp P hP
+  exact ⟨_, h2, L, hL0, fun ε hε => N.exists_approx hL0 h3 h1 hε⟩
 
 /-! ### Points close to `P` in the limit order -/
 
@@ -521,25 +561,7 @@ theorem exists_direction (hX : ShortestPaths X) (hl : (l : Filter ℕ) ≤ atTop
   obtain ⟨f, hf0, L, hL, hf⟩ : ∃ f : ℝ × ℝ × F →L[ℝ] ℝ, f ≠ 0 ∧ N.Approx l Y P f := by
     by_cases hb : ∃ B, ∀ᶠ n in (l : Filter ℕ), 1 + |(Y n).1| + |(Y n).2.1| ≤ B
     · obtain ⟨B, hB'⟩ := hb
-      obtain ⟨R, hR, hR'⟩ := N.exists_tendsto_of_bounded hl hYn
-          (B := B + (4 * ((B + |P₀.1.1|) * (B + |P₀.1.2.1|)) + 8 * ‖P₀.1.2.2‖ ^ 2 + 1)) (by
-        filter_upwards [hB', hYn, hA _ hP₀, hl (N.eventually_args_mem P₀.2)] with n a1 a2 a3 a4
-        have k1 := (N.quarter_le (a4 _ a2).1).1
-        have k2 := ((N.causal_iff (a4 _ a2).1).1 a3).2
-        have n1 := abs_nonneg (Y n).1
-        have n2 := abs_nonneg (Y n).2.1
-        have k3 : ((Y n).1 - P₀.1.1) * ((Y n).2.1 - P₀.1.2.1) ≤ (B + |P₀.1.1|) * (B + |P₀.1.2.1|) := by
-          refine (le_abs_self _).trans ?_
-          rw [abs_mul]
-          exact mul_le_mul ((abs_sub _ _).trans (by linarith)) ((abs_sub _ _).trans (by linarith)) (abs_nonneg _)
-            (by linarith [abs_nonneg P₀.1.1])
-        have k4 : 0 ≤ (B + |P₀.1.1|) * (B + |P₀.1.2.1|) :=
-          mul_nonneg (by linarith [abs_nonneg P₀.1.1]) (by linarith [abs_nonneg P₀.1.2.1])
-        have k5 := sq_nonneg ‖P₀.1.2.2‖
-        refine max_le ?_ (max_le ?_ ?_)
-        · rw [Real.norm_eq_abs]; linarith
-        · rw [Real.norm_eq_abs]; linarith
-        · nlinarith [sq_nonneg (‖(Y n).2.2‖ - 1)])
+      obtain ⟨R, hR, hR'⟩ := N.exists_tendsto_of_uv_bounded hl hYn P₀.2 (hA _ hP₀) hB'
       exact N.exists_approx_of_tendsto hl P.2 hR hR' (hPR ⟨R, hR⟩ hR') fun k => hYP (k ▸ hR')
     · refine N.exists_approx_of_atTop hl P.2 P₀.2 hYn (hA _ hP₀) (tendsto_atTop.2 fun B => ?_)
       by_contra k

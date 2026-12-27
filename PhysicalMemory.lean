@@ -75,6 +75,9 @@ public import PhysicalMemory.Geometry.Cone
 public import PhysicalMemory.Geometry.LightCone
 public import PhysicalMemory.Geometry.Gradient
 public import PhysicalMemory.Geometry.Direction
+public import PhysicalMemory.Geometry.HalfSpace
+public import PhysicalMemory.Geometry.Probe
+public import PhysicalMemory.Geometry.LocalMax
 public import PhysicalMemory.Geometry.Corner
 public import PhysicalMemory.Geometry.Probes
 public import PhysicalMemory.Geometry.Reverse
@@ -114,6 +117,5 @@ public import PhysicalMemory.Geometry.Minimize
 public import PhysicalMemory.Geometry.Mixed
 public import PhysicalMemory.Geometry.Noncut
 public import PhysicalMemory.Geometry.Cut
-public import PhysicalMemory.Geometry.CutSamples
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random
