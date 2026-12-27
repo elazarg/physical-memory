@@ -75,6 +75,7 @@ public import PhysicalMemory.Geometry.Cone
 public import PhysicalMemory.Geometry.LightCone
 public import PhysicalMemory.Geometry.Gradient
 public import PhysicalMemory.Geometry.Direction
+public import PhysicalMemory.Geometry.Distant
 public import PhysicalMemory.Geometry.HalfSpace
 public import PhysicalMemory.Geometry.Probe
 public import PhysicalMemory.Geometry.LocalMax
