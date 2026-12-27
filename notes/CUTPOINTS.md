@@ -157,7 +157,7 @@ For the round sphere $a+b=2\pi-\epsilon$, and the coefficient is negative, as it
 ## 5. A metric proof of the rest
 
 What remains is a statement about $X$ alone. Let $X$ have constant curvature $k$, and suppose that one of the two alternatives of `similar_or_focus` holds:
-$|M(x)|\le1$ for some $x$, or Proposition 7 holds for the short geodesics in an open set $U\ne\varnothing$. Then $X$ is a round sphere. **Status: a proof on paper, checked by one AI referee and meant for Lean. (L), (A), (L\*), (M) and (C) for $a<\varpi$ are proved in Lean (`Geometry/Cosines.lean`, `TwoRays.lean`, `Distant.lean`).** It
+$|M(x)|\le1$ for some $x$, or Proposition 7 holds for the short geodesics in an open set $U\ne\varnothing$. Then $X$ is a round sphere. **Status: a proof on paper, checked by one AI referee and meant for Lean. All steps up to the last one, the isometry with the sphere, are proved in Lean (`Geometry/Cosines.lean`, `TwoRays.lean`, `Distant.lean`, `Polar.lean`, `Meet.lean`, `Poles.lean`).** It
 uses the curvature only for the law of cosines in small balls. It needs no covering, no Lemma 2, and no second derivative of a long distance.
 
 Let $S''=-kS$, $S(0)=0$, $S'(0)=1$, $C=S'$ and $m(t)=\int_0^tS$. So $C=1-km$ and $S^2=2m-km^2$. Write $\varpi=\pi/\sqrt k$ if $k>0$. A *ray* is a path of unit

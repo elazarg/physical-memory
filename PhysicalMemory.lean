@@ -126,3 +126,6 @@ public import PhysicalMemory.Geometry.Noncut
 public import PhysicalMemory.Geometry.Cut
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random
+public import PhysicalMemory.Geometry.Polar
+public import PhysicalMemory.Geometry.Meet
+public import PhysicalMemory.Geometry.Poles
