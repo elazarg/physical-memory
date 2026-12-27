@@ -154,11 +154,47 @@ where $\mathrm{ct}_k(s)=\cot s,1/s,\coth s$ for $k=1,0,-1$. If $k\le0$, the coef
 
 For the round sphere $a+b=2\pi-\epsilon$, and the coefficient is negative, as it must be, since a round sphere does collapse.
 
-## 5. What Lean still needs
+## 5. A metric proof of the rest
 
-* Lemma 2.
-* The formula for the second derivative of the distance in constant curvature along a shortest path. A variation of a
-  geodesic with $|\sigma'(0)|=1$ has a derivative of length $S_k(r)$. This follows from the commutator of covariant
-  derivatives, because $S_k'J-S_kD_rJ$ and $kS_kJ+S_k'D_rJ$ are parallel.
-* The sphere: the map from $S^D$ to $X$ given by the geodesics from one point is a local isometry if $k=1$. It replaces the
-  covering in Lemma 2, and Lemma 1 makes it an isometry. At the antipode this needs an argument.
+What remains is a statement about $X$ alone. Let $X$ have constant curvature $k$, and suppose that one of the two alternatives of `similar_or_focus` holds:
+$|M(x)|\le1$ for some $x$, or Proposition 7 holds for the short geodesics in an open set $U\ne\varnothing$. Then $X$ is a round sphere. **Status: a proof on paper, checked by one AI referee and meant for Lean. The equation for $B$ in (L) is proved in Lean (`Geometry/Radial.lean`).** It
+uses the curvature only for the law of cosines in small balls. It needs no covering, no Lemma 2, and no second derivative of a long distance.
+
+Let $S''=-kS$, $S(0)=0$, $S'(0)=1$, $C=S'$ and $m(t)=\int_0^tS$. So $C=1-km$ and $S^2=2m-km^2$. Write $\varpi=\pi/\sqrt k$ if $k>0$. A *ray* is a path of unit
+speed that is a shortest path, and a *geodesic* is a path that is a ray on short intervals.
+
+**(L) The law of cosines.** There is $r_0>0$ such that for each ball $B$ of radius $r_0$, each $w\in B$ and each ray $\gamma$ in $B$ there are $\alpha,\beta$ with
+$m(d(w,\gamma(t)))=\alpha C(t)+\beta S(t)+m(t)$.
+
+*Proof.* Let $\rho=d(w,\cdot)$ and $f=m(\rho)$, so $|\nabla f|^2=2f-kf^2$. Let $B=\operatorname{Hess}f-(1-kf)g$. Two derivatives of the equation give, along a ray $T$ from $w$,
+$S\,\nabla_TB=-C\,B-B^2$, so $A=S\,B$ satisfies $\nabla_TA=-(B/S)\,A$. Since $f$ is smooth at $w$, where $\operatorname{Hess}f=g$, the factor $B/S$ is bounded, and $A\to0$ at $w$. So $A=0$ by Gronwall's inequality. So $\operatorname{Hess}f=(1-kf)g$, and $f\circ\gamma$ satisfies $h''=1-kh$. $\square$
+
+**(A) Two geodesics from one point.** Let $G,G'$ start at $x$ and let $d(G(s),G'(s))<r_0/4$ for $s\le T$. Then for $s,t\ge0$ with $\min(s,t)\le T$ and $|s-t|\le r_0/4$ and with $\delta=\langle\dot G(0),\dot G'(0)\rangle$
+$$m(d(G(s),G'(t)))=m(s)+m(t)-k\,m(s)m(t)-\delta\,S(s)S(t).$$
+*Proof.* By (L) the difference of both sides satisfies $h''=-kh$ in $s$ and in $t$, close to the diagonal. It vanishes for $s=0$ and for $t=0$, so on a small square it is a multiple of $S(s)S(t)$, and it is zero for the right $\delta$.
+It is then zero on a chain of overlapping squares along the diagonal. The derivative at $t=0$ for a small $s$ shows that $\delta$ is the scalar product. $\square$
+
+For $s=t$ the right side is $(1-\delta)S(t)^2$. So if $\delta$ is close to $1$, the geodesics stay close, up to any fixed $T$.
+
+**(L\*) The law for distant points.** Let $w\ne p$, and let some ray from $w$ to $p$ extend beyond $p$. Then (L) holds for $w$ and all rays $\gamma$ in a neighborhood of $p$.
+*Proof.* Let $G$ be the extended ray. The rays $G_i$ from $w$ to $\gamma(t_i)$, $i=1,2,3$, are close to $G$, because the shortest path from $w$ to $p$ is unique. By (A) $m(d(G(s),\gamma(t_i)))=m(s)+C(s)\,m(d(w,\gamma(t_i)))-\delta_i'S(s)$ for $s$ close to $d(w,p)$. By (L)
+the left sides for the three $i$ satisfy a linear relation for each $s$. The coefficient of $C(s)$ gives the same relation for $m(d(w,\gamma(t_i)))$. $\square$
+
+**(M) Sums of two distances.** Let $G$ be a geodesic through $p=G(0)$ that is a ray on $[0,A]$, on $[-B,0]$ and on slightly longer intervals on the other side of $p$. If $d(\cdot,G(A))+d(\cdot,G(-B))$ has a local maximum at $p$, and $S(A),S(B)>0$, then $k>0$ and $A+B\ge\varpi$.
+*Proof.* Let $\gamma$ be a ray through $p=\gamma(0)$, not along $G$, and let $d_1,d_2$ be the two distances of $\gamma(t)$. By (L\*) $m(d_1)=m(A)C(t)-\delta S(A)S(t)+m(t)$ and $m(d_2)=m(B)C(t)+\delta S(B)S(t)+m(t)$ with $\delta=\langle\dot\gamma(0),\dot G(0)\rangle$, so $|\delta|<1$: for a small $c>0$
+$d_1(t)\le A-c+d(\gamma(t),G(c))$ with equality for $t=0$, both sides are differentiable, and the right side is given by (A). The same is true for $d_2$ with $G(-c)$. Let $d_1=A+x$,
+so $d_2\le B-x$. With the addition formulas $S(B)m(d_1)+S(A)m(d_2)$ gives $S(A+B)\,m(t)\le S(A+B)\,m(x)$. If $S(A+B)>0$, then $|t|\le|x|\le|t|$, which is false for $|\delta|<1$. $\square$
+
+**(P) Let $k>0$.** All geodesics from $x$ are at one point at the time $\varpi$. By (A) with $\delta$ close to $1$ this is true for two geodesics with close directions, since $S(\varpi)=0$, and the directions are connected. So no ray is longer than $\varpi$: there would be two shortest paths to an interior point.
+
+**(C) Cut points.** If $a$ is the largest length up to which $G$ is a ray from $x$, then $G(a)\in M(x)$. Otherwise the rays from $x$ to $G(a+\tau)$, of length $\ell<a+\tau$, are close to $G$ for small $\tau$, and (A) gives
+$0=m(a+\tau-\ell)+(1-\delta)S(a+\tau)S(\ell)>0$ if $a<\varpi$. If $a=\varpi$, use (P).
+
+**The first alternative.** Let $|M(x)|\le1$. By Lemma 1 there is $w$ with $d(x,y)+d(y,w)=L$ for all $y$. By (M) for a point halfway between $x$ and $w$ $k>0$ and $L\ge\varpi$, so $L=\varpi$.
+
+**The second alternative.** Let $G$ be a ray from $x_0\in U$, let $a$ be the largest length from $G(0)$, and $b+\epsilon$ the largest length backwards from $G(\epsilon)$, where $\epsilon$ is so small that $G$ is a ray on $[-2\epsilon,2\epsilon]$. By (C) Proposition 7 applies, and by (M) $k>0$ and $a+b\ge\varpi$. Suppose that $a<\varpi$. There is another ray $G'$ from $x_0$ to $w=G(a)$. By (P) for $w$
+the geodesics $G$ and $G'$ meet at $q=G(a-\varpi)=G'(a-\varpi)$. As $\varpi-a\le b$, $G$ is a ray from $q$ to $G(\epsilon)$. But there are two shortest paths from $q$ to $x_0$, along $G$ and along $G'$, so no ray from $q$ extends beyond $x_0$. This is a contradiction, so $a=\varpi$ for all rays from $x_0$, and
+$d(x_0,y)+d(y,w)=\varpi$ for all $y$, with one point $w$ by (P).
+
+**The sphere.** In both cases $k>0$ and all geodesics from some $x$ are rays up to the length $\varpi$, where they meet in one point $w$. Let $k=1$, and let $\Phi:X\to S^D$ send the point at the distance $s$ in the direction $\sigma$ to the point with polar coordinates $s,\sigma$. It is a homeomorphism. By (A) it preserves the distance
+of points that are close to each other and to a point $y\ne x,w$, and it preserves the distances from $x$ and from $w$. So $\Phi$ and $\Phi^{-1}$ preserve the lengths of paths, and $\Phi$ is an isometry.
