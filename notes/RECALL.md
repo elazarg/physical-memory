@@ -67,6 +67,25 @@ the read of its thread, and *early* otherwise.
 So with one read per thread the possible outcomes are the same in all spaces with enough points, and they are those of
 release-acquire. Nothing about distance, dimension, curvature or motion is left.
 
+## One read per register
+
+Count now the reads of each register, over all threads, and let every register start at 0 and be written once, with 1.
+Signals may fail to arrive, as in [HORIZONS](HORIZONS.md#setting).
+
+* **With one read per register all worlds that allow store buffering have the same outcomes.** Put all threads on one line $p$,
+  registers whose read returns 1 on $p$ and the others on $q$, where $\alpha_{qp}\alpha_{pq}\ne\mathrm{id}$. Do everything within a time too short for a signal
+  to return by way of $q$. This works when program order and the arrows from writes to reads of 1 have no cycle, and no
+  thread reads 0 after its own write. Both conditions are needed in every world.
+* **With two reads per register nothing is lost**, by [HORIZONS, Theorem 1](HORIZONS.md#statements).
+* **Five operations show the difference, and four do not.** `x:=1; y:=1` against `read y; read x; read x` with answers
+  1, 0, 1 is possible with two bodies at rest apart and impossible with two lines that no signal joins.
+* **If every register stays with its writer, one read per register loses nothing.** For a miss from $e$ to $f$ the thread of $e$
+  writes a fresh register just before $e$, and the thread of $f$ reads 0 just after $f$. So each comparison takes two operations and
+  no helper. The helper and the second read are the price of not knowing where registers are.
+
+The proofs are in the [memory paper](../papers/README.md). [The check](../checks/reads_check.py) compares three worlds on all programs with one or two registers read
+once and a sample with three, and enumerates the separating programs with up to five operations.
+
 ## Only writes
 
 *Proof of Theorem 2.* If a register ends with a write of thread $b$, it is $b$'s last write there, in every world. Put the
