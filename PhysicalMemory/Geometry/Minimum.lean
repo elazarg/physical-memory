@@ -86,8 +86,6 @@ theorem inChart_timeDeriv {K : ℝ × X → ℝ × E} (hK : K ∈ fields E X) {q
     (hasDerivAt_time hK (z.1, (extChartAt 𝓘(ℝ, E) q).symm z.2))
   exact h2.unique h1
 
-variable [FiniteDimensional ℝ E]
-
 /-- The velocity fields, with the largest size as the norm. -/
 def FieldSpace (_ : ∀ q : X, RayChart E q) : Type := fields E X
 
@@ -104,18 +102,17 @@ noncomputable def eval : FieldSpace C →ₗ[ℝ] (ℝ × X → ℝ × E) := (fi
 /-- A field as an element of the space. -/
 def mk (K : ℝ × X → ℝ × E) (hK : K ∈ fields E X) : FieldSpace C := ⟨K, hK⟩
 
-omit [FiniteDimensional ℝ E] in
 @[simp] theorem eval_mk (K : ℝ × X → ℝ × E) (hK : K ∈ fields E X) : eval C (mk C K hK) = K := rfl
 
-omit [FiniteDimensional ℝ E] in
 theorem eval_injective : Function.Injective (eval C) := Subtype.val_injective
 
-omit [FiniteDimensional ℝ E] in
 theorem eval_mem (K : FieldSpace C) : eval C K ∈ fields E X := K.2
 
-noncomputable instance : Norm (FieldSpace C) := ⟨fun K => ⨆ p, sizeAt C (eval C K) p⟩
+/-- The hypotheses are those of `exists_sizeAt_le`, by which the supremum is finite. -/
+noncomputable instance [FiniteDimensional ℝ E] [Nontrivial E] [CompactSpace X] : Norm (FieldSpace C) :=
+  ⟨fun K => ⨆ p, sizeAt C (eval C K) p⟩
 
-variable [Nontrivial E] [CompactSpace X] [Nonempty X]
+variable [FiniteDimensional ℝ E] [Nontrivial E] [CompactSpace X] [Nonempty X]
 
 omit [Nonempty X] in
 theorem le_norm (K : FieldSpace C) (p : ℝ × X) : sizeAt C (eval C K) p ≤ ‖K‖ := by

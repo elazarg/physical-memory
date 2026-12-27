@@ -75,7 +75,7 @@ The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. Th
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `506d939`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `e15daf0`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
@@ -110,7 +110,7 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `lem:envelopes`, `lem:conejumps`, `lem:nojumps` | Lemmas 6.4, 6.5, 6.6 | not stated separately, steps in `Extension.lean`. Lemma 6.5 is replaced by its consequence for distances |
 | `prop:extension` | Proposition 6.3 | proved for closed Riemannian manifolds, with a weaker (M3): the time function need not be continuous, and is only needed on the sets of events between two given ones. The dense set need not be countable, and the target need not be a manifold |
 | `thm:criterion` | Theorem 6.1 | proved for closed Riemannian manifolds. The invariance of domain is proved in `Topology/Domain.lean` |
-| `thm:allevents` | Theorem 5.2 | proved for closed Riemannian manifolds, by another [proof for products](../notes/ALL-EVENTS.md) than the main one in the paper. It uses neither the general spacetime theorem nor Obata's theorem |
+| `thm:allevents` | Theorem 5.2 | proved for closed Riemannian manifolds, by the proof in Appendix A of the paper ([notes](../notes/ALL-EVENTS.md)). It uses neither the general spacetime theorem nor Obata's theorem |
 | the rest | Sections 7–10 | open, needs Riemannian geometry that Mathlib does not have |
 
 The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
@@ -162,7 +162,10 @@ continuously differentiable (`OrderMap.contMDiff`). The velocity fields of famil
 dimension (`Geometry/Finite.lean`), and a limit of such fields with the least mean time component does not depend on the
 time (`Geometry/Minimum.lean`). Isomorphisms close to this limit give the distances up to one factor
 (`Geometry/Similar.lean`).
-The argument does not cover the later application to a plane wave.
+In Lean the isomorphisms are of class $C^2$, in the paper they are smooth. The first part of the argument, that an order
+isomorphism is differentiable and conformal, is local and holds for strongly causal spacetimes
+([section 6](../notes/ALL-EVENTS.md#6-other-spacetimes)). So the application to a plane wave, in Section 8 of the paper,
+needs the clocks of light rays in the plane wave and not the general theorem. This is not done in Lean.
 
 - **Base.** `pseudo-riemannian` (above). It has cone structures after Minguzzi, the relations $I$ and $J$, the causal
   ladder with limit curves and global hyperbolicity, the algebra of null cones, conformal change of the metric and the

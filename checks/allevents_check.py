@@ -67,9 +67,9 @@ for _ in range(300):
     g = exp(RNG.normal() * 0.4 * generator()); k = np.linalg.solve(g, J @ g)
     m = mean(k, point()[1])
     assert abs(m - mean(k, point()[1])) < 1e-8 * abs(m)
-    # the pulled back translation is timelike and keeps its direction of time
+    # the pulled back translation is timelike and points to the future
     t, x, _v = point(); a, b = field(k, t, x)
-    assert a * m > 0 and abs(a) > np.linalg.norm(b)
-    least = min(least, abs(m))
+    assert a > np.linalg.norm(b)
+    least = min(least, m)
 assert 1 - 1e-9 < least < 1.01
 print(f'ok: equations (1), (2) and the bracket on S^2, least mean {least:.6f}')
