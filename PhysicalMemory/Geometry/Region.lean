@@ -1,6 +1,7 @@
 module
 
 public import PhysicalMemory.Geometry.Between
+public import PhysicalMemory.Geometry.Probes
 public import PhysicalMemory.Geometry.NullLine
 public import PhysicalMemory.Geometry.Riemannian
 
@@ -92,6 +93,43 @@ theorem exists_direction (hX : ShortestPaths X) : ∃ r > 0, ∀ x ∈ ball q r,
     rw [k1, k2, ← b2, C.e.right_inv b1]
     simp only
     rw [← e1]; congr 2; ring
+
+include C in
+/-- Shortest paths between points close to `q` can be extended. -/
+theorem exists_extension_point (hX : ShortestPaths X) : ∃ r > 0, ∀ x ∈ ball q r, ∀ y ∈ ball q r, x ≠ y → ∀ δ, 0 ≤ δ →
+    δ < r → ∃ z, dist y z = δ ∧ dist x z = dist x y + δ := by
+  obtain ⟨r₁, hr₁, h1⟩ := C.exists_direction hX
+  obtain ⟨r₂, hr₂, h2⟩ := C.exists_axis
+  set r := min (min r₁ (r₂ / 4)) (C.r / 2)
+  have hr : 0 < r := lt_min (lt_min hr₁ (by linarith)) (by linarith [C.r_pos])
+  have k1 : r ≤ r₁ := (min_le_left _ _).trans (min_le_left _ _)
+  have k2 : r ≤ r₂ / 4 := (min_le_left _ _).trans (min_le_right _ _)
+  have k3 : r ≤ C.r / 2 := min_le_right _ _
+  refine ⟨r, hr, fun x hx y hy hne δ hδ hδr => ?_⟩
+  obtain ⟨c, v, hc, hv, hy', hx'⟩ := h1 x (ball_subset_ball k1 hx) y (ball_subset_ball k1 hy) hne
+  set D := dist x y
+  have hD : 0 < D := dist_pos.2 hne
+  have hDr : D < 2 * r := by
+    have := dist_triangle_right x y q
+    linarith [mem_ball.1 hx, mem_ball.1 hy]
+  have hcq : c ∈ ball q r₂ := by
+    have := dist_triangle_left c q x
+    rw [mem_ball]; linarith [mem_ball.1 hx]
+  have h3 := (h2 c hcq v hv).2
+  have ex : (extChartAt 𝓘(ℝ, E) q).symm (C.axis (C.coord c, v) (-(D / 2))) = x := by
+    rw [hx', C.symm_coord (ball_subset_ball (by linarith [C.r_pos]) hx)]
+  have ey : (extChartAt 𝓘(ℝ, E) q).symm (C.axis (C.coord c, v) (D / 2)) = y := by
+    rw [hy', C.symm_coord (ball_subset_ball (by linarith [C.r_pos]) hy)]
+  have m1 : -(D / 2) ∈ Ioo (-r₂) r₂ := ⟨by linarith, by linarith⟩
+  have m2 : D / 2 ∈ Ioo (-r₂) r₂ := ⟨by linarith, by linarith⟩
+  have m3 : D / 2 + δ ∈ Ioo (-r₂) r₂ := ⟨by linarith, by linarith⟩
+  refine ⟨(extChartAt 𝓘(ℝ, E) q).symm (C.axis (C.coord c, v) (D / 2 + δ)), ?_, ?_⟩
+  · have k := (h3 _ m2 _ m3).1
+    simp only [sqDist, ey] at k
+    exact (sq_eq_sq₀ dist_nonneg hδ).1 (k.trans (by ring))
+  · have k := (h3 _ m1 _ m3).1
+    simp only [sqDist, ex] at k
+    exact (sq_eq_sq₀ dist_nonneg (by linarith)).1 (k.trans (by ring))
 
 end RayChart
 
@@ -421,5 +459,15 @@ theorem IsClosedRiemannian.exists_limit_order {d : ℕ} {X : Type} [MetricSpace 
     have : (map ψ atTop).NeBot := inferInstance
     exact N.le_of_causal (l := map ψ atTop) hψ.tendsto_atTop (ha.mono_left hψ.tendsto_atTop)
       (hb.mono_left hψ.tendsto_atTop) P.2 Q.2 (eventually_map.2 (Eventually.of_forall fun n => (hC _ _ _).1 (k1 n)))
+
+theorem IsClosedRiemannian.locallyExtendable {d : ℕ} {X : Type} [MetricSpace X]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) X] [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)]
+    (hX : IsClosedRiemannian d X) : LocallyExtendable X := fun q =>
+  have := hX.compact
+  have := hX.manifold
+  have := hX.distance
+  have := hX.smooth
+  let ⟨C, _⟩ := exists_rayChart (E := EuclideanSpace ℝ (Fin d)) q
+  RayChart.exists_extension_point C hX.shortestPaths
 
 end PhysicalMemory
