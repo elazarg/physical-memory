@@ -69,7 +69,7 @@ theorem WaveMap.exists_constantCurvatureOn (hd : 1 ≤ d) (hX : IsClosedRiemanni
   have e : g = C'.g := funext fun x => ContinuousLinearMap.ext fun v => ContinuousLinearMap.ext fun w =>
     (hg x v w).trans (hC'.eq_inner x v w).symm
   rw [e, h5]
-  exact h3 _ (mem_ball_self hρ')
+  filter_upwards [ball_mem_nhds _ hρ'] with x hx using h3 x hx
 
 /-- Theorem 8.1. If the margin of the images of two samples tends to zero, the curvature of the source is constant on an
 open set of places of events between them. -/
@@ -155,9 +155,10 @@ theorem exists_hasConstantCurvature (hd : 1 ≤ d) (hX : IsClosedRiemannian (d +
   have e : g = C.g := funext fun x => ContinuousLinearMap.ext fun v => ContinuousLinearMap.ext fun w =>
     (hg x v w).trans (hC.eq_inner x v w).symm
   rw [e]
-  exact hk.self_of_nhds
+  exact hk
 
-/-- Proposition 9.1. If all finite orders over `X` occur over `Y`, the spaces are similar or `X` has constant curvature. -/
+/-- Proposition 9.1. If all finite orders over `X` occur over `Y`, the spaces are similar or `X` has constant
+curvature. -/
 theorem similar_or_constantCurvature (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X)
     (hY : IsClosedRiemannian (d + 1) Y)
     (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) :

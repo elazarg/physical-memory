@@ -215,28 +215,19 @@ theorem exists_roundCap {X : Type} [TopologicalSpace X] [ChartedSpace (Euclidean
 
 end Manifold
 
-/-- All sectional curvatures are equal to `k`: in every chart, and at every point of it, the curvature tensor is that of
-the constant curvature `k`. -/
-def IsConstantCurvature (d : ℕ) (X : Type) [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin d)) X]
-    [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)] (k : ℝ) : Prop :=
-  ∀ (q : X) (g : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ),
-    (∀ x v w, g x v w = inner ℝ (chartDeriv q x v) (chartDeriv q x w)) →
-      ∀ x ∈ (extChartAt (𝓡 d) q).target, CurvatureAt g x k
-
-theorem RoundCap.not_isConstantCurvature {d : ℕ} {X : Type} [MetricSpace X]
+theorem RoundCap.not_hasConstantCurvature {d : ℕ} {X : Type} [MetricSpace X]
     [ChartedSpace (EuclideanSpace ℝ (Fin (d + 2))) X] [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 2)) x)]
     (hX : IsClosedRiemannian (d + 2) X) {s : ℝ} {Y : X → EuclideanSpace ℝ (Fin (d + 2))}
     {Z : EuclideanSpace ℝ (Fin (d + 2)) → X} {m : EuclideanSpace ℝ (Fin (d + 2)) → ℝ} (H : RoundCap X s Y Z m)
     (hs : 2 * Real.pi < s) (j : ℂ →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 2))) (k : ℝ) :
-    ¬ IsConstantCurvature (d + 2) X k := fun h => by
+    ¬ HasConstantCurvature (EuclideanSpace ℝ (Fin (d + 2))) X k := fun h => by
   have := hX.compact
   have := hX.manifold
   have := hX.smooth
   have := hX.distance
   obtain ⟨r, hr, hlaw⟩ := exists_lawOfCosines (EuclideanSpace ℝ (Fin (d + 2))) (X := X) (k := k) fun q => by
     obtain ⟨C, hC⟩ := exists_rayChart (E := EuclideanSpace ℝ (Fin (d + 2))) q
-    exact ⟨C, hC, Filter.eventually_of_mem ((isOpen_extChartAt_target q).mem_nhds (mem_extChartAt_target q))
-      fun x hx => h q C.g hC.eq_inner x hx⟩
+    exact ⟨C, hC, h q (mem_univ q) C.g hC.eq_inner⟩
   obtain ⟨r', e, C⟩ := hlaw.exists_constantSpace (d := d + 1) (by omega) hX hr
   exact H.not_constantSpace hs j (by omega) C
 
@@ -298,7 +289,8 @@ theorem exists_ordersSubset_unitSphere {d : ℕ} {X : Type} [TopologicalSpace X]
     ∃ g : SmoothMetric (d + 2) X,
       letI : RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 2)) x) := ⟨g.toRiemannianMetric⟩
       letI : MetricSpace X := metricSpaceOf g
-      (∀ k, ¬ IsConstantCurvature (d + 2) X k) ∧ OrdersSubset (UnitSphere (EuclideanSpace ℝ (Fin (d + 3)))) X ∧
+      (¬ ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin (d + 2))) X k) ∧
+        OrdersSubset (UnitSphere (EuclideanSpace ℝ (Fin (d + 3)))) X ∧
         ¬ OrdersSubset X (UnitSphere (EuclideanSpace ℝ (Fin (d + 3)))) := by
   obtain ⟨j⟩ := exists_plane (d := d)
   let F := EuclideanSpace ℝ (Fin (d + 2))
@@ -318,8 +310,8 @@ theorem exists_ordersSubset_unitSphere {d : ℕ} {X : Type} [TopologicalSpace X]
       @RoundCap.ordersSubset _ _ _ X (metricSpaceOf g) _ _ _ _ H hs.le j E _ r _ (hS.ordersSubset E r h)
     refine ⟨g, ⟨i, ?_⟩, Y, Z, m, H⟩
     by_contra h
-    exact hcon ⟨g, fun k => @RoundCap.not_isConstantCurvature d X (metricSpaceOf g) _ ⟨g.toRiemannianMetric⟩
-      (isClosedRiemannian_of_metric g) _ _ _ _ H hs j k, i, h⟩
+    exact hcon ⟨g, fun ⟨k, hk⟩ => @RoundCap.not_hasConstantCurvature d X (metricSpaceOf g) _ ⟨g.toRiemannianMetric⟩
+      (isClosedRiemannian_of_metric g) _ _ _ _ H hs j k hk, i, h⟩
   obtain ⟨g₀, ⟨i₀, i₀'⟩, -⟩ := key (2 * Real.pi + 1) (by linarith)
   have c₀ := isClosedRiemannian_of_metric g₀
   obtain ⟨r, hr, h1⟩ := @LocallyUniquePaths.exists_le X (metricSpaceOf g₀) inferInstance

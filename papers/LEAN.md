@@ -305,14 +305,16 @@ and do not add these projects as dependencies.
 ## The exceptional metrics
 
 `Geometry/Boost.lean` has the maps $\Phi_r$ of Lemma 11.1 with an explicit formula for the new time, so that no choice of a
-continuous branch is needed. It proves that all places come as close to a great circle as we want, in comparison with the
-sines of their distances, and not the rates of the lemma.
+continuous branch is needed. It proves that the distances of all places from the plane of a great circle become as small
+as we want, in comparison with the sines of the distances between the places, and not the rates of the lemma.
 
 `Geometry/RoundCap.lean` and `Geometry/Exception.lean` have the metric. In one chart it is conformal to the flat one. With $y$
 the stereographic coordinate, it is the round metric for $|y|<3/2$, which contains the equator $|y|=1$, and its factor is at
 least $s^2$ for $2\le|y|\le3$. Elsewhere it is arbitrary. For $s\ge2\pi$ a path that leaves the cap is longer than any shortest
-path of the sphere, so no map from $M$ to the sphere is needed. Shortest paths between places close to the equator have the same
-length as on the sphere.
+path of the sphere, so no map from $M$ to the sphere is needed. The distance of
+two places is the same as on the sphere if the sum of their heights above the equator is less than $\frac5{13}\sin d$, where $d$ is
+their distance on the sphere (`RoundCap.dist_eq`). The bound depends on $d$, since the shortest path between two almost opposite
+points close to the equator can pass close to the pole.
 
 The inclusion is strict for some $s$. Otherwise all these metrics would have the same orders, and by Theorem 1.1 they would be
 similar to one of them. In each of them two points at distance $\pi$ are joined by two shortest paths, and close

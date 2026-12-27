@@ -6,7 +6,7 @@ public import PhysicalMemory
 # Audit of the statements of the geometry paper
 
 The entry point for comparing Lean with the manuscript "Recovering Closed Riemannian Manifolds from Finite Causal
-Orders", in the same form as `Paper.lean`. Theorem 1.3 is not formalized. Definitions are in
+Orders", in the same form as `Paper.lean`. Of Theorem 1.3 the second part is missing. Definitions are in
 `PhysicalMemory/Geometry/`, and `OccursOver` is in `PhysicalMemory/Free.lean`.
 
 Events over a space `X` are the pairs `ℝ × X`. `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian
@@ -202,7 +202,7 @@ theorem prop_magnify {d d' : ℕ} (hd : 2 ≤ d') {W X : Type} [MetricSpace W] [
 dimension, at least two. If the margins of the images of `p` and `q` tend to zero along a subsequence, then the
 sectional curvature of `X` is constant on a nonempty open set `U` of places of events strictly between `p` and `q`.
 
-`HasConstantCurvatureOn E X U k` says that at every point `q` of `U` the curvature tensor is
+`HasConstantCurvatureOn E X U k` says that for every point `q` of `U` the curvature tensor close to `q` is
 `R(ζ, ξ) η = k (⟨ξ, η⟩ ζ - ⟨ζ, η⟩ ξ)`. It is computed from the metric in the chart at `q` by the usual formula
 (`curv` and `christoffel`), because Mathlib has no curvature of Riemannian manifolds. The proof does not use the tensors
 of Weyl and Cotton (`notes/CURVATURE.md`). -/
@@ -255,15 +255,14 @@ theorem thm_main {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
   ⟨hX.similar hY, fun h E _ r _ => ⟨h.ordersSubset E r, h.symm.ordersSubset E r⟩⟩
 
 /-- `thm:sphere`, Theorem 1.3, first part. Every closed manifold of dimension at least two has a metric of variable
-curvature for which all finite orders over the round sphere occur, and other ones. The curvature is not constant: for
-no `k` is the curvature tensor that of the constant curvature `k` at all points of all charts. The second part, on
-metrics close to the round one, is missing. -/
+curvature for which all finite orders over the round sphere occur, and other ones. Constant curvature is defined as in
+`prop_variable`. The second part, on metrics close to the round one, is missing. -/
 theorem thm_sphere {d : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 2))) X]
     [IsManifold (𝓡 (d + 2)) ∞ X] [CompactSpace X] [T3Space X] [ConnectedSpace X] :
     ∃ g : SmoothMetric (d + 2) X,
       letI : RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 2)) x) := ⟨g.toRiemannianMetric⟩
       letI : MetricSpace X := metricSpaceOf g
-      (∀ k, ¬ IsConstantCurvature (d + 2) X k) ∧
+      (¬ ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin (d + 2))) X k) ∧
       (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r],
         OccursOver (UnitSphere (EuclideanSpace ℝ (Fin (d + 3)))) r → OccursOver X r) ∧
       ¬ ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r],

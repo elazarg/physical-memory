@@ -23,13 +23,13 @@ section Definition
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] {X : Type} [MetricSpace X]
   [ChartedSpace E X] [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
 
-/-- All sectional curvatures at the points of `U` are equal to `k`. At every point `q` the curvature tensor is computed
-from the metric `g` in the chart at `q`. -/
+/-- All sectional curvatures at the points of `U` are equal to `k`. At every point `q` of `U` the curvature tensor is
+computed from the metric `g` in the chart at `q`, and close to `q` it is that of the constant curvature `k`. -/
 def HasConstantCurvatureOn (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] (X : Type) [MetricSpace X]
     [ChartedSpace E X] [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)] (U : Set X)
     (k : ℝ) : Prop :=
   ∀ q ∈ U, ∀ (g : E → E →L[ℝ] E →L[ℝ] ℝ), (∀ x v w, g x v w = inner ℝ (chartDeriv q x v) (chartDeriv q x w)) →
-    CurvatureAt g (extChartAt 𝓘(ℝ, E) q q) k
+    ∀ᶠ x in 𝓝 (extChartAt 𝓘(ℝ, E) q q), CurvatureAt g x k
 
 /-- All sectional curvatures of `X` are equal to `k`. -/
 def HasConstantCurvature (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] (X : Type) [MetricSpace X]

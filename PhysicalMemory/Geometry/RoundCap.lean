@@ -400,11 +400,14 @@ theorem dist_eq (hs : 2 * Real.pi ≤ s) {p q : UnitSphere (WithLp 2 (E × ℝ))
 /-- Every finite order over the sphere occurs over the space. -/
 theorem ordersSubset (hs : 2 * Real.pi ≤ s) (j : ℂ →ₗᵢ[ℝ] E) : OrdersSubset (UnitSphere (WithLp 2 (E × ℝ))) X := by
   intro F _ r _ h
-  obtain ⟨t, x, h1, h2, h3⟩ := exists_concentrated (equator j) h (N := WithLp.toLp 2 ((0 : E), (1 : ℝ)))
-    (fun z => by simp [equator, WithLp.prod_inner_apply]) (ε := 5 / 13) (by norm_num)
+  obtain ⟨t, x, h1, h2, h3⟩ := exists_concentrated (equator j) h (ε := 5 / 13) (by norm_num)
+  have hN : ‖WithLp.toLp 2 ((0 : E), (1 : ℝ))‖ = 1 := (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1
+    ((WithLp.prod_norm_sq_eq_of_L2 _).trans (by simp))
+  have h5 : ∀ e, |(x e).val.snd| ≤ transverse (equator j) (x e).val := fun e => by
+    simpa [WithLp.prod_inner_apply] using abs_inner_le_transverse (equator j) hN
+      (fun z => by simp [equator, WithLp.prod_inner_apply]) (x e).val
   have h4 : ∀ e f, e ≠ f → dist (Z (stereo (x e))) (Z (stereo (x f))) = dist (x e) (x f) := fun e f hef => by
-    refine H.dist_eq hs (h3 e f hef).1 ?_
-    simpa [WithLp.prod_inner_apply] using (h3 e f hef).2
+    exact H.dist_eq hs (h3 e f hef).1 ((add_le_add (h5 e) (h5 f)).trans_lt (h3 e f hef).2)
   refine ⟨t, fun e => Z (stereo (x e)), fun e f h => ?_, fun e f h h' h'' => ?_⟩
   · have hef : e ≠ f := fun h' => irrefl_of r f (h' ▸ h)
     rw [h4 e f hef]; exact h1 e f h hef

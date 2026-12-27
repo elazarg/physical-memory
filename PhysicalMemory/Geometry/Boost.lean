@@ -305,14 +305,29 @@ theorem sin_angle_pos {z w : ℂ} (h : (z * conj w).im ≠ 0) : 0 < Real.sin (In
   rw [h2, Real.sqrt_sq_eq_abs] at h1
   exact abs_eq_zero.1 h1.symm
 
+/-- The distance of a vector from the plane `J`. -/
+noncomputable def transverse (x : V) : ℝ := ‖x - J (planar J x)‖
+
+theorem continuous_transverse : Continuous (transverse J) := by
+  have h : Continuous (planar J) :=
+    Complex.equivRealProdCLM.symm.continuous.comp (f := fun x : V => (inner ℝ (J 1) x, inner ℝ (J I) x)) (by fun_prop)
+  exact (continuous_id.sub (J.continuous.comp h)).norm
+
+theorem transverse_plane (z : ℂ) : transverse J (J z) = 0 := by rw [transverse, planar_plane, sub_self, norm_zero]
+
+theorem abs_inner_le_transverse {N : V} (hN : ‖N‖ = 1) (h : ∀ z, inner ℝ N (J z) = 0) (x : V) :
+    |inner ℝ N x| ≤ transverse J x := by
+  have h1 := abs_real_inner_le_norm N (x - J (planar J x))
+  rwa [inner_sub_right, h, sub_zero, hN, one_mul] at h1
+
 /-- Lemma 11.1 of the geometry paper, without the rates. A finite order that occurs over the round sphere occurs with
-all places as close as we want to a great circle, in comparison with the angles between them. -/
-theorem exists_concentrated {E : Type} [Finite E] {r : E → E → Prop} (h : OccursOver (UnitSphere V) r) {N : V}
-    (hN : ∀ z, inner ℝ N (J z) = 0) {ε : ℝ} (hε : 0 < ε) :
+all places as close as we want to a great circle, in comparison with the sines of the distances between them. -/
+theorem exists_concentrated {E : Type} [Finite E] {r : E → E → Prop} (h : OccursOver (UnitSphere V) r)
+    {ε : ℝ} (hε : 0 < ε) :
     ∃ (t : E → ℝ) (x : E → UnitSphere V), (∀ e f, r e f → e ≠ f → dist (x e) (x f) < t f - t e) ∧
       (∀ e f, e ≠ f → ¬ r e f → ¬ r f e → |t f - t e| < dist (x e) (x f)) ∧
       ∀ e f, e ≠ f → 0 < Real.sin (dist (x e) (x f)) ∧
-        |inner ℝ N (x e).val| + |inner ℝ N (x f).val| < ε * Real.sin (dist (x e) (x f)) := by
+        transverse J (x e).val + transverse J (x f).val < ε * Real.sin (dist (x e) (x f)) := by
   classical
   obtain ⟨t₀, x, h1, h2⟩ := h
   -- times in general position
@@ -354,8 +369,8 @@ theorem exists_concentrated {E : Type} [Finite E] {r : E → E → Prop} (h : Oc
   have ev : ∀ p : {p : E × E // p.1 ≠ p.2}, ∀ᶠ τ in 𝓝 (1 : ℝ),
       0 < Real.sin (InnerProductGeometry.angle (boostVec J τ (t p.1.1) (x p.1.1).val)
         (boostVec J τ (t p.1.2) (x p.1.2).val)) ∧
-      |inner ℝ N (‖boostFactor J τ (t p.1.1) (x p.1.1).val‖⁻¹ • boostVec J τ (t p.1.1) (x p.1.1).val)| +
-        |inner ℝ N (‖boostFactor J τ (t p.1.2) (x p.1.2).val‖⁻¹ • boostVec J τ (t p.1.2) (x p.1.2).val)| <
+      transverse J (‖boostFactor J τ (t p.1.1) (x p.1.1).val‖⁻¹ • boostVec J τ (t p.1.1) (x p.1.1).val) +
+        transverse J (‖boostFactor J τ (t p.1.2) (x p.1.2).val‖⁻¹ • boostVec J τ (t p.1.2) (x p.1.2).val) <
         ε * Real.sin (InnerProductGeometry.angle (boostVec J τ (t p.1.1) (x p.1.1).val)
         (boostVec J τ (t p.1.2) (x p.1.2).val)) := by
     intro p
@@ -370,12 +385,12 @@ theorem exists_concentrated {E : Type} [Finite E] {r : E → E → Prop} (h : Oc
     have s1 := sin_angle_pos J (g4 p)
     rw [← v1, ← v1] at s1
     have c2 : ∀ i, ContinuousAt (fun τ : ℝ =>
-        |inner ℝ N (‖boostFactor J τ (t i) (x i).val‖⁻¹ • boostVec J τ (t i) (x i).val)|) 1 := fun i =>
-      ((innerSL ℝ N).continuous.continuousAt.comp (((continuous_boostFactor J _ _).continuousAt.norm.inv₀
-        (norm_ne_zero_iff.2 (f1 i))).smul (continuous_boostVec J _ _).continuousAt)).abs
+        transverse J (‖boostFactor J τ (t i) (x i).val‖⁻¹ • boostVec J τ (t i) (x i).val)) 1 := fun i =>
+      (continuous_transverse J).continuousAt.comp (((continuous_boostFactor J _ _).continuousAt.norm.inv₀
+        (norm_ne_zero_iff.2 (f1 i))).smul (continuous_boostVec J _ _).continuousAt)
     refine (c1.eventually (lt_mem_nhds s1)).and
       (((c2 p.1.1).add (c2 p.1.2)).eventually_lt (continuousAt_const.mul c1) ?_)
-    simp only [Pi.add_apply, v1, real_inner_smul_right, hN, mul_zero, abs_zero, add_zero]
+    simp only [Pi.add_apply, v1, ← J.map_smul, transverse_plane, add_zero]
     rw [← v1, ← v1]; positivity
   have e1 := (eventually_all.2 ev).filter_mono (nhdsWithin_le_nhds (s := Iio 1))
   have e2 : ∀ᶠ τ in 𝓝[<] (1 : ℝ), τ ∈ Ioo (0 : ℝ) 1 := Ioo_mem_nhdsLT zero_lt_one
