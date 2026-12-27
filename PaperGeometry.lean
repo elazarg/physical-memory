@@ -13,13 +13,16 @@ The spaces are metric spaces, and events over `X` are the pairs `ℝ × X`. In p
 for the properties that the proofs use. That a space is a topological manifold of dimension `d` is expressed by
 `ChartedSpace (EuclideanSpace ℝ (Fin d)) X`. The other properties are:
 
-* `Wide X`: close to every point there are a short shortest path through it and two points that are not in line with
-  it. This needs dimension two or more.
-* `NonBranching Y`: two shortest paths with a common beginning lie on one line.
 * `ShortestPaths Y`: any two points are joined by a shortest path.
+* `LocallyNonBranching Y`: close to a point, two shortest paths of the same length with a common beginning have the same
+  end.
 * `LocallyUniquePaths Y`: points close to each other are joined by only one shortest path.
 * `FlatAt d p`: close to `p`, finite sets of points of `ℝ^d` can be drawn on small scales with almost the right
   distances.
+
+Proposition 6.3 needs only `Wide X`, which says that close to every point there are two short paths in different
+directions, and beside each of them two points that are not in line with it. In dimension at least two this follows from
+the properties above.
 
 That closed Riemannian manifolds have these properties is not proved here. The statements `flat_…` check the
 definitions in Euclidean space.
@@ -85,11 +88,17 @@ theorem prop_extension {X M : Type} [MetricSpace X] (hX : Wide X) [TopologicalSp
   let ⟨F, h3, h4, h5, h6, h7⟩ := Extension.Data.exists_extension ⟨hO, hD, hdense, h1, h2⟩ hX
   ⟨F, h3, h4, h5, h6, fun p hp q hq h => ⟨h7 p hp q hq h, h7 q hq p hp h.symm⟩⟩
 
+/-- The hypothesis of `prop_extension` holds in the setting of the paper. -/
+theorem manifold_wide {d : ℕ} (hd : 2 ≤ d) {X : Type} [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin d)) X]
+    (hX : ShortestPaths X) (hX' : LocallyNonBranching X) : Wide X :=
+  wide_of_chartedSpace hd hX hX'
+
 /-- `thm:criterion`, Theorem 6.1. The hypothesis `all` is Theorem 5.2, which is not proved here. -/
-theorem thm_criterion {d : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y] [ChartedSpace (EuclideanSpace ℝ (Fin d)) X]
+theorem thm_criterion {d : ℕ} (h2 : 2 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) X]
     [ChartedSpace (EuclideanSpace ℝ (Fin d)) Y] [ConnectedSpace X] [CompactSpace X] [Nontrivial X] [ConnectedSpace Y]
-    [CompactSpace Y] (hd : Metric.diam (univ : Set X) = Metric.diam (univ : Set Y)) (hX : Wide X)
-    (hY : NonBranching Y)
+    [CompactSpace Y] (hd : Metric.diam (univ : Set X) = Metric.diam (univ : Set Y)) (hX : ShortestPaths X)
+    (hX' : LocallyNonBranching X) (hY : ShortestPaths Y) (hY' : LocallyNonBranching Y)
     (all : (∃ Φ : ℝ × X ≃ ℝ × Y, ∀ p q, Before p q ↔ Before (Φ p) (Φ q)) →
       ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y)
     {E : Set (ℝ × X)} (hE : Dense E) {ι : Type} (a b : ι → ℝ × X) (ha : ∀ i, a i ∈ E) (hb : ∀ i, b i ∈ E)
@@ -98,7 +107,8 @@ theorem thm_criterion {d : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y] [Ch
       ∃ c : ι → ℝ, (∀ i, 0 < c i) ∧ ∀ S : Finset (ℝ × X), (S : Set (ℝ × X)) ⊆ E →
         ∃ φ : ℝ × X → ℝ × Y, PreservesStrict φ S ∧
           ∀ i, a i ∈ S → b i ∈ S → c i ≤ (φ (b i)).1 - (φ (a i)).1 - dist (φ (a i)).2 (φ (b i)).2].TFAE :=
-  criterion hd hX hY (fun _ => surjective_of_injective d) all hE a b ha hb hab hlt
+  criterion hd (wide_of_chartedSpace h2 hX hX') (hY'.nonBranching hY) (fun _ => surjective_of_injective d) all hE a b
+    ha hb hab hlt
 
 /-- The remark after `thm:criterion`: without the numbers `c i`, statement (3) follows from the inclusion of the sets
 of finite orders. -/
@@ -107,13 +117,13 @@ theorem finite_maps {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty Y]
     (S : Finset (ℝ × X)) : ∃ φ : ℝ × X → ℝ × Y, PreservesStrict φ S :=
   exists_preservesStrict hXY S
 
-/-- A check of the definition of `Wide`. -/
-theorem flat_wide {d : ℕ} (hd : 2 ≤ d) : Wide (EuclideanSpace ℝ (Fin d)) :=
-  wide_euclidean hd
+/-- A check of the definition of `ShortestPaths`. -/
+theorem flat_shortestPaths (d : ℕ) : ShortestPaths (EuclideanSpace ℝ (Fin d)) :=
+  shortestPaths_of_normedSpace
 
-/-- A check of the definition of `NonBranching`. -/
-theorem flat_nonBranching (d : ℕ) : NonBranching (EuclideanSpace ℝ (Fin d)) :=
-  nonBranching_of_strictConvexSpace
+/-- A check of the definition of `LocallyNonBranching`. -/
+theorem flat_locallyNonBranching (d : ℕ) : LocallyNonBranching (EuclideanSpace ℝ (Fin d)) :=
+  nonBranching_of_strictConvexSpace.locally
 
 /-- A check of the definition of `LocallyUniquePaths`. -/
 theorem flat_locallyUniquePaths (d : ℕ) : LocallyUniquePaths (EuclideanSpace ℝ (Fin d)) :=

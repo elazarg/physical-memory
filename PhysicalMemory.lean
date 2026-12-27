@@ -30,6 +30,7 @@ public import PhysicalMemory.Geometry.Events
 public import PhysicalMemory.Geometry.Local
 public import PhysicalMemory.Geometry.Extension
 public import PhysicalMemory.Geometry.Criterion
+public import PhysicalMemory.Geometry.Paths
 public import PhysicalMemory.Geometry.Dimension
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random

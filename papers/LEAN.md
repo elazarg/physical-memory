@@ -77,10 +77,11 @@ The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. Th
 The printed numbers are those of `overleaf/geometry.tex` at revision `01e5c09`.
 
 Everything is stated for metric spaces. That a space is a topological manifold of dimension `d` is expressed with
-Mathlib's `ChartedSpace`. In place of the Riemannian metric there are the properties that the proofs use: `Wide`,
-`NonBranching`, `ShortestPaths`, `LocallyUniquePaths` and `FlatAt`. The last one says that finite sets of points of
-`ℝ^d` can be drawn close to a point on small scales with almost the right distances. All but `ShortestPaths` are
-checked for Euclidean spaces (`Geometry/Flat.lean`). For closed Riemannian manifolds none of them is proved yet.
+Mathlib's `ChartedSpace`. In place of the Riemannian metric there are the properties that the proofs use:
+`ShortestPaths`, `LocallyNonBranching`, `LocallyUniquePaths` and `FlatAt`. The last one says that finite sets of points
+of `ℝ^d` can be drawn close to a point on small scales with almost the right distances. All of them are checked for
+Euclidean spaces (`Geometry/Flat.lean`). For closed Riemannian manifolds none of them is proved yet. Proposition 6.3
+uses a consequence, `Wide`, that holds in dimension at least two (`Geometry/Paths.lean`).
 
 | Label | Printed | Status |
 |---|---|---|

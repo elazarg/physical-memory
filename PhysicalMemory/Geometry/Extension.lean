@@ -39,14 +39,18 @@ structure CausalOrder (M : Type*) [TopologicalSpace M] where
   time : ∀ A B, ∃ θ : M → ℝ, ∀ C C', le A C → le C' B → le C C' → C ≠ C' → θ C < θ C'
   isCompact_diamond : ∀ A B, IsCompact {C | le A C ∧ le C B}
 
-/-- Close to every point `x` there are a shortest path through `x` and two points `z` and `z'`, such that neither point
-is in line with two points of the path, and the two points are not in line with a point of the path. -/
+/-- `σ` moves away from `x` at unit speed until the time `ε`, and `z` and `z'` are two points close to `x`. The path
+never moves toward `z` or `z'` at unit speed, and they are not in line with a point of the path. -/
+def IsSide {X : Type*} [MetricSpace X] (x : X) (ρ ε : ℝ) (σ : ℝ → X) : Prop :=
+  ∃ z z' : X, dist x z < ρ ∧ dist x z' < ρ ∧ (∀ r ∈ Ioo 0 ε, dist x (σ r) = r) ∧
+    (∀ r ∈ Ioo 0 ε, |dist (σ r) z - dist (σ r) z'| < dist z z') ∧
+    ∀ r ∈ Ioo 0 ε, ∀ s ∈ Ioo 0 ε, r < s → dist (σ r) z < s - r + dist (σ s) z ∧ dist (σ r) z' < s - r + dist (σ s) z'
+
+/-- Close to every point `x` there are two paths as in `IsSide` in different directions. For shortest paths that do not
+branch it is enough that small spheres have three points, see `wide_of_nonBranching`. -/
 def Wide (X : Type*) [MetricSpace X] : Prop :=
-  ∀ x : X, ∀ ρ > 0, ∃ ε > 0, ε < ρ ∧ ∃ (σ : ℝ → X) (z z' : X), σ 0 = x ∧ dist x z < ρ ∧ dist x z' < ρ ∧
-    (∀ r ∈ Icc (-ε) ε, ∀ s ∈ Icc (-ε) ε, dist (σ r) (σ s) = |r - s|) ∧
-    (∀ r ∈ Icc (-ε) ε, |dist (σ r) z - dist (σ r) z'| < dist z z') ∧
-    ∀ r ∈ Icc (-ε) ε, ∀ s ∈ Icc (-ε) ε, r ≠ s → |dist (σ r) z - dist (σ s) z| < |r - s| ∧
-      |dist (σ r) z' - dist (σ s) z'| < |r - s|
+  ∀ x : X, ∀ ρ > 0, ∃ ε > 0, ε < ρ ∧ ∃ σ σ' : ℝ → X, IsSide x ρ ε σ ∧ IsSide x ρ ε σ' ∧
+    ∀ r ∈ Ioo 0 ε, ∀ s ∈ Ioo 0 ε, |r - s| < dist (σ r) (σ' s)
 
 /-- Two shortest paths from `x` that agree up to `y` lie on one line beyond it. -/
 def NonBranching (Y : Type*) [MetricSpace Y] : Prop :=
@@ -251,66 +255,51 @@ theorem regular (hX : Wide X) (hp : p ∈ O) : Regular f D p := by
     inter_mem (H.isOpen.mem_nhds hp) (hwp.eventually_right.and hpv.eventually_left))
   have hin : ∀ τ y, |τ - p.1| < δ → dist p.2 y < δ → (τ, y) ∈ U := fun τ y h h' => hball (by
     rw [Metric.mem_ball, Prod.dist_eq, Real.dist_eq, dist_comm _ p.2]; exact max_lt h h')
-  obtain ⟨ε, hε, hερ, σ, z, z', h0, hz, hz', hσ, hzz, hσz⟩ := hX p.2 (δ / 4) (by linarith)
-  -- a side of the path on which all events of the light cone are jumps
-  obtain ⟨s, hs, hside⟩ : ∃ s : ℝ, (s = 1 ∨ s = -1) ∧ ∀ r ∈ Ioo 0 ε, ¬ Regular f D (p.1 + r, σ (s * r)) := by
+  obtain ⟨ε, hε, hερ, σ₁, σ₂, hσ₁, hσ₂, h12⟩ := hX p.2 (δ / 4) (by linarith)
+  -- one of the two paths on which all events of the light cone are jumps
+  obtain ⟨σ, ⟨z, z', hz, hz', hd, hzz, hσz⟩, hside⟩ : ∃ σ, IsSide p.2 (δ / 4) ε σ ∧
+      ∀ r ∈ Ioo 0 ε, ¬ Regular f D (p.1 + r, σ r) := by
     by_contra hn
     push Not at hn
-    obtain ⟨r, hr, h1⟩ := hn 1 (.inl rfl)
-    obtain ⟨r', hr', h2⟩ := hn (-1) (.inr rfl)
-    have m0 : (0 : ℝ) ∈ Icc (-ε) ε := ⟨by linarith, hε.le⟩
-    have m1 : 1 * r ∈ Icc (-ε) ε := ⟨by linarith [hr.1], by linarith [hr.2]⟩
-    have m2 : -1 * r' ∈ Icc (-ε) ε := ⟨by linarith [hr'.2], by linarith [hr'.1]⟩
-    have d1 : dist p.2 (σ (1 * r)) = r := by
-      rw [← h0, hσ _ m0 _ m1, zero_sub, abs_neg, one_mul, abs_of_pos hr.1]
-    have d2 : dist p.2 (σ (-1 * r')) = r' := by
-      rw [← h0, hσ _ m0 _ m2, zero_sub, abs_neg, neg_one_mul, abs_neg, abs_of_pos hr'.1]
-    have hO1 := (hin (p.1 + r) (σ (1 * r)) (by rw [add_sub_cancel_left, abs_of_pos hr.1]; linarith [hr.2])
-      (by rw [d1]; linarith [hr.2])).1
-    have hO2 := (hin (p.1 + r') (σ (-1 * r')) (by rw [add_sub_cancel_left, abs_of_pos hr'.1]; linarith [hr'.2])
-      (by rw [d2]; linarith [hr'.2])).1
-    refine H.not_spacelike_of_regular hp hj hO1 hO2 (by simpa using d1) (by simpa using hr.1)
-      (by simpa using d2) (by simpa using hr'.1) h1 h2 ?_
-    change |p.1 + r' - (p.1 + r)| < dist (σ (1 * r)) (σ (-1 * r'))
-    rw [hσ _ m1 _ m2, abs_lt, abs_of_pos (by linarith [hr.1, hr'.1])]
-    constructor <;> linarith [hr.1, hr'.1]
-  have hs1 : |s| = 1 := by rcases hs with rfl | rfl <;> simp
-  have m : ∀ r ∈ Ioo 0 ε, s * r ∈ Icc (-ε) ε := fun r hr => abs_le.1 (by
-    rw [abs_mul, hs1, one_mul, abs_of_pos hr.1]; exact hr.2.le)
-  have hd : ∀ r ∈ Ioo 0 ε, dist p.2 (σ (s * r)) = r := fun r hr => by
-    rw [← h0, hσ 0 ⟨by linarith, hε.le⟩ _ (m r hr), zero_sub, abs_neg, abs_mul, hs1, one_mul, abs_of_pos hr.1]
-  let g (y : X) (r : ℝ) : ℝ := p.1 + r + dist (σ (s * r)) y
+    obtain ⟨r, hr, h1⟩ := hn σ₁ hσ₁
+    obtain ⟨r', hr', h2⟩ := hn σ₂ hσ₂
+    obtain ⟨-, -, -, -, d1, -⟩ := hσ₁
+    obtain ⟨-, -, -, -, d2, -⟩ := hσ₂
+    have hO1 := (hin (p.1 + r) (σ₁ r) (by rw [add_sub_cancel_left, abs_of_pos hr.1]; linarith [hr.2])
+      (by rw [d1 r hr]; linarith [hr.2])).1
+    have hO2 := (hin (p.1 + r') (σ₂ r') (by rw [add_sub_cancel_left, abs_of_pos hr'.1]; linarith [hr'.2])
+      (by rw [d2 r' hr']; linarith [hr'.2])).1
+    refine H.not_spacelike_of_regular hp hj hO1 hO2 (by simpa using d1 r hr) (by simpa using hr.1)
+      (by simpa using d2 r' hr') (by simpa using hr'.1) h1 h2 ?_
+    change |p.1 + r' - (p.1 + r)| < dist (σ₁ r) (σ₂ r')
+    rw [add_sub_add_left_eq_sub, abs_sub_comm]
+    exact h12 r hr r' hr'
+  let g (y : X) (r : ℝ) : ℝ := p.1 + r + dist (σ r) y
   let J (y : X) : Set ℝ := {τ | (τ, y) ∈ U ∧ ¬ Regular f D (τ, y)}
   have hJ : ∀ y, (J y).Countable := fun y => H.countable_jumps inter_subset_left hw hv (fun _ h => h.2) y
   have hbound : ∀ y, dist p.2 y < δ / 4 → ∀ r ∈ Ioo 0 ε, (g y r, y) ∈ U := fun y hy r hr => by
-    have h1 := dist_triangle_left (σ (s * r)) y p.2
+    have h1 := dist_triangle_left (σ r) y p.2
     rw [hd r hr] at h1
     refine hin _ _ ?_ (by linarith)
-    rw [abs_of_nonneg] <;> simp only [g] <;> linarith [hr.1, hr.2, dist_nonneg (x := σ (s * r)) (y := y)]
-  have hinj : ∀ y, (∀ r ∈ Icc (-ε) ε, ∀ s ∈ Icc (-ε) ε, r ≠ s → |dist (σ r) y - dist (σ s) y| < |r - s|) →
-      InjOn (g y) (Ioo 0 ε) := by
-    intro y hy r hr r' hr' h
-    by_contra hne
-    have hs0 : s ≠ 0 := fun h => by simp [h] at hs1
-    have h1 := hy _ (m r hr) _ (m r' hr') fun h => hne (mul_left_cancel₀ hs0 h)
-    have h2 : dist (σ (s * r)) y - dist (σ (s * r')) y = r' - r := by simp only [g] at h; linarith
-    rw [h2, ← mul_sub, abs_mul, hs1, one_mul, abs_sub_comm] at h1
-    exact h1.false
+    rw [abs_of_nonneg] <;> simp only [g] <;> linarith [hr.1, hr.2, dist_nonneg (x := σ r) (y := y)]
+  have hinj : ∀ y, (∀ r ∈ Ioo 0 ε, ∀ s ∈ Ioo 0 ε, r < s → dist (σ r) y < s - r + dist (σ s) y) →
+      InjOn (g y) (Ioo 0 ε) := fun y hy => StrictMonoOn.injOn fun r hr s hs h => by
+    have := hy r hr s hs h; simp only [g]; linarith
   have hcover : Ioo 0 ε ⊆ {r | r ∈ Ioo 0 ε ∧ g z r ∈ J z} ∪ {r | r ∈ Ioo 0 ε ∧ g z' r ∈ J z'} := by
     intro r hr
-    have h1 := hzz _ (m r hr)
+    have h1 := hzz r hr
     have hU := hbound z hz r hr
     have hU' := hbound z' hz' r hr
     by_contra hn
     have hR : Regular f D (g z r, z) := by by_contra h; exact hn (.inl ⟨hr, hU, h⟩)
     have hR' : Regular f D (g z' r, z') := by by_contra h; exact hn (.inr ⟨hr, hU', h⟩)
-    have hpos : 0 < dist (σ (s * r)) z := by
+    have hpos : 0 < dist (σ r) z := by
       refine dist_pos.2 fun h => ?_
       rw [h, dist_self, zero_sub, abs_neg, abs_of_nonneg dist_nonneg] at h1; exact h1.false
-    have hpos' : 0 < dist (σ (s * r)) z' := by
+    have hpos' : 0 < dist (σ r) z' := by
       refine dist_pos.2 fun h => ?_
       rw [h, dist_self, sub_zero, abs_of_nonneg dist_nonneg, dist_comm] at h1; exact h1.false
-    have hO := (hin (p.1 + r) (σ (s * r)) (by rw [add_sub_cancel_left, abs_of_pos hr.1]; linarith [hr.2])
+    have hO := (hin (p.1 + r) (σ r) (by rw [add_sub_cancel_left, abs_of_pos hr.1]; linarith [hr.2])
       (by rw [hd r hr]; linarith [hr.2])).1
     refine H.not_spacelike_of_regular hO (hside r hr) hU.1 hU'.1 ?_ ?_ ?_ ?_ hR hR' ?_
     · simp [g]
@@ -318,8 +307,8 @@ theorem regular (hX : Wide X) (hp : p ∈ O) : Regular f D p := by
     · simp [g]
     · simpa [g] using hpos'
     · simp only [Spacelike, g]
-      rw [show p.1 + r + dist (σ (s * r)) z' - (p.1 + r + dist (σ (s * r)) z) =
-        dist (σ (s * r)) z' - dist (σ (s * r)) z by ring, abs_sub_comm]
+      rw [show p.1 + r + dist (σ r) z' - (p.1 + r + dist (σ r) z) =
+        dist (σ r) z' - dist (σ r) z by ring, abs_sub_comm]
       exact h1
   have hc : (Ioo (0 : ℝ) ε).Countable := Countable.mono hcover (Countable.union
     (MapsTo.countable_of_injOn (fun _ h => h.2) ((hinj z fun r hr s hs h => (hσz r hr s hs h).1).mono

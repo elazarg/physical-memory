@@ -21,8 +21,9 @@ def statements : List Name :=
 
 /-- In the order of `PaperGeometry.lean`. -/
 def geometryStatements : List Name :=
-  [`lem_strict, `lem_similar, `prop_dimension, `prop_support, `prop_local, `lem_chains, `prop_extension, `thm_criterion,
-    `finite_maps, `flat_wide, `flat_nonBranching, `flat_locallyUniquePaths, `flat_flatAt]
+  [`lem_strict, `lem_similar, `prop_dimension, `prop_support, `prop_local, `lem_chains, `prop_extension,
+    `manifold_wide, `thm_criterion, `finite_maps, `flat_shortestPaths, `flat_locallyNonBranching,
+    `flat_locallyUniquePaths, `flat_flatAt]
 
 /-- The module and its namespace have the same name. -/
 def audit (module : Name) (statements : List Name) : CommandElabM Unit := do
