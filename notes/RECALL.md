@@ -85,6 +85,8 @@ Signals may fail to arrive, as in [HORIZONS](HORIZONS.md#setting).
 * **If every register stays with its writer, one read per register loses nothing.** For a miss from $e$ to $f$ the thread of $e$
   writes a fresh register just before $e$, and the thread of $f$ reads 0 just after $f$. So each comparison takes two operations and
   no helper. The helper and the second read are the price of not knowing where registers are.
+  So closed spaces are told apart up to scale ([COLLAPSE](COLLAPSE.md)) even by bits that are written once and read once and stay with their writers. With all registers
+  at rest at one place, no two spaces of positive dimension are told apart: every one gives exactly TSO.
 
 The number of operations has no such bound. Let $D_m$ be $m$ lines that no signal joins. A program with $n$ operations uses at most $2n$
 lines, so it cannot tell $D_{2n}$ from $D_{2n+1}$. The history of $2n+1$ events that all miss each other can. This needs no
