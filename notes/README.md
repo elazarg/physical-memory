@@ -150,6 +150,7 @@ covered, and what is still open.
 | Could a material with a hidden interior be recognized? | [HOLOGRAPHY](HOLOGRAPHY.md) | Orders of echoes and flashes that no interior allows. Needs a ring, or a round sample and the null energy condition |
 | What was known before? | [PRIOR](PRIOR.md) | A search, claim by claim. Not finding a statement does not make it new |
 | Which conclusions depend on physics outside the model? | [LIMITS](LIMITS.md) | No-signalling with specified input slots and deadlines. Relay frequencies need conditioning |
+| When does a register become public? | [KNOWLEDGE](KNOWLEDGE.md) | Open question about realizing a protocol's private views and common knowledge with one fixed apparatus |
 
 ## Evidence and open ends
 
