@@ -6,10 +6,11 @@ but cannot carry a clock or identify events across runs?
 These are proposed scopes and working titles. The manuscript sources live
 in the independent `overleaf/` checkout. The geometry paper is in
 `geometry.tex`, which now contains proofs of all its statements. No person has
-refereed them. The proof for two spaces of constant curvature is new there and
-differs from the notes. It uses limits of conformal maps instead of windings
-and rotation multiplicities, and needs only an inclusion of finite orders when
-the source is not a round sphere. The memory paper is in `memory.tex`. It proves
+refereed them. For spaces of the same dimension, at least two, it needs only an inclusion of
+finite orders when the source is not a round sphere. The proof for a source of
+constant curvature is in [cut points](../notes/CUTPOINTS.md). It uses events that
+light reaches along two shortest routes, instead of windings and rotation
+multiplicities. The memory paper is in `memory.tex`. It proves
 the theorem on programs and patterns, the six laws with their independence, and the equivalences with x86-TSO and
 single-writer release-acquire. The step to closed manifolds comes last and is the only part that uses the geometry
 paper. It uses other names for the laws than the notes, listed in a comment of the source. The short labels below are for
@@ -99,18 +100,19 @@ See [prior work](../notes/PRIOR.md#finite-patterns).
 | Working label | Role in the proof | Research source | Selected checks |
 |---|---|---|---|
 | `geo:local` | Recover the dimension and detect which experiments fit arbitrarily small regions. Separate constant and variable curvature. | [Closed spaces](../notes/CLOSED.md), [tides](../notes/TIDES.md), [dimension](../notes/WINDINGS.md#dimension-and-the-cost-of-a-second-route) | `closed`, `tides` |
-| `geo:constant` | Exclude collapse unless the source is a round sphere: two different lifts of one event in the source would force two different lifts in the target to have the same limit. The notes give a longer proof by marking loops and recovering rotation multiplicities. | [Windings](../notes/WINDINGS.md), [space forms](../notes/SPACEFORMS.md) | `tori`, `spaceforms` |
+| `geo:constant` | Exclude collapse unless the source is a round sphere: the past of one event and the future of another would cover a region around a short light ray, but the sum of the distances to their places grows across the ray. An older and longer proof marks loops and recovers rotation multiplicities. | [Cut points](../notes/CUTPOINTS.md), [windings](../notes/WINDINGS.md), [space forms](../notes/SPACEFORMS.md) | `tori`, `spaceforms` |
 | `geo:limit` | Reduce the global result to keeping a countable family of strict margins positive in compatible finite placements. | [Reconstruction criterion](../notes/RECONSTRUCTION.md#one-countable-experiment-would-suffice) | Review the proof directly |
 | `geo:collapse` | For a variable-curvature source, exclude shrinking to a point or a null segment and analyze the plane-wave limit. | [Collapse](../notes/COLLAPSE.md), [constant curvature](../notes/CURVATURE.md), [cone estimates](../notes/CONE_LIMITS.md) | `collapse` |
-| `geo:inclusion` | Explain why inclusion suffices in equal dimensions for a variable-curvature source. Show the limit of that strengthening with a round sphere. | [Theorem 1 and Corollaries 2–3](../notes/COLLAPSE.md), [equator](../notes/EQUATOR.md) | `equator` |
+| `geo:inclusion` | Explain why inclusion suffices in equal dimensions. Show that the round sphere is an exception. | [Theorem 1 and Corollaries 2–3](../notes/COLLAPSE.md), [equator](../notes/EQUATOR.md) | `equator` |
 
 **Review first.** Read the countable-placement argument and its quantifiers
 alongside the noncollapse proof. Recheck the repaired finite construction
 in [Lemma 6](../notes/COLLAPSE.md#no-two-directions-at-one-point), the
 escaping apex and second magnification in the cone estimates, and the use
 of time reflection. In the constant-curvature section of the manuscript check
-that the placements are close to conformal maps, and that light from the
-collapsing region controls the images of events far from it. The checks exercise
+the comparison of three events in the collapse to a light ray (Proposition 10.3),
+which is not checked in Lean, and the limits of pasts for events far from the
+collapsing region. The checks exercise
 examples and formulas. They cannot certify these limit arguments.
 
 The stopping point is equality of finite outcomes on this class. Time-varying

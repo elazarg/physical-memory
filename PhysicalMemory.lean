@@ -78,6 +78,7 @@ public import PhysicalMemory.Geometry.Direction
 public import PhysicalMemory.Geometry.HalfSpace
 public import PhysicalMemory.Geometry.Probe
 public import PhysicalMemory.Geometry.LocalMax
+public import PhysicalMemory.Geometry.Ray
 public import PhysicalMemory.Geometry.Corner
 public import PhysicalMemory.Geometry.Probes
 public import PhysicalMemory.Geometry.Reverse

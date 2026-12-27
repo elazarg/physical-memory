@@ -23,7 +23,7 @@ def statements : List Name :=
 /-- In the order of `PaperGeometry.lean`. -/
 def geometryStatements : List Name :=
   [`lem_strict, `lem_similar, `prop_dimension, `prop_support, `prop_local, `thm_allevents, `lem_chains, `prop_extension,
-    `thm_criterion, `finite_maps, `lem_waveorder, `prop_magnify, `thm_collapse, `thm_inclusion,
+    `thm_criterion, `finite_maps, `lem_waveorder, `prop_magnify, `thm_collapse, `prop_variable,
     `main_or_constant, `curvature_example, `closed_exists, `sphere_closed]
 
 def badAxioms (n : Name) : CommandElabM (Array Name) := do

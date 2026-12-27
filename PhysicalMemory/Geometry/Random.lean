@@ -8,7 +8,7 @@ public import Mathlib.MeasureTheory.Measure.OpenPos
 /-!
 # Random events
 
-Proposition 3.3 of the geometry paper. A finite order occurs over `X` if and only if it is the order of independent
+Proposition 3.2 of the geometry paper. A finite order occurs over `X` if and only if it is the order of independent
 random events with positive probability. We only need that the law of an event charges every nonempty open set.
 -/
 
@@ -54,7 +54,7 @@ theorem occursOver_of_iff [ConnectedSpace X] [Nontrivial X] [Finite σ] (z : σ 
   · simp only [hz, sub_self, abs_zero]; exact dist_pos.2 fun h => hij (hx h)
   · exact (h3 i j).2 hz hr hr'
 
-/-- Proposition 3.3. The second line says that the order of the events `z i` is isomorphic to `r`. -/
+/-- Proposition 3.2. The second line says that the order of the events `z i` is isomorphic to `r`. -/
 theorem occursOver_iff_measure_pos [ConnectedSpace X] [Nontrivial X] [MeasurableSpace X] [BorelSpace X]
     [SecondCountableTopology X] [Fintype σ] [IsStrictOrder σ r] (m : Measure (ℝ × X)) [IsProbabilityMeasure m]
     [m.IsOpenPosMeasure] : OccursOver X r ↔ 0 < Measure.pi (fun _ : σ => m)

@@ -56,7 +56,7 @@ theorem prop_dimension {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
   have : Nontrivial X := nontrivial_of_chartedSpace hd
   exact dimension_le (hX.flatAt (Classical.arbitrary X)) hY.shortestPaths hY.locallyUniquePaths hXY
 
-/-- `prop:support`, Proposition 3.3. The law `m` of one event only has to charge every nonempty open set. The set in the
+/-- `prop:support`, Proposition 3.2. The law `m` of one event only has to charge every nonempty open set. The set in the
 second line consists of the families of events whose order is isomorphic to `r`. -/
 theorem prop_support {X : Type} [MetricSpace X] [ConnectedSpace X] [Nontrivial X] [MeasurableSpace X] [BorelSpace X]
     [SecondCountableTopology X] (m : MeasureTheory.Measure (ℝ × X)) [MeasureTheory.IsProbabilityMeasure m]
@@ -226,8 +226,9 @@ theorem thm_collapse {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [Metr
       ∃ k, HasConstantCurvatureOn (EuclideanSpace ℝ (Fin (d + 1))) X U k :=
   collapse_constantCurvature hd hX hY hS hrel ⟨hb, hs⟩ hp hq hpq hm
 
-/-- `thm:inclusion`, Theorem 1.2. The dimension of the paper is `d + 1`. -/
-theorem thm_inclusion {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y]
+/-- `prop:variable`, Proposition 9.1. The dimension of the paper is `d + 1`. This is the part of `thm:inclusion`,
+Theorem 1.2, for variable curvature. -/
+theorem prop_variable {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y]
     [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) Y]
     [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
     [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (d + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
@@ -239,8 +240,8 @@ theorem thm_inclusion {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [Met
 
 /-- The part of `thm:main`, Theorem 1.1, that does not need Section 10. If the same finite orders occur over `X` and
 `Y`, then the spaces are similar, or they have the same dimension, at least two, and both have constant curvature. In
-dimension one the spaces are similar, because both are circles. The converse is `lem_similar`. That two spaces of
-constant curvature with the same finite orders are similar, `thm:constant`, is not formalized. -/
+dimension one the spaces are similar, because both are circles. The converse is `lem_similar`. The case of constant
+curvature in `thm:inclusion` is not formalized yet. -/
 theorem main_or_constant {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
     [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (e + 1))) Y]
     [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]

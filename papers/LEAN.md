@@ -75,7 +75,7 @@ The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. Th
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `0984466`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `f27c0a5`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
@@ -104,7 +104,7 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `lem:strict` | Lemma 2.2 | proved |
 | `lem:conformal` | Lemma 2.3 | proved for similar spaces, not for conformal isometries |
 | `prop:dimension` | Proposition 3.1 | proved for closed Riemannian manifolds. The theorem of Borsuk and Ulam is proved in `Topology/Odd.lean` |
-| `prop:support` | Proposition 3.3 | proved. The law of the events only has to charge every nonempty open set |
+| `prop:support` | Proposition 3.2 | proved. The law of the events only has to charge every nonempty open set |
 | `prop:local` | Proposition 4.1 | proved, for compact metric spaces with at least two points |
 | `lem:chains` | Lemma 6.2 | proved |
 | `lem:envelopes`, `lem:conejumps`, `lem:nojumps` | Lemmas 6.4, 6.5, 6.6 | not stated separately, steps in `Extension.lean`. Lemma 6.5 is replaced by its consequence for distances |
@@ -119,9 +119,12 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `lem:notconstant`, `lem:notray` | Lemmas 8.8, 8.9 | proved in `Geometry/Constant.lean` and `Geometry/Strict.lean` under the assumptions listed in `Magnified.Setting`, see below. `exists_setting` proves that these assumptions hold in the proof of Proposition 8.2 |
 | `prop:magnify` | Proposition 8.2 | proved as `prop_magnify`, except that the map is conformal. This is not needed: Theorem 8.1 uses only the order. The map is continuous, injective, and preserves and reflects the strict order. That its image is open is not stated |
 | `thm:collapse` | Theorem 8.1 | proved as `thm_collapse`, for samples as in `prop_magnify`. The proof does not use the Weyl and Cotton tensors or the theorem of Hawking, King, McCarthy and Malament ([argument](../notes/CURVATURE.md)): the symmetries of the plane wave come from its order, the map to it is twice differentiable, and the symmetries give conformal fields on the region that force constant curvature. The curvature is computed in charts (`HasConstantCurvatureOn`); `curvature_example` checks the definition |
-| `thm:inclusion`, `lem:margins` | Theorem 1.2, Lemma 9.1 | proved as `thm_inclusion`. The proof in `Geometry/Spread.lean` is simpler than the one in the paper, see below. Lemma 9.1 has no separate statement |
-| `thm:main` of the geometry paper | Theorem 1.1 | partly, as `main_or_constant`: if the same finite orders occur over $X$ and $Y$, they are similar, or the dimensions are equal and at least two and both have constant curvature. The remaining case is `thm:constant`, Theorem 3.2, whose proof in Section 10 is not formalized. A [shorter proof](../notes/CUTPOINTS.md) is being formalized instead. Its main step is done, for a collapse to a point (`Geometry/Cut.lean`, `Noncut.lean`, `HalfSpace.lean`, `Probe.lean`, `LocalMax.lean`). The collapse to a light ray, the second derivative of the distance and the recognition of the round sphere remain. In dimension one the spaces are always similar (`Geometry/Circle.lean`). The paper uses there that a closed manifold of dimension one is a circle |
-| the rest | Sections 10 and 11 | open, needs Riemannian geometry that Mathlib does not have |
+| `prop:variable`, `lem:margins` | Proposition 9.1, Lemma 9.2 | proved as `prop_variable`. This is Theorem 1.2 for a source of variable curvature. The proof in `Geometry/Spread.lean` is simpler than the one in the paper, see below. Lemma 9.2 has no separate statement |
+| `thm:inclusion` | Theorem 1.2 | partly. For a source of constant curvature the parts below are proved, but not the theorem |
+| `prop:localmax`, `lem:unbounded`, `lem:halfspace`, `lem:images` | Proposition 10.7, Lemmas 10.5, 10.6, 10.2 | proved in `Geometry/LocalMax.lean` and `Geometry/Probe.lean`, by the [proof in the notes](../notes/CUTPOINTS.md), which does not need Lemma 7.2 in full |
+| `lem:cut`, `prop:ray`, `cor:point` | Lemma 10.1, Proposition 10.3, Corollary 10.4 | open. A related statement is proved: if $K(x)$ has at most one point, all geodesics from $x$ are shortest paths until they meet in one point (`Geometry/Cut.lean`). So is the regularity of the distance before the cut point (`Geometry/Noncut.lean`) |
+| `thm:main` of the geometry paper | Theorem 1.1 | partly, as `main_or_constant`: if the same finite orders occur over $X$ and $Y$, they are similar, or the dimensions are equal and at least two and both have constant curvature. In dimension one the spaces are always similar (`Geometry/Circle.lean`). The paper uses there that a closed manifold of dimension one is a circle |
+| the rest | Section 11 and the second derivative of the distance at the end of Section 10 | open, needs Riemannian geometry that Mathlib does not have |
 
 Section 7 is in progress. It needs the square of the distance to be more than twice differentiable. In a metric of class
 $C^{n+1}$ this function is of class $C^{n+1}$ near the diagonal (`Segments.contDiffOn_sq_dist_of`), and `exists_chart_segments`

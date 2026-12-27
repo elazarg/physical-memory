@@ -7,7 +7,7 @@ public import PhysicalMemory.Geometry.Inclusion
 # Regions of plane waves force constant curvature
 
 If every open set of events contains a region that is embedded in a plane wave, the space has constant curvature. This
-is the last step of Theorem 1.2 of the geometry paper, without the tensors of Weyl and Cotton.
+is the last step of Proposition 9.1 of the geometry paper, without the tensors of Weyl and Cotton.
 -/
 
 set_option maxSynthPendingDepth 5

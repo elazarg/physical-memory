@@ -230,7 +230,7 @@ theorem subsets_euclidean {d : ℕ} (hd : 0 < d) : ¬ OccursOver (EuclideanSpace
 
 /-- `cor:incomparable`, Corollary 7.5, with the second theorem of the geometry paper as the hypothesis `geometry`. That
 theorem says that the hypothesis holds for connected closed Riemannian manifolds of the same dimension `d ≥ 2` if the
-sectional curvature of the first is not constant. It is not proved here. -/
+first is not a round sphere. It is not proved here. -/
 theorem cor_incomparable {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y]
     (hX : ShortestPaths X) (hY : ShortestPaths Y)
     (geometry : (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) →

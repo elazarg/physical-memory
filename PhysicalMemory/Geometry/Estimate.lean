@@ -47,6 +47,9 @@ structure Good (C : RayChart E q) (A : F →L[ℝ] E) (v₀ : E) (ρ K : ℝ) : 
   bound : ∀ x ∈ ball (C.base F v₀) ρ, ‖fderiv ℝ (C.form A) x‖ ≤ K
   bound₂ : ∀ x ∈ ball (C.base F v₀) ρ, ‖fderiv ℝ (fderiv ℝ (C.form A)) x‖ ≤ K
   small : K * ρ ≤ 1 / 100
+  point : ∀ y ∈ ball (((extChartAt 𝓘(ℝ, E) q q, v₀), 0) : (E × E) × (ℝ × F)) ρ,
+    ContDiffAt ℝ 2 (fun y : (E × E) × (ℝ × F) => C.point A y.1 y.2.1 y.2.2) y ∧
+      C.point A y.1 y.2.1 y.2.2 ∈ ball (extChartAt 𝓘(ℝ, E) q q) C.R
 
 theorem IsFrame.exists_good [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] {C : RayChart E q} {A : F →L[ℝ] E}
     {v₀ : E} (h : C.IsFrame v₀ A) : ∃ ρ K, C.Good A v₀ ρ K := by
@@ -64,15 +67,21 @@ theorem IsFrame.exists_good [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] 
     ((h3.continuousAt.norm.tendsto.eventually_lt_const (u := K) (by simp only [K]; linarith)).and
     (h4.norm.tendsto.eventually_lt_const (u := K) (by simp only [K]; linarith)))
   have hρ₄ : 0 < 1 / (100 * K) := by positivity
-  have hs : ∀ {x}, x ∈ ball (C.base F v₀) (min (1 / (100 * K)) (min ρ₁ (min ρ₂ ρ₃))) → x ∈ ball (C.base F v₀) ρ₁ ∧
+  have h5 : ContDiffAt ℝ 2 (fun y : (E × E) × (ℝ × F) => C.point A y.1 y.2.1 y.2.2) ((extChartAt 𝓘(ℝ, E) q q, v₀), 0) :=
+    (C.contDiffAt_point A).of_le (by norm_num)
+  have h6 : C.point A (extChartAt 𝓘(ℝ, E) q q, v₀) 0 0 ∈ ball (extChartAt 𝓘(ℝ, E) q q) C.R := by
+    rw [C.point_zero, C.axis_base]; exact C.center_mem_ball
+  obtain ⟨ρ₅, hρ₅, h7⟩ := Metric.eventually_nhds_iff_ball.1
+    ((h5.eventually (by simp)).and (h5.continuousAt.eventually_mem (isOpen_ball.mem_nhds h6)))
+  have hs : ∀ {x}, x ∈ ball (C.base F v₀) (min ρ₅ (min (1 / (100 * K)) (min ρ₁ (min ρ₂ ρ₃)))) → x ∈ ball (C.base F v₀) ρ₁ ∧
       x ∈ ball (C.base F v₀) ρ₂ ∧ x ∈ ball (C.base F v₀) ρ₃ := fun hx => by
     simp only [mem_ball, lt_min_iff] at hx ⊢
-    exact hx.2
-  refine ⟨_, K, lt_min hρ₄ (lt_min hρ₁ (lt_min hρ₂ hρ₃)), fun x hx => (h1 x (hs hx).1).1,
+    exact hx.2.2
+  refine ⟨_, K, lt_min hρ₅ (lt_min hρ₄ (lt_min hρ₁ (lt_min hρ₂ hρ₃))), fun x hx => (h1 x (hs hx).1).1,
     fun x hx => (h1 x (hs hx).1).2, fun x hx w => ?_, fun x hx => (h3 x (hs hx).2.2).1.le,
-    fun x hx => (h3 x (hs hx).2.2).2.le, ?_⟩
+    fun x hx => (h3 x (hs hx).2.2).2.le, ?_, fun y hy => h7 y (ball_subset_ball (min_le_left _ _) hy)⟩
   · exact (h2 x (hs hx).2.1 w).trans_eq (by ring)
-  · calc K * _ ≤ K * (1 / (100 * K)) := by gcongr; exact min_le_left _ _
+  · calc K * _ ≤ K * (1 / (100 * K)) := by gcongr; exact (min_le_right _ _).trans (min_le_left _ _)
       _ = 1 / 100 := by field_simp
 
 namespace Good

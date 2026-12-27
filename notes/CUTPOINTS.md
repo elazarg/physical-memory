@@ -6,10 +6,9 @@ in Lean. Lemma 2, Proposition 3 and the end of the proof are not.**
 **Theorem.** Let $X,Y$ be closed connected Riemannian manifolds of the same dimension $D\ge2$, and let
 $\mathcal F(X)\subseteq\mathcal F(Y)$. Then $X$ and $Y$ are similar, or $X$ is a round sphere.
 
-There is no assumption on the curvature of $Y$. The theorem contains Theorem 3.2 of the geometry paper and answers the
-question in its Section 12 for closed manifolds of the same dimension. Theorem 1.1 follows in dimension at least two: if $\mathcal F(X)=\mathcal F(Y)$ and
+This is Theorem 1.2 of the geometry paper, which proves it in Section 10 with its Lemma 7.2 in place of most of the proof of Lemma 6 below. There is no assumption on the curvature of $Y$. Theorem 1.1 follows in dimension at least two: if $\mathcal F(X)=\mathcal F(Y)$ and
 the spaces are not similar, both are round spheres, and these are similar. The proof starts from
-[Theorem 1.2](CURVATURE.md), which is proved in Lean: we may assume that $X$ has constant curvature $k\in\{-1,0,1\}$. It uses
+[Proposition 9.1](CURVATURE.md) of the paper, which is proved in Lean: we may assume that $X$ has constant curvature $k\in\{-1,0,1\}$. It uses
 no covering of the space of events, no quadric and no group $O(2,d+1)$.
 
 For $x,w\in X$ let $D(x,w)$ be the set of initial directions at $x$ of the shortest paths to $w$, and $M(x)=\{w:|D(x,w)|\ge2\}$.

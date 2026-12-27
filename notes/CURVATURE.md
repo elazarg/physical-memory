@@ -5,7 +5,7 @@ $\mathbb R\times X$ is conformal to a region of a plane wave, then $X$ has const
 there. The proof in the paper uses the Weyl tensor, and the Cotton tensor if $d=2$. The proof
 here uses only the symmetries of the plane wave and light along geodesics of $X$.
 
-Status in Lean: proved, as Theorems 1.2 and 8.1 (`thm_inclusion` and `thm_collapse` in `PaperGeometry.lean`). The
+Status in Lean: proved, as Proposition 9.1 and Theorem 8.1 (`prop_variable` and `thm_collapse` in `PaperGeometry.lean`). The
 files are `Curvature`, `Conformal`, `Average`, `Enough`, `Christoffel`, `LightField`, `Jacobi`, `WaveFlow`, `WaveClock`,
 `WaveRegular`, `WaveFields`, `Compare` and `ConstantCurvature` in `PhysicalMemory/Geometry/`. Lean assumes less than
 this note: $\Psi$ is only continuous and injective, and preserves and reflects the strict order. Section 5

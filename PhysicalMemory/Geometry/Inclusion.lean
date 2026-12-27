@@ -268,7 +268,7 @@ theorem similar_or_collapses (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X) 
     ⟨x₀, mem_ball_self (show 0 < δ / 2 by positivity)⟩ hstrict
   exact similar_of_strict hd hX hY he hw hall
 
-/-- Theorem 1.2 up to the step from regions of plane waves to constant curvature. -/
+/-- Proposition 9.1 up to the step from regions of plane waves to constant curvature. -/
 theorem similar_or_waveRegion (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X) (hY : IsClosedRiemannian (d + 1) Y)
     (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) :
     Similar X Y ∨ ∀ U : Set X, IsOpen U → U.Nonempty → ∃ O : Set (ℝ × X), IsOpen O ∧ O.Nonempty ∧

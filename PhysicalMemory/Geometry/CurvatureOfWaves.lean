@@ -5,7 +5,7 @@ public import PhysicalMemory.Geometry.ConstantCurvature
 /-!
 # An inclusion of the sets of finite orders forces constant curvature
 
-Theorem 1.2 of the geometry paper. If all finite orders over `X` occur over `Y`, the spaces are similar or `X` has
+Proposition 9.1 of the geometry paper. If all finite orders over `X` occur over `Y`, the spaces are similar or `X` has
 constant curvature.
 -/
 
@@ -146,7 +146,7 @@ theorem exists_hasConstantCurvature (hd : 1 ≤ d) (hX : IsClosedRiemannian (d +
   rw [e, hloc.apply_eq_of_preconnectedSpace x₀ q]
   exact (hκ q).self_of_nhds.self_of_nhds
 
-/-- Theorem 1.2. If all finite orders over `X` occur over `Y`, the spaces are similar or `X` has constant curvature. -/
+/-- Proposition 9.1. If all finite orders over `X` occur over `Y`, the spaces are similar or `X` has constant curvature. -/
 theorem similar_or_constantCurvature (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X)
     (hY : IsClosedRiemannian (d + 1) Y)
     (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) :

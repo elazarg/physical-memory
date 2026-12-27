@@ -106,7 +106,7 @@ theorem flipArgs_mem {x : Args E F} : flipArgs E F x ∈ ball (C.base F v₀) ρ
 
 theorem Good.neg [FiniteDimensional ℝ F] (h : C.Good A v₀ ρ K) : C.Good A (-v₀) ρ K := by
   have hc : C.form A ∘ flipArgs E F = C.form A := funext form_flip
-  refine ⟨h.pos, fun x hx => ?_, fun x hx hu => ?_, fun x hx w => ?_, fun x hx => ?_, fun x hx => ?_, h.small⟩
+  refine ⟨h.pos, fun x hx => ?_, fun x hx hu => ?_, fun x hx w => ?_, fun x hx => ?_, fun x hx => ?_, h.small, fun y hy => ?_⟩
   · rw [← hc]
     exact (h.contDiffAt _ (flipArgs_mem.2 hx)).comp x (flipArgs E F).contDiff.contDiffAt
   · have k := h.sqDist_eq _ (flipArgs_mem.2 hx) (by simpa [flipArgs_apply] using hu)
@@ -125,6 +125,18 @@ theorem Good.neg [FiniteDimensional ℝ F] (h : C.Good A v₀ ρ K) : C.Good A (
     rw [hc, e, e] at k
     rw [k]
     exact h.bound₂ _ (flipArgs_mem.2 hx)
+  · let T (y : (E × E) × (ℝ × F)) : (E × E) × (ℝ × F) := ((y.1.1, -y.1.2), (-y.2.1, y.2.2))
+    have e : (fun y => C.point A (T y).1 (T y).2.1 (T y).2.2) = fun y => C.point A y.1 y.2.1 y.2.2 :=
+      funext fun y => point_neg y.1.1 y.1.2 y.2.1 y.2.2
+    have k := h.point (T y) (by
+      rw [mem_ball] at hy ⊢
+      have e1 : dist (-y.1.2) v₀ = dist y.1.2 (-v₀) := by rw [← dist_neg_neg, neg_neg]
+      have e2 : ‖((-y.2.1, y.2.2) : ℝ × F)‖ = ‖y.2‖ := by simp [Prod.norm_def]
+      simp only [T, Prod.dist_eq (α := E × E), Prod.dist_eq (α := E), dist_zero_right, e1, e2] at hy ⊢
+      exact hy)
+    refine ⟨?_, (congrFun e y) ▸ k.2⟩
+    rw [← e]
+    exact ContDiffAt.comp (g := fun y : (E × E) × (ℝ × F) => C.point A y.1 y.2.1 y.2.2) (f := T) y k.1 (by fun_prop)
 
 end RayChart
 
