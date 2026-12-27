@@ -152,6 +152,17 @@ theorem prop_independent (i : Fin 6) : ∃ 𝓗 : Set History, 𝓗.Nonempty ∧
       LawUnboundedness 𝓗] j ↔ j ≠ i :=
   exists_obeys_iff_ne i
 
+/-- `thm:tso`, Theorem 6.1, and the first part of `thm:models`, Theorem 1.2. The machine is defined in
+`Machine.lean`. In place of a manifold we allow any metric space in which some shortest path `γ` of positive
+length begins at the point where the registers rest. -/
+theorem thm_tso (P : Program) (v : P.Op → ℕ) :
+    (PossibleTSO P v ↔ ∃ (M : World) (x : M.Line), ∃ E : Execution P M, (∀ r, E.regLine r = x) ∧ E.Produces v) ∧
+      ∀ (X : Type) [MetricSpace X] [Nonempty X] (L : ℝ) (γ : ℝ → X), 0 < L →
+        (∀ s ∈ Set.Icc 0 L, ∀ t ∈ Set.Icc 0 L, dist (γ s) (γ t) = |t - s|) →
+        (PossibleTSO P v ↔ ∃ E : Execution P (World.moving X),
+          (∀ r, E.regLine r = Body.atRest (γ 0)) ∧ E.Produces v) :=
+  possibleTSO_iff P v
+
 /-- `thm:ra`, Theorem 6.2, and the second part of `thm:models`, Theorem 1.2. The second statement is for the
 world of `prop_greatest`. -/
 theorem thm_ra (P : Program) (hP : P.SingleWriter) (v : P.Op → ℕ) :

@@ -129,8 +129,8 @@ theorem exists_pattern_atWriter (hP : P.SingleWriter) (h : PossibleAtWriter M P 
     ∃ Q : Pattern, Occurs Q M ∧ ∀ M' : World, Occurs Q M' → PossibleAtWriter M' P v := by
   classical
   obtain ⟨E₀, hA₀, hE₀⟩ := h
-  obtain ⟨E, hS, hE, hline⟩ := E₀.exists_strict hE₀
-  have hA : E.AtWriter := fun r w hw => hline r _ (hA₀ r w hw)
+  obtain ⟨E, hS, hE, hl, hr⟩ := E₀.exists_strict hE₀
+  have hA : E.AtWriter := fun r w hw => by rw [hl, hr]; exact hA₀ r w hw
   refine ⟨knownPattern E, ⟨⟨E.line, E.time, fun e f h h' => E.time_lt e f ⟨h, h'⟩, ?_, ?_⟩⟩, ?_⟩
   · rintro w i ⟨-, r, hw, hi, hk⟩
     obtain ⟨ℓ, h1, h2⟩ := hS r w i hw hi hk

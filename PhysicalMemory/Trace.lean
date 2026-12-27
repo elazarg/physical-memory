@@ -38,7 +38,7 @@ def Execution.Strict (E : Execution P M) : Prop :=
 /-- Lemma 3.3. Delay all reads a little. The placement stays the same. -/
 theorem Execution.exists_strict {v : P.Op → ℕ} (E : Execution P M) (hE : E.Produces v) :
     ∃ E' : Execution P M, E'.Strict ∧ E'.Produces v ∧
-      ∀ r k, E.regLine r = E.line k → E'.regLine r = E'.line k := by
+      E'.line = E.line ∧ E'.regLine = E.regLine := by
   classical
   have := Fintype.ofFinite P.Op
   -- A later moment for the operation `i`, before the operation `o` and before `o` becomes known.
@@ -116,7 +116,7 @@ theorem Execution.exists_strict {v : P.Op → ℕ} (E : Execution P M) (hE : E.P
       have h3 := hu2 i w r h hn ℓ ((hland r w h).symm.trans h1)
       have h5 : M.arr _ (E.line (P.thread i)) ℓ ≤ t i := by rw [← hr hi]; exact h2
       exact absurd (lt_trans (WithTop.coe_lt_coe.2 (ht' i w)) h3) h5.not_gt
-  refine ⟨E', ?_, ?_, fun _ _ h => h⟩
+  refine ⟨E', ?_, ?_, rfl, rfl⟩
   · intro r w i h hi hk
     obtain ⟨ℓ, h1, h2⟩ := (hknown r w i h hi).2 hk
     refine ⟨ℓ, (hland r w h).trans h1, lt_of_le_of_lt h2 (WithTop.coe_lt_coe.2 ?_)⟩

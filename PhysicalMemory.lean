@@ -14,4 +14,7 @@ public import PhysicalMemory.Frame
 public import PhysicalMemory.Laws
 public import PhysicalMemory.Greatest
 public import PhysicalMemory.Independent
+public import PhysicalMemory.Machine
+public import PhysicalMemory.Moving
+public import PhysicalMemory.TSO
 public import PhysicalMemory.ReleaseAcquire

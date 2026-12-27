@@ -315,7 +315,8 @@ theorem exists_extend {I : ∀ p, Set (M.clock p)} (hO : ∀ e, O.time e ∈ I (
     · exact (hs f).1
     · exact (hs e).2
     · exact O.generic e f fun h' => h (congrArg some h')
-  refine ⟨_, M.pointHistory_memIn (chain := chain) (line := O.line) (time := time) hgen (by rintro (_ | e); exacts [hsI, hO e]),
+  refine ⟨_, M.pointHistory_memIn (chain := chain) (line := O.line) (time := time) hgen (by
+    rintro (_ | e); exacts [hsI, hO e]),
     ⟨some, fun e f => Iff.rfl, O.arr_lt_iff⟩, none, ⟨?_, ?_, c, rfl⟩, rfl, fun f => ⟨Iff.rfl, Iff.rfl⟩⟩
   · rintro ⟨e, h⟩; cases h
   · rintro (_ | e) h

@@ -440,7 +440,7 @@ theorem independent_unboundedness : ∃ 𝓗 : Set History, 𝓗.Nonempty ∧ La
         (line (H.chain e) = line (H.chain f) ∨ line (H.chain f) = 1) → time f < time e := by
       change ∀ e f : Fin 5, _ → ¬ (_ = true) → (_ = _ ∨ _ = (1 : Fin 3)) → _; decide
     have h4 : ∀ e : Fin 5, (line (H.chain e) = 0 → time e < 0) ∧ (line (H.chain e) = 2 → 0 < time e) := by
-      change ∀ e : Fin 5, (_ = (0 : Fin 3) → _) ∧ (_ = (2 : Fin 3) → _); decide
+      decide
     refine ⟨⟨line, fun e : Fin 5 => ⟨time e, trivial⟩, fun e f _ h => ?_, fun e f _ h => ?_, fun e f hc h => ?_⟩,
       fun e => ⟨fun h => Int.cast_lt_zero.2 ((h4 e).1 h), fun h => Int.cast_pos.2 ((h4 e).2 h)⟩⟩
     · exact show ((time e : ℤ) : ℝ) < (time f : ℤ) from Int.cast_lt.2 (h1 e f h)
