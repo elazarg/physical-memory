@@ -135,9 +135,11 @@ Lorentzian distance of the two tends to zero. The points of the limit are triple
 interval `m.dom`. `χ n` gives the event with these coordinates. The function `m.sep` is `S` of the paper: `S(P, Q)` is
 the product of the differences of `u` and of `v`, minus `m.form` at `v, v'`, a quadratic form in `(ζ, ζ')`. It is the
 limit of the squared Lorentzian distances, in units of the distance of `p n` and `p' n`. The last two lines are part (3)
-of the lemma. For part (2), `CausalOrder` has the properties (M1)–(M4), with (M3) as in `prop_extension`. Part (1), which
-finds `S` from a variational problem for a plane wave metric, and the null geodesics in part (2) are not formalized. The
-origin of the coordinates is in the middle between the two events, not at the first. -/
+of the lemma. For part (2), `CausalOrder` has the properties (M1)–(M4), with (M3) as in `prop_extension`. `m.Null P Q`
+says that one of the points is before the other, but not strictly. Two different points with this relation determine a
+null line, whose points all have this relation to each other. That these lines are the null geodesics of a plane wave
+metric, and part (1), which finds `S` from a variational problem for this metric, are not formalized. The origin of the
+coordinates is in the middle between the two events, not at the first. -/
 theorem lem_waveorder {d : ℕ} {X : Type} [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X]
     [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)] (hX : IsClosedRiemannian (d + 1) X) :
     ∃ β > 0, ∀ p p' : ℕ → ℝ × X, (∀ n, Before (p n) (p' n)) → (∀ n, (p' n).1 - (p n).1 ≤ β / 2) →
@@ -146,6 +148,8 @@ theorem lem_waveorder {d : ℕ} {X : Type} [MetricSpace X] [ChartedSpace (Euclid
         (χ : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d) → ℝ × X) (P₀ Q₀ : m.Point),
         (∀ P Q, 𝒞.before P Q ↔ P.1.2.1 < Q.1.2.1 ∧ 0 < m.sep P Q) ∧
         (∀ P Q, 𝒞.le P Q ↔ P.1.2.1 ≤ Q.1.2.1 ∧ 0 ≤ m.sep P Q ∧ (P.1.2.1 = Q.1.2.1 → P.1.1 ≤ Q.1.1)) ∧
+        (∀ A B C C' : m.Point, A ≠ B → m.Null A B → m.Null A C → m.Null B C → m.Null A C' → m.Null B C' →
+          m.Null C C') ∧
         P₀.1 = (-1 / 2, -1 / 2, 0) ∧ Q₀.1 = (1 / 2, 1 / 2, 0) ∧
         (∀ n, χ n P₀ = p (φ n) ∧ χ n Q₀ = p' (φ n)) ∧
         ∀ (P Q : m.Point) (a b : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d)), Tendsto a atTop (𝓝 P.1) →

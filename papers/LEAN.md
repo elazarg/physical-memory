@@ -111,8 +111,9 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `prop:extension` | Proposition 6.3 | proved for closed Riemannian manifolds, with a weaker (M3): the time function need not be continuous, and is only needed on the sets of events between two given ones. The dense set need not be countable, and the target need not be a manifold |
 | `thm:criterion` | Theorem 6.1 | proved for closed Riemannian manifolds. The invariance of domain is proved in `Topology/Domain.lean` |
 | `thm:allevents` | Theorem 5.2 | proved for closed Riemannian manifolds, by the proof in Appendix A of the paper ([notes](../notes/ALL-EVENTS.md)). It uses neither the general spacetime theorem nor Obata's theorem |
-| `lem:waveorder` | Lemma 7.1 | proved in another form, see below. The limit is described by the function $S$, not by the plane wave metric, and part (1) and the statements on null geodesics are not formalized |
-| the rest | Sections 7–10 | open, needs Riemannian geometry that Mathlib does not have |
+| `lem:waveorder` | Lemma 7.1 | proved in another form, see below. The limit is described by the function $S$, not by the plane wave metric. Part (1) is not formalized, and in part (2) null lines are defined by the order and not as geodesics |
+| `lem:cones`, `lem:generators` | Lemmas 7.2, 7.3 | in part, see below. The limits of pasts exist and have the properties that follow from the order. Their classification and their directions are open |
+| the rest | Sections 8–10 | open, needs Riemannian geometry that Mathlib does not have |
 
 Section 7 is in progress. It needs the square of the distance to be more than twice differentiable. In a metric of class
 $C^{n+1}$ this function is of class $C^{n+1}$ near the diagonal (`Segments.contDiffOn_sq_dist_of`), and `exists_chart_segments`
@@ -148,8 +149,20 @@ continuous, and counting a dense sequence with weights gives one, so (M3) follow
 (`WaveForm.exists_time`). That the derivative of $m_{v,v'}[\zeta,\zeta]$ in $v'$ vanishes at $v'=v$ follows from
 the symmetry of the distance.
 
-Next are the limits of pasts (`lem:cones`, `lem:generators`). In Section 8 the plane wave metric is used once more, for
-the curvature of the region.
+`WaveForm.Null.trans` (`Geometry/NullLine.lean`) takes the place of the null geodesics in part (2). Call two points null
+related if one is before the other, but not strictly. The points that are null related to two different points, which are
+null related themselves, are all null related to each other.
+
+For Lemma 7.2, `Geometry/Past.lean` defines the limit $J$ of the pasts of events $y_n$ by the order alone: $J$ contains
+the points $A$ such that every $A'\prec A$ is strictly before some $B$ whose events are before $y_n$ for large $n$.
+Then the first statement of the lemma, the case of convergent $y_n$, and the remarks after the lemma follow from part (3)
+of Lemma 7.1, for any order with such limits. The limit is taken along an ultrafilter, so no subsequence depends on
+$y_n$. Reversing time gives the limits of futures.
+
+What remains of Section 7 is the direction of $J$ at a boundary point, and that $J$ is bounded by a null hypersurface if
+$y_n$ is unbounded. The proof of Lemma 8.7 also compares $S_n$ with a quadratic form up to terms of third order. For this
+the form $M$ should be $C^2$, and it is now $C^1$, because `RayChart` fixes `n = 4`. In Section 8 the plane wave metric
+is used once more, for the curvature of the region.
 
 The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
 of a sphere, where it had two. Lean does not triangulate the sphere. It covers it by small cubes in `2^d` colors, such that

@@ -10,8 +10,8 @@ public import PhysicalMemory.Geometry.Wave
 
 Lemma 7.1 of the geometry paper. Two numbers `μ n ≤ ν n` and a geodesic for every `n` give coordinates `(u, v, ζ)` of
 the events close to a light ray along the geodesic. If `μ n` tends to zero, then the orders in these coordinates
-converge to the order of a plane wave. The properties of the limit are derived from those of the orders, and no variational
-problem has to be solved.
+converge to the order of a plane wave. The properties of the limit are derived from those of the orders, and no
+variational problem has to be solved.
 -/
 
 set_option maxSynthPendingDepth 5

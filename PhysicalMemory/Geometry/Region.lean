@@ -1,6 +1,7 @@
 module
 
 public import PhysicalMemory.Geometry.Between
+public import PhysicalMemory.Geometry.NullLine
 public import PhysicalMemory.Geometry.Riemannian
 
 /-!
@@ -344,6 +345,8 @@ theorem IsClosedRiemannian.exists_limit_order {d : ℕ} {X : Type} [MetricSpace 
         (χ : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d) → ℝ × X) (P₀ Q₀ : m.Point),
         (∀ P Q, 𝒞.before P Q ↔ P.1.2.1 < Q.1.2.1 ∧ 0 < m.sep P Q) ∧
         (∀ P Q, 𝒞.le P Q ↔ P.1.2.1 ≤ Q.1.2.1 ∧ 0 ≤ m.sep P Q ∧ (P.1.2.1 = Q.1.2.1 → P.1.1 ≤ Q.1.1)) ∧
+        (∀ A B C C' : m.Point, A ≠ B → m.Null A B → m.Null A C → m.Null B C → m.Null A C' → m.Null B C' →
+          m.Null C C') ∧
         P₀.1 = (-1 / 2, -1 / 2, 0) ∧ Q₀.1 = (1 / 2, 1 / 2, 0) ∧
         (∀ n, χ n P₀ = p (φ n) ∧ χ n Q₀ = p' (φ n)) ∧
         ∀ (P Q : m.Point) (a b : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d)), Tendsto a atTop (𝓝 P.1) →
@@ -388,8 +391,9 @@ theorem IsClosedRiemannian.exists_limit_order {d : ℕ} {X : Type} [MetricSpace 
     refine k1.trans ?_
     norm_num
   refine ⟨φ, hφ, N.wave, N.order hX.shortestPaths, χ, ⟨(-1 / 2, -1 / 2, 0), hdom (by norm_num [abs_div])⟩,
-    ⟨(1 / 2, 1 / 2, 0), hdom (by norm_num)⟩, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, rfl, rfl,
-    fun n => ⟨(hτ n).1.symm, (hτ n).2.symm⟩, fun P Q a b ha hb => ⟨?_, fun k => ?_, fun k => ?_⟩⟩
+    ⟨(1 / 2, 1 / 2, 0), hdom (by norm_num)⟩, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl,
+    fun A B C D k => WaveForm.Null.trans (N.isOrder hX.shortestPaths) A.2 B.2 C.2 D.2 fun e => k (Subtype.ext e),
+    rfl, rfl, fun n => ⟨(hτ n).1.symm, (hτ n).2.symm⟩, fun P Q a b ha hb => ⟨?_, fun k => ?_, fun k => ?_⟩⟩
   · have k1 := ((hb.fst_nhds.sub ha.fst_nhds).mul (hb.snd_nhds.fst_nhds.sub ha.snd_nhds.fst_nhds)).sub
       (N.tendsto_val le_rfl ha hb P.2 Q.2)
     refine k1.congr' (((N.eventually_mem le_rfl ha hb P.2 Q.2).and hμν).mono fun n ⟨k, k4⟩ => ?_)

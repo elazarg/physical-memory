@@ -69,5 +69,7 @@ public import PhysicalMemory.Geometry.Wave
 public import PhysicalMemory.Geometry.Magnify
 public import PhysicalMemory.Geometry.Between
 public import PhysicalMemory.Geometry.Region
+public import PhysicalMemory.Geometry.NullLine
+public import PhysicalMemory.Geometry.Past
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random
