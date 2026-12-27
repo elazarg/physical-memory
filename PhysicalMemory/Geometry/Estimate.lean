@@ -200,10 +200,10 @@ theorem lower {x : Args E F} (hx : x ∈ ball (C.base F v₀) ρ) (hu : C.g x.1.
 /-- The direction in which the second time grows. -/
 def second (E F : Type) [NormedAddCommGroup E] [NormedAddCommGroup F] : Args E F := ((0, (0, 1)), 0)
 
-/-- The derivative in the second time vanishes on the diagonal. -/
+/-- The derivatives in the two times vanish on the diagonal. -/
 theorem fderiv_diag {θ : E × E} {s : ℝ} (h : (((θ, (s, s)), 0) : Args E F) ∈ ball (C.base F v₀) ρ)
-    (hu : C.g θ.1 θ.2 θ.2 = 1) (z : F) :
-    fderiv ℝ (C.form A) ((θ, (s, s)), 0) (second E F) (z, z) (z, z) = 0 := by
+    (hu : C.g θ.1 θ.2 θ.2 = 1) (z : F) (d : ℝ × ℝ) :
+    fderiv ℝ (C.form A) ((θ, (s, s)), 0) ((0, d), 0) (z, z) (z, z) = 0 := by
   have hd : HasFDerivAt (C.form A) (fderiv ℝ (C.form A) ((θ, (s, s)), 0)) ((θ, (s, s)), 0) :=
     ((G.contDiffAt _ h).differentiableAt two_ne_zero).hasFDerivAt
   have line : ∀ d : ℝ × ℝ, HasDerivAt (fun t : ℝ => C.form A ((θ, (s, s) + t • d), 0) (z, z) (z, z))
@@ -240,8 +240,12 @@ theorem fderiv_diag {θ : E × E} {s : ℝ} (h : (((θ, (s, s)), 0) : Args E F) 
     exact G.symm z ht ht' hu
   have h3 : (((0, (1, 1)), 0) : Args E F) = ((0, (1, 0)), 0) + ((0, (0, 1)), 0) := by simp
   rw [h3, map_add, add_apply, add_apply, h2] at h1
-  change fderiv ℝ (C.form A) ((θ, (s, s)), 0) ((0, (0, 1)), 0) (z, z) (z, z) = 0
-  linarith
+  have h4 : fderiv ℝ (C.form A) ((θ, (s, s)), 0) ((0, (0, 1)), 0) (z, z) (z, z) = 0 := by linarith
+  have h5 : (((0, d), 0) : Args E F) = d.1 • ((0, (1, 0)), 0) + d.2 • ((0, (0, 1)), 0) := by
+    ext <;> simp
+  rw [h5, map_add, map_smul, map_smul]
+  simp only [add_apply, smul_apply]
+  rw [h2, h4]; simp
 
 /-- Close to equal times and displacements the form changes slowly with the second time. -/
 theorem slow {θ : E × E} {s : ℝ} (h : (((θ, (s, s)), 0) : Args E F) ∈ ball (C.base F v₀) ρ)
@@ -255,7 +259,8 @@ theorem slow {θ : E × E} {s : ℝ} (h : (((θ, (s, s)), 0) : Args E F) ∈ bal
       (((θ, (s, s)), 0), (z, z)) :=
     (((ContinuousAt.comp (g := fderiv ℝ (C.form A)) (f := Prod.fst) (x := ((((θ, (s, s)), 0) : Args E F), (z, z))) h1
       continuousAt_fst).clm_apply continuousAt_const).clm_apply continuousAt_snd).clm_apply continuousAt_snd
-  have h3 := h2.abs.eventually_lt_const (u := ε) (by simp only [G.fderiv_diag h hu z, abs_zero]; exact hε)
+  have h3 := h2.abs.eventually_lt_const (u := ε) (by
+    simp only [second, G.fderiv_diag h hu z (0, 1), abs_zero]; exact hε)
   obtain ⟨r, hr, h4⟩ := Metric.eventually_nhds_iff_ball.1
     (h3.and (continuousAt_fst.eventually_mem (isOpen_ball.mem_nhds h)))
   filter_upwards [ball_mem_nhds _ hr] with y hy

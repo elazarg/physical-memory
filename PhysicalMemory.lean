@@ -73,5 +73,7 @@ public import PhysicalMemory.Geometry.NullLine
 public import PhysicalMemory.Geometry.Past
 public import PhysicalMemory.Geometry.Cone
 public import PhysicalMemory.Geometry.LightCone
+public import PhysicalMemory.Geometry.Gradient
+public import PhysicalMemory.Geometry.Direction
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random
