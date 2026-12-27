@@ -128,7 +128,8 @@ the chart, by a fixed frame projected orthogonally to the geodesic. This is enou
 - `IsFrame.exists_coordinates`: all points close to the geodesic have coordinates.
 
 The frames are not parallel, so the limit has the form $\Delta u\,\Delta v-m_{v,v'}[\zeta,\zeta']$, but not the
-standard form of a plane wave metric. For Lemma 7.1 this is enough:
+standard form of a plane wave metric. For Lemma 7.1 this is enough. The statement `lem_waveorder` in `PaperGeometry.lean`
+is the result of these steps:
 
 - `exists_magnified` (`Geometry/Region.lean`): a closed manifold has a number $\beta$ such that every sequence of pairs
   $p_n\prec q_n$ with time differences at most $\beta/2$, whose Lorentzian distance tends to zero, has a subsequence with
@@ -140,8 +141,9 @@ standard form of a plane wave metric. For Lemma 7.1 this is enough:
 
 The proof differs from the one in the paper and solves no variational problem. Transitivity passes to the limit by (3).
 So do the points with a given $v$ between two related points, from a chain of events on a shortest path. If
-$P\le Q\le R$ and $P\not\prec R$, then $Q$ minimizes a quadratic function of $\zeta$. The equation for its critical
-points determines $R$ by its coordinate $v$, and this gives the corner property (M2). The function in (M3) need not be
+$P\le Q\le R$ and $P\not\prec R$, then $Q$ minimizes a quadratic function of $\zeta$. If $v$ increases from $P$ to $Q$
+and from $Q$ to $R$, the equation for its critical points determines $R$ by its coordinate $v$. In the other cases a part
+of the chain is on a line on which $v$ and $\zeta$ are constant. This gives the corner property (M2). The function in (M3) need not be
 continuous, and counting a dense sequence with weights gives one, so (M3) follows from the other properties
 (`WaveForm.exists_time`). That the derivative of $m_{v,v'}[\zeta,\zeta]$ in $v'$ vanishes at $v'=v$ follows from
 the symmetry of the distance.

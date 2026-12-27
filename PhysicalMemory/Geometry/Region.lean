@@ -334,4 +334,74 @@ theorem exists_magnified (hm : Module.finrank ℝ E = m + 1) (hX : ShortestPaths
   · refine Prod.ext (by simp only; ring) ?_
     exact ((congrArg _ (hy (φ₃ n))).trans ((C q).symm_coord (ball_subset_ball g4 (hyq _)))).symm
 
+/-- Lemma 7.1 without the coordinates of `Magnified`. The function `χ n` is the inverse of the coordinates. -/
+theorem IsClosedRiemannian.exists_limit_order {d : ℕ} {X : Type} [MetricSpace X]
+    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)] (hX : IsClosedRiemannian (d + 1) X) :
+    ∃ β > 0, ∀ p p' : ℕ → ℝ × X, (∀ n, Before (p n) (p' n)) → (∀ n, (p' n).1 - (p n).1 ≤ β / 2) →
+      Tendsto (fun n => ((p' n).1 - (p n).1) ^ 2 - dist (p n).2 (p' n).2 ^ 2) atTop (𝓝 0) →
+      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (m : WaveForm (EuclideanSpace ℝ (Fin d))) (𝒞 : CausalOrder m.Point)
+        (χ : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d) → ℝ × X) (P₀ Q₀ : m.Point),
+        (∀ P Q, 𝒞.before P Q ↔ P.1.2.1 < Q.1.2.1 ∧ 0 < m.sep P Q) ∧
+        (∀ P Q, 𝒞.le P Q ↔ P.1.2.1 ≤ Q.1.2.1 ∧ 0 ≤ m.sep P Q ∧ (P.1.2.1 = Q.1.2.1 → P.1.1 ≤ Q.1.1)) ∧
+        P₀.1 = (-1 / 2, -1 / 2, 0) ∧ Q₀.1 = (1 / 2, 1 / 2, 0) ∧
+        (∀ n, χ n P₀ = p (φ n) ∧ χ n Q₀ = p' (φ n)) ∧
+        ∀ (P Q : m.Point) (a b : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d)), Tendsto a atTop (𝓝 P.1) →
+          Tendsto b atTop (𝓝 Q.1) →
+          Tendsto (fun n => (((χ n (b n)).1 - (χ n (a n)).1) ^ 2 - dist (χ n (a n)).2 (χ n (b n)).2 ^ 2) /
+            (((p' (φ n)).1 - (p (φ n)).1) ^ 2 - dist (p (φ n)).2 (p' (φ n)).2 ^ 2)) atTop (𝓝 (m.sep P Q)) ∧
+          (𝒞.before P Q → ∀ᶠ n in atTop, Before (χ n (a n)) (χ n (b n))) ∧
+          ((∃ᶠ n in atTop, Causal (χ n (a n)) (χ n (b n))) → 𝒞.le P Q) := by
+  have := hX.compact
+  have := hX.manifold
+  have := hX.distance
+  have := hX.smooth
+  obtain ⟨β, hβ, h⟩ := exists_magnified (E := EuclideanSpace ℝ (Fin (d + 1))) (X := X) (m := d)
+    finrank_euclideanSpace_fin hX.shortestPaths
+  refine ⟨β, hβ, fun p p' h1 h2 h3 => ?_⟩
+  obtain ⟨φ, hφ, q, C, A, v₀, ρ, K, N, τ, hN, hτ⟩ := h p p' h1 h2 h3
+  -- the number `ν₀` is at most `β`, so the two ends are in the domain
+  have hν : N.ν₀ ≤ β := by
+    refine le_of_tendsto N.tendsto_ν (Eventually.of_forall fun n => ?_)
+    obtain ⟨k1, k2⟩ := hτ n
+    have k3 : (p' (φ n)).1 - (p (φ n)).1 = (N.μ n + N.ν n) / 2 := by
+      rw [k1, k2]; simp only [Magnified.event, Magnified.t]; ring
+    linarith [h2 (φ n), N.μ_pos n]
+  have hdom : ∀ {v : ℝ}, |v| = 1 / 2 → v ∈ N.dom := fun {v} hv => by
+    change |N.ν₀ * v| < N.β
+    rw [abs_mul, abs_of_nonneg N.ν₀_nonneg, hv, hN]; linarith
+  let χ (n : ℕ) (P : ℝ × ℝ × EuclideanSpace ℝ (Fin d)) : ℝ × X := (τ n + (N.event n P).1, (N.event n P).2)
+  have hB : ∀ n P Q, Before (χ n P) (χ n Q) ↔ Before (N.event n P) (N.event n Q) := fun n P Q => by
+    simp only [Before, χ, add_sub_add_left_eq_sub]
+  have hC : ∀ n P Q, Causal (χ n P) (χ n Q) ↔ Causal (N.event n P) (N.event n Q) := fun n P Q => by
+    simp only [Causal, χ, add_sub_add_left_eq_sub]
+  have hμν : ∀ᶠ n in atTop,
+      ((p' (φ n)).1 - (p (φ n)).1) ^ 2 - dist (p (φ n)).2 (p' (φ n)).2 ^ 2 = N.a n ^ 2 := by
+    filter_upwards [N.eventually_mem le_rfl (tendsto_const_nhds (x := (-1 / 2, -1 / 2, 0)))
+      (tendsto_const_nhds (x := (1 / 2, 1 / 2, 0))) (hdom (by norm_num [abs_div])) (hdom (by norm_num))] with n k
+    have k1 := N.sq_sub_sq k
+    have k2 : N.val n (-1 / 2, -1 / 2, 0) (1 / 2, 1 / 2, 0) = 0 :=
+      (map_zero (C.form A (N.args n (-1 / 2, -1 / 2, 0) (1 / 2, 1 / 2, 0)) (0, 0)))
+    rw [k2] at k1
+    rw [(hτ n).1, (hτ n).2]
+    simp only [add_sub_add_left_eq_sub]
+    refine k1.trans ?_
+    norm_num
+  refine ⟨φ, hφ, N.wave, N.order hX.shortestPaths, χ, ⟨(-1 / 2, -1 / 2, 0), hdom (by norm_num [abs_div])⟩,
+    ⟨(1 / 2, 1 / 2, 0), hdom (by norm_num)⟩, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, rfl, rfl,
+    fun n => ⟨(hτ n).1.symm, (hτ n).2.symm⟩, fun P Q a b ha hb => ⟨?_, fun k => ?_, fun k => ?_⟩⟩
+  · have k1 := ((hb.fst_nhds.sub ha.fst_nhds).mul (hb.snd_nhds.fst_nhds.sub ha.snd_nhds.fst_nhds)).sub
+      (N.tendsto_val le_rfl ha hb P.2 Q.2)
+    refine k1.congr' (((N.eventually_mem le_rfl ha hb P.2 Q.2).and hμν).mono fun n ⟨k, k4⟩ => ?_)
+    have k2 := N.sq_sub_sq k
+    have k3 : (χ n (b n)).1 - (χ n (a n)).1 = N.t n (b n) - N.t n (a n) := add_sub_add_left_eq_sub _ _ _
+    simp only [k4, k3]
+    change _ = ((N.t n (b n) - N.t n (a n)) ^ 2 - dist (N.event n (a n)).2 (N.event n (b n)).2 ^ 2) / _
+    rw [k2, mul_div_cancel_left₀ _ (pow_pos (N.a_pos n) 2).ne']
+  · exact (N.eventually_before le_rfl ha hb P.2 Q.2 k).mono fun n k => (hB n _ _).2 k
+  · obtain ⟨ψ, hψ, k1⟩ := extraction_of_frequently_atTop k
+    have : (map ψ atTop).NeBot := inferInstance
+    exact N.le_of_causal (l := map ψ atTop) hψ.tendsto_atTop (ha.mono_left hψ.tendsto_atTop)
+      (hb.mono_left hψ.tendsto_atTop) P.2 Q.2 (eventually_map.2 (Eventually.of_forall fun n => (hC _ _ _).1 (k1 n)))
+
 end PhysicalMemory

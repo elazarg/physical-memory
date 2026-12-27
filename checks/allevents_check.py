@@ -68,6 +68,8 @@ for _ in range(100):
 
 # one boost by hand: a = 5/4 + 3/4 cos t at the place (1, 0, 0)
 g = np.eye(5); g[0, 0] = g[2, 2] = 5 / 4; g[0, 2] = g[2, 0] = 3 / 4
+boost = np.zeros((5, 5)); boost[0, 2] = boost[2, 0] = np.log(2)
+assert np.allclose(exp(boost), g)    # cosh(log 2) = 5/4, sinh(log 2) = 3/4
 k, e1 = conjugate(g), np.array([1.0, 0, 0])
 assert np.allclose([field(k, 0, e1)[0], field(k, np.pi, e1)[0], mean(k, e1)], [2, 1 / 2, 5 / 4])
 

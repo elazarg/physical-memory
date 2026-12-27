@@ -25,7 +25,7 @@ continuously differentiable close to the diagonal (`PhysicalMemory/Geometry/Dist
 
 namespace PaperGeometry
 
-open PhysicalMemory Set Manifold Bundle Metric
+open PhysicalMemory Set Manifold Bundle Metric Filter Topology
 open scoped ContDiff
 
 /-- `lem:strict`, Lemma 2.2, for a finite set of events: `OccursOver` does not allow lightlike related events, and the
@@ -129,6 +129,32 @@ theorem finite_maps {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty Y]
     (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r)
     (S : Finset (ℝ × X)) : ∃ φ : ℝ × X → ℝ × Y, PreservesStrict φ S :=
   exists_preservesStrict hXY S
+
+/-- `lem:waveorder`, Lemma 7.1, in another form: the orders on the events between `p n` and `p' n` converge when the
+Lorentzian distance of the two tends to zero. The points of the limit are triples `(u, v, ζ)`, and `v` is in an open
+interval `m.dom`. `χ n` gives the event with these coordinates. The function `m.sep` is `S` of the paper: `S(P, Q)` is
+the product of the differences of `u` and of `v`, minus `m.form` at `v, v'`, a quadratic form in `(ζ, ζ')`. It is the
+limit of the squared Lorentzian distances, in units of the distance of `p n` and `p' n`. The last two lines are part (3)
+of the lemma. For part (2), `CausalOrder` has the properties (M1)–(M4), with (M3) as in `prop_extension`. Part (1), which
+finds `S` from a variational problem for a plane wave metric, and the null geodesics in part (2) are not formalized. The
+origin of the coordinates is in the middle between the two events, not at the first. -/
+theorem lem_waveorder {d : ℕ} {X : Type} [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)] (hX : IsClosedRiemannian (d + 1) X) :
+    ∃ β > 0, ∀ p p' : ℕ → ℝ × X, (∀ n, Before (p n) (p' n)) → (∀ n, (p' n).1 - (p n).1 ≤ β / 2) →
+      Tendsto (fun n => ((p' n).1 - (p n).1) ^ 2 - dist (p n).2 (p' n).2 ^ 2) atTop (𝓝 0) →
+      ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (m : WaveForm (EuclideanSpace ℝ (Fin d))) (𝒞 : CausalOrder m.Point)
+        (χ : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d) → ℝ × X) (P₀ Q₀ : m.Point),
+        (∀ P Q, 𝒞.before P Q ↔ P.1.2.1 < Q.1.2.1 ∧ 0 < m.sep P Q) ∧
+        (∀ P Q, 𝒞.le P Q ↔ P.1.2.1 ≤ Q.1.2.1 ∧ 0 ≤ m.sep P Q ∧ (P.1.2.1 = Q.1.2.1 → P.1.1 ≤ Q.1.1)) ∧
+        P₀.1 = (-1 / 2, -1 / 2, 0) ∧ Q₀.1 = (1 / 2, 1 / 2, 0) ∧
+        (∀ n, χ n P₀ = p (φ n) ∧ χ n Q₀ = p' (φ n)) ∧
+        ∀ (P Q : m.Point) (a b : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d)), Tendsto a atTop (𝓝 P.1) →
+          Tendsto b atTop (𝓝 Q.1) →
+          Tendsto (fun n => (((χ n (b n)).1 - (χ n (a n)).1) ^ 2 - dist (χ n (a n)).2 (χ n (b n)).2 ^ 2) /
+            (((p' (φ n)).1 - (p (φ n)).1) ^ 2 - dist (p (φ n)).2 (p' (φ n)).2 ^ 2)) atTop (𝓝 (m.sep P Q)) ∧
+          (𝒞.before P Q → ∀ᶠ n in atTop, Before (χ n (a n)) (χ n (b n))) ∧
+          ((∃ᶠ n in atTop, Causal (χ n (a n)) (χ n (b n))) → 𝒞.le P Q) :=
+  hX.exists_limit_order
 
 /-- A check of the definition of `IsClosedRiemannian`: every compact connected smooth manifold has Riemannian metrics,
 and with the distance of any of them, `metricSpaceOf g`, it satisfies the definition. -/

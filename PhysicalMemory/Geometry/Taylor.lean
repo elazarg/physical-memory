@@ -40,8 +40,8 @@ noncomputable def segmentTo (P F : Type) [NormedAddCommGroup P] [NormedSpace ℝ
 @[simp]
 theorem segmentTo_apply (x : P × F) (τ : Icc (0 : ℝ) 1) : segmentTo P F x τ = (x.1, (τ : ℝ) • x.2) := rfl
 
-/-- The integral with the weight `1 - τ`. -/
-noncomputable def weightedIntegral (B : Type) [NormedAddCommGroup B] [NormedSpace ℝ B] :
+/-- The integral with the weight `1 - τ`. The space is complete, since the integral of Mathlib is zero otherwise. -/
+noncomputable def weightedIntegral (B : Type) [NormedAddCommGroup B] [NormedSpace ℝ B] [CompleteSpace B] :
     C(Icc (0 : ℝ) 1, B) →L[ℝ] B :=
   LinearMap.mkContinuous
     { toFun := fun φ => ∫ τ in (0)..1, (1 - τ) • φ (projIcc 0 1 zero_le_one τ)
@@ -60,8 +60,8 @@ noncomputable def weightedIntegral (B : Type) [NormedAddCommGroup B] [NormedSpac
     rw [norm_smul, Real.norm_of_nonneg (by linarith [hτ.2])]
     exact (mul_le_of_le_one_left (norm_nonneg _) (by linarith [hτ.1])).trans (ContinuousMap.norm_coe_le_norm _ _)
 
-theorem weightedIntegral_apply {B : Type} [NormedAddCommGroup B] [NormedSpace ℝ B] (φ : C(Icc (0 : ℝ) 1, B)) :
-    weightedIntegral B φ = ∫ τ in (0)..1, (1 - τ) • φ (projIcc 0 1 zero_le_one τ) := rfl
+theorem weightedIntegral_apply {B : Type} [NormedAddCommGroup B] [NormedSpace ℝ B] [CompleteSpace B]
+    (φ : C(Icc (0 : ℝ) 1, B)) : weightedIntegral B φ = ∫ τ in (0)..1, (1 - τ) • φ (projIcc 0 1 zero_le_one τ) := rfl
 
 /-- The second derivative in the direction of the second factor. -/
 noncomputable def hessian (f : P × F → ℝ) (x : P × F) : F →L[ℝ] F →L[ℝ] ℝ :=

@@ -318,7 +318,8 @@ theorem critical (h : m.Le P Q) (h' : m.Le Q R) (hn : ¬ m.Before P R) (h1 : P.2
   nlinarith [le_abs_self c]
 
 omit hR in
-/-- Beyond `Q` a chain without strict comparisons is determined by the coordinate `v`. -/
+/-- Two ends of chains without strict comparisons are related if they have the same `v`. If `v` increases from `P` to
+`Q`, they are even equal. On a line with constant `v` they can differ in `u`. -/
 theorem eq_of_chain {R R' : ℝ × ℝ × F} (hR : R.2.1 ∈ m.dom) (hR' : R'.2.1 ∈ m.dom) (h : m.Le P Q) (hPQ : P ≠ Q)
     (h1 : m.Le Q R) (hn : ¬ m.Before P R) (h1' : m.Le Q R') (hn' : ¬ m.Before P R') (hv : R.2.1 = R'.2.1) :
     m.Le R R' ∨ m.Le R' R := by
