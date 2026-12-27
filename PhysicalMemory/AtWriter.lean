@@ -402,7 +402,7 @@ theorem possibleAtWriter_iff_occurs :
 
 end Pattern
 
-/-- Proposition 4.3, one direction at a time. -/
+/-- Proposition 4.3, the first statement. -/
 theorem possibleAtWriter_imp_iff_occurs_imp :
     (∀ (P : Program) (v : P.Op → ℕ), P.SingleWriter → PossibleAtWriter M P v → PossibleAtWriter M' P v) ↔
       ∀ Q : Pattern, Occurs Q M → Occurs Q M' := by
@@ -412,11 +412,5 @@ theorem possibleAtWriter_imp_iff_occurs_imp :
   · intro h P v hP hv
     obtain ⟨Q, hQ, H⟩ := exists_pattern_atWriter hP hv
     exact H M' (h Q hQ)
-
-/-- Proposition 4.3, the first statement. -/
-theorem possibleAtWriter_iff_iff_occurs_iff :
-    (∀ (P : Program) (v : P.Op → ℕ), P.SingleWriter →
-      (PossibleAtWriter M P v ↔ PossibleAtWriter M' P v)) ↔ ∀ Q : Pattern, Occurs Q M ↔ Occurs Q M' := by
-  simp only [iff_iff_implies_and_implies, forall_and, possibleAtWriter_imp_iff_occurs_imp]
 
 end PhysicalMemory

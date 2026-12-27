@@ -21,3 +21,5 @@ public import PhysicalMemory.ReleaseAcquire
 public import PhysicalMemory.Free
 public import PhysicalMemory.Subsets
 public import PhysicalMemory.Sphere
+public import PhysicalMemory.Count
+public import PhysicalMemory.Torus

@@ -39,6 +39,29 @@ def Program.IsWrite (P : Program) (w : P.Op) (r : P.Reg) : Prop := ∃ v, P.act 
 /-- The operation `w` comes before `i` in the same thread. -/
 def Program.Before (P : Program) (w i : P.Op) : Prop := P.thread w = P.thread i ∧ w < i
 
+/-- The rule for reads: the read `i` of `r` returns `a`, where `K` are the writes that `i` knows, and `le` is the
+order in which they land. The first case is forwarding. -/
+def ReadsValue (P : Program) (i : P.Op) (r : P.Reg) (a : ℕ) (K : P.Op → Prop) (le : P.Op → P.Op → Prop) :
+    Prop :=
+  (∃ w, P.act w = .write r a ∧ P.Before w i ∧ ¬ K w ∧
+    ∀ w', P.IsWrite w' r → P.Before w' i → ¬ K w' → w' ≤ w) ∨
+  ((∀ w, P.IsWrite w r → P.Before w i → K w) ∧
+    ((∃ w, P.act w = .write r a ∧ K w ∧ ∀ w', P.IsWrite w' r → K w' → le w' w) ∨
+      (a = 0 ∧ ∀ w, P.IsWrite w r → ¬ K w)))
+
+/-- The value depends only on the known writes to the register and on their order. -/
+theorem ReadsValue.congr {P : Program} {i : P.Op} {r : P.Reg} {a : ℕ} {K K' : P.Op → Prop} {le le' : P.Op → P.Op → Prop}
+    (hK : ∀ w, P.IsWrite w r → (K w ↔ K' w))
+    (hle : ∀ w w', P.IsWrite w r → P.IsWrite w' r → K w → K w' → le w w' → le' w w')
+    (h : ReadsValue P i r a K le) : ReadsValue P i r a K' le' := by
+  rcases h with ⟨w, hw, hb, hn, hmax⟩ | ⟨hown, ⟨w, hw, hkw, hmax⟩ | ⟨h0, hn⟩⟩
+  · exact .inl ⟨w, hw, hb, fun h => hn ((hK w ⟨_, hw⟩).2 h),
+      fun w' hw' hb' hn' => hmax w' hw' hb' fun h => hn' ((hK w' hw').1 h)⟩
+  · exact .inr ⟨fun w' hw' hb' => (hK w' hw').1 (hown w' hw' hb'), .inl ⟨w, hw, (hK w ⟨_, hw⟩).1 hkw,
+      fun w' hw' hk' => hle w' w hw' ⟨_, hw⟩ ((hK w' hw').2 hk') hkw (hmax w' hw' ((hK w' hw').2 hk'))⟩⟩
+  · exact .inr ⟨fun w' hw' hb' => (hK w' hw').1 (hown w' hw' hb'),
+      .inr ⟨h0, fun w' hw' hk' => hn w' hw' ((hK w' hw').2 hk')⟩⟩
+
 /-- A placement of threads and registers on lines, and times for the operations. -/
 structure Execution (P : Program) (M : World) where
   line : P.Thread → M.Line
@@ -62,14 +85,9 @@ has arrived. -/
 def Known (r : P.Reg) (w i : P.Op) : Prop :=
   ∃ ℓ : M.clock (E.regLine r), E.land r w = ℓ ∧ M.arr _ (E.line (P.thread i)) ℓ ≤ E.time i
 
-/-- The read `i` of `r` returns `v`. The first case is forwarding. -/
+/-- The read `i` of `r` returns `v`. -/
 def Returns (r : P.Reg) (i : P.Op) (v : ℕ) : Prop :=
-  (∃ w, P.act w = .write r v ∧ P.Before w i ∧ ¬ E.Known r w i ∧
-    ∀ w', P.IsWrite w' r → P.Before w' i → ¬ E.Known r w' i → w' ≤ w) ∨
-  ((∀ w, P.IsWrite w r → P.Before w i → E.Known r w i) ∧
-    ((∃ w, P.act w = .write r v ∧ E.Known r w i ∧
-        ∀ w', P.IsWrite w' r → E.Known r w' i → E.land r w' ≤ E.land r w) ∨
-      (v = 0 ∧ ∀ w, P.IsWrite w r → ¬ E.Known r w i)))
+  ReadsValue P i r v (E.Known r · i) (E.land r · ≤ E.land r ·)
 
 /-- The execution produces the outcome `v`. The value of `v` at a write has no meaning. -/
 def Produces (v : P.Op → ℕ) : Prop := ∀ i r, P.act i = .read r → E.Returns r i (v i)
@@ -92,15 +110,8 @@ theorem returns_congr {M' : World} {E' : Execution P M'} {r : P.Reg} {i : P.Op} 
     (hk : ∀ w, P.IsWrite w r → (E.Known r w i ↔ E'.Known r w i))
     (hl : ∀ w w', P.IsWrite w r → P.IsWrite w' r → E.Known r w i → E.Known r w' i →
       E.land r w ≤ E.land r w' → E'.land r w ≤ E'.land r w')
-    (h : E.Returns r i v) : E'.Returns r i v := by
-  rcases h with ⟨w, hw, hb, hn, hmax⟩ | ⟨hown, ⟨w, hw, hkw, hmax⟩ | ⟨h0, hn⟩⟩
-  · exact .inl ⟨w, hw, hb, fun h => hn ((hk w ⟨_, hw⟩).2 h),
-      fun w' hw' hb' hn' => hmax w' hw' hb' fun h => hn' ((hk w' hw').1 h)⟩
-  · exact .inr ⟨fun w' hw' hb' => (hk w' hw').1 (hown w' hw' hb'), .inl ⟨w, hw, (hk w ⟨_, hw⟩).1 hkw,
-      fun w' hw' hk' => hl w' w hw' ⟨_, hw⟩ ((hk w' hw').2 hk') hkw
-        (hmax w' hw' ((hk w' hw').2 hk'))⟩⟩
-  · exact .inr ⟨fun w' hw' hb' => (hk w' hw').1 (hown w' hw' hb'),
-      .inr ⟨h0, fun w' hw' hk' => hn w' hw' ((hk w' hw').2 hk')⟩⟩
+    (h : E.Returns r i v) : E'.Returns r i v :=
+  ReadsValue.congr hk hl h
 
 /-- Two writes that land on a register do so at different times. -/
 theorem land_inj {r : P.Reg} {w w' i i' : P.Op} (hw : P.IsWrite w r) (hw' : P.IsWrite w' r)

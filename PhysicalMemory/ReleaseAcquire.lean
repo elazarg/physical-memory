@@ -129,6 +129,7 @@ theorem RAConsistent.possible (hM : M.Hist = Posets) (hP : P.SingleWriter) (h : 
   refine ⟨E, hA, fun i r hi => .inr ⟨fun w hw h => (hknown hw hi).2 (hb h), ?_⟩⟩
   rcases hrf i r hi with ⟨w, h1, h2, h3⟩ | ⟨-, h0, hn⟩
   · refine .inl ⟨w, h2, (hknown ⟨_, h2⟩ hi).2 (.single (.inr ⟨⟨r, hi⟩, h1⟩)), fun w' hw' h => ?_⟩
+    change E.land r w' ≤ E.land r w
     rw [hA.land_le_iff hw' ⟨_, h2⟩, E.time_le_iff (hP r _ _ hw' ⟨_, h2⟩)]
     exact (h3 w' hw' ((hknown hw' hi).1 h)).elim le_of_eq fun h => h.2.le
   · exact .inr ⟨h0, fun w hw h => hn w hw ((hknown hw hi).1 h)⟩

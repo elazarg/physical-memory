@@ -30,12 +30,6 @@ open PhysicalMemory
 
 /-- `thm:main`, Theorem 1.1. -/
 theorem thm_main (M M' : World) :
-    (∀ (P : Program) (v : P.Op → ℕ), Possible M P v ↔ Possible M' P v) ↔
-      ∀ Q : Pattern, Occurs Q M ↔ Occurs Q M' :=
-  possible_iff_iff_occurs_iff
-
-/-- `thm:main`, for inclusion. -/
-theorem thm_main_inclusion (M M' : World) :
     (∀ (P : Program) (v : P.Op → ℕ), Possible M P v → Possible M' P v) ↔
       ∀ Q : Pattern, Occurs Q M → Occurs Q M' :=
   possible_imp_iff_occurs_imp
@@ -97,10 +91,9 @@ theorem prop_oneread (M M' : World) (hM : Possible M storeBuffering fun _ => 0)
 
 /-- `prop:atwriter`, Proposition 4.3, first part: Theorem 1.1 for registers at their writers. -/
 theorem prop_atwriter (M M' : World) :
-    (∀ (P : Program) (v : P.Op → ℕ), P.SingleWriter →
-        (PossibleAtWriter M P v ↔ PossibleAtWriter M' P v)) ↔
-      ∀ Q : Pattern, Occurs Q M ↔ Occurs Q M' :=
-  possibleAtWriter_iff_iff_occurs_iff
+    (∀ (P : Program) (v : P.Op → ℕ), P.SingleWriter → PossibleAtWriter M P v → PossibleAtWriter M' P v) ↔
+      ∀ Q : Pattern, Occurs Q M → Occurs Q M' :=
+  possibleAtWriter_imp_iff_occurs_imp
 
 /-- `prop:atwriter`, second part: a program tests the pattern with two operations for every pair, and every
 register is written once and read once. -/
@@ -132,6 +125,12 @@ theorem thm_laws (𝓗 : Set History) : (∃ M : World, M.Hist = 𝓗) ↔
     𝓗.Nonempty ∧ LawOrder 𝓗 ∧ LawRestriction 𝓗 ∧ LawJointEmbedding 𝓗 ∧ LawDuplication 𝓗 ∧
       LawInterpolation 𝓗 ∧ LawUnboundedness 𝓗 :=
   exists_hist_eq_iff
+
+/-- `lem:nofirst`, Lemma 5.3. The other chain is the chain of `c`, and `x` is the new event. -/
+theorem lem_nofirst (𝓗 : Set History) (h2 : LawRestriction 𝓗) (h4 : LawDuplication 𝓗) (h5 : LawInterpolation 𝓗)
+    (H : History) (hH : H ∈ 𝓗) (e c : H.Event) (hec : H.chain c ≠ H.chain e) :
+    ∃ L ∈ 𝓗, ∃ (g : H.Emb L) (x : L.Event), g.Extends x ∧ L.chain x = L.chain (g c) ∧ ¬ L.lt (g e) x :=
+  exists_not_reached h2 h4 h5 hH e c hec
 
 /-- `cor:union`, Corollary 5.4. -/
 theorem cor_union (𝓗 : Set History) : (∃ S : Set World, S.Nonempty ∧ ⋃ M ∈ S, M.Hist = 𝓗) ↔
@@ -191,8 +190,9 @@ theorem cor_orders {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [No
       ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r :=
   possible_imp_iff_ordersSubset hX hY
 
-/-- `cor:manifold`, Corollary 1.3, with the theorem of the geometry paper as the hypothesis `geometry`. That theorem
-says that the hypothesis holds for connected closed Riemannian manifolds of positive dimension. It is not proved here. -/
+/-- `cor:manifold`, Corollary 1.3, with the theorem of the geometry paper as the hypothesis `geometry`. That
+theorem says that the hypothesis holds for connected closed Riemannian manifolds of positive dimension. It is not
+proved here. -/
 theorem cor_manifold {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y] (hX : ShortestPaths X)
     (hY : ShortestPaths Y)
     (geometry : (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) →
@@ -201,6 +201,19 @@ theorem cor_manifold {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [
     (∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving X) P v ↔ Possible (World.moving Y) P v) ↔
       ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y :=
   possible_iff_iff_similar hX hY geometry
+
+/-- `cor:atwriter`, Corollary 7.3, with the same hypothesis. In the last line every register is on the line of its
+writer. -/
+theorem cor_atwriter {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y] (hX : ShortestPaths X)
+    (hY : ShortestPaths Y)
+    (geometry : (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) →
+      (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver Y r → OccursOver X r) →
+      ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y)
+    (hXY : ¬ ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y) :
+    ∃ (P : Program) (v : P.Op → ℕ), P.SingleWriter ∧ (∀ w r a, P.act w = .write r a → a = 1) ∧
+      (∀ r, ∃! w, P.IsWrite w r) ∧ (∀ r, ∃! i, P.act i = .read r) ∧
+      ¬ (PossibleAtWriter (World.moving X) P v ↔ PossibleAtWriter (World.moving Y) P v) :=
+  exists_atWriter_of_not_similar hX hY geometry hXY
 
 /-- `prop:sphere`, Proposition 7.4. The program `spherePlane` has 38 operations. The outcome is possible on the sphere
 of every radius with everything at rest, and it is not possible in the plane. -/
@@ -214,5 +227,24 @@ theorem prop_sphere : Nat.card spherePlane.Op = 38 ∧
 theorem subsets_euclidean {d : ℕ} (hd : 0 < d) : ¬ OccursOver (EuclideanSpace ℝ (Fin d))
     fun S T : {S : Finset (Fin (d + 2)) // S.Nonempty ∧ S ≠ Finset.univ} => S.1 ⊂ T.1 :=
   not_occursOver_euclidean hd
+
+/-- `cor:incomparable`, Corollary 7.5, with the second theorem of the geometry paper as the hypothesis `geometry`. That
+theorem says that the hypothesis holds for connected closed Riemannian manifolds of the same dimension `d ≥ 2` if the
+sectional curvature of the first is not constant. It is not proved here. -/
+theorem cor_incomparable {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y]
+    (hX : ShortestPaths X) (hY : ShortestPaths Y)
+    (geometry : (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) →
+      ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y)
+    (h : ∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving X) P v → Possible (World.moving Y) P v) :
+    ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y :=
+  geometry ((cor_orders hX hY).1 h)
+
+/-- `cor:nobound`, Corollary 7.6. `FlatTorus a` is the product of circles of the lengths `1` and `a` with its flat
+metric. -/
+theorem cor_nobound (n : ℕ) : ∃ a b : ℝ, 1 ≤ a ∧ 1 ≤ b ∧
+    (¬ ∃ c : ℝ, 0 < c ∧ ∃ f : FlatTorus a ≃ FlatTorus b, ∀ x y, dist (f x) (f y) = c * dist x y) ∧
+    ∀ (P : Program) (v : P.Op → ℕ), Nat.card P.Op ≤ n →
+      (Possible (World.moving (FlatTorus a)) P v ↔ Possible (World.moving (FlatTorus b)) P v) :=
+  exists_tori n
 
 end Paper

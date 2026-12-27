@@ -97,7 +97,7 @@ theorem PossibleOnLine.exists_schedule {x : M.Line} (h : PossibleOnLine M x P v)
   have hk : ∀ w, P.IsWrite w r → (E.Known r w i ↔ S.flush w < S.issue i) := fun w hw => by
     rw [hS1, hba]
     exact ⟨hS r w i hw hi, fun ⟨ℓ, h1, h2⟩ => ⟨ℓ, h1, h2.le⟩⟩
-  have h1 : ReadsValue P i r (v i) (fun w => E.Known r w i) (fun w w' => E.land r w ≤ E.land r w') := hE i r hi
+  have h1 : E.Returns r i (v i) := hE i r hi
   refine h1.congr hk fun w w' hw hw' hkw hkw' hle => ?_
   rcases hle.lt_or_eq with h' | h'
   · refine (hS2 w w' (lt_of_not_ge fun h => ?_)).le

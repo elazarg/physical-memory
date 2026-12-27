@@ -72,6 +72,38 @@ theorem LawDuplication.before {𝓗 : Set History} (h : LawDuplication 𝓗) {H 
   · change (L.lt (g e) (g' f) ↔ _) ∧ (L.lt (g' f) (g e) ↔ _)
     rw [hf f h]; exact ⟨g.lt_iff _ _, g.lt_iff _ _⟩
 
+/-- Lemma 5.3. The other chain is the chain of `c`. -/
+theorem exists_not_reached {𝓗 : Set History} (h2 : LawRestriction 𝓗) (h4 : LawDuplication 𝓗)
+    (h5 : LawInterpolation 𝓗) {H : History} (hH : H ∈ 𝓗) (e c : H.Event) (hec : H.chain c ≠ H.chain e) :
+    ∃ L ∈ 𝓗, ∃ (g : H.Emb L) (x : L.Event), g.Extends x ∧ L.chain x = L.chain (g c) ∧ ¬ L.lt (g e) x := by
+  have hne : c ≠ e := fun h => hec (congrArg _ h)
+  by_cases hlt : H.lt e c
+  · -- a duplicate `y` of `e` right before `e`, and `x` after the arrival of `y` and before that of `e`
+    obtain ⟨K, hK, k, y, hyc, hye, hy⟩ := h4.before hH e
+    obtain ⟨L, hL, g, x, hx, hxc, -, hxe⟩ := h5.1 K hK y (k e) (k c) hyc hye
+      (fun h => hec ((k.chain_iff _ _).1 (h.trans hyc))) ((hy c hne).1.2 hlt)
+    -- drop `y`
+    let N : History :=
+      { Chain := L.Chain
+        Event := {z // z ∈ range (g ∘ k) ∨ z = x}
+        finite := inferInstance
+        nonempty := ⟨x, .inr rfl⟩
+        chain := fun z => L.chain z
+        lt := fun a b => L.lt a b
+        irrefl := fun a => L.irrefl a
+        trans_chain := fun a b d => L.trans_chain a b d
+        total_chain := fun a b h h' => L.total_chain a b h fun h'' => h' (Subtype.ext h'') }
+    refine ⟨N, h2 L hL N ⟨⟨Subtype.val, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl⟩⟩,
+      ⟨fun a => ⟨g (k a), .inl ⟨a, rfl⟩⟩, fun a b => (g.chain_iff _ _).trans (k.chain_iff _ _),
+        fun a b => (g.lt_iff _ _).trans (k.lt_iff _ _)⟩, ⟨x, .inr rfl⟩, ⟨?_, ?_, c, hxc⟩, hxc, hxe⟩
+    · rintro ⟨a, ha⟩
+      exact hx.1 ⟨k a, congrArg Subtype.val ha⟩
+    · rintro ⟨z, ⟨a, rfl⟩ | rfl⟩ hz
+      exacts [⟨a, rfl⟩, absurd rfl hz]
+  · -- a duplicate of `c`
+    obtain ⟨L, hL, g, x, hx, hc, h⟩ := h4.1 H hH c
+    exact ⟨L, hL, g, x, hx, hc, fun h' => ((h e).2.1 h').elim hlt hne.symm⟩
+
 /-- An injective map to the numbers extends along an injective map between finite types. -/
 theorem exists_injective_extend {A B : Type*} [Finite B] {g : A → B} (hg : Function.Injective g)
     {k : A → ℕ} (hk : Function.Injective k) :

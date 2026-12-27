@@ -55,30 +55,7 @@ inductive TSOStep (P : Program) (v : P.Op → ℕ) : TSOState P → TSOState P �
 def PossibleTSO (P : Program) (v : P.Op → ℕ) : Prop :=
   ∃ σ : TSOState P, Relation.ReflTransGen (TSOStep P v) (.init P) σ ∧ ∀ o, o ∈ σ.done
 
-/-! ### The value of a read -/
-
-/-- The rule for reads, where `K` are the writes that the read `i` knows, and `le` is their order. -/
-def ReadsValue (P : Program) (i : P.Op) (r : P.Reg) (a : ℕ) (K : P.Op → Prop) (le : P.Op → P.Op → Prop) :
-    Prop :=
-  (∃ w, P.act w = .write r a ∧ P.Before w i ∧ ¬ K w ∧
-    ∀ w', P.IsWrite w' r → P.Before w' i → ¬ K w' → w' ≤ w) ∨
-  ((∀ w, P.IsWrite w r → P.Before w i → K w) ∧
-    ((∃ w, P.act w = .write r a ∧ K w ∧ ∀ w', P.IsWrite w' r → K w' → le w' w) ∨
-      (a = 0 ∧ ∀ w, P.IsWrite w r → ¬ K w)))
-
 variable {P : Program} {v : P.Op → ℕ}
-
-theorem ReadsValue.congr {i : P.Op} {r : P.Reg} {a : ℕ} {K K' : P.Op → Prop} {le le' : P.Op → P.Op → Prop}
-    (hK : ∀ w, P.IsWrite w r → (K w ↔ K' w))
-    (hle : ∀ w w', P.IsWrite w r → P.IsWrite w' r → K w → K w' → le w w' → le' w w')
-    (h : ReadsValue P i r a K le) : ReadsValue P i r a K' le' := by
-  rcases h with ⟨w, hw, hb, hn, hmax⟩ | ⟨hown, ⟨w, hw, hkw, hmax⟩ | ⟨h0, hn⟩⟩
-  · exact .inl ⟨w, hw, hb, fun h => hn ((hK w ⟨_, hw⟩).2 h),
-      fun w' hw' hb' hn' => hmax w' hw' hb' fun h => hn' ((hK w' hw').1 h)⟩
-  · exact .inr ⟨fun w' hw' hb' => (hK w' hw').1 (hown w' hw' hb'), .inl ⟨w, hw, (hK w ⟨_, hw⟩).1 hkw,
-      fun w' hw' hk' => hle w' w hw' ⟨_, hw⟩ ((hK w' hw').2 hk') hkw (hmax w' hw' ((hK w' hw').2 hk'))⟩⟩
-  · exact .inr ⟨fun w' hw' hb' => (hK w' hw').1 (hown w' hw' hb'),
-      .inr ⟨h0, fun w' hw' hk' => hn w' hw' ((hK w' hw').2 hk')⟩⟩
 
 /-! ### States and times -/
 

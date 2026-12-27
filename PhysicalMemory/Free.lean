@@ -7,7 +7,7 @@ public import PhysicalMemory.Moving
 /-!
 # Orders over a space
 
-Section 7 of the memory paper up to Corollary 7.2. The patterns of `W(X)` are determined by the finite partial
+Section 7 of the memory paper up to Corollary 7.3. The patterns of `W(X)` are determined by the finite partial
 orders of events over `X`, for every metric space `X` in which any two points are joined by a shortest path.
 -/
 
@@ -264,5 +264,21 @@ theorem possible_iff_iff_similar (hX : ShortestPaths X) (hY : ShortestPaths Y)
   simp only [iff_iff_implies_and_implies (a := Possible _ _ _), forall_and, possible_imp_iff_ordersSubset hX hY,
     possible_imp_iff_ordersSubset hY hX]
   exact ⟨fun ⟨h1, h2⟩ => h h1 h2, fun h => ⟨h.ordersSubset, h.symm.ordersSubset⟩⟩
+
+/-- Corollary 7.3. If the orders determine the shape, then spaces of different shapes are distinguished by a
+program with registers at their writers. -/
+theorem exists_atWriter_of_not_similar (hX : ShortestPaths X) (hY : ShortestPaths Y)
+    (h : OrdersSubset X Y → OrdersSubset Y X → Similar X Y) (hn : ¬ Similar X Y) :
+    ∃ (P : Program) (v : P.Op → ℕ), P.SingleWriter ∧ (∀ w r a, P.act w = .write r a → a = 1) ∧
+      (∀ r, ∃! w, P.IsWrite w r) ∧ (∀ r, ∃! i, P.act i = .read r) ∧
+      ¬ (PossibleAtWriter (World.moving X) P v ↔ PossibleAtWriter (World.moving Y) P v) := by
+  obtain ⟨Q, hQ⟩ : ∃ Q, ¬ (Occurs Q (World.moving X) ↔ Occurs Q (World.moving Y)) := by
+    by_contra hQ
+    push Not at hQ
+    exact hn (h ((occurs_imp_iff_ordersSubset hX hY).1 fun Q => (hQ Q).1)
+      ((occurs_imp_iff_ordersSubset hY hX).1 fun Q => (hQ Q).2))
+  refine ⟨Q.programAtWriter, Q.intendedAtWriter, Pattern.singleWriter, fun _ _ _ => Pattern.value_eq_one_atWriter,
+    Pattern.written_once_atWriter, Pattern.read_once_atWriter, ?_⟩
+  rwa [Pattern.possibleAtWriter_iff_occurs, Pattern.possibleAtWriter_iff_occurs]
 
 end PhysicalMemory

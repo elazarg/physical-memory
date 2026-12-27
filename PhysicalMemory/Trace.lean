@@ -346,7 +346,7 @@ theorem exists_pattern {v : P.Op → ℕ} (h : Possible M P v) :
     have hmem : a ∈ T1 ∪ T2 ∪ T3 := .inl (.inl ha)
     exact ((r1 w a hmem hw h4).trans (m1 w' a hmem hw' h5)).le
 
-/-- Theorem 1.1, one direction at a time: every outcome possible in `M` is possible in `M'` if and only
+/-- Theorem 1.1: every outcome possible in `M` is possible in `M'` if and only
 if every pattern that occurs in `M` occurs in `M'`. -/
 theorem possible_imp_iff_occurs_imp {M M' : World} :
     (∀ (P : Program) (v : P.Op → ℕ), Possible M P v → Possible M' P v) ↔
@@ -356,12 +356,6 @@ theorem possible_imp_iff_occurs_imp {M M' : World} :
   · intro h P v hv
     obtain ⟨Q, hQ, H⟩ := exists_pattern hv
     exact H M' (h Q hQ)
-
-/-- Theorem 1.1. -/
-theorem possible_iff_iff_occurs_iff {M M' : World} :
-    (∀ (P : Program) (v : P.Op → ℕ), Possible M P v ↔ Possible M' P v) ↔
-      ∀ Q : Pattern, Occurs Q M ↔ Occurs Q M' := by
-  simp only [iff_iff_implies_and_implies, forall_and, possible_imp_iff_occurs_imp]
 
 /-- Corollary 4.1. Bits in registers that are written once and read at most twice are enough. -/
 theorem exists_bit_program {M M' : World} {P : Program} {v : P.Op → ℕ} (h : Possible M P v)

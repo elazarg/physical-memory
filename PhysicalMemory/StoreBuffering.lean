@@ -76,6 +76,7 @@ theorem SeqConsistent.possible (h : SeqConsistent P v) (M : World) : Possible M 
     lt_of_le_of_ne h fun h => hw.not_read (hinj h ▸ hi)
   rcases hread i r hi with ⟨w, hw, hwi, hmax⟩ | ⟨h0, hn⟩
   · refine .inl ⟨w, hw, (hknown r w i).2 hwi.le, fun w' hw' hk => ?_⟩
+    change E.land r w' ≤ E.land r w
     rw [hland, hland]
     exact WithTop.coe_le_coe.2 (hg.monotone (hmax w' hw' (hlt w' hw' ((hknown r w' i).1 hk))))
   · exact .inr ⟨h0, fun w hw hk => hn w hw (hlt w hw ((hknown r w i).1 hk))⟩

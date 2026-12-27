@@ -2,7 +2,7 @@
 
 `Paper.lean` lists the statements that are proved, under their manuscript labels. `Audit.lean` has its own list
 of their names. The build fails if one of them is missing, is not a theorem, or uses an axiom besides `propext`,
-`Classical.choice` and `Quot.sound`, or if `Paper.lean` has a statement that is not on the list. A successful build shows
+`Classical.choice` and `Quot.sound`, or if `Paper.lean` declares anything else, in whatever namespace. A successful build shows
 that the proofs fit the Lean statements. Whether these say what the manuscript says is for a reader to judge,
 starting with the definitions in `World.lean`, `Program.lean` and `Pattern.lean`.
 
@@ -20,8 +20,9 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 - **Threads and chains** are given together by one finite linearly ordered type with a map to threads or chains.
   This avoids arithmetic with positions in lists. The types of threads, registers and chains are finite too, but may
   have elements that are not used.
-- **A read** is specified by a relation, `Execution.Returns`, that follows the wording of the paper. It gives exactly one value
-  (`Execution.existsUnique_returns`).
+- **A read** is specified by a relation, `ReadsValue`, that follows the wording of the paper. It takes the known writes
+  and their order as arguments, so executions (`Execution.Returns`) and schedules share it. In an execution it gives
+  exactly one value (`Execution.existsUnique_returns`).
 - **The pattern of an outcome** (Lemma 3.4) has as events the operations and finitely many moments on the lines of the
   registers. The manuscript now follows this proof. In Lean the pattern records all comparisons with these moments, and in
   the manuscript only those that are used.
@@ -42,11 +43,11 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `21e32e5`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
-| `thm:main` | Theorem 1.1 | proved, also for inclusion |
+| `thm:main` | Theorem 1.1 | proved, for inclusion as in the paper. The statement for equality follows by symmetry, also in Proposition 4.3 |
 | `prop:sb` | Proposition 2.2 | proved |
 | `thm:program` | Theorem 3.2 | proved, with the size of the program |
 | `lem:strict`, `lem:trace` | Lemmas 3.3, 3.4 | proved |
@@ -56,7 +57,7 @@ The printed numbers are those of `overleaf/memory.tex` at revision `21e32e5`. Th
 | `prop:nobound` | Proposition 4.4 | proved |
 | `prop:lb` | Proposition 6.3 | proved |
 | `thm:laws`, `lem:lawshold` | Theorem 5.1, Lemma 5.2 | proved |
-| `lem:nofirst` | Lemma 5.3 | not stated separately, a step in `Laws.lean` |
+| `lem:nofirst` | Lemma 5.3 | proved from laws II, IV and V. The proof of Theorem 5.1 uses its analogue for the countable history |
 | `cor:union`, `prop:greatest` | Corollary 5.4, Proposition 5.5 | proved, and that outcomes and histories give the same comparison of worlds |
 | `prop:independent` | Proposition 5.6 | proved, in `Independent.lean` |
 | `thm:ra` | Theorem 6.2, half of 1.2 | proved |
@@ -64,8 +65,8 @@ The printed numbers are those of `overleaf/memory.tex` at revision `21e32e5`. Th
 | `prop:free`, `cor:orders` | Proposition 7.1, Corollary 7.2 | proved, for metric spaces in which any two points are joined by a shortest path |
 | `prop:sphere` | Proposition 7.4 | proved. The order of the subsets is excluded in every dimension |
 | `cor:manifold` | Corollary 1.3 | proved with the theorem of the geometry paper as a hypothesis. Spaces of the same shape have the same outcomes without it |
-| `cor:atwriter`, `cor:incomparable` | Corollaries 7.3, 7.5 | not stated. They follow from the statements above and the geometry paper |
-| `cor:nobound` | Corollary 7.6 | open, needs that infinitely many flat tori have different shapes |
+| `cor:atwriter`, `cor:incomparable` | Corollaries 7.3, 7.5 | proved with the theorems of the geometry paper as hypotheses. The remark on the round sphere after 7.5 is not formalized |
+| `cor:nobound` | Corollary 7.6 | proved, for the flat tori with sides `1` and `a`. Of infinitely many worlds, two always agree on the programs with at most `n` operations (`Count.lean`) |
 
 ## Existing Lean code
 
@@ -95,6 +96,10 @@ and do not add these projects as dependencies.
 ## The theorems of Hawking, King, McCarthy and Malament
 
 No Lean proof was found. We plan to prove them and to offer them upstream.
+
+The geometry paper uses one statement: an isomorphism of the chronological orders of two strongly causal spacetimes of
+the same dimension at least three is a smooth conformal isometry. It is applied to maps
+between products $\mathbb R\times X$, and to maps from the events between two given ones in such a product to a plane wave.
 
 - **Base.** `pseudo-riemannian` (above). It has cone structures after Minguzzi, the relations $I$ and $J$, the causal
   ladder with limit curves and global hyperbolicity, the algebra of null cones, conformal change of the metric and the
