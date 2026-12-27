@@ -409,5 +409,8 @@ of Lemma 6 on a common finite example. The limits of finite placements are proof
 2. Closed universes whose shape changes with time. A plane wave gives no contradiction
    without the symmetry in time, and the target estimates here assume a static product.
 
+Two spaces of the same dimension with variable curvature are either the same up to scale, or each allows an outcome that the other
+excludes. This is the theorem for inclusions, used in both directions.
+
 The former third question has a [positive answer](EQUATOR.md). The round sphere can have
 strictly fewer outcomes than a variable-curvature metric of the same dimension.

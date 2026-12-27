@@ -83,6 +83,10 @@ Signals may fail to arrive, as in [HORIZONS](HORIZONS.md#setting).
   writes a fresh register just before $e$, and the thread of $f$ reads 0 just after $f$. So each comparison takes two operations and
   no helper. The helper and the second read are the price of not knowing where registers are.
 
+The number of operations has no such bound. Let $D_m$ be $m$ lines that no signal joins. A program with $n$ operations uses at most $2n$
+lines, so it cannot tell $D_{2n}$ from $D_{2n+1}$. The history of $2n+1$ events that all miss each other can. This needs no
+geometry. That closed spaces have no bound either is a separate statement.
+
 The proofs are in the [memory paper](../papers/README.md). [The check](../checks/reads_check.py) compares three worlds on all programs with one or two registers read
 once and a sample with three, and enumerates the separating programs with up to five operations.
 
