@@ -5,10 +5,11 @@ $\mathbb R\times X$ is conformal to a region of a plane wave, then $X$ has const
 there. The proof in the paper uses the Weyl tensor, and the Cotton tensor if $d=2$. The proof
 here uses only the symmetries of the plane wave and light along geodesics of $X$.
 
-Status in Lean: Sections 3 and 4 are proved, with the averages of Section 1 (`Curvature`, `Conformal`, `Average`,
-`Enough` and `Christoffel` in `PhysicalMemory/Geometry/`). So is the step from (1) to a conformal field
-(`LightField`), and the existence of the fields $H_\beta$ (`Jacobi`, `WaveFlow`), which uses only that the relation
-defined by $S$ is an order. Open: the map $\Psi$ is $C^2$ with a $C^2$ inverse, and Section 2.
+Status in Lean: proved, as Theorems 1.2 and 8.1 (`thm_inclusion` and `thm_collapse` in `PaperGeometry.lean`). The
+files are `Curvature`, `Conformal`, `Average`, `Enough`, `Christoffel`, `LightField`, `Jacobi`, `WaveFlow`, `WaveClock`,
+`WaveRegular`, `WaveFields`, `Compare` and `ConstantCurvature` in `PhysicalMemory/Geometry/`. Lean assumes less than
+this note: $\Psi$ is only continuous and injective, and preserves and reflects the strict order. Section 5
+says why it is then $C^2$ with a $C^2$ inverse, and why the curvatures in two charts agree.
 
 Let $h$ be the metric of $X$, $d=\dim X\ge2$, let $O\subseteq\mathbb R\times X$ be open and
 connected, and $\Psi$ a diffeomorphism from $O$ onto an open subset of the plane wave $W$ that takes null
@@ -90,3 +91,20 @@ a function $a$ with $da\neq0$ at the given point, hence $d\kappa=0$ there. $\squ
 
 If every open set of events contains such a region, the equations "all sectional curvatures at $x$ are equal" and
 $d\kappa=0$ hold on a dense set, hence everywhere, and $\kappa$ is constant on $X$.
+
+## 5. What the order gives
+
+*The map is $C^2$.* A continuous injective map to $W$ that preserves and reflects the strict order is open, by the
+invariance of domain, and it preserves and reflects light. Fix $v_1$ and $\zeta_1$. The events of $W$ on the line
+$\{(s,v_1,\zeta_1)\}$ are lightlike related to each other, so their preimages are on one light ray of $\mathbb R\times X$.
+Light that arrives at $P=(u,v,\zeta)$ with $v>v_1$ left this line at $s=u-m_{v_1,v}[\zeta_1,\zeta]/(v-v_1)$, which is a
+$C^2$ function of $P$. Its preimage left the light ray at a time that is a $C^2$ function of the event, by the first
+variation formula. So these two functions differ by an increasing change of $s$. Take $d+2$ lines in general position. The functions of
+$d+1$ of them are coordinates on both sides, in which $\Psi$ changes each coordinate separately, and the last function
+gives an equation between these changes. As in Section 2 of [the theorem on all events](ALL-EVENTS.md), the changes are
+differentiable almost everywhere, because they are monotone, and the equation then makes them $C^2$.
+
+*Two charts.* Lean computes the curvature in charts, so $\kappa$ could depend on the chart. The time component $a$ of the field $K$
+does not. The averages of $a$ satisfy $a_{tt}+\kappa a=c$ in one chart, where $c$ does not depend on the
+place, and $a_{tt}+\kappa'a=c'$ in another. So $(\kappa-\kappa')a$ does not depend on the place, and
+$\kappa=\kappa'$ since $da\neq0$ for one of the fields.

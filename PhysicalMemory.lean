@@ -101,5 +101,14 @@ public import PhysicalMemory.Geometry.Christoffel
 public import PhysicalMemory.Geometry.LightField
 public import PhysicalMemory.Geometry.Jacobi
 public import PhysicalMemory.Geometry.WaveFlow
+public import PhysicalMemory.Geometry.Through
+public import PhysicalMemory.Geometry.WaveMap
+public import PhysicalMemory.Geometry.WaveClock
+public import PhysicalMemory.Geometry.WaveRegular
+public import PhysicalMemory.Geometry.WaveFields
+public import PhysicalMemory.Geometry.Compare
+public import PhysicalMemory.Geometry.ConstantCurvature
+public import PhysicalMemory.Geometry.CurvatureOfWaves
+public import PhysicalMemory.Geometry.CurvatureExample
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random

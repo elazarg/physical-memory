@@ -204,34 +204,51 @@ theorem prop_magnify {d d' : ℕ} (hd : 2 ≤ d') {W X : Type} [MetricSpace W] [
   · exact (N.eventually_before hl ha hb P.2 Q.2 k).mono fun n k => before_delay.2 k
   · exact N.le_of_causal hl ha hb P.2 Q.2 (k.mono fun n k => causal_delay.1 k)
 
-/-- The part of `thm:inclusion`, Theorem 1.2, that does not mention curvature. If all finite orders over `X` occur over
-`Y`, then `X` and `Y` are similar, or every nonempty open set of events over `X` contains a region that is embedded in a
-plane wave. `WaveRegion Y O` says that there is a continuous injective map from `O` to the points of a limit order as in
-`prop_magnify`, for geodesics of `Y`, which preserves and reflects the strict order. That the regions force constant
-curvature, `thm:collapse`, is not formalized. -/
-theorem inclusion_or_waves {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y]
+/-- `thm:collapse`, Theorem 8.1. The samples and the maps are as in `prop_magnify`, and the spaces have the same
+dimension, at least two. If the margins of the images of `p` and `q` tend to zero along a subsequence, then the
+sectional curvature of `X` is constant on a nonempty open set `U` of places of events strictly between `p` and `q`.
+
+`HasConstantCurvatureOn E X U k` says that at every point `q` of `U` the curvature tensor is
+`R(ζ, ξ) η = k (⟨ξ, η⟩ ζ - ⟨ζ, η⟩ ξ)`. It is computed from the metric in the chart at `q` by the usual formula
+(`curv` and `christoffel`), because Mathlib has no curvature of Riemannian manifolds. The proof does not use the tensors
+of Weyl and Cotton (`notes/CURVATURE.md`). -/
+theorem thm_collapse {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (d + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
+    (hY : IsClosedRiemannian (d + 1) Y) {S : Set (ℝ × X)} (hS : Dense S)
+    (hrel : ∀ p ∈ S, ∀ q ∈ S, p ≠ q → Before p q ∨ Before q p ∨ Spacelike p q) {φ : ℕ → ℝ × X → ℝ × Y}
+    (hb : ∀ p ∈ S, ∀ q ∈ S, Before p q → ∀ᶠ n in atTop, Before (φ n p) (φ n q))
+    (hs : ∀ p ∈ S, ∀ q ∈ S, Spacelike p q → ∀ᶠ n in atTop, Spacelike (φ n p) (φ n q))
+    {p q : ℝ × X} (hp : p ∈ S) (hq : q ∈ S) (hpq : Before p q)
+    (hm : ∀ ε > 0, ∃ᶠ n in atTop, (φ n q).1 - (φ n p).1 - dist (φ n p).2 (φ n q).2 < ε) :
+    ∃ U : Set X, IsOpen U ∧ U.Nonempty ∧ (∀ x ∈ U, ∃ t, Before p (t, x) ∧ Before (t, x) q) ∧
+      ∃ k, HasConstantCurvatureOn (EuclideanSpace ℝ (Fin (d + 1))) X U k :=
+  collapse_constantCurvature hd hX hY hS hrel ⟨hb, hs⟩ hp hq hpq hm
+
+/-- `thm:inclusion`, Theorem 1.2. The dimension of the paper is `d + 1`. -/
+theorem thm_inclusion {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y]
     [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) Y]
     [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
     [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (d + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
     (hY : IsClosedRiemannian (d + 1) Y)
+    (hvar : ¬ ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin (d + 1))) X k)
     (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) :
-    Similar X Y ∨ ∀ O : Set (ℝ × X), IsOpen O → O.Nonempty → ∃ O' ⊆ O, IsOpen O' ∧ O'.Nonempty ∧
-      WaveRegion (d := d) Y O' :=
-  similar_or_waveRegion hd hX hY hXY
+    Similar X Y :=
+  (similar_or_constantCurvature hd hX hY hXY).resolve_right hvar
 
-/-- The part of `thm:main`, Theorem 1.1, that does not mention curvature. If the same finite orders occur over `X` and
-`Y`, then the spaces are similar, or they have the same dimension, which is at least two, and the regions of
-`inclusion_or_waves` are everywhere in both directions. In dimension one the spaces are similar, because both are
-circles. The converse is `lem_similar`. -/
-theorem main_or_waves {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
+/-- The part of `thm:main`, Theorem 1.1, that does not need Section 10. If the same finite orders occur over `X` and
+`Y`, then the spaces are similar, or they have the same dimension, at least two, and both have constant curvature. In
+dimension one the spaces are similar, because both are circles. The converse is `lem_similar`. That two spaces of
+constant curvature with the same finite orders are similar, `thm:constant`, is not formalized. -/
+theorem main_or_constant {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
     [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (e + 1))) Y]
     [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
     [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (e + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
     (hY : IsClosedRiemannian (e + 1) Y)
     (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r ↔ OccursOver Y r) :
-    Similar X Y ∨ d = e ∧ 1 ≤ d ∧
-      (∀ O : Set (ℝ × X), IsOpen O → O.Nonempty → ∃ O' ⊆ O, IsOpen O' ∧ O'.Nonempty ∧ WaveRegion (d := e) Y O') ∧
-      ∀ O : Set (ℝ × Y), IsOpen O → O.Nonempty → ∃ O' ⊆ O, IsOpen O' ∧ O'.Nonempty ∧ WaveRegion (d := d) X O' := by
+    Similar X Y ∨ d = e ∧ 1 ≤ d ∧ (∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin (d + 1))) X k) ∧
+      ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin (e + 1))) Y k := by
   have h1 := prop_dimension hX hY fun E _ r _ => (hXY E r).1
   have h2 := prop_dimension hY hX fun E _ r _ => (hXY E r).2
   obtain rfl : d = e := by omega
@@ -243,11 +260,17 @@ theorem main_or_waves {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
     have : Nontrivial X := nontrivial_of_chartedSpace one_pos
     have : Nontrivial Y := nontrivial_of_chartedSpace one_pos
     exact .inl (similar_of_dimension_one hX.shortestPaths hX.locallyExtendable hY.shortestPaths hY.locallyExtendable)
-  rcases similar_or_waveRegion hd hX hY fun E _ r _ => (hXY E r).1 with h | h
+  rcases similar_or_constantCurvature hd hX hY fun E _ r _ => (hXY E r).1 with h | h
   · exact .inl h
-  rcases similar_or_waveRegion hd hY hX fun E _ r _ => (hXY E r).2 with h' | h'
+  rcases similar_or_constantCurvature hd hY hX fun E _ r _ => (hXY E r).2 with h' | h'
   · exact .inl h'.symm
   · exact .inr ⟨rfl, hd, h, h'⟩
+
+/-- A check of the definition of the curvature: the metric `(1 - (k / 2) |x|²) ⟨v, w⟩` has the curvature `k` at the
+origin. For `k = 1` it agrees up to second order with the unit sphere in stereographic coordinates. -/
+theorem curvature_example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (k : ℝ) :
+    CurvatureAt (fun x : E => (1 - k / 2 * ‖x‖ ^ 2) • (innerSL ℝ : E →L[ℝ] E →L[ℝ] ℝ)) 0 k :=
+  curvatureAt_roundMetric k
 
 /-- A check of the definition of `IsClosedRiemannian`: every compact connected smooth manifold has Riemannian metrics,
 and with the distance of any of them, `metricSpaceOf g`, it satisfies the definition. -/

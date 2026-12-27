@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import PhysicalMemory.Geometry.Jacobi
 public import PhysicalMemory.Geometry.Christoffel
 
@@ -31,18 +32,19 @@ structure JacobiField (I : Set ℝ) (β : ℝ → F) (p : ℝ → F →L[ℝ] �
   contDiffOn' : ContDiffOn ℝ 2 p I
   eq : ∀ v ∈ I, ∀ v' ∈ I, v < v' → ∀ x x', m.pol v v' (β v, β v') (x, x') = (v' - v) * (p v' x' - p v x)
 
-/-- The translation along a solution of the Jacobi equation. -/
-noncomputable def flowMap (β : ℝ → F) (p : ℝ → F →L[ℝ] ℝ) (ε : ℝ) (P : ℝ × ℝ × F) : ℝ × ℝ × F :=
-  (P.1 + (ε * p P.2.1 P.2.2 + ε ^ 2 * (p P.2.1 (β P.2.1) / 2)), P.2.1, P.2.2 + ε • β P.2.1)
+/-- The translation along a solution of the Jacobi equation, and along `u`. -/
+noncomputable def flowMap (β : ℝ → F) (p : ℝ → F →L[ℝ] ℝ) (k ε : ℝ) (P : ℝ × ℝ × F) : ℝ × ℝ × F :=
+  (P.1 + (ε * (p P.2.1 P.2.2 + k) + ε ^ 2 * (p P.2.1 (β P.2.1) / 2)), P.2.1, P.2.2 + ε • β P.2.1)
 
 /-- The velocity of the translations. -/
-def flowField (β : ℝ → F) (p : ℝ → F →L[ℝ] ℝ) (P : ℝ × ℝ × F) : ℝ × ℝ × F := (p P.2.1 P.2.2, 0, β P.2.1)
+def flowField (β : ℝ → F) (p : ℝ → F →L[ℝ] ℝ) (k : ℝ) (P : ℝ × ℝ × F) : ℝ × ℝ × F :=
+  (p P.2.1 P.2.2 + k, 0, β P.2.1)
 
 variable {m}
 
 theorem JacobiField.sep_flowMap {I : Set ℝ} {β : ℝ → F} {p : ℝ → F →L[ℝ] ℝ} (h : m.JacobiField I β p) {P Q : ℝ × ℝ × F}
-    (hP : P.2.1 ∈ I) (hQ : Q.2.1 ∈ I) (hPQ : P.2.1 < Q.2.1) (ε : ℝ) :
-    m.sep (flowMap β p ε P) (flowMap β p ε Q) = m.sep P Q := by
+    (hP : P.2.1 ∈ I) (hQ : Q.2.1 ∈ I) (hPQ : P.2.1 < Q.2.1) (k ε : ℝ) :
+    m.sep (flowMap β p k ε P) (flowMap β p k ε Q) = m.sep P Q := by
   have h1 := h.eq _ hP _ hQ hPQ P.2.2 Q.2.2
   have h2 := h.eq _ hP _ hQ hPQ (β P.2.1) (β Q.2.1)
   have h3 : ((P.2.2 + ε • β P.2.1, Q.2.2 + ε • β Q.2.1) : F × F) = (P.2.2, Q.2.2) + ε • (β P.2.1, β Q.2.1) := by simp
@@ -57,11 +59,39 @@ theorem JacobiField.sep_flowMap {I : Set ℝ} {β : ℝ → F} {p : ℝ → F �
   linear_combination -ε * h1 - ε ^ 2 / 2 * h2
 
 theorem JacobiField.before_flowMap {I : Set ℝ} {β : ℝ → F} {p : ℝ → F →L[ℝ] ℝ} (h : m.JacobiField I β p)
-    {P Q : ℝ × ℝ × F} (hP : P.2.1 ∈ I) (hQ : Q.2.1 ∈ I) (ε : ℝ) :
-    m.Before (flowMap β p ε P) (flowMap β p ε Q) ↔ m.Before P Q := by
-  refine and_congr_right fun k => ?_
-  have k : P.2.1 < Q.2.1 := k
-  rw [h.sep_flowMap hP hQ k]
+    {P Q : ℝ × ℝ × F} (hP : P.2.1 ∈ I) (hQ : Q.2.1 ∈ I) (k ε : ℝ) :
+    m.Before (flowMap β p k ε P) (flowMap β p k ε Q) ↔ m.Before P Q := by
+  refine and_congr_right fun hv => ?_
+  have hv : P.2.1 < Q.2.1 := hv
+  rw [h.sep_flowMap hP hQ hv]
+
+theorem JacobiField.le_flowMap {I : Set ℝ} {β : ℝ → F} {p : ℝ → F →L[ℝ] ℝ} (h : m.JacobiField I β p)
+    {P Q : ℝ × ℝ × F} (hP : P.2.1 ∈ I) (hQ : Q.2.1 ∈ I) (hPQ : m.Le P Q) (k ε : ℝ) :
+    m.Le (flowMap β p k ε P) (flowMap β p k ε Q) := by
+  rcases hPQ.1.eq_or_lt with hv | hv
+  · obtain ⟨h1, h2⟩ := hPQ.eq_of_eq (h.subset hP) hv
+    refine le_of_line (h.subset hP) ?_ ?_ <;> simp only [flowMap, h1]
+    linarith
+  · refine ⟨hv.le, ?_, fun e => absurd e hv.ne⟩
+    rw [h.sep_flowMap hP hQ hv]; exact hPQ.2.1
+
+theorem continuous_flowMap (β : ℝ → F) (p : ℝ → F →L[ℝ] ℝ) (k : ℝ) (P : ℝ × ℝ × F) :
+    Continuous fun ε => flowMap β p k ε P := by unfold flowMap; fun_prop
+
+theorem flowMap_zero (β : ℝ → F) (p : ℝ → F →L[ℝ] ℝ) (k : ℝ) (P : ℝ × ℝ × F) : flowMap β p k 0 P = P := by
+  simp [flowMap]
+
+theorem hasDerivAt_flowMap (β : ℝ → F) (p : ℝ → F →L[ℝ] ℝ) (k : ℝ) (P : ℝ × ℝ × F) :
+    HasDerivAt (fun ε => flowMap β p k ε P) (flowField β p k P) 0 := by
+  have h1 : HasDerivAt (fun ε : ℝ => P.1 + (ε * (p P.2.1 P.2.2 + k) + ε ^ 2 * (p P.2.1 (β P.2.1) / 2)))
+      (p P.2.1 P.2.2 + k) 0 := by
+    have k1 := ((hasDerivAt_id (0 : ℝ)).mul_const (p P.2.1 P.2.2 + k)).add
+      ((hasDerivAt_pow 2 (0 : ℝ)).mul_const (p P.2.1 (β P.2.1) / 2))
+    simpa using k1.const_add P.1
+  have h2 : HasDerivAt (fun ε : ℝ => P.2.2 + ε • β P.2.1) (β P.2.1) 0 := by
+    have k1 := ((hasDerivAt_id (0 : ℝ)).smul_const (β P.2.1)).const_add P.2.2
+    simpa using k1
+  exact h1.prodMk ((hasDerivAt_const (0 : ℝ) P.2.1).prodMk h2)
 
 variable [FiniteDimensional ℝ F]
 

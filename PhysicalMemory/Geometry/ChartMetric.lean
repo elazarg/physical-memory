@@ -91,6 +91,7 @@ theorem chartDeriv_injective (q : X) {x : E} (hx : x ∈ (extChartAt 𝓘(ℝ, E
 
 /-- What the proofs use about the metric in the chart at `q`. -/
 structure IsForm (q : X) (g : E → E →L[ℝ] E →L[ℝ] ℝ) : Prop where
+  eq_inner : ∀ x v w, g x v w = inner ℝ (chartDeriv q x v) (chartDeriv q x w)
   contDiffOn : ContDiffOn ℝ ∞ g (extChartAt 𝓘(ℝ, E) q).target
   symm : ∀ x v w, g x v w = g x w v
   nonneg : ∀ x v, 0 ≤ g x v v
@@ -110,7 +111,7 @@ theorem exists_isForm (q : X) : ∃ g : E → E →L[ℝ] E →L[ℝ] ℝ, IsFor
   have hn : ∀ x v : E, ‖chartDeriv q x v‖ = √(g x v v) := fun x v => by
     have h : g x v v = ‖chartDeriv q x v‖ ^ 2 := (hg x v v).trans (real_inner_self_eq_norm_sq _)
     rw [h, Real.sqrt_sq (norm_nonneg _)]
-  refine ⟨g, hs, fun x v w => ?_, fun x v => ?_, fun x hx v hv => ?_, fun x v w => ?_, fun x hx n hn' => ?_,
+  refine ⟨g, hg, hs, fun x v w => ?_, fun x v => ?_, fun x hx v hv => ?_, fun x v w => ?_, fun x hx n hn' => ?_,
     fun c ℓ hℓ hc hT => ?_⟩
   · rw [hg, hg, real_inner_comm]
   · rw [hg]; exact real_inner_self_nonneg
