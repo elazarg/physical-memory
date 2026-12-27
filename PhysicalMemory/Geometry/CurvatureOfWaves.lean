@@ -89,10 +89,11 @@ theorem collapse_constantCurvature (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 
   obtain ⟨V, hV, hVo, haV⟩ := _root_.mem_nhds_iff.1 (inter_mem hU h2)
   exact ⟨V, hVo, ⟨_, haV⟩, fun x hx => ⟨a.1, h4 _ (hV hx).2⟩, k, fun x hx => hk x (hV hx).1⟩
 
-/-- If there are regions of plane waves everywhere, the curvature is constant. -/
-theorem exists_hasConstantCurvature (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X) (hY : IsClosedRiemannian (d + 1) Y)
+/-- If there are regions of plane waves everywhere, the curvature is constant, in one chart around each point. -/
+theorem exists_curvature_charts (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X) (hY : IsClosedRiemannian (d + 1) Y)
     (h : ∀ U : Set X, IsOpen U → U.Nonempty → ∃ O : Set (ℝ × X), IsOpen O ∧ O.Nonempty ∧ (∀ e ∈ O, e.2 ∈ U) ∧
-      WaveRegion (d := d) Y O) : ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin (d + 1))) X k := by
+      WaveRegion (d := d) Y O) : ∃ k, ∀ q : X, ∃ C : RayChart (EuclideanSpace ℝ (Fin (d + 1))) q,
+        IsForm q C.g ∧ ∀ᶠ x in 𝓝 (C.coord q), CurvatureAt C.g x k := by
   have := hX.compact
   have := hX.connected
   have := hX.manifold
@@ -140,11 +141,21 @@ theorem exists_hasConstantCurvature (hd : 1 ≤ d) (hX : IsClosedRiemannian (d +
     exact (hΨ.curvature_eq hdim (C q) (hC q) (hfine q) (fun a ha => (hU (h3 a ha)).2.1) (C q') (hC q') (hfine q')
       (fun a ha => (hU (h3 a ha)).2.2) ha (hU (h3 a ha)).1.1 (hU (h3 a ha)).1.2).symm
   obtain ⟨x₀⟩ : Nonempty X := inferInstance
-  refine ⟨κ x₀, fun q _ g hg => ?_⟩
-  have e : g = (C q).g := funext fun x => ContinuousLinearMap.ext fun v => ContinuousLinearMap.ext fun w =>
-    (hg x v w).trans ((hC q).eq_inner x v w).symm
-  rw [e, hloc.apply_eq_of_preconnectedSpace x₀ q]
-  exact (hκ q).self_of_nhds.self_of_nhds
+  refine ⟨κ x₀, fun q => ⟨C q, hC q, ?_⟩⟩
+  rw [hloc.apply_eq_of_preconnectedSpace x₀ q]
+  exact (hκ q).self_of_nhds
+
+/-- If there are regions of plane waves everywhere, the curvature is constant. -/
+theorem exists_hasConstantCurvature (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X) (hY : IsClosedRiemannian (d + 1) Y)
+    (h : ∀ U : Set X, IsOpen U → U.Nonempty → ∃ O : Set (ℝ × X), IsOpen O ∧ O.Nonempty ∧ (∀ e ∈ O, e.2 ∈ U) ∧
+      WaveRegion (d := d) Y O) : ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin (d + 1))) X k := by
+  obtain ⟨k, hk⟩ := exists_curvature_charts hd hX hY h
+  refine ⟨k, fun q _ g hg => ?_⟩
+  obtain ⟨C, hC, hk⟩ := hk q
+  have e : g = C.g := funext fun x => ContinuousLinearMap.ext fun v => ContinuousLinearMap.ext fun w =>
+    (hg x v w).trans (hC.eq_inner x v w).symm
+  rw [e]
+  exact hk.self_of_nhds
 
 /-- Proposition 9.1. If all finite orders over `X` occur over `Y`, the spaces are similar or `X` has constant curvature. -/
 theorem similar_or_constantCurvature (hd : 1 ≤ d) (hX : IsClosedRiemannian (d + 1) X)

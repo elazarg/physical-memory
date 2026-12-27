@@ -79,8 +79,10 @@ public import PhysicalMemory.Geometry.HalfSpace
 public import PhysicalMemory.Geometry.Probe
 public import PhysicalMemory.Geometry.LocalMax
 public import PhysicalMemory.Geometry.Focus
+public import PhysicalMemory.Geometry.Cosines
 public import PhysicalMemory.Geometry.Radial
 public import PhysicalMemory.Geometry.Trig
+public import PhysicalMemory.Geometry.TwoRays
 public import PhysicalMemory.Geometry.Ray
 public import PhysicalMemory.Geometry.Corner
 public import PhysicalMemory.Geometry.Probes

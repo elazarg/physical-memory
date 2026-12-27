@@ -10,8 +10,8 @@ public import Mathlib.Analysis.ODE.Gronwall
 Let `f` be a function with `|∇f|² = 2f - kf²`, like `(1 - cos ρ)` for the distance `ρ` from a point of the unit sphere.
 In a metric of constant curvature `k` the second derivative of `f` satisfies a linear equation along the gradient `V` of
 `f`: if `N v = ∇_v V - (1 - kf) v`, then the derivative of `N` along `V` is linear in `N`. So `N` vanishes along a ray
-on which it is at most a multiple of the length of `V`.
-This is the law of cosines, in Section 5 of `notes/CUTPOINTS.md`.
+on which it is at most a multiple of the length of `V`. This is the main step for the law of cosines, in Section 5 of
+`notes/CUTPOINTS.md`.
 -/
 
 set_option maxSynthPendingDepth 5

@@ -23,6 +23,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- The metric of the example. -/
 noncomputable def roundMetric (k : ℝ) (x : E) : E →L[ℝ] E →L[ℝ] ℝ := (1 - k / 2 * ‖x‖ ^ 2) • innerSL ℝ
 
+omit [FiniteDimensional ℝ E] in
 theorem fderiv_roundMetric (k : ℝ) (x u v w : E) :
     fderiv ℝ (roundMetric k) x u v w = -(k * inner ℝ x u * inner ℝ v w) := by
   have h1 : HasFDerivAt (fun x : E => 1 - k / 2 * ‖x‖ ^ 2) (-((k / 2) • (2 • innerSL ℝ x))) x :=
