@@ -233,8 +233,10 @@ theorem exists_admissible (hm : Module.finrank ℝ E = m + 1) (q : X) : ∃ C : 
   obtain ⟨s, z, k1, k2, k3⟩ := hcov _ v₀.2 θ' d3 (C.coord y) (g2.trans_le (hβT _ b1))
   exact ⟨s, z, k1, k2, by rw [k3]; exact (extChartAt 𝓘(ℝ, E) q).left_inv g4⟩
 
-/-- Every sequence of pairs of events whose Lorentzian distance tends to zero has a subsequence with coordinates. -/
-theorem exists_magnified (hm : Module.finrank ℝ E = m + 1) (hX : ShortestPaths X) : ∃ β > 0, ∀ p p' : ℕ → ℝ × X,
+/-- Every sequence of pairs of events whose Lorentzian distance tends to zero has a subsequence with coordinates. The
+number `β` can be chosen as small as we like. -/
+theorem exists_magnified (hm : Module.finrank ℝ E = m + 1) (hX : ShortestPaths X) {β₀ : ℝ} (hβ₀ : 0 < β₀) :
+    ∃ β > 0, β ≤ β₀ ∧ ∀ p p' : ℕ → ℝ × X,
     (∀ n, Before (p n) (p' n)) → (∀ n, (p' n).1 - (p n).1 ≤ β / 2) →
     Tendsto (fun n => ((p' n).1 - (p n).1) ^ 2 - dist (p n).2 (p' n).2 ^ 2) atTop (𝓝 0) →
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ (q : X) (C : RayChart E q) (A : EuclideanSpace ℝ (Fin m) →L[ℝ] E) (v₀ : E) (ρ K : ℝ)
@@ -256,8 +258,11 @@ theorem exists_magnified (hm : Module.finrank ℝ E = m + 1) (hX : ShortestPaths
     exact ⟨(min_le_left _ _).trans (min_le_left _ _), (min_le_left _ _).trans (min_le_right _ _),
       (min_le_right _ _).trans (min_le_left _ _), (min_le_right _ _).trans (min_le_right _ _)⟩
   obtain ⟨T, -, hT⟩ := isCompact_univ.elim_nhds_subcover (fun q : X => ball q (R q)) fun q _ => ball_mem_nhds _ (hR q)
-  obtain ⟨β, hβ, hβT⟩ := exists_pos_le T (fun q => min (b q) (R q)) fun q _ => lt_min (hb q) (hR q)
-  refine ⟨β, hβ, fun p p' hpp hle hlim => ?_⟩
+  obtain ⟨β₁, hβ₁, hβT⟩ := exists_pos_le T (fun q => min (b q) (R q)) fun q _ => lt_min (hb q) (hR q)
+  set β := min β₁ β₀
+  have hβ : 0 < β := lt_min hβ₁ hβ₀
+  have hβT := fun i hi => (min_le_left β₁ β₀).trans (hβT i hi)
+  refine ⟨β, hβ, min_le_right _ _, fun p p' hpp hle hlim => ?_⟩
   -- the places of the first events
   obtain ⟨x₀, -, φ₁, hφ₁, hx₀⟩ := isCompact_univ.tendsto_subseq (x := fun n => (p n).2) fun n => mem_univ _
   obtain ⟨q, hqT, hq⟩ := mem_iUnion₂.1 (hT (mem_univ x₀))
@@ -399,8 +404,8 @@ theorem IsClosedRiemannian.exists_limit_order {d : ℕ} {X : Type} [MetricSpace 
   have := hX.manifold
   have := hX.distance
   have := hX.smooth
-  obtain ⟨β, hβ, h⟩ := exists_magnified (E := EuclideanSpace ℝ (Fin (d + 1))) (X := X) (m := d)
-    finrank_euclideanSpace_fin hX.shortestPaths
+  obtain ⟨β, hβ, -, h⟩ := exists_magnified (E := EuclideanSpace ℝ (Fin (d + 1))) (X := X) (m := d)
+    finrank_euclideanSpace_fin hX.shortestPaths one_pos
   refine ⟨β, hβ, fun p p' h1 h2 h3 => ?_⟩
   obtain ⟨φ, hφ, q, C, A, v₀, ρ, K, N, τ, hN, hτ⟩ := h p p' h1 h2 h3
   -- the number `ν₀` is at most `β`, so the two ends are in the domain

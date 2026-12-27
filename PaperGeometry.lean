@@ -164,6 +164,46 @@ theorem lem_waveorder {d : ℕ} {X : Type} [MetricSpace X] [ChartedSpace (Euclid
           ((∃ᶠ n in atTop, Causal (χ n (a n)) (χ n (b n))) → 𝒞.le P Q) :=
   hX.exists_limit_order
 
+/-- `prop:magnify`, Proposition 8.2, without the statement that the map `Ψ` is conformal. The samples are the events in
+`S`, and no two of them are lightlike related. The maps `φ n` preserve each strict comparison of samples from some `n`
+on. The margins of the images of `p` and `q` tend to zero along a subsequence. Then there is a region `O` between `p`
+and `q` with a continuous injective map `Ψ` to the points of a limit order as in `lem_waveorder`, which preserves and
+reflects the strict order. For every sample in `O` the coordinates of its images converge to its value under `Ψ`. The
+function `χ n` assigns events to coordinates, and the last two lines say that `m` is the limit of the orders of these
+events.
+
+There are differences from the paper. The region is not the set of all events between two samples, and it is not shown
+that the image of `Ψ` is open. The limits are taken along a given ultrafilter `l` and not along a subsequence, and `S`
+need not be countable. The dimension of `W` may be different from that of `X`. -/
+theorem prop_magnify {d d' : ℕ} (hd : 2 ≤ d') {W X : Type} [MetricSpace W] [MetricSpace X]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d')) W] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X]
+    [RiemannianBundle (fun x : W => TangentSpace (𝓡 d') x)] [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
+    (hW : IsClosedRiemannian d' W) (hX : IsClosedRiemannian (d + 1) X) {S : Set (ℝ × W)} (hS : Dense S)
+    (hrel : ∀ p ∈ S, ∀ q ∈ S, p ≠ q → Before p q ∨ Before q p ∨ Spacelike p q) {φ : ℕ → ℝ × W → ℝ × X}
+    (hb : ∀ p ∈ S, ∀ q ∈ S, Before p q → ∀ᶠ n in atTop, Before (φ n p) (φ n q))
+    (hs : ∀ p ∈ S, ∀ q ∈ S, Spacelike p q → ∀ᶠ n in atTop, Spacelike (φ n p) (φ n q))
+    {p q : ℝ × W} (hp : p ∈ S) (hq : q ∈ S) (hpq : Before p q)
+    (hm : ∀ ε > 0, ∃ᶠ n in atTop, (φ n q).1 - (φ n p).1 - dist (φ n p).2 (φ n q).2 < ε)
+    {l : Ultrafilter ℕ} (hl : (l : Filter ℕ) ≤ atTop) :
+    ∃ O : Set (ℝ × W), IsOpen O ∧ O.Nonempty ∧ IsPreconnected O ∧ (∀ e ∈ O, Before p e ∧ Before e q) ∧
+      ∃ ψ : ℕ → ℕ, StrictMono ψ ∧ ∃ (m : WaveForm (EuclideanSpace ℝ (Fin d))) (Ψ : ℝ × W → m.Point)
+        (χ : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d) → ℝ × X),
+        ContinuousOn Ψ O ∧ InjOn Ψ O ∧
+        (∀ a ∈ O, ∀ b ∈ O, Before a b ↔ (Ψ a).1.2.1 < (Ψ b).1.2.1 ∧ 0 < m.sep (Ψ a) (Ψ b)) ∧
+        (∀ e ∈ S, e ∈ O → ∃ a : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d), Tendsto a l (𝓝 (Ψ e).1) ∧
+          ∀ᶠ n in (l : Filter ℕ), χ n (a n) = φ (ψ n) e) ∧
+        ∀ (P Q : m.Point) (a b : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d)), Tendsto a l (𝓝 P.1) → Tendsto b l (𝓝 Q.1) →
+          (m.Before P Q → ∀ᶠ n in (l : Filter ℕ), Before (χ n (a n)) (χ n (b n))) ∧
+          ((∀ᶠ n in (l : Filter ℕ), Causal (χ n (a n)) (χ n (b n))) → m.Le P Q) := by
+  obtain ⟨O, h1, h2, h3, h4, ψ, hψ, o, C, A, v₀, ρ, K, N, τ, Ψ, k1, k2, k3, k4⟩ :=
+    exists_embedding hd hW hX hS hrel ⟨hb, hs⟩ hp hq hpq hm hl
+  refine ⟨O, h1, h2, h3, h4, ψ, hψ, N.wave, Ψ, fun n P => delay (-τ n) (N.event n P), k1, k2, k3, fun e he heO => ?_,
+    fun P Q a b ha hb => ⟨fun k => ?_, fun k => ?_⟩⟩
+  · obtain ⟨a, a1, a2⟩ := k4 e he heO
+    exact ⟨a, a1, a2.mono fun n k => (congrArg (delay (-τ n)) k).trans delay_neg_delay⟩
+  · exact (N.eventually_before hl ha hb P.2 Q.2 k).mono fun n k => before_delay.2 k
+  · exact N.le_of_causal hl ha hb P.2 Q.2 (k.mono fun n k => causal_delay.1 k)
+
 /-- A check of the definition of `IsClosedRiemannian`: every compact connected smooth manifold has Riemannian metrics,
 and with the distance of any of them, `metricSpaceOf g`, it satisfies the definition. -/
 theorem closed_exists {d : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin d)) X]

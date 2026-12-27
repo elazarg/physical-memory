@@ -115,8 +115,10 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `lem:cones`, `lem:generators` | Lemmas 7.2, 7.3 | in part and in another form, see below. The limits of pasts are taken along an ultrafilter. In place of the functions $H_n$ there is a first-order inequality at each boundary point to which $y_n$ does not converge. The convergence of $H_n$ in $C^1$, that the direction is null, and the form of $J$ for unbounded $y_n$ are open. The null line of Lemma 7.3 is replaced by a line defined by the order (`Geometry/Lines.lean`) |
 | `lem:sweep`, `lem:corner` | Lemmas 8.3, 8.7 | Lemma 8.7 is proved in `Geometry/Samples.lean`, see below. Lemma 8.3 is replaced by a statement about shortest paths |
 | `lem:slab` | Lemma 8.5 | replaced by a simpler region, a product of an interval and a ball (`Geometry/Slab.lean`) |
-| `lem:minimal` | Lemma 8.6 | open. Its conclusion is an assumption of the next two, in the form that the limits of the samples in the finite set $Z$ are not on one null line |
-| `lem:notconstant`, `lem:notray` | Lemmas 8.8, 8.9 | proved in `Geometry/Constant.lean` and `Geometry/Strict.lean` under the assumptions listed in `Magnified.Setting`, see below. That these assumptions hold in the proof of Proposition 8.2 is not proved yet |
+| `lem:minimal` | Lemma 8.6 | proved in `Geometry/Minimal.lean`. The pair of events around the images has the least distance, where the paper takes a nearly minimal one |
+| `lem:notconstant`, `lem:notray` | Lemmas 8.8, 8.9 | proved in `Geometry/Constant.lean` and `Geometry/Strict.lean` under the assumptions listed in `Magnified.Setting`, see below. `exists_setting` proves that these assumptions hold in the proof of Proposition 8.2 |
+| `prop:magnify` | Proposition 8.2 | proved as `prop_magnify`, except that the map is conformal, which needs the theorem of Hawking, King, McCarthy and Malament. The map is continuous, injective, and preserves and reflects the strict order. That its image is open is not stated |
+| `thm:collapse` | Theorem 8.1 | open, needs the conformal map or a substitute for it |
 | the rest | Sections 8–10 | open, needs Riemannian geometry that Mathlib does not have |
 
 Section 7 is in progress. It needs the square of the distance to be more than twice differentiable. In a metric of class
@@ -228,6 +230,12 @@ geodesic. No geodesics of the limit metric, no uniqueness of solutions, and no h
   event is joined to $z$ by a connected set whose other events are spacelike to $z$ (`exists_section`).
 - `Setting.not_constant` (Lemma 8.8), `Setting.not_null_line` (Lemma 8.9), and their consequence `Setting.before`:
   the limits of two strictly related samples in the region are strictly related.
+
+The choices at the beginning of the proof of Proposition 8.2 are in `Geometry/Pairs.lean` and `Geometry/Collapse.lean`.
+`exists_short` finds two samples with a small difference of time. Among the pairs of events around the images of $Z$ and close to
+them there is one with the least Lorentzian distance, because these pairs form a compact set (`exists_minimal_pair`), so the
+factor $1+\frac1n$ in the paper is not needed. `exists_magnified` gives a $\beta$ below any given bound, and this is used to make
+shortest paths of length $2\beta$ extendable. The limits are taken along an ultrafilter, so the set of samples need not be countable.
 
 The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
 of a sphere, where it had two. Lean does not triangulate the sphere. It covers it by small cubes in `2^d` colors, such that

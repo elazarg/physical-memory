@@ -87,5 +87,8 @@ public import PhysicalMemory.Geometry.ProbeLine
 public import PhysicalMemory.Geometry.Slab
 public import PhysicalMemory.Geometry.Constant
 public import PhysicalMemory.Geometry.Strict
+public import PhysicalMemory.Geometry.Pairs
+public import PhysicalMemory.Geometry.Minimal
+public import PhysicalMemory.Geometry.Collapse
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random
