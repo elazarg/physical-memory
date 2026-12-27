@@ -48,7 +48,7 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `445a96d`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
@@ -75,7 +75,7 @@ The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. Th
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `5f520dd`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `445a96d`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
