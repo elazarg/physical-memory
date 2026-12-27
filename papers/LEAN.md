@@ -2,10 +2,11 @@
 
 `Paper.lean` lists the statements of the memory paper that are proved, and `PaperGeometry.lean` those of the geometry
 paper, under their manuscript labels. `Audit.lean` has its own lists of their names. The build fails if one of them is
-missing, is not a theorem, or uses an axiom besides `propext`, `Classical.choice` and `Quot.sound`, or if one of the two
-files declares anything else, in whatever namespace. A successful build shows
-that the proofs fit the Lean statements. Whether these say what the manuscript says is for a reader to judge,
-starting with the definitions in `World.lean`, `Program.lean` and `Pattern.lean`.
+missing, is not a theorem, or uses an axiom besides `propext`, `Classical.choice` and `Quot.sound`, or if one of the
+two files declares anything else, in whatever namespace. Each statement has to be declared in its file and not in a
+library module. A successful build shows that the proofs fit the Lean statements. Whether these say what the
+manuscript says is for a reader to judge, starting with the definitions in `World.lean`, `Program.lean` and
+`Pattern.lean`.
 
 ```sh
 lake exe cache get   # prebuilt Mathlib; skip this if Mathlib is already built
@@ -73,7 +74,7 @@ The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. Th
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `15fb3f2`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `7d20fd4`.
 
 Everything is stated for metric spaces. In place of a closed Riemannian manifold of dimension at least two there are
 three hypotheses: `Wide`, `NonBranching`, and that a continuous injective map between the two spaces is onto. The first two
@@ -85,8 +86,9 @@ are checked for Euclidean spaces (`Geometry/Flat.lean`) and not yet for closed m
 | `lem:conformal` | Lemma 2.3 | proved for similar spaces, not for conformal isometries |
 | `prop:support` | Proposition 3.3 | proved. The law of the events only has to charge every nonempty open set |
 | `prop:local` | Proposition 4.1 | proved, for compact metric spaces with at least two points |
-| `lem:chains`, `lem:envelopes`, `lem:conejumps`, `lem:nojumps` | Lemmas 6.2, 6.4, 6.5, 6.6 | proved, as steps in `Criterion.lean` and `Extension.lean` |
-| `prop:extension` | Proposition 6.3 | proved. The dense set need not be countable |
+| `lem:chains` | Lemma 6.2 | proved |
+| `lem:envelopes`, `lem:conejumps`, `lem:nojumps` | Lemmas 6.4, 6.5, 6.6 | not stated separately, steps in `Extension.lean`. Lemma 6.5 is replaced by its consequence for distances |
+| `prop:extension` | Proposition 6.3 | proved, with a weaker (M3): the time function need not be continuous, and is only needed on the sets of events between two given ones. The dense set need not be countable, and the target need not be a manifold |
 | `thm:criterion` | Theorem 6.1 | proved, with Theorem 5.2 as a hypothesis |
 | `prop:dimension` | Proposition 3.1 | open, needs the theorem of Borsuk and Ulam and triangulations of spheres |
 | `thm:allevents` | Theorem 5.2 | open, needs the theorem of Hawking, King, McCarthy and Malament, and Obata's theorem |

@@ -55,7 +55,15 @@ theorem prop_local {X : Type} [MetricSpace X] [CompactSpace X] [Nontrivial X] {�
     LocalOver X r ↔ ∀ k, OccursOver X (Stack r k) :=
   localOver_iff
 
-/-- `prop:extension`, Proposition 6.3. `CausalOrder M` contains the properties (M1)–(M4), and `D` is the set `E ∩ O`. -/
+/-- `lem:chains`, Lemma 6.2. -/
+theorem lem_chains {X : Type} [MetricSpace X] [ConnectedSpace X] [Nontrivial X] (E : Set (ℝ × X)) (hE : Dense E)
+    (e₁ e : ℝ × X) (h₁ : e₁ ∈ E) (h : e ∈ E) :
+    Relation.ReflTransGen (fun p q => p ∈ E ∧ q ∈ E ∧ Spacelike p q) e₁ e :=
+  exists_chain hE h₁ h
+
+/-- `prop:extension`, Proposition 6.3. `D` is the set `E ∩ O`. `CausalOrder M` contains the properties (M1)–(M4), where
+(M3) is weaker than in the paper: the time function need not be continuous, and there is one for each set
+`{C | A ≤ C ≤ B}` in place of each compact set. -/
 theorem prop_extension {X M : Type} [MetricSpace X] (hX : Wide X) [TopologicalSpace M] (𝒞 : CausalOrder M)
     (O D : Set (ℝ × X)) (hO : IsOpen O) (hD : D ⊆ O) (hdense : O ⊆ closure D) (f : ℝ × X → M)
     (h1 : ∀ p ∈ D, ∀ q ∈ D, Before p q → 𝒞.before (f p) (f q))

@@ -19,7 +19,9 @@ namespace PhysicalMemory
 
 open Set Filter Topology
 
-/-- The properties (M1)–(M4) of the causal relations of the target. -/
+/-- The properties (M1)–(M4) of the causal relations of the target, with less than the paper asks in two places. The
+space `M` need not be a manifold. In place of (M3) there is `time`: a function that increases strictly on one set
+`{C | A ≤ C ≤ B}`, and not on every compact set. It need not be continuous. -/
 structure CausalOrder (M : Type*) [TopologicalSpace M] where
   before : M → M → Prop
   le : M → M → Prop

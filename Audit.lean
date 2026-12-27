@@ -3,8 +3,9 @@ import PaperGeometry
 
 /-!
 Checks `Paper.lean` and `PaperGeometry.lean` against lists of the statements that they must contain. Each must be a
-theorem, and must use no axioms besides the three standard ones, so in particular no `sorry`. It is an error if a
-statement is missing or became an axiom, and if one of the files has any other declaration, in whatever namespace.
+theorem that is declared in the file itself, and must use no axioms besides the three standard ones, so in particular
+no `sorry`. It is an error if a statement is missing or became an axiom, and if one of the files has any other
+declaration, in whatever namespace.
 Update the lists by hand.
 -/
 
@@ -20,7 +21,7 @@ def statements : List Name :=
 
 /-- In the order of `PaperGeometry.lean`. -/
 def geometryStatements : List Name :=
-  [`lem_strict, `lem_similar, `prop_support, `prop_local, `prop_extension, `thm_criterion, `finite_maps,
+  [`lem_strict, `lem_similar, `prop_support, `prop_local, `lem_chains, `prop_extension, `thm_criterion, `finite_maps,
     `flat_wide, `flat_nonBranching]
 
 /-- The module and its namespace have the same name. -/
@@ -29,19 +30,23 @@ def audit (module : Name) (statements : List Name) : CommandElabM Unit := do
   let expected := statements.map (module ++ ·)
   if expected.isEmpty then throwError "the list for {module} is empty"
   unless expected.Nodup do throwError "the list for {module} has duplicates"
+  let some paper := env.getModuleIdx? module | throwError "{module} is not imported"
   for n in expected do
     match env.find? n with
     | some (.thmInfo _) => pure ()
     | some _ => throwError "{n} is not a theorem"
     | none => throwError "{n} is missing"
-  let some paper := env.getModuleIdx? module | throwError "{module} is not imported"
+    unless env.getModuleIdxFor? n == some paper do throwError "{n} is not declared in {module}"
   let names := env.constants.fold (init := #[]) fun l n _ =>
     if env.getModuleIdxFor? n == some paper then l.push n else l
   for n in names do
-    -- apart from the statements there are only auxiliary declarations that Lean made for them
-    let user := privateToUserName n
-    unless n ∈ expected || (user.isInternalDetail && expected.any fun m => m != user && m.isPrefixOf user) do
-      throwError "{n} is not on the list"
+    -- Apart from the statements there are only auxiliary declarations that Lean made for them. These have no position
+    -- in the source file.
+    unless n ∈ expected do
+      let user := privateToUserName n
+      unless user.isInternalDetail && expected.any fun m => m != user && m.isPrefixOf user do
+        throwError "{n} is not on the list"
+      if (← findDeclarationRangesCore? n).isSome then throwError "{n} is declared by hand and is not on the list"
     let bad := (← liftCoreM (collectAxioms n)).filter
       (· ∉ [``propext, ``Classical.choice, ``Quot.sound])
     unless bad.isEmpty do throwError "{n} depends on {bad}"

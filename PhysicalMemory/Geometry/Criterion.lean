@@ -8,6 +8,7 @@ public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Order.Filter.Ultrafilter.Basic
 public import Mathlib.Topology.Separation.Connected
 public import Mathlib.Tactic.TFAE
+public import Mathlib.Logic.Relation
 
 /-!
 # Placing a countable set of events
@@ -76,6 +77,33 @@ def PreservesStrict {X Y : Type*} [MetricSpace X] [MetricSpace Y] (φ : ℝ × X
 
 variable {X Y : Type*} [MetricSpace X] [MetricSpace Y]
 
+/-- Lemma 6.2. Two events of a dense set are joined by a finite chain in the set, in which successive events are
+spacelike separated. -/
+theorem exists_chain [ConnectedSpace X] [Nontrivial X] {E : Set (ℝ × X)} (hE : Dense E) {e₀ e : ℝ × X}
+    (he₀ : e₀ ∈ E) (he : e ∈ E) : Relation.ReflTransGen (fun p q => p ∈ E ∧ q ∈ E ∧ Spacelike p q) e₀ e := by
+  let C : Set (ℝ × X) := {w | w ∈ E ∧ Relation.ReflTransGen (fun p q => p ∈ E ∧ q ∈ E ∧ Spacelike p q) e₀ w}
+  let U : Set (ℝ × X) := ⋃ w ∈ C, {p | Spacelike w p}
+  have hsp : ∀ p : ℝ × X, ∃ u, Spacelike p u := fun p =>
+    let ⟨y, hy⟩ := exists_ne p.2; ⟨(p.1, y), by simpa [Spacelike] using hy.symm⟩
+  have hUo : IsOpen U := isOpen_biUnion fun w _ =>
+    isOpen_spacelike.preimage (by fun_prop : Continuous fun x => (w, x))
+  have hUn : U.Nonempty := let ⟨u, hu⟩ := hsp e₀; ⟨u, mem_biUnion (show e₀ ∈ C from ⟨he₀, .refl⟩) hu⟩
+  have hUc : IsClosed U := by
+    refine isClosed_of_closure_subset fun p hp => ?_
+    obtain ⟨u, hu⟩ := hsp p
+    obtain ⟨V, hV, V', hV', hVV⟩ := mem_nhds_prod_iff.1 (isOpen_spacelike.mem_nhds hu)
+    obtain ⟨V₁, hV₁, hVo, hpV⟩ := mem_nhds_iff.1 hV
+    obtain ⟨w', ⟨h1, h2⟩, h3⟩ := hE.inter_open_nonempty _ (hVo.inter hUo)
+      (mem_closure_iff_nhds.1 hp _ (hVo.mem_nhds hpV))
+    obtain ⟨u', h4, h5⟩ := mem_closure_iff_nhds.1 (hE u) V' hV'
+    obtain ⟨w, ⟨hw, hwc⟩, h6⟩ := mem_iUnion₂.1 h2
+    exact mem_biUnion (show u' ∈ C from
+      ⟨h5, (hwc.tail ⟨hw, h3, h6⟩).tail ⟨h3, h5, hVV (mk_mem_prod (hV₁ h1) h4)⟩⟩)
+      (Spacelike.symm (hVV (mk_mem_prod (hV₁ hpV) h4)))
+  have hU : U = univ := IsClopen.eq_univ ⟨hUc, hUo⟩ hUn
+  obtain ⟨w, ⟨hw, hwc⟩, h1⟩ := mem_iUnion₂.1 (hU ▸ mem_univ e : e ∈ U)
+  exact hwc.tail ⟨hw, he, h1⟩
+
 /-- Maps of finite sets of events that keep certain margins have a limit. -/
 theorem exists_limit [ConnectedSpace X] [Nontrivial X] [CompactSpace Y] (hY : NonBranching Y) {E : Set (ℝ × X)}
     (hE : Dense E) {ι : Type*} (a b : ι → ℝ × X) (ha : ∀ i, a i ∈ E) (hb : ∀ i, b i ∈ E)
@@ -98,7 +126,7 @@ theorem exists_limit [ConnectedSpace X] [Nontrivial X] [CompactSpace Y] (hY : No
     simp only [Spacelike, ψ, sub_sub_sub_cancel_right]
   have hev : ∀ e (he : e ∈ E), ∀ᶠ S : Finset E in atTop, e ∈ S.map (Function.Embedding.subtype _) := fun e he =>
     (eventually_ge_atTop {⟨e, he⟩}).mono fun S hS => hmem he (hS (Finset.mem_singleton_self _))
-  -- Lemma 6.2: the times are bounded for every event
+  -- the times are bounded for every event, by induction along a chain
   let Bdd (e : ℝ × X) : Prop := ∃ C : ℝ, ∀ᶠ S in atTop, |(ψ S e).1| ≤ C
   have hstep : ∀ e ∈ E, ∀ e' ∈ E, Bdd e → Spacelike e e' → Bdd e' := by
     rintro e he e' he' ⟨C, hC⟩ hs
@@ -109,35 +137,10 @@ theorem exists_limit [ConnectedSpace X] [Nontrivial X] [CompactSpace Y] (hY : No
     have h6 := abs_sub_abs_le_abs_sub (ψ S e').1 (ψ S e).1
     linarith
   have hbdd : ∀ e ∈ E, Bdd e := by
-    let U : Set (ℝ × X) := ⋃ w ∈ {w | w ∈ E ∧ Bdd w}, {p | Spacelike w p}
-    have hsp : ∀ p : ℝ × X, ∀ V ∈ 𝓝 p, ∃ u ∈ V, Spacelike p u := by
-      intro p V hV
-      obtain ⟨V₁, h1, V₂, h2, h3⟩ := mem_nhds_prod_iff.1 hV
-      obtain ⟨y, hy, hne⟩ := ((mem_closure_iff_nhds.1 (mem_closure_iff_nhdsWithin_neBot.2
-        (inferInstance : (𝓝[{p.2}ᶜ] p.2).NeBot))) V₂ h2)
-      exact ⟨(p.1, y), h3 ⟨mem_of_mem_nhds h1, hy⟩, by simpa [Spacelike] using dist_pos.2 (Ne.symm hne)⟩
-    have hUo : IsOpen U := isOpen_biUnion fun w _ =>
-      isOpen_spacelike.preimage (by fun_prop : Continuous fun x => (w, x))
-    have hUn : U.Nonempty := by
-      obtain ⟨u, -, hu⟩ := hsp e₀ univ univ_mem
-      exact ⟨u, mem_biUnion (show e₀ ∈ {w | w ∈ E ∧ Bdd w} from ⟨he₀, 0, by simp [ψ]⟩) hu⟩
-    have hUc : IsClosed U := by
-      refine isClosed_of_closure_subset fun p hp => ?_
-      obtain ⟨u, -, hu⟩ := hsp p univ univ_mem
-      obtain ⟨V, hV, V', hV', hVV⟩ := mem_nhds_prod_iff.1 (isOpen_spacelike.mem_nhds hu)
-      obtain ⟨V₁, hV₁, hVo, hpV⟩ := mem_nhds_iff.1 hV
-      obtain ⟨w', ⟨h1, h2⟩, h3⟩ := (hE.inter_open_nonempty _ (hVo.inter hUo)
-        (mem_closure_iff_nhds.1 hp _ (hVo.mem_nhds hpV)))
-      obtain ⟨u', h4, h5⟩ := mem_closure_iff_nhds.1 (hE u) V' hV'
-      obtain ⟨w, ⟨hw, hwb⟩, h6⟩ := mem_iUnion₂.1 h2
-      have h7 := hstep w hw w' h3 hwb h6
-      have h8 := hstep w' h3 u' h5 h7 (hVV (mk_mem_prod (hV₁ h1) h4))
-      exact mem_biUnion (show u' ∈ {w | w ∈ E ∧ Bdd w} from ⟨h5, h8⟩)
-        (Spacelike.symm (hVV (mk_mem_prod (hV₁ hpV) h4)))
-    have hU : U = univ := IsClopen.eq_univ ⟨hUc, hUo⟩ hUn
     intro e he
-    obtain ⟨w, ⟨hw, hwb⟩, h1⟩ := mem_iUnion₂.1 (hU ▸ mem_univ e : e ∈ U)
-    exact hstep w hw e he hwb h1
+    induction exists_chain hE he₀ he with
+    | refl => exact ⟨0, by simp [ψ]⟩
+    | tail _ h ih => exact hstep _ h.1 _ h.2.1 (ih h.1) h.2.2
   let 𝒰 : Ultrafilter (Finset E) := Ultrafilter.of atTop
   have h𝒰 : ∀ {p : Finset E → Prop}, (∀ᶠ S in atTop, p S) → ∀ᶠ S in 𝒰, p S := fun h => Ultrafilter.of_le _ h
   have hlim : ∀ e ∈ E, ∃ y, Tendsto (fun S => ψ S e) 𝒰 (𝓝 y) := by
