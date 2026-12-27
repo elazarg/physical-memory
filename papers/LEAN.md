@@ -125,7 +125,7 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `prop:ray`, `cor:point` | Proposition 10.3, Corollary 10.4 | Proposition 10.3 is proved in `Geometry/Ray.lean`, in the form that the events close to $z$ on the line on which only $u$ grows are before $y$. It follows that $K(x)$ has at most one point if $\nu>0$ (`Magnified.twoPaths_unique`). With Proposition 10.7 this gives `similar_or_focus` in `Geometry/Focus.lean`, for all closed $X$ and $Y$: they are similar, or on some open set of places of $X$ either all $K(x)$ have at most one point or the sums of two distances have the local maxima of Proposition 10.7. Corollary 10.4 has no separate statement |
 | `lem:cut` | Lemma 10.1 | not needed and not formalized. The end of Section 10 in the paper is replaced by a metric proof that uses the curvature only for a law of cosines in small balls, see below |
 | `thm:main` of the geometry paper | Theorem 1.1 | proved as `thm_main`. In dimension one the paper uses that a closed manifold of dimension one is a circle, and Lean proves directly that the spaces are similar (`Geometry/Circle.lean`) |
-| `thm:sphere` | Theorem 1.3, Section 11 | open |
+| `thm:sphere` | Theorem 1.3, Section 11 | the strict inclusion is proved as `thm_sphere`, by an argument that needs no map from $M$ to the sphere, see below. Open: the curvature is not constant, and for $M=S^d$ the metric can be real analytic and close to the round one |
 
 Section 7 needs the square of the distance to be more than twice differentiable. In a metric of class
 $C^{n+1}$ this function is of class $C^{n+1}$ near the diagonal (`Segments.contDiffOn_sq_dist_of`), and `exists_chart_segments`
@@ -302,9 +302,26 @@ sectional curvature or Weyl tensor, no invariance of domain, and nothing on Lore
 `formal-papers` and the other large collections are over 1 GB, so copy the few files that are needed with their notices,
 and do not add these projects as dependencies.
 
+## The exceptional metrics
+
+`Geometry/Boost.lean` has the maps $\Phi_r$ of Lemma 11.1 with an explicit formula for the new time, so that no choice of a
+continuous branch is needed. It proves that all places come as close to a great circle as we want, in comparison with the
+sines of their distances, and not the rates of the lemma.
+
+`Geometry/RoundCap.lean` and `Geometry/Exception.lean` have the metric. In one chart it is conformal to the flat one. With $y$
+the stereographic coordinate, it is the round metric for $|y|<3/2$, which contains the equator $|y|=1$, and its factor is at
+least $s^2$ for $2\le|y|\le3$. Elsewhere it is arbitrary. For $s\ge2\pi$ a path that leaves the cap is longer than any shortest
+path of the sphere, so no map from $M$ to the sphere is needed. Shortest paths between places close to the equator have the same
+length as on the sphere.
+
+The inclusion is strict for some $s$. Otherwise all these metrics would have the same orders, and by Theorem 1.1 they would be
+similar to the one for $s=2\pi$. In each of them two points at distance $\pi$ are joined by two shortest paths, and close
+points of a closed manifold are not. This bounds the factors of the similarities, while the diameters are at least $s/2$.
+
 ## The theorems of Hawking, King, McCarthy and Malament
 
-No Lean proof was found. We plan to prove them and to offer them upstream.
+No Lean proof was found. No proof here depends on them: Theorems 5.2 and 8.1, where the paper cites them, are proved in Lean
+by other arguments. A proof would be a contribution to a library for general spacetimes.
 
 The geometry paper uses one statement: an isomorphism of the chronological orders of two strongly causal spacetimes of
 the same dimension at least three is a smooth conformal isometry. It is applied to maps
@@ -319,8 +336,7 @@ time (`Geometry/Minimum.lean`). Isomorphisms close to this limit give the distan
 (`Geometry/Similar.lean`).
 In Lean the isomorphisms are of class $C^2$, in the paper they are smooth. The first part of the argument, that an order
 isomorphism is differentiable and conformal, is local and holds for strongly causal spacetimes
-([section 6](../notes/ALL-EVENTS.md#6-other-spacetimes)). So the application to a plane wave, in Section 8 of the paper,
-needs the clocks of light rays in the plane wave and not the general theorem. This is not done in Lean.
+([section 6](../notes/ALL-EVENTS.md#6-other-spacetimes)).
 
 - **Base.** `pseudo-riemannian` (above). It has cone structures after Minguzzi, the relations $I$ and $J$, the causal
   ladder with limit curves and global hyperbolicity, the algebra of null cones, conformal change of the metric and the

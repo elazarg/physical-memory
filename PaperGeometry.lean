@@ -254,6 +254,19 @@ theorem thm_main {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
       Similar X Y :=
   ⟨hX.similar hY, fun h E _ r _ => ⟨h.ordersSubset E r, h.symm.ordersSubset E r⟩⟩
 
+/-- `thm:sphere`, Theorem 1.3, the strict inclusion. Every closed manifold of dimension at least two has a metric for
+which all finite orders over the round sphere occur, and other ones. That its curvature is not constant is not stated, and
+the metrics close to the round one are missing. -/
+theorem thm_sphere {d : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 2))) X]
+    [IsManifold (𝓡 (d + 2)) ∞ X] [CompactSpace X] [T3Space X] [ConnectedSpace X] :
+    ∃ g : SmoothMetric (d + 2) X,
+      letI : MetricSpace X := metricSpaceOf g
+      (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r],
+        OccursOver (UnitSphere (EuclideanSpace ℝ (Fin (d + 3)))) r → OccursOver X r) ∧
+      ¬ ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r],
+        OccursOver X r → OccursOver (UnitSphere (EuclideanSpace ℝ (Fin (d + 3)))) r :=
+  exists_ordersSubset_unitSphere
+
 /-- A check of the definition of the curvature: the metric `(1 - (k / 2) |x|²) ⟨v, w⟩` has the curvature `k` at the
 origin. For `k = 1` it agrees up to second order with the unit sphere in stereographic coordinates. -/
 theorem curvature_example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (k : ℝ) :

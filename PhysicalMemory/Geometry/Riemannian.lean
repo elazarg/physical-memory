@@ -75,20 +75,20 @@ theorem IsForm.dist_le {q : X} {g : E → E →L[ℝ] E →L[ℝ] ℝ} (hg : IsF
   exact (ENNReal.ofReal_le_ofReal_iff (intervalIntegral.integral_nonneg hℓ.le fun _ _ => Real.sqrt_nonneg _)).1 h2
 
 /-- Close points are joined by a curve in the chart that is not much longer than their distance. -/
-theorem IsForm.exists_curve {q : X} {g : E → E →L[ℝ] E →L[ℝ] ℝ} (hg : IsForm q g) {x y : X} {ε r : ℝ} {U : Set E}
+theorem IsForm.exists_curve {q p : X} {g : E → E →L[ℝ] E →L[ℝ] ℝ} (hg : IsForm q g) {x y : X} {ε r : ℝ} {U : Set E}
     (hε : 0 < ε) (hU : U ⊆ (extChartAt 𝓘(ℝ, E) q).target)
-    (hr : ∀ z ∈ ball q r, z ∈ (extChartAt 𝓘(ℝ, E) q).source ∧ extChartAt 𝓘(ℝ, E) q z ∈ U)
-    (h : dist q x + dist x y + ε < r) :
+    (hr : ∀ z ∈ ball p r, z ∈ (extChartAt 𝓘(ℝ, E) q).source ∧ extChartAt 𝓘(ℝ, E) q z ∈ U)
+    (h : dist p x + dist x y + ε < r) :
     ∃ c : ℝ → E, ContDiffOn ℝ 1 c (Icc 0 1) ∧ (∀ t ∈ Icc (0 : ℝ) 1, c t ∈ U) ∧ c 0 = extChartAt 𝓘(ℝ, E) q x ∧
       c 1 = extChartAt 𝓘(ℝ, E) q y ∧
       ∫ t in (0)..1, √(g (c t) (derivWithin c (Icc 0 1) t) (derivWithin c (Icc 0 1) t)) ≤ dist x y + ε := by
   obtain ⟨γ, h0, h1, hγ, hL⟩ := exists_path (E := E) x y hε
-  have hin : ∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ ball q r := fun t ht => by
+  have hin : ∀ t ∈ Icc (0 : ℝ) 1, γ t ∈ ball p r := fun t ht => by
     have h2 := (edist_le_length (hγ.mono (Icc_subset_Icc_right ht.2)) ht.1).trans (
       (pathELength_mono le_rfl ht.2).trans hL)
     rw [h0, edist_dist] at h2
     have h3 := (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h2
-    have := dist_triangle q x (γ t)
+    have := dist_triangle p x (γ t)
     rw [mem_ball']; linarith
   let c : ℝ → E := extChartAt 𝓘(ℝ, E) q ∘ γ
   have hc : ContDiffOn ℝ 1 c (Icc 0 1) := by
@@ -107,32 +107,33 @@ theorem IsForm.exists_curve {q : X} {g : E → E →L[ℝ] E →L[ℝ] ℝ} (hg 
 
 variable [FiniteDimensional ℝ E]
 
-/-- The distance close to `q` comes from the forms in the chart, as in `LocalMetric`. -/
-theorem IsForm.exists_localMetric {q : X} {g : E → E →L[ℝ] E →L[ℝ] ℝ} (hg : IsForm q g) :
-    ∃ g' R K, 0 < R ∧ ball (extChartAt 𝓘(ℝ, E) q q) R ⊆ (extChartAt 𝓘(ℝ, E) q).target ∧
+/-- The distance close to a point `p` in the chart at `q` comes from the forms in the chart, as in `LocalMetric`. -/
+theorem IsForm.exists_localMetric_at {q p : X} {g : E → E →L[ℝ] E →L[ℝ] ℝ} (hg : IsForm q g)
+    (hp : p ∈ (extChartAt 𝓘(ℝ, E) q).source) :
+    ∃ g' R K, 0 < R ∧ ball (extChartAt 𝓘(ℝ, E) q p) R ⊆ (extChartAt 𝓘(ℝ, E) q).target ∧
       LocalMetric (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b)) g g'
-        (extChartAt 𝓘(ℝ, E) q q) R K := by
+        (extChartAt 𝓘(ℝ, E) q p) R K := by
   have : ProperSpace E := FiniteDimensional.proper_real E
   set φ := extChartAt 𝓘(ℝ, E) q
-  set x₀ := φ q
+  set x₀ := φ p
   have hTo : IsOpen φ.target := isOpen_extChartAt_target q
-  obtain ⟨R₁, hR₁, K₀, hK, hT, b1, b2, b3, b4, b5⟩ := exists_bounds hTo (mem_extChartAt_target q)
+  obtain ⟨R₁, hR₁, K₀, hK, hT, b1, b2, b3, b4, b5⟩ := exists_bounds hTo (φ.map_source hp)
     (hg.contDiffOn.of_le (WithTop.coe_le_coe.2 (le_top : (2 : ℕ∞) ≤ ⊤))) hg.pos
   have hK0 : 0 ≤ K₀ := zero_le_one.trans hK
   have B : FormBounds g x₀ R₁ K₀ := ⟨hK, hg.contDiffOn.continuousOn.mono hT, b1, fun x hx y hy =>
     (convex_ball x₀ R₁).norm_image_sub_le_of_norm_hasFDerivWithin_le (fun z hz => (b2 z hz).hasFDerivWithinAt) b3 hy hx,
     b5, hg.nonneg, hg.le_sqrt⟩
   -- a ball of the manifold inside the chart
-  obtain ⟨r, hr, hr'⟩ := Metric.mem_nhds_iff.1 (inter_mem (extChartAt_source_mem_nhds (I := 𝓘(ℝ, E)) q)
-    ((continuousAt_extChartAt (I := 𝓘(ℝ, E)) q).preimage_mem_nhds (ball_mem_nhds x₀ hR₁)))
+  obtain ⟨r, hr, hr'⟩ := Metric.mem_nhds_iff.1 (inter_mem (extChartAt_source_mem_nhds' (I := 𝓘(ℝ, E)) hp)
+    ((continuousAt_extChartAt' (I := 𝓘(ℝ, E)) hp).preimage_mem_nhds (ball_mem_nhds x₀ hR₁)))
   let ρ := min (r / 4) (1 / 2)
   have hρ : 0 < ρ := by positivity
   have hρr : ρ ≤ r / 4 := min_le_left _ _
   have hρ1 : ρ ≤ 1 / 2 := min_le_right _ _
   -- a ball of the chart that is mapped to a smaller ball
-  have hψ : ContinuousAt φ.symm x₀ := continuousAt_extChartAt_symm q
-  have hψ0 : φ.symm x₀ = q := extChartAt_to_inv q
-  obtain ⟨R₂, hR₂, hR₂'⟩ := Metric.mem_nhds_iff.1 (hψ.preimage_mem_nhds (by rw [hψ0]; exact ball_mem_nhds q hρ))
+  have hψ : ContinuousAt φ.symm x₀ := continuousAt_extChartAt_symm' hp
+  have hψ0 : φ.symm x₀ = p := φ.left_inv hp
+  obtain ⟨R₂, hR₂, hR₂'⟩ := Metric.mem_nhds_iff.1 (hψ.preimage_mem_nhds (by rw [hψ0]; exact ball_mem_nhds p hρ))
   let K := 24 * K₀ ^ 9
   have hKK : K₀ ≤ K := by
     have : K₀ ^ 1 ≤ K₀ ^ 9 := pow_le_pow_right₀ hK (by norm_num)
@@ -178,10 +179,10 @@ theorem IsForm.exists_localMetric {q : X} {g : E → E →L[ℝ] E →L[ℝ] ℝ
     have h := dist_triangle_right b a x₀
     rw [dist_eq_norm] at h
     linarith [mem_ball.1 ha, mem_ball.1 hb]
-  have qa : dist q (φ.symm a) < ρ := mem_ball'.1 (hR₂' (hRR₂ ha))
-  have qb : dist q (φ.symm b) < ρ := mem_ball'.1 (hR₂' (hRR₂ hb))
+  have qa : dist p (φ.symm a) < ρ := mem_ball'.1 (hR₂' (hRR₂ ha))
+  have qb : dist p (φ.symm b) < ρ := mem_ball'.1 (hR₂' (hRR₂ hb))
   have hD2 : D < 2 * ρ := by
-    have := dist_triangle_left (φ.symm a) (φ.symm b) q
+    have := dist_triangle_left (φ.symm a) (φ.symm b) p
     linarith
   have hD1 : D ≤ 1 := by linarith
   have ha0 := hg.nonneg a u
@@ -221,7 +222,7 @@ theorem IsForm.exists_localMetric {q : X} {g : E → E →L[ℝ] E →L[ℝ] ℝ
       have hη : 0 < η := hη
       have hη' : η < ρ := hη'
       obtain ⟨c, hc, hcU, h0, h1, hL⟩ := hg.exists_curve (x := φ.symm a) (y := φ.symm b) (r := r) hη hT
-        (fun z hz => hr' hz) (by change dist q (φ.symm a) + D + η < r; linarith)
+        (fun z hz => hr' hz) (by change dist p (φ.symm a) + D + η < r; linarith)
       have h2 := B.sqrt_le_length hc hcU hL
       rwa [h0, h1, φ.right_inv (hT (hRR₁ ha)), φ.right_inv (hT (hRR₁ hb))] at h2
     have h2 : Tendsto (fun η : ℝ => (1 + K₀ ^ 3 * (D + η)) * (D + η)) (𝓝[>] 0)
@@ -239,6 +240,13 @@ theorem IsForm.exists_localMetric {q : X} {g : E → E →L[ℝ] E →L[ℝ] ℝ
   have h2 : K₀ * n ^ 3 ≤ K * n ^ 3 := by gcongr
   refine abs_le.2 ⟨?_, by linarith⟩
   simp only [K]; linarith
+
+/-- The distance close to `q` comes from the forms in the chart, as in `LocalMetric`. -/
+theorem IsForm.exists_localMetric {q : X} {g : E → E →L[ℝ] E →L[ℝ] ℝ} (hg : IsForm q g) :
+    ∃ g' R K, 0 < R ∧ ball (extChartAt 𝓘(ℝ, E) q q) R ⊆ (extChartAt 𝓘(ℝ, E) q).target ∧
+      LocalMetric (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b)) g g'
+        (extChartAt 𝓘(ℝ, E) q q) R K :=
+  hg.exists_localMetric_at (mem_extChartAt_source q)
 
 omit [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)] [IsRiemannianManifold 𝓘(ℝ, E) X]
   [IsManifold 𝓘(ℝ, E) ∞ X] [ChartedSpace E X] [FiniteDimensional ℝ E] [NormedAddCommGroup E] [NormedSpace ℝ E] in

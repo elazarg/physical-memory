@@ -132,3 +132,6 @@ public import PhysicalMemory.Geometry.Poles
 public import PhysicalMemory.Geometry.UnitSphere
 public import PhysicalMemory.Geometry.Sphere
 public import PhysicalMemory.Geometry.Main
+public import PhysicalMemory.Geometry.Boost
+public import PhysicalMemory.Geometry.RoundCap
+public import PhysicalMemory.Geometry.Exception
