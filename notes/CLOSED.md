@@ -154,6 +154,9 @@ world satisfies $dt'=K^\flat/g(K,K)$, whose value on $b$ is $-|b|^2/(\alpha^2-|b
 integral over $N$ of the derivative of a function along a Killing field is zero. So $b=0$. The
 map takes lines of rest to lines of rest and $h_N=\alpha^2h_{N'}$. $\square$
 
+[An alternative proof for products](ALL-EVENTS.md) varies the order isomorphism and
+recovers a similarity without classifying the spaces that admit moving time slices.
+
 At rest, [finite results are enough](COMPLETE.md#closed-spaces) for the same conclusion.
 With free motion, [one countable dense experiment](RECONSTRUCTION.md) suffices.
 [Finite results are enough](COLLAPSE.md) there too.
