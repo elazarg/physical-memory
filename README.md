@@ -21,8 +21,9 @@ That is where the two proposed papers meet.
 
 These are research drafts. Several arguments have been revised after errors
 were found. They still need independent mathematical review. The executable
-checks cover finite cases, examples and individual calculations. **No result
-has been formalized in Lean here yet.**
+checks cover finite cases, examples and individual calculations. The main theorem of the
+memory paper, that two worlds allow the same outcomes exactly when the same finite patterns occur in them,
+**is proved in Lean**. [Lean formalization](papers/LEAN.md) says what else is proved and what is not.
 
 ## Reproduce the experiments
 
@@ -46,15 +47,18 @@ separate experiments. The suite works offline after installation.
 
 ## Manuscripts and Lean
 
-The research repository owns the notes, checks, paper plans and future Lean
+The research repository owns the notes, checks, paper plans and Lean
 code. **`overleaf/` is reserved for a separate Git clone.** It is ignored here.
 Clone directly into that directory, then use `git -C overleaf status` to see
 manuscript changes. The research checkout and its checks work without it.
 
-[Paper.lean](Paper.lean) reserves the single entry point for auditing the
-eventual formal statements against the papers. The [audit plan](papers/README.md#lean-audit)
-explains how to tell which claims have been checked. The formal scope,
-dependencies and toolchain are open until the manuscripts take shape.
+[Paper.lean](Paper.lean) is the entry point for comparing the formal statements with the papers. The proofs
+are in `PhysicalMemory/`. [Lean formalization](papers/LEAN.md) has the build commands, the coverage and the
+plan, and the [audit plan](papers/README.md#lean-audit) the rules for adding statements.
+
+## License
+
+[Apache License 2.0](LICENSE).
 
 ## History
 

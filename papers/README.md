@@ -139,5 +139,5 @@ without access to Overleaf.
    especially quantifier order, strictness, dimension and motion hypotheses.
    A successful build checks proofs against their Lean statements.
 
-No inventory, dependency choice or Lean build exists yet. A passing
-`./check.sh` reports only the executable experiments.
+The inventory for the memory paper, the dependencies and the plan are in [LEAN.md](LEAN.md). A passing
+`./check.sh` reports only the executable experiments, not the Lean build.

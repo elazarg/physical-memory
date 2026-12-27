@@ -11,9 +11,10 @@
   which parts may move. Label finite evidence and open questions explicitly.
 - overleaf/ belongs to its own Git repository. Keep manuscript edits and
   commits there. Never stage that directory or rely on it for research checks.
-- Paper.lean is the future statement audit. Wait for the paper scope before
-  choosing a library or pinning a toolchain. Keep implementation proofs in
-  separate modules once formalization begins.
+- Paper.lean is the statement audit, in print order under manuscript labels. Proofs
+  belong in PhysicalMemory/. Run `lake build` after Lean edits; Audit.lean fails it on a
+  `sorry` or an extra axiom. Update the coverage table in papers/LEAN.md with each new
+  statement. Code copied from elsewhere keeps its licence notice and source.
 - deck/ is the source of the published slides, the current overview for people.
   Read deck/README.md before editing or publishing them. When a note adds or
   corrects a main result, update the slides that state it and run
