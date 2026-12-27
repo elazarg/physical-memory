@@ -176,4 +176,43 @@ theorem prop_lb (M : World) (v : Fin 4 → ℕ) (hx : v 0 = 1) (hy : v 2 = 1) :
     ¬ Possible M loadBuffering v :=
   loadBuffering_impossible M v hx hy
 
+/-- `prop:free`, Proposition 7.1. `World.moving X` is `W(X)`, and `OccursOver X r` says that the strict order `r` is
+in `F(X)`, for any metric space in which any two points are joined by a shortest path. -/
+theorem prop_free {X : Type} [MetricSpace X] [Nonempty X] (hX : ShortestPaths X) (Q : Pattern) :
+    Occurs Q (World.moving X) ↔ ∃ r : Q.Event → Q.Event → Prop, IsStrictOrder Q.Event r ∧ OccursOver X r ∧
+      (∀ e f, Q.chain e = Q.chain f → e < f → r e f) ∧ (∀ e f, Q.Reaches e f → r e f) ∧
+        ∀ e f, Q.Misses e f → ¬ r e f :=
+  occurs_moving_iff hX Q
+
+/-- `cor:orders`, Corollary 7.2. -/
+theorem cor_orders {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y] (hX : ShortestPaths X)
+    (hY : ShortestPaths Y) :
+    (∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving X) P v → Possible (World.moving Y) P v) ↔
+      ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r :=
+  possible_imp_iff_ordersSubset hX hY
+
+/-- `cor:manifold`, Corollary 1.3, with the theorem of the geometry paper as the hypothesis `geometry`. That theorem
+says that the hypothesis holds for connected closed Riemannian manifolds of positive dimension. It is not proved here. -/
+theorem cor_manifold {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y] (hX : ShortestPaths X)
+    (hY : ShortestPaths Y)
+    (geometry : (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) →
+      (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver Y r → OccursOver X r) →
+      ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y) :
+    (∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving X) P v ↔ Possible (World.moving Y) P v) ↔
+      ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y :=
+  possible_iff_iff_similar hX hY geometry
+
+/-- `prop:sphere`, Proposition 7.4. The program `spherePlane` has 38 operations. The outcome is possible on the sphere
+of every radius with everything at rest, and it is not possible in the plane. -/
+theorem prop_sphere : Nat.card spherePlane.Op = 38 ∧
+    (∀ R, ∃ E : Execution spherePlane (World.moving (RoundSphere R)), (∀ k, ∃ x, E.line k = Body.atRest x) ∧
+      (∀ r, ∃ x, E.regLine r = Body.atRest x) ∧ E.Produces spherePlaneOutcome) ∧
+    ¬ Possible (World.moving (EuclideanSpace ℝ (Fin 2))) spherePlane spherePlaneOutcome :=
+  ⟨card_spherePlane, SpherePlane.possible_sphere, SpherePlane.not_possible_plane⟩
+
+/-- The order in the proof of `prop:sphere`, in every dimension. -/
+theorem subsets_euclidean {d : ℕ} (hd : 0 < d) : ¬ OccursOver (EuclideanSpace ℝ (Fin d))
+    fun S T : {S : Finset (Fin (d + 2)) // S.Nonempty ∧ S ≠ Finset.univ} => S.1 ⊂ T.1 :=
+  not_occursOver_euclidean hd
+
 end Paper

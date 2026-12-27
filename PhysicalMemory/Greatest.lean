@@ -21,6 +21,18 @@ section Subset
 
 variable {M M' : World}
 
+/-- The events of a pattern can be placed such that no signal arrives exactly at an event. -/
+theorem Occurs.exists_generic {Q : Pattern} (hQ : Occurs Q M) : ∃ O : Occurrence Q M, ∀ e f, e ≠ f →
+    M.arr _ (O.line (Q.chain f)) (O.time e) ≠ O.time f := by
+  obtain ⟨O⟩ := hQ
+  obtain ⟨l, u, h1, h2, h3, h4⟩ := Pattern.exists_window O
+  obtain ⟨t, ht, hgen⟩ := M.exists_generic (fun e => O.line (Q.chain e)) l u fun e => (h1 e).1.trans (h1 e).2
+  refine ⟨⟨O.line, t, fun e f hc hlt => ?_, fun e f h => ?_, fun e f h => ?_⟩, hgen⟩
+  · exact lt_of_lt_of_le (show (t e : ℝ) < u e from (ht e).2)
+      ((h2 e f hc hlt).trans (show (l f : ℝ) ≤ t f from (ht f).1.le))
+  · exact (M.arr_mono (ht e).2.le).trans_lt ((h3 e f h).trans (WithTop.coe_lt_coe.2 (ht f).1))
+  · exact (WithTop.coe_lt_coe.2 (ht f).2).trans ((h4 e f h).trans_le (M.arr_mono (ht e).1.le))
+
 /-- A pattern occurs in a world as a part of a history. -/
 theorem occurs_of_hist_subset (h : M.Hist ⊆ M'.Hist) {Q : Pattern} (hQ : Occurs Q M) : Occurs Q M' := by
   obtain ⟨O⟩ := hQ
@@ -28,17 +40,13 @@ theorem occurs_of_hist_subset (h : M.Hist ⊆ M'.Hist) {Q : Pattern} (hQ : Occur
   · obtain ⟨p⟩ := M'.nonempty
     exact ⟨⟨fun _ => p, fun e => (he.false e).elim, fun e => (he.false e).elim, fun e => (he.false e).elim,
       fun e => (he.false e).elim⟩⟩
-  obtain ⟨l, u, h1, h2, h3, h4⟩ := Pattern.exists_window O
-  obtain ⟨t, ht, hgen⟩ := M.exists_generic (fun e => O.line (Q.chain e)) l u fun e => (h1 e).1.trans (h1 e).2
-  obtain ⟨O'⟩ := h (M.pointHistory_mem (chain := Q.chain) (line := O.line) (time := t) hgen)
-  refine ⟨⟨O'.line, O'.time, fun e f hc hlt => O'.time_lt e f hc ?_,
-    fun e f h => (O'.arr_lt_iff e f).2 ?_, fun e f h => O'.lt_arr (e := e) (f := f) ?_ ?_⟩⟩
-  · refine (M.arr_lt_iff (congrArg O.line hc)).2 ?_
-    exact lt_of_lt_of_le (show (t e : ℝ) < u e from (ht e).2)
-      ((h2 e f hc hlt).trans (show (l f : ℝ) ≤ t f from (ht f).1.le))
-  · exact (M.arr_mono (ht e).2.le).trans_lt ((h3 e f h).trans (WithTop.coe_lt_coe.2 (ht f).1))
-  · rintro rfl; exact Q.misses_ne _ _ h rfl
-  · exact ((WithTop.coe_lt_coe.2 (ht f).2).trans ((h4 e f h).trans_le (M.arr_mono (ht e).1.le))).not_gt
+  obtain ⟨O, hgen⟩ := Occurs.exists_generic ⟨O⟩
+  obtain ⟨O'⟩ := h (M.pointHistory_mem (chain := Q.chain) (line := O.line) (time := O.time) hgen)
+  exact ⟨⟨O'.line, O'.time,
+    fun e f hc hlt => O'.time_lt e f hc ((M.arr_lt_iff (congrArg O.line hc)).2 (O.time_lt e f hc hlt)),
+    fun e f h => (O'.arr_lt_iff e f).2 (O.reaches e f h),
+    fun e f h => O'.lt_arr (e := e) (f := f) (by rintro rfl; exact Q.misses_ne _ _ h rfl)
+      (O.misses e f h).not_gt⟩⟩
 
 /-- A history as a pattern. -/
 noncomputable def History.toPattern (H : History) : Pattern where

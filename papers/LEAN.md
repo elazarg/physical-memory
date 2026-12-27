@@ -34,12 +34,15 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 - **TSO** (Theorem 6.1). Between the machine and the worlds there is a third description, `Schedule`, that gives every
   operation a time and every write a time at which it is moved to the memory (`Machine.lean`). A thread has to be at given
   distances from the registers only when it writes, so its motion is a Lipschitz extension (`Moving.lean`).
+- **Spaces** (Section 7) are metric spaces, with a hypothesis on shortest paths where it is needed. No statement about
+  a Riemannian manifold is formalized yet. That a complete connected manifold satisfies the hypothesis is the theorem of Hopf
+  and Rinow. The round sphere has angles as distances, and the plane is the Euclidean space of Mathlib.
 - **The geometry paper** enters the memory paper only through its main theorems. Until they are proved, results
   that need them get an explicit hypothesis and no axiom.
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `51ac7f9`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `21e32e5`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
@@ -58,9 +61,10 @@ The printed numbers are those of `overleaf/memory.tex` at revision `51ac7f9`. Th
 | `prop:independent` | Proposition 5.6 | proved, in `Independent.lean` |
 | `thm:ra` | Theorem 6.2, half of 1.2 | proved |
 | `thm:tso` | Theorem 6.1, half of 1.2 | proved, for every metric space in which some shortest path begins at the point of the registers |
-| `prop:free`, `cor:orders` | Section 7 | open. State them for metric spaces in which any two points are joined by a shortest path |
-| `prop:sphere` | Proposition 7.4 | open. The proof for discs in [COMPACT](../notes/COMPACT.md#dimension-with-35-operations) is linear algebra and avoids the citation |
-| `cor:manifold`, `cor:atwriter`, `cor:incomparable` | Corollaries 1.3, 7.3, 7.5 | open, with the theorems of the geometry paper as hypotheses |
+| `prop:free`, `cor:orders` | Proposition 7.1, Corollary 7.2 | proved, for metric spaces in which any two points are joined by a shortest path |
+| `prop:sphere` | Proposition 7.4 | proved. The order of the subsets is excluded in every dimension |
+| `cor:manifold` | Corollary 1.3 | proved with the theorem of the geometry paper as a hypothesis. Spaces of the same shape have the same outcomes without it |
+| `cor:atwriter`, `cor:incomparable` | Corollaries 7.3, 7.5 | not stated. They follow from the statements above and the geometry paper |
 | `cor:nobound` | Corollary 7.6 | open, needs that infinitely many flat tori have different shapes |
 
 ## Existing Lean code

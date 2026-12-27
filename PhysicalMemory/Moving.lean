@@ -101,6 +101,24 @@ theorem arrive_le {s t : ℝ} (h : dist (c.pos s) (c'.pos t) ≤ t - s) : c.arri
   have h2 := c.arrive_spec c' s
   unfold sent at h1; linarith
 
+theorem arrive_lt_iff {s t : ℝ} : c.arrive c' s < t ↔ dist (c.pos s) (c'.pos t) < t - s := by
+  have h1 := c.arrive_spec c' s
+  rw [← (c'.sent_strictMono (c.pos s)).lt_iff_lt]
+  unfold sent
+  constructor <;> intro h <;> linarith
+
+theorem lt_arrive_iff {s t : ℝ} : t < c.arrive c' s ↔ t - s < dist (c.pos s) (c'.pos t) := by
+  have h1 := c.arrive_spec c' s
+  rw [← (c'.sent_strictMono (c.pos s)).lt_iff_lt]
+  unfold sent
+  constructor <;> intro h <;> linarith
+
+theorem arrive_le_iff {s t : ℝ} : c.arrive c' s ≤ t ↔ dist (c.pos s) (c'.pos t) ≤ t - s := by
+  rw [← not_lt, c.lt_arrive_iff, not_lt]
+
+theorem arrive_atRest (x y : X) (s : ℝ) : (atRest x).arrive (atRest y) s = s + dist x y :=
+  ((atRest x).arrive_eq_iff _).2 (add_sub_cancel_left _ _)
+
 theorem arrive_strictMono : StrictMono (c.arrive c') := fun s t h => by
   refine lt_of_not_ge fun h' => ?_
   have h1 := (c'.sent_strictMono (c.pos s)).monotone h'

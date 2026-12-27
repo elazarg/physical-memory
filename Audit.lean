@@ -13,7 +13,7 @@ def statements : List Name :=
   [`thm_main, `thm_main_inclusion, `read_value, `prop_sb, `thm_program, `thm_program_size, `lem_strict,
     `lem_trace, `cor_bits, `prop_oneread, `prop_atwriter, `prop_atwriter_program, `prop_nobound,
     `hist_subset, `thm_laws, `cor_union, `prop_greatest, `prop_independent, `thm_tso, `thm_ra,
-    `prop_lb]
+    `prop_lb, `prop_free, `cor_orders, `cor_manifold, `prop_sphere, `subsets_euclidean]
 
 run_cmd do
   let env ← getEnv

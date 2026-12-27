@@ -18,3 +18,6 @@ public import PhysicalMemory.Machine
 public import PhysicalMemory.Moving
 public import PhysicalMemory.TSO
 public import PhysicalMemory.ReleaseAcquire
+public import PhysicalMemory.Free
+public import PhysicalMemory.Subsets
+public import PhysicalMemory.Sphere
