@@ -51,6 +51,10 @@ public import PhysicalMemory.Geometry.Directions
 public import PhysicalMemory.Geometry.OrderMap
 public import PhysicalMemory.Geometry.Regular
 public import PhysicalMemory.Geometry.Family
+public import PhysicalMemory.Geometry.Transport
+public import PhysicalMemory.Geometry.Size
+public import PhysicalMemory.Geometry.Tangent
+public import PhysicalMemory.Geometry.WebZero
 public import PhysicalMemory.Geometry.Dimension
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random

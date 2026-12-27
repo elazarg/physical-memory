@@ -277,7 +277,8 @@ theorem exists_clocks {σ : ℝ → X} {σ' : ℝ → Y} {r : ℝ} (hΦ : Φ (0,
     have := abs_eq_zero.1 e8.symm
     have k9' : -ρ < s := k9
     linarith
-  obtain ⟨U', w1, w2, w3, w4⟩ := C'.segments.exists_clock (x := C'.coord q') C'.metric C'.contDiffOn (fun _ _ => dist_nonneg)
+  obtain ⟨U', w1, w2, w3, w4⟩ := C'.segments.exists_clock (x := C'.coord q') C'.metric C'.contDiffOn
+    (fun _ _ => dist_nonneg)
     (C'.contDiffAt_ray b3 b5 hτ2) (C'.hasDerivAt_ray b3 b5 hτ2) (congrArg C'.coord hQ.2.symm)
     (C'.near₂ _ hσ₁τ _ C'.center_mem) (C'.near _ hσ₁τ).2 (C'.near _ C'.center_mem).2 hne' (t := 0)
     (by rw [C'.symm_coord hσ₁τ, C'.symm_coord C'.center_mem, hdτ, zero_sub])

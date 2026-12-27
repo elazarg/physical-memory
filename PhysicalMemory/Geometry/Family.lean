@@ -27,6 +27,20 @@ theorem hasDerivAt_pair {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f : ℝ → F} {g : ℝ → G} {f' : F} {g' : G} {t : ℝ} (hf : HasDerivAt f f' t) (hg : HasDerivAt g g' t) :
     HasDerivAt (fun s => (f s, g s)) (f', g') t := hf.prodMk hg
 
+theorem hasDerivAt_fst' {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    {f : ℝ → F × G} {f' : F × G} {t : ℝ} (hf : HasDerivAt f f' t) : HasDerivAt (fun s => (f s).1) f'.1 t :=
+  (ContinuousLinearMap.fst ℝ F G).hasFDerivAt.comp_hasDerivAt t hf
+
+theorem hasDerivAt_snd' {F G : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    {f : ℝ → F × G} {f' : F × G} {t : ℝ} (hf : HasDerivAt f f' t) : HasDerivAt (fun s => (f s).2) f'.2 t :=
+  (ContinuousLinearMap.snd ℝ F G).hasFDerivAt.comp_hasDerivAt t hf
+
+theorem hasDerivAt_sub' {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f g : ℝ → F} {f' g' : F} {t : ℝ}
+    (hf : HasDerivAt f f' t) (hg : HasDerivAt g g' t) : HasDerivAt (fun s => f s - g s) (f' - g') t := hf.sub hg
+
+theorem hasDerivAt_add' {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {f g : ℝ → F} {f' g' : F} {t : ℝ}
+    (hf : HasDerivAt f f' t) (hg : HasDerivAt g g' t) : HasDerivAt (fun s => f s + g s) (f' + g') t := hf.add hg
+
 section Smooth
 
 variable {X Y : Type} [MetricSpace X] [ChartedSpace E X] [IsManifold 𝓘(ℝ, E) 2 X]
@@ -258,6 +272,18 @@ variable {X : Type} [MetricSpace X] [ChartedSpace E X] [IsManifold 𝓘(ℝ, E) 
 noncomputable def transition (x q : X) : E →L[ℝ] E :=
   fderiv ℝ (extChartAt 𝓘(ℝ, E) q ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x)
 
+theorem differentiableAt_transition {x q : X} (hxq : x ∈ (extChartAt 𝓘(ℝ, E) q).source) :
+    DifferentiableAt ℝ (extChartAt 𝓘(ℝ, E) q ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) := by
+  have hsm : (extChartAt 𝓘(ℝ, E) x).symm (extChartAt 𝓘(ℝ, E) x x) = x := extChartAt_to_inv x
+  have k1 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) 2 (extChartAt 𝓘(ℝ, E) x).symm (extChartAt 𝓘(ℝ, E) x x) :=
+    (contMDiffOn_extChartAt_symm (n := 2) x).contMDiffAt (extChartAt_target_mem_nhds x)
+  have k2 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) 2 (extChartAt 𝓘(ℝ, E) q ∘ (extChartAt 𝓘(ℝ, E) x).symm)
+      (extChartAt 𝓘(ℝ, E) x x) := by
+    refine ContMDiffAt.comp (I' := 𝓘(ℝ, E)) _ ?_ k1
+    rw [hsm]
+    exact contMDiffAt_extChartAt' (by rwa [← extChartAt_source 𝓘(ℝ, E)])
+  exact k2.contDiffAt.differentiableAt two_ne_zero
+
 /-- A field on the events in the chart at `q`. -/
 noncomputable def inChart (q : X) (K : ℝ × X → ℝ × E) (z : ℝ × E) : ℝ × E :=
   ((K (z.1, (extChartAt 𝓘(ℝ, E) q).symm z.2)).1, transition ((extChartAt 𝓘(ℝ, E) q).symm z.2) q
@@ -282,15 +308,7 @@ theorem Family.field_eq (F : Family E X) {q : X} {z : ℝ × E} (hz : z.2 ∈ (e
   have h2 := F.hasDerivAt_field hz
   refine h2.unique ?_
   have hsm : (extChartAt 𝓘(ℝ, E) x).symm (extChartAt 𝓘(ℝ, E) x x) = x := extChartAt_to_inv x
-  have h3 : DifferentiableAt ℝ (extChartAt 𝓘(ℝ, E) q ∘ (extChartAt 𝓘(ℝ, E) x).symm) (extChartAt 𝓘(ℝ, E) x x) := by
-    have k1 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) 2 (extChartAt 𝓘(ℝ, E) x).symm (extChartAt 𝓘(ℝ, E) x x) :=
-      (contMDiffOn_extChartAt_symm (n := 2) x).contMDiffAt (extChartAt_target_mem_nhds x)
-    have k2 : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) 2 (extChartAt 𝓘(ℝ, E) q ∘ (extChartAt 𝓘(ℝ, E) x).symm)
-        (extChartAt 𝓘(ℝ, E) x x) := by
-      refine ContMDiffAt.comp (I' := 𝓘(ℝ, E)) _ ?_ k1
-      rw [hsm]
-      exact contMDiffAt_extChartAt' (by rwa [← extChartAt_source 𝓘(ℝ, E)])
-    exact k2.contDiffAt.differentiableAt two_ne_zero
+  have h3 := differentiableAt_transition hxq
   have h4 : HasFDerivAt (fun w : ℝ × E => (w.1, (extChartAt 𝓘(ℝ, E) q ∘ (extChartAt 𝓘(ℝ, E) x).symm) w.2))
       ((ContinuousLinearMap.fst ℝ ℝ E).prod ((transition x q).comp (.snd ℝ ℝ E)))
       (F.local' x (0, (z.1, extChartAt 𝓘(ℝ, E) x x))) := by
