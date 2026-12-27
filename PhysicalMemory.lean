@@ -93,5 +93,13 @@ public import PhysicalMemory.Geometry.Collapse
 public import PhysicalMemory.Geometry.Spread
 public import PhysicalMemory.Geometry.Inclusion
 public import PhysicalMemory.Geometry.Circle
+public import PhysicalMemory.Geometry.Curvature
+public import PhysicalMemory.Geometry.Conformal
+public import PhysicalMemory.Geometry.Average
+public import PhysicalMemory.Geometry.Enough
+public import PhysicalMemory.Geometry.Christoffel
+public import PhysicalMemory.Geometry.LightField
+public import PhysicalMemory.Geometry.Jacobi
+public import PhysicalMemory.Geometry.WaveFlow
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random

@@ -3,9 +3,12 @@
 A second proof of the last step of Theorem 8.1 of the geometry paper: if a region of
 $\mathbb R\times X$ is conformal to a region of a plane wave, then $X$ has constant curvature
 there. The proof in the paper uses the Weyl tensor, and the Cotton tensor if $d=2$. The proof
-here uses only the symmetries of the plane wave and light along geodesics of $X$. It is written
-down as a plan for Lean, where neither tensor is available. Nothing on this page is
-formalized yet.
+here uses only the symmetries of the plane wave and light along geodesics of $X$.
+
+Status in Lean: Sections 3 and 4 are proved, with the averages of Section 1 (`Curvature`, `Conformal`, `Average`,
+`Enough` and `Christoffel` in `PhysicalMemory/Geometry/`). So is the step from (1) to a conformal field
+(`LightField`), and the existence of the fields $H_\beta$ (`Jacobi`, `WaveFlow`), which uses only that the relation
+defined by $S$ is an order. Open: the map $\Psi$ is $C^2$ with a $C^2$ inverse, and Section 2.
 
 Let $h$ be the metric of $X$, $d=\dim X\ge2$, let $O\subseteq\mathbb R\times X$ be open and
 connected, and $\Psi$ a diffeomorphism from $O$ onto an open subset of the plane wave $W$ that takes null
@@ -76,15 +79,14 @@ $$d(a_{tt})=-\kappa\,da\quad\text{on }X. \tag{5}$$
 
 ## 4. The curvature does not depend on the point
 
-For $d\ge3$ this is Schur's lemma. The following argument holds for all $d\ge2$. Since $\kappa$ does not
-depend on $t$, taking the differential of (5) gives $d\kappa\wedge da=0$. Suppose that
-$d\kappa\neq0$ at a point. By Section 2 there is a function $a$ with $da(t_0,\cdot)\neq0$ there. For $t$ close to $t_0$ and in a neighborhood of the point,
-$da(t,\cdot)$ and $da(t_0,\cdot)$ are both multiples of $d\kappa$, so $da(t,\cdot)=c(t,\cdot)\,da(t_0,\cdot)$. By (2)
+For $d\ge3$ this is Schur's lemma. The following argument holds for all $d\ge2$. The averages have four
+derivatives in $t$, and differentiating (2) twice in $t$ gives $\operatorname{Hess}a_{tt}=a_{tttt}h$. Since $\kappa$ does
+not depend on $t$, the covariant derivative of (5) is
 
-$$a_{tt}(t,\cdot)\,h=dc(t,\cdot)\otimes da(t_0,\cdot)+c\,a_{tt}(t_0,\cdot)\,h .$$
+$$a_{tttt}\,h=-d\kappa\otimes da-\kappa\,a_{tt}\,h .$$
 
-A multiple of $h$ of rank at most one is zero, as $d\ge2$. So $dc=0$, and $c$ depends only on $t$. By (5)
-$c''(t_0)=-\kappa$ in the neighborhood, so $\kappa$ is constant there, a contradiction. $\square$
+So $d\kappa\otimes da$ is a multiple of $h$. It has rank at most one, and $d\ge2$, so it is zero. By Section 2 there is
+a function $a$ with $da\neq0$ at the given point, hence $d\kappa=0$ there. $\square$
 
 If every open set of events contains such a region, the equations "all sectional curvatures at $x$ are equal" and
 $d\kappa=0$ hold on a dense set, hence everywhere, and $\kappa$ is constant on $X$.
