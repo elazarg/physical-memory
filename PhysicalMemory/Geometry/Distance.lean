@@ -41,12 +41,29 @@ variable {D : E → E → ℝ} {g : E → E →L[ℝ] E →L[ℝ] ℝ} {g' : E �
 
 include H
 
+/-- The equation of a shortest path in the form of a derivative. -/
+theorem hasDerivAt_momentum (hγ : IsShortest D o R γ ℓ) (hp : Continuous p) (hd : ∀ t, HasDerivAt γ (p t) t) (v : E)
+    {t : ℝ} (ht : t ∈ Ioo 0 ℓ) : HasDerivAt (fun t => 2 * g (γ t) (p t) v) (g' (γ t) v (p t) (p t)) t := by
+  have hγc : Continuous γ := continuous_iff_continuousAt.2 fun t => (hd t).continuousAt
+  have hB : ContinuousOn (fun t => g' (γ t) v (p t) (p t)) (Icc 0 ℓ) :=
+    (((H.continuousOn'.comp hγc.continuousOn hγ.mem).clm_apply continuousOn_const).clm_apply
+      hp.continuousOn).clm_apply hp.continuousOn
+  have hn : Icc 0 ℓ ∈ 𝓝 t := Icc_mem_nhds ht.1 ht.2
+  have h1 : HasDerivAt (fun u => 2 * g (γ 0) (p 0) v + ∫ r in (0)..u, g' (γ r) v (p r) (p r))
+      (g' (γ t) v (p t) (p t)) t :=
+    (integral_hasDerivAt_right
+      ((hB.mono (by rw [uIcc_of_le ht.1.le]; exact Icc_subset_Icc_right ht.2.le)).intervalIntegrable)
+      (hB.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc t |>.filter_mono (by rw [nhdsWithin_eq_nhds.2 hn]))
+      (hB.continuousAt hn)).const_add _
+  refine h1.congr_of_eventuallyEq ?_
+  filter_upwards [hn] with u hu
+  linarith [H.equation hγ hp hd v ⟨le_rfl, hγ.pos.le⟩ hu]
+
 /-- The first variation without fixed ends. -/
 theorem integral_variation (hγ : IsShortest D o R γ ℓ) (hp : Continuous p) (hd : ∀ t, HasDerivAt γ (p t) t) (v : E)
     {ψ ψ' : ℝ → ℝ} (hψ' : Continuous ψ') (hψ : ∀ t, HasDerivAt ψ (ψ' t) t) :
     ∫ t in (0)..ℓ, (2 * g (γ t) (p t) v * ψ' t + g' (γ t) v (p t) (p t) * ψ t) =
       2 * g (γ ℓ) (p ℓ) v * ψ ℓ - 2 * g (γ 0) (p 0) v * ψ 0 := by
-  have hℓ := hγ.pos
   have hγc : Continuous γ := continuous_iff_continuousAt.2 fun t => (hd t).continuousAt
   have hψc : Continuous ψ := continuous_iff_continuousAt.2 fun t => (hψ t).continuousAt
   have hA : ContinuousOn (fun t => 2 * g (γ t) (p t) v) (Icc 0 ℓ) :=
@@ -55,20 +72,9 @@ theorem integral_variation (hγ : IsShortest D o R γ ℓ) (hp : Continuous p) (
   have hB : ContinuousOn (fun t => g' (γ t) v (p t) (p t)) (Icc 0 ℓ) :=
     (((H.continuousOn'.comp hγc.continuousOn hγ.mem).clm_apply continuousOn_const).clm_apply
       hp.continuousOn).clm_apply hp.continuousOn
-  refine integral_eq_sub_of_hasDerivAt_of_le hℓ.le (hA.mul hψc.continuousOn) (fun t ht => ?_)
-    (((hA.mul hψ'.continuousOn).add (hB.mul hψc.continuousOn)).intervalIntegrable_of_Icc hℓ.le)
-  have hn : Icc 0 ℓ ∈ 𝓝 t := Icc_mem_nhds ht.1 ht.2
-  have h1 : HasDerivAt (fun u => 2 * g (γ 0) (p 0) v + ∫ r in (0)..u, g' (γ r) v (p r) (p r))
-      (g' (γ t) v (p t) (p t)) t :=
-    (integral_hasDerivAt_right
-      ((hB.mono (by rw [uIcc_of_le ht.1.le]; exact Icc_subset_Icc_right ht.2.le)).intervalIntegrable)
-      (hB.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc t |>.filter_mono (by rw [nhdsWithin_eq_nhds.2 hn]))
-      (hB.continuousAt hn)).const_add _
-  have h2 : HasDerivAt (fun t => 2 * g (γ t) (p t) v) (g' (γ t) v (p t) (p t)) t := by
-    refine h1.congr_of_eventuallyEq ?_
-    filter_upwards [hn] with u hu
-    linarith [H.equation hγ hp hd v ⟨le_rfl, hℓ.le⟩ hu]
-  exact (h2.mul (hψ t)).congr_deriv (by ring)
+  exact integral_eq_sub_of_hasDerivAt_of_le hγ.pos.le (hA.mul hψc.continuousOn)
+    (fun t ht => ((H.hasDerivAt_momentum hγ hp hd v ht).mul (hψ t)).congr_deriv (by ring))
+    (((hA.mul hψ'.continuousOn).add (hB.mul hψc.continuousOn)).intervalIntegrable_of_Icc hγ.pos.le)
 
 /-- The derivative of the square of the distance, if it exists, in the direction of one end. -/
 theorem fderiv_sq_dist (hγ : IsShortest D o R γ ℓ) (hp : Continuous p) (hd : ∀ t, HasDerivAt γ (p t) t)

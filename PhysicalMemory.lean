@@ -42,6 +42,10 @@ public import PhysicalMemory.Geometry.Superposition
 public import PhysicalMemory.Geometry.Flow
 public import PhysicalMemory.Geometry.Endpoints
 public import PhysicalMemory.Geometry.Distance
+public import PhysicalMemory.Geometry.Separated
+public import PhysicalMemory.Geometry.Position
+public import PhysicalMemory.Geometry.Clock
+public import PhysicalMemory.Geometry.Rays
 public import PhysicalMemory.Geometry.Dimension
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random

@@ -30,6 +30,10 @@ def first : Times := ⟨-1, by norm_num, by norm_num⟩
 @[inherit_doc first]
 def last : Times := ⟨1, by norm_num, by norm_num⟩
 
+/-- The velocity on the times from `-1` to `1`. -/
+noncomputable def rescale {p : ℝ → E} (hp : Continuous p) (ℓ : ℝ) : C(Times, E) :=
+  ⟨fun s => (ℓ / 2) • p (ℓ / 2 * s + ℓ / 2), by fun_prop⟩
+
 /-- Coordinates for the short paths close to `o`. The map `e` takes the position and the velocity in the middle to the
 two ends, and `S` gives the velocity at all times. -/
 structure Segments (D : E → E → ℝ) (o : E) (R : ℝ) (S : E × E → C(Times, E))
@@ -44,16 +48,16 @@ structure Segments (D : E → E → ℝ) (o : E) (R : ℝ) (S : E × E → C(Tim
     (∀ t, HasDerivAt γ (p t) t) ∧ ∀ s ∈ Icc (-1 : ℝ) 1,
       position S v s = γ (D (e v).1 (e v).2 / 2 * s + D (e v).1 (e v).2 / 2) ∧
       extend (S v) s = (D (e v).1 (e v).2 / 2) • p (D (e v).1 (e v).2 / 2 * s + D (e v).1 (e v).2 / 2)
+  /-- Every shortest path with ends in the target comes from its middle. -/
+  unique : ∀ {γ p : ℝ → E} {ℓ : ℝ}, IsShortest D o R γ ℓ → ∀ hp : Continuous p, (∀ t, HasDerivAt γ (p t) t) →
+    (γ 0, γ ℓ) ∈ e.target → e.symm (γ 0, γ ℓ) = (γ (ℓ / 2), (ℓ / 2) • p (ℓ / 2)) ∧
+      S (e.symm (γ 0, γ ℓ)) = rescale hp ℓ
   middle : ∀ v ∈ e.source, extend (S v) 0 = v.2
   rest : ∀ v ∈ e.source, (e v).1 = (e v).2 → v = ((e v).1, 0) ∧ S v = 0
 
 section Rescale
 
 variable {D : E → E → ℝ} {o : E} {R ℓ : ℝ} {γ p : ℝ → E}
-
-/-- The velocity on the times from `-1` to `1`. -/
-noncomputable def rescale (hp : Continuous p) (ℓ : ℝ) : C(Times, E) :=
-  ⟨fun s => (ℓ / 2) • p (ℓ / 2 * s + ℓ / 2), by fun_prop⟩
 
 theorem extend_rescale (hp : Continuous p) (ℓ : ℝ) {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1) :
     extend (rescale hp ℓ) t = (ℓ / 2) • p (ℓ / 2 * t + ℓ / 2) := extend_of_mem _ ht
@@ -188,74 +192,85 @@ theorem LocalMetric.exists_segments [FiniteDimensional ℝ E] (H : LocalMetric D
     have : δ ≤ ε / (8 * K ^ 2) := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
     rwa [le_div_iff₀ (by positivity), mul_comm] at this
   have hK2 : 1 ≤ K ^ 2 := one_le_pow₀ hK
-  -- the middle of the shortest path between two points
+  -- the middle of a shortest path
+  have mid : ∀ {γ p : ℝ → E} {ℓ : ℝ}, IsShortest D o R γ ℓ → ∀ hp : Continuous p, (∀ t, HasDerivAt γ (p t) t) →
+      (γ 0, γ ℓ) ∈ ball (o, o) δ → (γ (ℓ / 2), (ℓ / 2) • p (ℓ / 2)) ∈ e₀.source ∧
+        ContDiffAt ℝ 1 S (γ (ℓ / 2), (ℓ / 2) • p (ℓ / 2)) ∧ P (γ (ℓ / 2), (ℓ / 2) • p (ℓ / 2)) = (γ 0, γ ℓ) ∧
+        S (γ (ℓ / 2), (ℓ / 2) • p (ℓ / 2)) = rescale hp ℓ := by
+    intro γ p ℓ hγ hp hd hq
+    have hℓ := hγ.pos
+    have m0 : (0 : ℝ) ∈ Icc 0 ℓ := ⟨le_rfl, hℓ.le⟩
+    have m1 : ℓ ∈ Icc 0 ℓ := ⟨hℓ.le, le_rfl⟩
+    obtain ⟨ha, hb⟩ : dist (γ 0) o < δ ∧ dist (γ ℓ) o < δ := by
+      rw [mem_ball, Prod.dist_eq] at hq
+      exact max_lt_iff.1 hq
+    have n1 : ‖γ ℓ - γ 0‖ < 2 * δ := by
+      have := dist_triangle_right (γ ℓ) (γ 0) o
+      rw [dist_eq_norm] at this; linarith
+    have n2 : ℓ ≤ 4 * K * δ := by
+      have h1 := H.dist_le (hγ.mem 0 m0) (hγ.mem ℓ m1) (by linarith)
+      rw [hγ.dist 0 m0 ℓ m1 hℓ.le, sub_zero] at h1
+      exact h1.trans (by nlinarith)
+    have mm : ℓ / 2 ∈ Icc 0 ℓ := ⟨by linarith, by linarith⟩
+    have n3 : ‖γ (ℓ / 2) - γ 0‖ ≤ 4 * K ^ 2 * δ := by
+      have h1 := H.norm_sub_le_of_isShortest hγ m0 mm mm.1
+      nlinarith
+    have n4 : ∀ t ∈ Icc 0 ℓ, ‖(ℓ / 2) • p t‖ ≤ 2 * K ^ 2 * δ := fun t ht => by
+      rw [norm_smul, Real.norm_of_nonneg mm.1]
+      have h1 := H.norm_speed_le hγ hp hd ht
+      calc ℓ / 2 * ‖p t‖ ≤ (4 * K * δ / 2) * K := by gcongr
+        _ = _ := by ring
+    have h1 : (((γ (ℓ / 2), (ℓ / 2) • p (ℓ / 2)), rescale hp ℓ) : (E × E) × C(Times, E)) ∈
+        ball (((o, 0), 0) : (E × E) × C(Times, E)) ε := by
+      have hKδ : 0 < K ^ 2 * δ := by positivity
+      have hKδ' : δ ≤ K ^ 2 * δ := by nlinarith
+      rw [mem_ball, Prod.dist_eq, Prod.dist_eq]
+      refine max_lt (max_lt ?_ ?_) ?_
+      · have := dist_triangle (γ (ℓ / 2)) (γ 0) o
+        rw [dist_eq_norm (γ (ℓ / 2)) (γ 0)] at this
+        change dist (γ (ℓ / 2)) o < ε
+        linarith
+      · rw [dist_zero_right]; exact (n4 _ mm).trans_lt (by linarith)
+      · rw [dist_zero_right]
+        exact ((ContinuousMap.norm_le _ (by positivity)).2 fun s => n4 _ (mem_Icc_rescale hℓ s.2)).trans_lt
+          (by linarith)
+    obtain ⟨h2, h3, h4⟩ := hN h1
+    have h5 := h2.1 (H.defect_eq_zero hg hγ hp hd)
+    refine ⟨h4, h3, Prod.ext ?_ ?_, h5⟩
+    · change γ (ℓ / 2) + primitive E (S _) first = _
+      rw [h5]
+      refine (integral_rescale hp hd ℓ first.2).trans ?_
+      rw [show ℓ / 2 * (first : ℝ) + ℓ / 2 = 0 by simp [first]]
+    · change γ (ℓ / 2) + primitive E (S _) last = _
+      rw [h5]
+      refine (integral_rescale hp hd ℓ last.2).trans ?_
+      rw [show ℓ / 2 * (last : ℝ) + ℓ / 2 = ℓ by simp [last]]
   have key : ∀ q ∈ ball (o, o) δ, ∃ v ∈ e₀.source, ContDiffAt ℝ 1 S v ∧ P v = q ∧
       (q.1 = q.2 → v = (q.1, 0) ∧ S v = 0) ∧
       (q.1 ≠ q.2 → ∃ γ p : ℝ → E, ∃ hp : Continuous p, IsShortest D o R γ (D q.1 q.2) ∧
         (∀ t, HasDerivAt γ (p t) t) ∧
         v = (γ (D q.1 q.2 / 2), (D q.1 q.2 / 2) • p (D q.1 q.2 / 2)) ∧ S v = rescale hp (D q.1 q.2)) := by
     rintro ⟨a, b⟩ hq
-    obtain ⟨ha, hb⟩ : dist a o < δ ∧ dist b o < δ := by
-      rw [mem_ball, Prod.dist_eq] at hq
-      exact max_lt_iff.1 hq
-    have ha' : a ∈ ball o R := ha.trans_le hδ1
-    have hb' : b ∈ ball o R := hb.trans_le hδ1
     by_cases hab : a = b
     · subst hab
+      have ha : dist a o < δ := by
+        rw [mem_ball, Prod.dist_eq] at hq
+        exact (max_lt_iff.1 hq).1
       have h1 : (((a, 0), 0) : (E × E) × C(Times, E)) ∈ ball (((o, 0), 0) : (E × E) × C(Times, E)) ε := by
         rw [mem_ball, Prod.dist_eq, Prod.dist_eq]
         have h2 : δ ≤ K ^ 2 * δ := le_mul_of_one_le_left hδ.le hK2
         exact max_lt (max_lt (by change dist a o < ε; linarith) (by simpa using hε)) (by simpa using hε)
       obtain ⟨h2, h3, h4⟩ := hN h1
-      have h5 : S (a, 0) = 0 := h2.1 (defect_rest isOpen_ball hg ha')
+      have h5 : S (a, 0) = 0 := h2.1 (defect_rest isOpen_ball hg (ha.trans_le hδ1))
       refine ⟨(a, 0), h4, h3, ?_, fun _ => ⟨rfl, h5⟩, fun h => (h rfl).elim⟩
       simp only [P, h5, map_zero, zero_apply, add_zero]
     · obtain ⟨c, hc, c0, c1⟩ := (hT₀ (ball_subset_ball (min_le_left _ _) hq)).1 hab
       simp only at hc c0 c1
-      set ℓ := D a b
-      have hℓ := hc.pos
       obtain ⟨γ, p, hp, hd, he⟩ := H.exists_deriv hc
-      have hγ := hc.congr he
-      have n1 : ‖b - a‖ < 2 * δ := by
-        have := dist_triangle_right b a o
-        rw [dist_eq_norm] at this; linarith
-      have n2 : ℓ ≤ 4 * K * δ := (H.dist_le ha' hb' (by linarith)).trans (by nlinarith)
-      have mm : ℓ / 2 ∈ Icc 0 ℓ := ⟨by linarith, by linarith⟩
-      have n3 : ‖γ (ℓ / 2) - a‖ ≤ 4 * K ^ 2 * δ := by
-        have h1 := H.norm_sub_le_of_isShortest hγ ⟨le_rfl, hℓ.le⟩ mm mm.1
-        rw [he ⟨le_rfl, hℓ.le⟩, c0] at h1
-        nlinarith
-      have n4 : ∀ t ∈ Icc 0 ℓ, ‖(ℓ / 2) • p t‖ ≤ 2 * K ^ 2 * δ := fun t ht => by
-        rw [norm_smul, Real.norm_of_nonneg mm.1]
-        have h1 := H.norm_speed_le hγ hp hd ht
-        calc ℓ / 2 * ‖p t‖ ≤ (4 * K * δ / 2) * K := by gcongr
-          _ = _ := by ring
-      have h1 : (((γ (ℓ / 2), (ℓ / 2) • p (ℓ / 2)), rescale hp ℓ) : (E × E) × C(Times, E)) ∈
-          ball (((o, 0), 0) : (E × E) × C(Times, E)) ε := by
-        have hKδ : 0 < K ^ 2 * δ := by positivity
-        have hKδ' : δ ≤ K ^ 2 * δ := by nlinarith
-        rw [mem_ball, Prod.dist_eq, Prod.dist_eq]
-        refine max_lt (max_lt ?_ ?_) ?_
-        · have := dist_triangle (γ (ℓ / 2)) a o
-          rw [dist_eq_norm (γ (ℓ / 2)) a] at this
-          change dist (γ (ℓ / 2)) o < ε
-          linarith
-        · rw [dist_zero_right]; exact (n4 _ mm).trans_lt (by linarith)
-        · rw [dist_zero_right]
-          exact ((ContinuousMap.norm_le _ (by positivity)).2 fun s => n4 _ (mem_Icc_rescale hℓ s.2)).trans_lt
-            (by linarith)
-      obtain ⟨h2, h3, h4⟩ := hN h1
-      have h5 := h2.1 (H.defect_eq_zero hg hγ hp hd)
-      refine ⟨_, h4, h3, ?_, fun h => (hab h).elim, fun _ => ⟨γ, p, hp, hγ, hd, rfl, h5⟩⟩
-      refine Prod.ext ?_ ?_
-      · change γ (ℓ / 2) + primitive E (S _) first = a
-        rw [h5]
-        refine (integral_rescale hp hd ℓ first.2).trans ?_
-        rw [show ℓ / 2 * (first : ℝ) + ℓ / 2 = 0 by simp [first], he ⟨le_rfl, hℓ.le⟩, c0]
-      · change γ (ℓ / 2) + primitive E (S _) last = b
-        rw [h5]
-        refine (integral_rescale hp hd ℓ last.2).trans ?_
-        rw [show ℓ / 2 * (last : ℝ) + ℓ / 2 = ℓ by simp [last], he ⟨hℓ.le, le_rfl⟩, c1]
+      have hq' : (γ 0, γ (D a b)) = (a, b) := by
+        rw [he ⟨le_rfl, hc.pos.le⟩, he ⟨hc.pos.le, le_rfl⟩, c0, c1]
+      obtain ⟨h1, h2, h3, h4⟩ := mid (hc.congr he) hp hd (by rw [hq']; exact hq)
+      exact ⟨_, h1, h2, h3.trans hq', fun h => (hab h).elim, fun _ => ⟨γ, p, hp, hc.congr he, hd, rfl, h4⟩⟩
   let e := (e₀.symm.restr (ball (o, o) δ)).symm
   have hsrc : ∀ v, v ∈ e.source ↔ v ∈ e₀.source ∧ P v ∈ ball (o, o) δ := fun v => by
     change v ∈ (e₀.symm.restr (ball (o, o) δ)).target ↔ _
@@ -276,12 +291,16 @@ theorem LocalMetric.exists_segments [FiniteDimensional ℝ E] (H : LocalMetric D
     exact ⟨k2, k4⟩
   refine ⟨S, e, (hsrc _).2 ⟨m0, by rw [hP0]; exact mem_ball_self hδ⟩, hP0, fun v hv => (key' v hv).1.contDiffWithinAt,
     fun v hv => (hP v (key' v hv).1).contDiffWithinAt, fun q hq => ?_, fun v _ => rfl, fun v hv hne => ?_,
-    fun v hv => ?_, fun v hv h => (key' v hv).2.1 h⟩
+    fun hγ hp hd hq => ?_, fun v hv => ?_, fun v hv h => (key' v hv).2.1 h⟩
   · exact (hT₀ (ball_subset_ball (min_le_left _ _) ((htgt q).1 hq).2)).2.1.contDiffWithinAt
   · obtain ⟨γ, p, hp, h1, h2, h3, h4⟩ := (key' v hv).2.2 hne
     refine ⟨γ, p, h1, hp, h2, fun s hs => ⟨?_, ?_⟩⟩
     · rw [position, h4, congrArg Prod.fst h3]; exact integral_rescale hp h2 _ hs
     · rw [h4]; exact extend_rescale hp _ hs
+  · obtain ⟨h1, -, h3, h4⟩ := mid hγ hp hd ((htgt _).1 hq).2
+    have h5 := e.left_inv ((hsrc _).2 ⟨h1, by rw [h3]; exact ((htgt _).1 hq).2⟩)
+    rw [hev, h3] at h5
+    rw [h5]; exact ⟨rfl, h4⟩
   · by_cases h : (P v).1 = (P v).2
     · obtain ⟨h1, h2⟩ := (key' v hv).2.1 h
       rw [h2, congrArg Prod.snd h1]; rfl

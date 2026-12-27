@@ -311,6 +311,14 @@ and compactness. $\square$
   `Segments.hasFDerivAt_sq_dist` and `Segments.contDiffOn_sq_dist` in
   [Distance.lean](../PhysicalMemory/Geometry/Distance.lean) are the statements
   on $d^2$, and `exists_chart_segments` applies them to closed manifolds.
+- Of §2, four parts are proved. `contDiffAt_separated` in
+  [Separated.lean](../PhysicalMemory/Geometry/Separated.lean) is the argument
+  on the functional equation. `exists_general_position` in
+  [Position.lean](../PhysicalMemory/Geometry/Position.lean) chooses the
+  directions. `Segments.exists_clock` in
+  [Clock.lean](../PhysicalMemory/Geometry/Clock.lean) gives a clock $u$ and
+  its differential. [Rays.lean](../PhysicalMemory/Geometry/Rays.lean) has the
+  short rays through a point. They are not yet applied to an isomorphism.
 - The scalar argument in §2 uses `MonotoneOn.ae_differentiableWithinAt`
   on an open interval. One differentiability point suffices for each
   coordinate. No regularity of the inverse clock function is assumed.
