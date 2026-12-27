@@ -222,35 +222,41 @@ theorem eq_of_velocity_eq {r : ℝ} (hσ : IsRay σ (τ - r) (τ + r)) (hσ₁ :
   · have := (pair (s - τ) (by linarith) (by linarith [hs.2])).2
     rwa [add_sub_cancel] at this
 
-/-- The unit vectors at `q` in the chart. -/
-def Direction (C : RayChart E q) : Type := {v : E // C.g (C.coord q) v v = 1}
+/-- The ray through `x` in the direction `v`, for the times from `-r` to `r`. -/
+noncomputable def rayFrom (C : RayChart E q) (x : X) (r : ℝ) (v : E) (s : ℝ) : X :=
+  (extChartAt 𝓘(ℝ, E) q).symm (position C.S (C.coord x, r • v) (s / r))
 
 /-- The ray through `q` in the direction `v`, for the times from `-r` to `r`. -/
-noncomputable def ray (C : RayChart E q) (r : ℝ) (v : E) (s : ℝ) : X :=
-  (extChartAt 𝓘(ℝ, E) q).symm (position C.S (C.coord q, r • v) (s / r))
+noncomputable abbrev ray (C : RayChart E q) (r : ℝ) (v : E) : ℝ → X := C.rayFrom q r v
 
-theorem exists_ray : ∃ r₀ > 0, ∀ r, 0 < r → r ≤ r₀ → ∀ v, C.g (C.coord q) v v = 1 →
-    IsRay (C.ray r v) (-r) r ∧ (∀ s ∈ Icc (-r) r, C.ray r v s ∈ ball q C.r) ∧ C.ray r v 0 = q ∧
-      C.velocity (C.ray r v) 0 = v ∧ (C.coord q, r • v) ∈ C.e.source := by
-  have hq0 : C.coord q ∈ ball (extChartAt 𝓘(ℝ, E) q q) C.R := (C.near q C.center_mem).2
+/-- The points close to `q` have rays of a common length in all directions. -/
+theorem exists_rayFrom : ∃ r₀ > 0, ∀ x ∈ ball q r₀, ∀ r, 0 < r → r ≤ r₀ → ∀ v, C.g (C.coord x) v v = 1 →
+    IsRay (C.rayFrom x r v) (-r) r ∧ (∀ s ∈ Icc (-r) r, C.rayFrom x r v s ∈ ball q C.r) ∧ C.rayFrom x r v 0 = x ∧
+      C.velocity (C.rayFrom x r v) 0 = v ∧ (C.coord x, r • v) ∈ C.e.source := by
   have hK := C.metric.one_le
   obtain ⟨δ, hδ, hδ'⟩ := Metric.mem_nhds_iff.1 (C.e.open_source.mem_nhds C.segments.mem_source)
-  refine ⟨min (δ / (2 * C.K)) (C.r / 2), lt_min (by positivity) (by linarith [C.r_pos]), fun r hr hrr v hv => ?_⟩
+  obtain ⟨η, hη, hη'⟩ := Metric.continuousAt_iff.1 (continuousAt_extChartAt (I := 𝓘(ℝ, E)) q) δ hδ
+  refine ⟨min (min (δ / (2 * C.K)) (C.r / 2)) η, lt_min (lt_min (by positivity) (by linarith [C.r_pos])) hη,
+    fun x hx r hr hrr' v hv => ?_⟩
+  have hrr := hrr'.trans (min_le_left _ _)
+  have hxr : dist x q < C.r / 2 := hx.trans_le ((min_le_left _ _).trans (min_le_right _ _))
+  have hxm : x ∈ ball q C.r := hxr.trans (by linarith [C.r_pos])
+  have hq0 : C.coord x ∈ ball (extChartAt 𝓘(ℝ, E) q q) C.R := (C.near x hxm).2
   have hvK : ‖v‖ ≤ C.K := by
     have h1 := C.metric.lower _ hq0 v
     rw [hv, mul_one] at h1
     refine abs_le_of_sq_le_sq' ?_ (by linarith) |>.2
     nlinarith
-  have hsrc : (C.coord q, r • v) ∈ C.e.source := by
+  have hsrc : (C.coord x, r • v) ∈ C.e.source := by
     refine hδ' ?_
     rw [mem_ball, Prod.dist_eq]
-    refine max_lt (by change dist (C.coord q) (C.coord q) < δ; rwa [dist_self]) ?_
+    refine max_lt (hη' (hx.trans_le (min_le_right _ _))) ?_
     rw [dist_zero_right, norm_smul, Real.norm_of_nonneg hr.le]
     have h1 : r ≤ δ / (2 * C.K) := hrr.trans (min_le_left _ _)
     rw [le_div_iff₀ (by positivity)] at h1
     have h2 : r * ‖v‖ ≤ r * C.K := by gcongr
     linarith
-  set w : E × E := (C.coord q, r • v) with hw
+  set w : E × E := (C.coord x, r • v) with hw
   have hv0 : v ≠ 0 := fun h => by rw [h] at hv; simp at hv
   have hne : (C.e w).1 ≠ (C.e w).2 := fun h => by
     have h1 := congrArg Prod.snd (C.segments.rest w hsrc h).1
@@ -263,13 +269,13 @@ theorem exists_ray : ∃ r₀ > 0, ∀ r, 0 < r → r ≤ r₀ → ∀ v, C.g (C
     simp only [hw, map_smul, smul_apply, smul_eq_mul, hv] at h5
     have h6 : (2 * r) ^ 2 = ℓ ^ 2 := by rw [← h5]; ring
     exact ((pow_left_inj₀ (by positivity) h1.pos.le two_ne_zero).1 h6).symm
-  have hpos : ∀ s ∈ Icc (-r) r, C.ray r v s = (extChartAt 𝓘(ℝ, E) q).symm (γ (s + r)) := fun s hs => by
+  have hpos : ∀ s ∈ Icc (-r) r, C.rayFrom x r v s = (extChartAt 𝓘(ℝ, E) q).symm (γ (s + r)) := fun s hs => by
     have h5 : s / r ∈ Icc (-1 : ℝ) 1 :=
     ⟨by rw [le_div_iff₀ hr]; linarith [hs.1], by rw [div_le_iff₀ hr]; linarith [hs.2]⟩
-    rw [ray, (h4 _ h5).1, hℓ]
+    rw [rayFrom, (h4 _ h5).1, hℓ]
     congr 2; field_simp
-  have hray : IsRay (C.ray r v) (-r) r := by
-    have key : ∀ s ∈ Icc (-r) r, ∀ t ∈ Icc (-r) r, s ≤ t → dist (C.ray r v s) (C.ray r v t) = t - s :=
+  have hray : IsRay (C.rayFrom x r v) (-r) r := by
+    have key : ∀ s ∈ Icc (-r) r, ∀ t ∈ Icc (-r) r, s ≤ t → dist (C.rayFrom x r v s) (C.rayFrom x r v t) = t - s :=
       fun s hs t ht hst => by
         rw [hpos s hs, hpos t ht]
         have := h1.dist (s + r) ⟨by linarith [hs.1], by linarith [hs.2]⟩ (t + r)
@@ -280,17 +286,17 @@ theorem exists_ray : ∃ r₀ > 0, ∀ r, 0 < r → r ≤ r₀ → ∀ v, C.g (C
     · rw [key s hs t ht h, abs_of_nonneg (sub_nonneg.2 h)]
     · rw [dist_comm, key t ht s hs h, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 h)]
   have m0 : (0 : ℝ) ∈ Icc (-r) r := ⟨by linarith, hr.le⟩
-  have h0 : C.ray r v 0 = q := by
-    rw [ray, zero_div, position, intervalIntegral.integral_same, add_zero]
-    exact C.symm_coord C.center_mem
-  have hmem : ∀ s ∈ Icc (-r) r, C.ray r v s ∈ ball q C.r := fun s hs => by
+  have h0 : C.rayFrom x r v 0 = x := by
+    rw [rayFrom, zero_div, position, intervalIntegral.integral_same, add_zero]
+    exact C.symm_coord hxm
+  have hmem : ∀ s ∈ Icc (-r) r, C.rayFrom x r v s ∈ ball q C.r := fun s hs => by
     have h5 := hray s hs 0 m0
     rw [h0, zero_sub, abs_neg] at h5
-    rw [mem_ball, h5]
     have h6 : r ≤ C.r / 2 := hrr.trans (min_le_right _ _)
-    exact (abs_le.2 ⟨hs.1, hs.2⟩).trans_lt (by linarith [C.r_pos])
+    have h7 : |s| ≤ r := abs_le.2 ⟨hs.1, hs.2⟩
+    exact (dist_triangle _ x q).trans_lt (by linarith)
   refine ⟨hray, hmem, h0, ?_, hsrc⟩
-  have h5 : ∀ s ∈ Icc (-r) r, C.coord (C.ray r v s) = γ (s - -r) := fun s hs => by
+  have h5 : ∀ s ∈ Icc (-r) r, C.coord (C.rayFrom x r v s) = γ (s - -r) := fun s hs => by
     rw [hpos s hs, sub_neg_eq_add]
     exact (extChartAt 𝓘(ℝ, E) q).right_inv (C.subset (h1.mem _ ⟨by linarith [hs.1], by linarith [hs.2]⟩))
   rw [C.velocity_eq (by linarith) h3 h5 m0 (C.hasDerivAt_ray hray hmem ⟨by linarith, hr⟩)]
@@ -298,6 +304,12 @@ theorem exists_ray : ∃ r₀ > 0, ∀ r, 0 < r → r ≤ r₀ → ∀ v, C.g (C
   rw [C.segments.middle w hsrc, hℓ] at h6
   rw [show 2 * r / 2 * 0 + 2 * r / 2 = 0 - -r by ring, show 2 * r / 2 = r by ring] at h6
   exact (smul_right_injective E hr.ne' h6).symm
+
+theorem exists_ray : ∃ r₀ > 0, ∀ r, 0 < r → r ≤ r₀ → ∀ v, C.g (C.coord q) v v = 1 →
+    IsRay (C.ray r v) (-r) r ∧ (∀ s ∈ Icc (-r) r, C.ray r v s ∈ ball q C.r) ∧ C.ray r v 0 = q ∧
+      C.velocity (C.ray r v) 0 = v ∧ (C.coord q, r • v) ∈ C.e.source := by
+  obtain ⟨r₀, h0, h⟩ := C.exists_rayFrom
+  exact ⟨r₀, h0, h q (mem_ball_self h0)⟩
 
 omit [FiniteDimensional ℝ E] in
 /-- The rays depend continuously on the direction. -/

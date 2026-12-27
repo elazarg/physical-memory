@@ -46,6 +46,11 @@ public import PhysicalMemory.Geometry.Separated
 public import PhysicalMemory.Geometry.Position
 public import PhysicalMemory.Geometry.Clock
 public import PhysicalMemory.Geometry.Rays
+public import PhysicalMemory.Geometry.Web
+public import PhysicalMemory.Geometry.Directions
+public import PhysicalMemory.Geometry.OrderMap
+public import PhysicalMemory.Geometry.Regular
+public import PhysicalMemory.Geometry.Family
 public import PhysicalMemory.Geometry.Dimension
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random
