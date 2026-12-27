@@ -1,8 +1,9 @@
 # Lean formalization
 
-`Paper.lean` lists the statements that are proved, under their manuscript labels. `Audit.lean` has its own list
-of their names. The build fails if one of them is missing, is not a theorem, or uses an axiom besides `propext`,
-`Classical.choice` and `Quot.sound`, or if `Paper.lean` declares anything else, in whatever namespace. A successful build shows
+`Paper.lean` lists the statements of the memory paper that are proved, and `PaperGeometry.lean` those of the geometry
+paper, under their manuscript labels. `Audit.lean` has its own lists of their names. The build fails if one of them is
+missing, is not a theorem, or uses an axiom besides `propext`, `Classical.choice` and `Quot.sound`, or if one of the two
+files declares anything else, in whatever namespace. A successful build shows
 that the proofs fit the Lean statements. Whether these say what the manuscript says is for a reader to judge,
 starting with the definitions in `World.lean`, `Program.lean` and `Pattern.lean`.
 
@@ -38,6 +39,8 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 - **Spaces** (Section 7) are metric spaces, with a hypothesis on shortest paths where it is needed. No statement about
   a Riemannian manifold is formalized yet. That a complete connected manifold satisfies the hypothesis is the theorem of Hopf
   and Rinow. The round sphere has angles as distances, and the plane is the Euclidean space of Mathlib.
+- **Limits of the finite placements** are taken along an ultrafilter on the finite subsets, in place of a diagonal
+  sequence. The two limits of a map at an event are cluster values from the past and from the future.
 - **The geometry paper** enters the memory paper only through its main theorems. Until they are proved, results
   that need them get an explicit hypothesis and no axiom.
 
@@ -67,6 +70,30 @@ The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. Th
 | `cor:manifold` | Corollary 1.3 | proved with the theorem of the geometry paper as a hypothesis. Spaces of the same shape have the same outcomes without it |
 | `cor:atwriter`, `cor:incomparable` | Corollaries 7.3, 7.5 | proved with the theorems of the geometry paper as hypotheses. The remark on the round sphere after 7.5 is not formalized |
 | `cor:nobound` | Corollary 7.6 | proved, for the flat tori with sides `1` and `a`. Of infinitely many worlds, two always agree on the programs with at most `n` operations (`Count.lean`) |
+
+## Coverage of the geometry paper
+
+The printed numbers are those of `overleaf/geometry.tex` at revision `15fb3f2`.
+
+Everything is stated for metric spaces. In place of a closed Riemannian manifold of dimension at least two there are
+three hypotheses: `Wide`, `NonBranching`, and that a continuous injective map between the two spaces is onto. The first two
+are checked for Euclidean spaces (`Geometry/Flat.lean`) and not yet for closed manifolds.
+
+| Label | Printed | Status |
+|---|---|---|
+| `lem:strict` | Lemma 2.2 | proved |
+| `lem:conformal` | Lemma 2.3 | proved for similar spaces, not for conformal isometries |
+| `prop:support` | Proposition 3.3 | proved. The law of the events only has to charge every nonempty open set |
+| `prop:local` | Proposition 4.1 | proved, for compact metric spaces with at least two points |
+| `lem:chains`, `lem:envelopes`, `lem:conejumps`, `lem:nojumps` | Lemmas 6.2, 6.4, 6.5, 6.6 | proved, as steps in `Criterion.lean` and `Extension.lean` |
+| `prop:extension` | Proposition 6.3 | proved. The dense set need not be countable |
+| `thm:criterion` | Theorem 6.1 | proved, with Theorem 5.2 as a hypothesis |
+| `prop:dimension` | Proposition 3.1 | open, needs the theorem of Borsuk and Ulam and triangulations of spheres |
+| `thm:allevents` | Theorem 5.2 | open, needs the theorem of Hawking, King, McCarthy and Malament, and Obata's theorem |
+| the rest | Sections 7–10 | open, needs Riemannian geometry that Mathlib does not have |
+
+The proof of Lemma 6.6 in the paper was taken from Lean. One jump forces a jump at every point of a short path, and each
+of these a jump over one of two fixed places, at a time that increases along the path.
 
 ## Existing Lean code
 
@@ -110,7 +137,8 @@ between products $\mathbb R\times X$, and to maps from the events between two gi
   [pull request 2404](https://github.com/leanprover-community/physlib/pull/2404), open on 27 December 2026.
 - **Second choice.** [hilbert6](https://github.com/hilbert6/hilbert6) (Apache-2.0, 4.37.1) has four-dimensional spacetimes
   with their Alexandrov topology. Our theorems need every dimension.
-- **Before starting**, ask the author of `pseudo-riemannian` whether somebody works on this. General facts, such as
+- **Asked** in [issue 78](https://github.com/or4nge19/pseudo-riemannian/issues/78) of `pseudo-riemannian` whether
+  somebody works on this. General facts, such as
   invariance of domain, belong in Mathlib.
 - **Policy.** Physlib accepts work made with AI tools if a person vouches for every definition, statement and proof step,
   checks the references personally, and conducts the communication with the reviewers.

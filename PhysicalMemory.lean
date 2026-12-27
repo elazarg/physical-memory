@@ -23,3 +23,9 @@ public import PhysicalMemory.Subsets
 public import PhysicalMemory.Sphere
 public import PhysicalMemory.Count
 public import PhysicalMemory.Torus
+public import PhysicalMemory.Geometry.Events
+public import PhysicalMemory.Geometry.Local
+public import PhysicalMemory.Geometry.Extension
+public import PhysicalMemory.Geometry.Criterion
+public import PhysicalMemory.Geometry.Flat
+public import PhysicalMemory.Geometry.Random

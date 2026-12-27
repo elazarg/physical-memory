@@ -1,9 +1,11 @@
 import Paper
+import PaperGeometry
 
 /-!
-Checks `Paper.lean` against a list of the statements that it must contain. Each must be a theorem, and must use
-no axioms besides the three standard ones, so in particular no `sorry`. It is an error if a statement is missing
-or became an axiom, and if `Paper.lean` has any other declaration, in whatever namespace. Update the list by hand.
+Checks `Paper.lean` and `PaperGeometry.lean` against lists of the statements that they must contain. Each must be a
+theorem, and must use no axioms besides the three standard ones, so in particular no `sorry`. It is an error if a
+statement is missing or became an axiom, and if one of the files has any other declaration, in whatever namespace.
+Update the lists by hand.
 -/
 
 open Lean Elab Command
@@ -16,17 +18,23 @@ def statements : List Name :=
     `prop_lb, `prop_free, `cor_orders, `cor_manifold, `cor_atwriter, `prop_sphere, `subsets_euclidean,
     `cor_incomparable, `cor_nobound]
 
-run_cmd do
+/-- In the order of `PaperGeometry.lean`. -/
+def geometryStatements : List Name :=
+  [`lem_strict, `lem_similar, `prop_support, `prop_local, `prop_extension, `thm_criterion, `finite_maps,
+    `flat_wide, `flat_nonBranching]
+
+/-- The module and its namespace have the same name. -/
+def audit (module : Name) (statements : List Name) : CommandElabM Unit := do
   let env ← getEnv
-  let expected := statements.map (`Paper ++ ·)
-  if expected.isEmpty then throwError "the list is empty"
-  unless expected.Nodup do throwError "the list has duplicates"
+  let expected := statements.map (module ++ ·)
+  if expected.isEmpty then throwError "the list for {module} is empty"
+  unless expected.Nodup do throwError "the list for {module} has duplicates"
   for n in expected do
     match env.find? n with
     | some (.thmInfo _) => pure ()
     | some _ => throwError "{n} is not a theorem"
     | none => throwError "{n} is missing"
-  let some paper := env.getModuleIdx? `Paper | throwError "Paper is not imported"
+  let some paper := env.getModuleIdx? module | throwError "{module} is not imported"
   let names := env.constants.fold (init := #[]) fun l n _ =>
     if env.getModuleIdxFor? n == some paper then l.push n else l
   for n in names do
@@ -38,3 +46,6 @@ run_cmd do
       (· ∉ [``propext, ``Classical.choice, ``Quot.sound])
     unless bad.isEmpty do throwError "{n} depends on {bad}"
   logInfo m!"{expected.length} statements, standard axioms only: {expected}"
+
+run_cmd audit `Paper statements
+run_cmd audit `PaperGeometry geometryStatements
