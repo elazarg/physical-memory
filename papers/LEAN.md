@@ -36,7 +36,7 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `11eb3d4`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `17815fe`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
@@ -52,7 +52,7 @@ The printed numbers are those of `overleaf/memory.tex` at revision `11eb3d4`. Th
 | `thm:laws`, `lem:lawshold` | Theorem 5.1, Lemma 5.2 | proved |
 | `lem:nofirst` | Lemma 5.3 | not stated separately, a step in `Laws.lean` |
 | `cor:union`, `prop:greatest` | Corollary 5.4, Proposition 5.5 | proved, and that outcomes and histories give the same comparison of worlds |
-| `prop:independent` | Proposition 5.6 | next, six separate examples |
+| `prop:independent` | Proposition 5.6 | proved, in `Independent.lean` |
 | `thm:ra` | Theorem 6.2, half of 1.2 | proved |
 | `thm:tso` | Theorem 6.1, half of 1.2 | open. (1)⇔(2) needs no geometry |
 | `prop:free`, `cor:orders` | Section 7 | open. State them for metric spaces in which any two points are joined by a shortest path |

@@ -111,46 +111,138 @@ theorem possible_imp_iff_hist_subset :
 
 end Subset
 
+/-! ### Constructions of histories -/
+
+/-- One more event `none` on the chain of `c`, after the events of `D` and before those of `U`. -/
+def History.insert (H : History) (c : H.Event) (D U : Set H.Event)
+    (hD : ∀ a b, H.chain a = H.chain c → H.chain b = H.chain c → H.lt a b → b ∈ D → a ∈ D)
+    (hU : ∀ a b, H.chain a = H.chain c → H.chain b = H.chain c → H.lt a b → a ∈ U → b ∈ U)
+    (hDU : ∀ a ∈ D, ∀ b ∈ U, H.chain a = H.chain c → H.chain b = H.chain c → H.lt a b)
+    (hc : ∀ a, H.chain a = H.chain c → a ∈ D ∨ a ∈ U) : History where
+  Chain := H.Chain
+  Event := Option H.Event
+  finite := inferInstance
+  nonempty := inferInstance
+  chain x := match x with | some a => H.chain a | none => H.chain c
+  lt x y := match x, y with
+    | some a, some b => H.lt a b
+    | some a, none => a ∈ D
+    | none, some b => b ∈ U
+    | none, none => False
+  irrefl := by rintro (_ | a) h; exacts [h, H.irrefl a h]
+  trans_chain := by
+    rintro (_ | a) (_ | b) (_ | d) h1 h2 h h'
+    · exact h
+    · exact h.elim
+    · exact H.irrefl b (hDU b h' b h h1.symm h1.symm)
+    · exact hU b d h1.symm (h1.trans h2).symm h' h
+    · exact h
+    · exact hDU a h d h' h1 h2.symm
+    · exact hD a b (h1.trans h2) h2 h h'
+    · exact H.trans_chain a b d h1 h2 h h'
+  total_chain := by
+    rintro (_ | a) (_ | b) h hne
+    · exact absurd rfl hne
+    · exact (hc b h.symm).symm
+    · exact hc a h
+    · exact H.total_chain a b h fun h' => hne (congrArg some h')
+
+theorem History.insert_spec (H : History) (c : H.Event) (D U : Set H.Event) (hD hU hDU hc) :
+    ∃ (g : H.Emb (H.insert c D U hD hU hDU hc)) (x : (H.insert c D U hD hU hDU hc).Event), g.Extends x ∧
+      (H.insert c D U hD hU hDU hc).chain x = (H.insert c D U hD hU hDU hc).chain (g c) ∧
+      ∀ f, ((H.insert c D U hD hU hDU hc).lt x (g f) ↔ f ∈ U) ∧
+        ((H.insert c D U hD hU hDU hc).lt (g f) x ↔ f ∈ D) := by
+  refine ⟨⟨some, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl⟩, none, ⟨?_, ?_, c, rfl⟩, rfl,
+    fun f => ⟨Iff.rfl, Iff.rfl⟩⟩
+  · rintro ⟨e, h⟩; cases h
+  · rintro (_ | e) h
+    exacts [absurd rfl h, ⟨e, rfl⟩]
+
+/-- Two histories side by side, without relations between them. -/
+def History.sum (H K : History) : History where
+  Chain := H.Chain ⊕ K.Chain
+  Event := H.Event ⊕ K.Event
+  finite := inferInstance
+  nonempty := inferInstance
+  chain := Sum.map H.chain K.chain
+  lt x y := match x, y with
+    | .inl a, .inl b => H.lt a b
+    | .inr a, .inr b => K.lt a b
+    | _, _ => False
+  irrefl := by rintro (a | a) h; exacts [H.irrefl a h, K.irrefl a h]
+  trans_chain := by
+    rintro (a | a) (b | b) (d | d) h1 h2 h h' <;> first
+      | exact h.elim
+      | exact h'.elim
+      | exact H.trans_chain a b d (Sum.inl_injective h1) (Sum.inl_injective h2) h h'
+      | exact K.trans_chain a b d (Sum.inr_injective h1) (Sum.inr_injective h2) h h'
+  total_chain := by
+    rintro (a | a) (b | b) h hne
+    · exact H.total_chain a b (Sum.inl_injective h) fun h' => hne (congrArg _ h')
+    · cases h
+    · cases h
+    · exact K.total_chain a b (Sum.inr_injective h) fun h' => hne (congrArg _ h')
+
+theorem History.sum_spec (H K : History) : ∃ (g : H.Emb (H.sum K)) (h : K.Emb (H.sum K)),
+    ∀ e f, (H.sum K).chain (g e) ≠ (H.sum K).chain (h f) :=
+  ⟨⟨.inl, fun _ _ => Sum.inl_injective.eq_iff, fun _ _ => Iff.rfl⟩,
+    ⟨.inr, fun _ _ => Sum.inr_injective.eq_iff, fun _ _ => Iff.rfl⟩, fun _ _ => Sum.inl_ne_inr⟩
+
+/-- A copy of the chain of `c`, with each event right after the original. -/
+def History.copyChain (H : History) (c : H.Event) : History where
+  Chain := H.Chain ⊕ Unit
+  Event := H.Event ⊕ {e // H.chain e = H.chain c}
+  finite := inferInstance
+  nonempty := inferInstance
+  chain := Sum.map H.chain fun _ => ()
+  lt x y := match x, y with
+    | .inl a, .inl b => H.lt a b
+    | .inr a, .inr b => H.lt a b
+    | .inr a, .inl b => H.lt a b
+    | .inl a, .inr b => H.lt a b ∨ a = b
+  irrefl := by rintro (a | a) h; exacts [H.irrefl a h, H.irrefl a h]
+  trans_chain := by
+    rintro (a | a) (b | b) (d | d) h1 h2 h h' <;> first
+      | exact absurd h1 Sum.inl_ne_inr
+      | exact absurd h1 Sum.inr_ne_inl
+      | exact absurd h2 Sum.inl_ne_inr
+      | exact absurd h2 Sum.inr_ne_inl
+      | exact H.trans_chain a b d (Sum.inl_injective h1) (Sum.inl_injective h2) h h'
+      | exact H.trans_chain a b d (a.2.trans b.2.symm) (b.2.trans d.2.symm) h h'
+  total_chain := by
+    rintro (a | a) (b | b) h hne
+    · exact H.total_chain a b (Sum.inl_injective h) fun h' => hne (congrArg _ h')
+    · cases h
+    · cases h
+    · exact H.total_chain a b (a.2.trans b.2.symm) fun h' => hne (congrArg _ (Subtype.ext h'))
+
+theorem History.copyChain_spec (H : History) (c : H.Event) :
+    ∃ (g : H.Emb (H.copyChain c)) (g' : {e // H.chain e = H.chain c} → (H.copyChain c).Event),
+      (∀ y, y ∈ range g ∨ y ∈ range g') ∧
+      (∀ e e', (H.copyChain c).chain (g' e) = (H.copyChain c).chain (g' e')) ∧
+      (∀ e f, (H.copyChain c).chain (g' e) ≠ (H.copyChain c).chain (g f)) ∧
+      (∀ e e', (H.copyChain c).lt (g' e) (g' e') ↔ H.lt e e') ∧
+      ∀ e f, ((H.copyChain c).lt (g' e) (g f) ↔ H.lt e f) ∧
+        ((H.copyChain c).lt (g f) (g' e) ↔ H.lt f e ∨ f = e) := by
+  refine ⟨⟨.inl, fun _ _ => Sum.inl_injective.eq_iff, fun _ _ => Iff.rfl⟩, .inr, ?_, fun _ _ => rfl,
+    fun _ _ => Sum.inr_ne_inl, fun _ _ => Iff.rfl, fun _ _ => ⟨Iff.rfl, Iff.rfl⟩⟩
+  rintro (y | y)
+  exacts [.inl ⟨y, rfl⟩, .inr ⟨y, rfl⟩]
+
 /-! ### The laws for partial orders -/
 
 /-- All histories whose relation is a partial order. -/
 def Posets : Set History := {H | ∀ e f g, H.lt e f → H.lt f g → H.lt e g}
 
-/-- One more event `x` on the chain of `c`, after the events of `D` and before those of `U`. -/
 theorem Posets.exists_insert {H : History} (hH : H ∈ Posets) (c : H.Event) (D U : Set H.Event)
     (hD : ∀ a b, H.lt a b → b ∈ D → a ∈ D) (hU : ∀ a b, H.lt a b → a ∈ U → b ∈ U)
     (hDU : ∀ a ∈ D, ∀ b ∈ U, H.lt a b) (hc : ∀ a, H.chain a = H.chain c → a ∈ D ∨ a ∈ U) :
     ∃ L ∈ Posets, ∃ (g : H.Emb L) (x : L.Event), g.Extends x ∧ L.chain x = L.chain (g c) ∧
       ∀ f, (L.lt x (g f) ↔ f ∈ U) ∧ (L.lt (g f) x ↔ f ∈ D) := by
-  let lt : Option H.Event → Option H.Event → Prop := fun x y => match x, y with
-    | some a, some b => H.lt a b
-    | some a, none => a ∈ D
-    | none, some b => b ∈ U
-    | none, none => False
-  have hirr : ∀ a, a ∈ D → a ∉ U := fun a h h' => H.irrefl a (hDU a h a h')
-  have htrans : ∀ x y z, lt x y → lt y z → lt x z := by
-    rintro (_ | a) (_ | b) (_ | d) h h'
-    exacts [h, h.elim, hirr b h' h, hU b d h' h, h, hDU a h d h', hD a b h h', hH a b d h h']
-  let L : History :=
-    { Chain := H.Chain
-      Event := Option H.Event
-      finite := inferInstance
-      nonempty := inferInstance
-      chain := fun x => match x with | some a => H.chain a | none => H.chain c
-      lt := lt
-      irrefl := by rintro (_ | a) h; exacts [h, H.irrefl a h]
-      trans_chain := fun x y z _ _ => htrans x y z
-      total_chain := by
-        rintro (_ | a) (_ | b) h hne
-        · exact absurd rfl hne
-        · exact (hc b h.symm).symm
-        · exact hc a h
-        · exact H.total_chain a b h fun h' => hne (congrArg some h') }
-  refine ⟨L, htrans, ⟨some, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl⟩, none, ⟨?_, ?_, c, rfl⟩, rfl,
-    fun f => ⟨Iff.rfl, Iff.rfl⟩⟩
-  · rintro ⟨e, h⟩; cases h
-  · rintro (_ | e) h
-    exacts [absurd rfl h, ⟨e, rfl⟩]
+  refine ⟨_, ?_, H.insert_spec c D U (fun a b _ _ => hD a b) (fun a b _ _ => hU a b)
+    (fun a h b h' _ _ => hDU a h b h') hc⟩
+  rintro (_ | a) (_ | b) (_ | d) h h'
+  exacts [h, h.elim, H.irrefl b (hDU b h' b h), hU b d h' h, h, hDU a h d h', hD a b h h', hH a b d h h']
 
 theorem Posets.lawRestriction : LawRestriction Posets := by
   rintro H hH K ⟨g⟩ e f k h h'
@@ -159,34 +251,14 @@ theorem Posets.lawRestriction : LawRestriction Posets := by
 
 theorem Posets.lawJointEmbedding : LawJointEmbedding Posets := by
   intro H hH K hK
-  let lt : H.Event ⊕ K.Event → H.Event ⊕ K.Event → Prop := fun x y => match x, y with
-    | .inl a, .inl b => H.lt a b
-    | .inr a, .inr b => K.lt a b
-    | _, _ => False
-  have htrans : ∀ x y z, lt x y → lt y z → lt x z := by
-    rintro (a | a) (b | b) (d | d) h h' <;> first
-      | exact h.elim | exact h'.elim | exact hH a b d h h' | exact hK a b d h h'
-  refine ⟨{ Chain := H.Chain ⊕ K.Chain
-            Event := H.Event ⊕ K.Event
-            finite := inferInstance
-            nonempty := inferInstance
-            chain := Sum.map H.chain K.chain
-            lt := lt
-            irrefl := by rintro (a | a) h; exacts [H.irrefl a h, K.irrefl a h]
-            trans_chain := fun x y z _ _ => htrans x y z
-            total_chain := by
-              rintro (a | a) (b | b) h hne
-              · exact H.total_chain a b (Sum.inl_injective h) fun h' => hne (congrArg _ h')
-              · cases h
-              · cases h
-              · exact K.total_chain a b (Sum.inr_injective h) fun h' => hne (congrArg _ h') }, htrans,
-    ⟨.inl, fun _ _ => Sum.inl_injective.eq_iff, fun _ _ => Iff.rfl⟩,
-    ⟨.inr, fun _ _ => Sum.inr_injective.eq_iff, fun _ _ => Iff.rfl⟩, fun _ _ => Sum.inl_ne_inr⟩
+  refine ⟨H.sum K, ?_, H.sum_spec K⟩
+  rintro (a | a) (b | b) (d | d) h h' <;> first
+    | exact h.elim | exact h'.elim | exact hH a b d h h' | exact hK a b d h h'
 
 theorem Posets.lawDuplication : LawDuplication Posets := by
   constructor
   · intro H hH e
-    obtain ⟨L, hL, g, x, h1, h2, h3⟩ := Posets.exists_insert hH e {f | H.lt f e ∨ f = e} {f | H.lt e f}
+    exact Posets.exists_insert hH e {f | H.lt f e ∨ f = e} {f | H.lt e f}
       (by rintro a b h (h' | rfl); exacts [.inl (hH _ _ _ h h'), .inl h])
       (fun a b h h' => hH _ _ _ h' h)
       (by rintro a (h | rfl) b h'; exacts [hH _ _ _ h h', h'])
@@ -194,47 +266,21 @@ theorem Posets.lawDuplication : LawDuplication Posets := by
         by_cases hae : a = e
         · exact .inl (.inr hae)
         · exact (H.total_chain a e ha hae).imp .inl id)
-    exact ⟨L, hL, g, x, h1, h2, h3⟩
   · intro H hH c
-    let κ := {e // H.chain e = H.chain c}
-    let lt : H.Event ⊕ κ → H.Event ⊕ κ → Prop := fun x y => match x, y with
-      | .inl a, .inl b => H.lt a b
-      | .inr a, .inr b => H.lt a b
-      | .inr a, .inl b => H.lt a b
-      | .inl a, .inr b => H.lt a b ∨ a = b
-    have htrans : ∀ x y z, lt x y → lt y z → lt x z := by
-      rintro (a | a) (b | b) (d | d) h h'
-      · exact hH _ _ _ h h'
-      · rcases h' with h' | h'
-        exacts [.inl (hH _ _ _ h h'), .inl (h' ▸ h)]
-      · rcases h with h | h
-        exacts [hH _ _ _ h h', show H.lt a d from h ▸ h']
-      · rcases h with h | h
-        exacts [.inl (hH _ _ _ h h'), .inl (show H.lt a d from h ▸ h')]
-      · exact hH _ _ _ h h'
-      · rcases h' with h' | h'
-        exacts [hH _ _ _ h h', show H.lt a d from h' ▸ h]
-      · exact hH _ _ _ h h'
-      · exact hH _ _ _ h h'
-    refine ⟨{ Chain := H.Chain ⊕ Unit
-              Event := H.Event ⊕ κ
-              finite := inferInstance
-              nonempty := inferInstance
-              chain := Sum.map H.chain fun _ => ()
-              lt := lt
-              irrefl := by rintro (a | a) h; exacts [H.irrefl a h, H.irrefl a h]
-              trans_chain := fun x y z _ _ => htrans x y z
-              total_chain := by
-                rintro (a | a) (b | b) h hne
-                · exact H.total_chain a b (Sum.inl_injective h) fun h' => hne (congrArg _ h')
-                · cases h
-                · cases h
-                · exact H.total_chain a b (a.2.trans b.2.symm) fun h' =>
-                    hne (congrArg _ (Subtype.ext h')) }, htrans,
-      ⟨.inl, fun _ _ => Sum.inl_injective.eq_iff, fun _ _ => Iff.rfl⟩, .inr, ?_, fun _ _ => rfl,
-      fun _ _ => Sum.inr_ne_inl, fun _ _ => Iff.rfl, fun _ _ => ⟨Iff.rfl, Iff.rfl⟩⟩
-    rintro (y | y)
-    exacts [.inl ⟨y, rfl⟩, .inr ⟨y, rfl⟩]
+    refine ⟨H.copyChain c, ?_, H.copyChain_spec c⟩
+    rintro (a | a) (b | b) (d | d) h h'
+    · exact hH _ _ _ h h'
+    · rcases h' with h' | h'
+      exacts [.inl (hH _ _ _ h h'), .inl (h' ▸ h)]
+    · rcases h with h | h
+      exacts [hH _ _ _ h h', show H.lt a d from h ▸ h']
+    · rcases h with h | h
+      exacts [.inl (hH _ _ _ h h'), .inl (show H.lt a d from h ▸ h')]
+    · exact hH _ _ _ h h'
+    · rcases h' with h' | h'
+      exacts [hH _ _ _ h h', show H.lt a d from h' ▸ h]
+    · exact hH _ _ _ h h'
+    · exact hH _ _ _ h h'
 
 theorem Posets.lawInterpolation : LawInterpolation Posets := by
   constructor

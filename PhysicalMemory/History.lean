@@ -56,6 +56,21 @@ structure History.Occurrence (H : History) (M : World) where
 /-- The set of histories that occur in a world. -/
 def World.Hist (M : World) : Set History := {H | Nonempty (H.Occurrence M)}
 
+/-- The histories that occur with the events of each line `p` in a set `I p` of its moments. We need this only
+for the independence of law VI. -/
+def World.HistIn (M : World) (I : ∀ p, Set (M.clock p)) : Set History :=
+  {H | ∃ O : H.Occurrence M, ∀ e, O.time e ∈ I (O.line (H.chain e))}
+
+theorem World.histIn_univ (M : World) : M.HistIn (fun _ => univ) = M.Hist :=
+  ext fun _ => ⟨fun ⟨O, _⟩ => ⟨O⟩, fun ⟨O⟩ => ⟨O, fun _ => trivial⟩⟩
+
+/-- The sets `I p` are open, in terms of the order. -/
+def World.OpenIn (M : World) (I : ∀ p, Set (M.clock p)) : Prop :=
+  ∀ p, ∀ t ∈ I p, ∃ l u, l < t ∧ t < u ∧ ∀ s, l ≤ s → s ≤ u → s ∈ I p
+
+theorem World.openIn_univ (M : World) : M.OpenIn fun _ => univ := fun _ t _ =>
+  let ⟨l, hl⟩ := exists_lt t; let ⟨u, hu⟩ := exists_gt t; ⟨l, u, hl, hu, fun _ _ _ => trivial⟩
+
 /-! ### The laws -/
 
 /-- Histories that differ only in the names of chains and events are regarded as the same. -/
@@ -187,16 +202,22 @@ def pointHistory {ι κ : Type} [Finite ι] [Nonempty ι] (chain : ι → κ) (l
     · rw [M.lt_arr_iff hl]; exact h'.le.not_gt
     · rw [M.arr_lt_iff hl]; exact h'.ge.not_gt
 
-theorem pointHistory_mem {ι κ : Type} [Finite ι] [Nonempty ι] {chain : ι → κ} {line : κ → M.Line}
+theorem pointHistory_memIn {ι κ : Type} [Finite ι] [Nonempty ι] {chain : ι → κ} {line : κ → M.Line}
     {time : ∀ i, M.clock (line (chain i))}
-    (h : ∀ i j, i ≠ j → M.arr _ (line (chain j)) (time i) ≠ time j) :
-    M.pointHistory chain line time h ∈ M.Hist :=
+    (h : ∀ i j, i ≠ j → M.arr _ (line (chain j)) (time i) ≠ time j) {I : ∀ p, Set (M.clock p)}
+    (hin : ∀ i, time i ∈ I (line (chain i))) : M.pointHistory chain line time h ∈ M.HistIn I :=
   ⟨{ line := line
      time := time
      time_lt := fun _ _ hc h => (M.arr_lt_iff (congrArg line hc)).1 h
      reaches := fun _ _ _ h => h
      misses := fun i j hc hn => lt_of_le_of_ne (not_lt.1 hn)
-      (h i j fun h => hc (congrArg _ h)).symm }⟩
+      (h i j fun h => hc (congrArg _ h)).symm }, hin⟩
+
+theorem pointHistory_mem {ι κ : Type} [Finite ι] [Nonempty ι] {chain : ι → κ} {line : κ → M.Line}
+    {time : ∀ i, M.clock (line (chain i))}
+    (h : ∀ i j, i ≠ j → M.arr _ (line (chain j)) (time i) ≠ time j) :
+    M.pointHistory chain line time h ∈ M.Hist :=
+  M.histIn_univ ▸ M.pointHistory_memIn h fun _ => trivial
 
 end World
 
@@ -262,10 +283,28 @@ theorem exists_window : ∃ l u : ∀ e, M.clock (O.line (H.chain e)),
   obtain ⟨l, u, h1, -, h2, h3⟩ := Pattern.exists_window O'
   exact ⟨l, u, h1, h2, fun e f h h' => h3 e f ⟨h, h'⟩⟩
 
+/-- The same with windows inside the sets `I p`. -/
+theorem exists_window_in {I : ∀ p, Set (M.clock p)} (hI : M.OpenIn I)
+    (hO : ∀ e, O.time e ∈ I (O.line (H.chain e))) : ∃ l u : ∀ e, M.clock (O.line (H.chain e)),
+    (∀ e, l e < O.time e ∧ O.time e < u e) ∧
+      (∀ e f, H.lt e f → M.arr _ (O.line (H.chain f)) (u e) < l f) ∧
+      (∀ e f, e ≠ f → ¬ H.lt e f → u f < M.arr _ (O.line (H.chain f)) (l e)) ∧
+      ∀ e s, l e ≤ s → s ≤ u e → s ∈ I (O.line (H.chain e)) := by
+  obtain ⟨l, u, h1, h2, h3⟩ := O.exists_window
+  choose l' u' hl hu h using fun e => hI _ _ (hO e)
+  refine ⟨fun e => max (l e) (l' e), fun e => min (u e) (u' e),
+    fun e => ⟨max_lt (h1 e).1 (hl e), lt_min (h1 e).2 (hu e)⟩, fun e f hef => ?_, fun e f hne hef => ?_,
+    fun e s hs hs' => h e s ((le_max_right _ _).trans hs) (hs'.trans (min_le_right _ _))⟩
+  · exact (M.arr_mono (min_le_left _ _)).trans_lt
+      ((h2 e f hef).trans_le (WithTop.coe_le_coe.2 (le_max_left _ _)))
+  · exact (WithTop.coe_le_coe.2 (min_le_left _ _)).trans_lt
+      ((h3 e f hne hef).trans_le (M.arr_mono (le_max_left _ _)))
+
 /-- The history with one more point on the line of the event `c`. -/
-theorem exists_extend (c : H.Event) {s : M.clock (O.line (H.chain c))}
+theorem exists_extend {I : ∀ p, Set (M.clock p)} (hO : ∀ e, O.time e ∈ I (O.line (H.chain e)))
+    (c : H.Event) {s : M.clock (O.line (H.chain c))} (hsI : s ∈ I (O.line (H.chain c)))
     (hs : ∀ f, M.arr _ (O.line (H.chain f)) s ≠ O.time f ∧ M.arr _ (O.line (H.chain c)) (O.time f) ≠ s) :
-    ∃ L ∈ M.Hist, ∃ (g : H.Emb L) (x : L.Event), g.Extends x ∧ L.chain x = L.chain (g c) ∧
+    ∃ L ∈ M.HistIn I, ∃ (g : H.Emb L) (x : L.Event), g.Extends x ∧ L.chain x = L.chain (g c) ∧
       ∀ f, (L.lt x (g f) ↔ M.arr _ (O.line (H.chain f)) s < O.time f) ∧
         (L.lt (g f) x ↔ M.arr _ (O.line (H.chain c)) (O.time f) < s) := by
   let chain : Option H.Event → H.Chain := fun x => match x with | none => H.chain c | some e => H.chain e
@@ -276,7 +315,7 @@ theorem exists_extend (c : H.Event) {s : M.clock (O.line (H.chain c))}
     · exact (hs f).1
     · exact (hs e).2
     · exact O.generic e f fun h' => h (congrArg some h')
-  refine ⟨_, M.pointHistory_mem (chain := chain) (line := O.line) (time := time) hgen,
+  refine ⟨_, M.pointHistory_memIn (chain := chain) (line := O.line) (time := time) hgen (by rintro (_ | e); exacts [hsI, hO e]),
     ⟨some, fun e f => Iff.rfl, O.arr_lt_iff⟩, none, ⟨?_, ?_, c, rfl⟩, rfl, fun f => ⟨Iff.rfl, Iff.rfl⟩⟩
   · rintro ⟨e, h⟩; cases h
   · rintro (_ | e) h
@@ -287,7 +326,7 @@ end History.Occurrence
 
 namespace World
 
-variable (M : World)
+variable (M : World) {I : ∀ p, Set (M.clock p)}
 
 theorem hist_nonempty : M.Hist.Nonempty := by
   obtain ⟨p⟩ := M.nonempty
@@ -295,11 +334,11 @@ theorem hist_nonempty : M.Hist.Nonempty := by
   exact ⟨_, M.pointHistory_mem (ι := Unit) (κ := Unit) (chain := id) (line := fun _ => p)
     (time := fun _ => a) fun _ _ h => absurd rfl h⟩
 
-theorem lawOrder : LawOrder M.Hist := fun _ ⟨O⟩ _ _ _ => O.lt_trans
+theorem lawOrder_in : LawOrder (M.HistIn I) := fun _ ⟨O, _⟩ _ _ _ => O.lt_trans
 
-theorem lawRestriction : LawRestriction M.Hist := by
+theorem lawRestriction_in : LawRestriction (M.HistIn I) := by
   classical
-  rintro H ⟨O⟩ K ⟨g⟩
+  rintro H ⟨O, hO⟩ K ⟨g⟩
   obtain ⟨p₀⟩ := M.nonempty
   let line : K.Chain → M.Line := fun c =>
     if h : ∃ e, K.chain e = c then O.line (H.chain (g h.choose)) else p₀
@@ -310,6 +349,9 @@ theorem lawRestriction : LawRestriction M.Hist := by
       (M.arr p' q' ⟨s, hp ▸ s.2⟩ < (⟨t, hq ▸ t.2⟩ : M.clock q') ↔ M.arr p q s < t) ∧
         ((⟨t, hq ▸ t.2⟩ : M.clock q') < M.arr p' q' ⟨s, hp ▸ s.2⟩ ↔ t < M.arr p q s) := by
     rintro _ _ p q s t rfl rfl; exact ⟨Iff.rfl, Iff.rfl⟩
+  have key' : ∀ (p p' : M.Line) (s : M.clock p) (hp : p' = p), s ∈ I p →
+      (⟨s, hp ▸ s.2⟩ : M.clock p') ∈ I p' := by
+    rintro p _ s rfl h; exact h
   exact ⟨{
     line := line
     time := fun e => ⟨O.time (g e), by rw [hline e]; exact (O.time (g e)).2⟩
@@ -317,12 +359,13 @@ theorem lawRestriction : LawRestriction M.Hist := by
     reaches := fun e f hc h => (key _ _ _ _ _ _ (hline e) (hline f)).1.2
       (O.reaches _ _ ((g.chain_iff e f).not.2 hc) ((g.lt_iff e f).2 h))
     misses := fun e f hc h => (key _ _ _ _ _ _ (hline e) (hline f)).2.2
-      (O.misses _ _ ((g.chain_iff e f).not.2 hc) ((g.lt_iff e f).not.2 h)) }⟩
+      (O.misses _ _ ((g.chain_iff e f).not.2 hc) ((g.lt_iff e f).not.2 h)) },
+    fun e => key' _ _ _ (hline e) (hO (g e))⟩
 
-theorem lawJointEmbedding : LawJointEmbedding M.Hist := by
-  rintro H ⟨O⟩ K ⟨O'⟩
-  obtain ⟨l, u, h1, h2, h3⟩ := O.exists_window
-  obtain ⟨l', u', h1', h2', h3'⟩ := O'.exists_window
+theorem lawJointEmbedding_in (hI : M.OpenIn I) : LawJointEmbedding (M.HistIn I) := by
+  rintro H ⟨O, hO⟩ K ⟨O', hO'⟩
+  obtain ⟨l, u, h1, h2, h3, h4⟩ := O.exists_window_in hI hO
+  obtain ⟨l', u', h1', h2', h3', h4'⟩ := O'.exists_window_in hI hO'
   let chain : H.Event ⊕ K.Event → H.Chain ⊕ K.Chain := Sum.map H.chain K.chain
   let line : H.Chain ⊕ K.Chain → M.Line := Sum.elim O.line O'.line
   let l₀ : ∀ x, M.clock (line (chain x)) := fun x => match x with | .inl e => l e | .inr e => l' e
@@ -343,18 +386,20 @@ theorem lawJointEmbedding : LawJointEmbedding M.Hist := by
       · exact lt_asymm h ((WithTop.coe_lt_coe.2 (h1 f).2).trans
           ((h3 e f hef hn).trans_le (M.arr_mono (h1 e).1.le)))
     · exact fun h => (M.arr_mono (h1 e).2.le).trans_lt ((h2 e f h).trans (WithTop.coe_lt_coe.2 (h1 f).1))
-  refine ⟨_, M.pointHistory_mem (chain := chain) (line := line) (time := t) hgen,
+  refine ⟨_, M.pointHistory_memIn (chain := chain) (line := line) (time := t) hgen (by
+      rintro (e | e)
+      exacts [h4 e _ (ht (.inl e)).1.le (ht (.inl e)).2.le, h4' e _ (ht (.inr e)).1.le (ht (.inr e)).2.le]),
     ⟨.inl, fun e f => Sum.inl_injective.eq_iff, ?_⟩, ⟨.inr, fun e f => Sum.inr_injective.eq_iff, ?_⟩,
     fun e f => Sum.inl_ne_inr⟩
   · exact key O l u (fun e => t (.inl e)) (fun e => ht (.inl e)) h2 h3
   · exact key O' l' u' (fun e => t (.inr e)) (fun e => ht (.inr e)) h2' h3'
 
-theorem lawDuplication : LawDuplication M.Hist := by
+theorem lawDuplication_in (hI : M.OpenIn I) : LawDuplication (M.HistIn I) := by
   constructor
-  · rintro H ⟨O⟩ e
-    obtain ⟨l, u, h1, h2, h3⟩ := O.exists_window
+  · rintro H ⟨O, hO⟩ e
+    obtain ⟨l, u, h1, h2, h3, h4⟩ := O.exists_window_in hI hO
     obtain ⟨s, hs1, hs2, hs⟩ := M.exists_generic_point (h1 e).2 _ O.time
-    obtain ⟨L, hL, g, x, hx, hc, hlt⟩ := O.exists_extend e hs
+    obtain ⟨L, hL, g, x, hx, hc, hlt⟩ := O.exists_extend hO e (h4 e s ((h1 e).1.trans hs1).le hs2.le) hs
     refine ⟨L, hL, g, x, hx, hc, fun f => ⟨(hlt f).1.trans ⟨fun h => ?_, fun h => ?_⟩,
       (hlt f).2.trans ⟨fun h => ?_, ?_⟩⟩⟩
     · exact (O.arr_lt_iff e f).1 ((M.arr_mono hs1.le).trans_lt h)
@@ -366,8 +411,8 @@ theorem lawDuplication : LawDuplication M.Hist := by
     · rintro (h | rfl)
       · exact ((O.arr_lt_iff f e).2 h).trans (WithTop.coe_lt_coe.2 hs1)
       · rw [M.arr_self]; exact WithTop.coe_lt_coe.2 hs1
-  · rintro H ⟨O⟩ c
-    obtain ⟨l, u, h1, h2, h3⟩ := O.exists_window
+  · rintro H ⟨O, hO⟩ c
+    obtain ⟨l, u, h1, h2, h3, h4⟩ := O.exists_window_in hI hO
     choose s hs1 hs2 using fun e => exists_between (h1 e).2
     -- the relations of the copies
     have k1 : ∀ e f, M.arr _ (O.line (H.chain f)) (s e) < O.time f ↔ H.lt e f := fun e f =>
@@ -412,6 +457,8 @@ theorem lawDuplication : LawDuplication M.Hist := by
         (M.arr p q a < (⟨t, h ▸ t.2⟩ : M.clock q) ↔ M.arr p q' a < t) ∧
           (M.arr p q a = (⟨t, h ▸ t.2⟩ : M.clock q) ↔ M.arr p q' a = t) := by
       rintro p q _ t a rfl; exact ⟨Iff.rfl, Iff.rfl⟩
+    have cast3 : ∀ (p p' : M.Line) (t : M.clock p') (h : p = p'), t ∈ I p' →
+        (⟨t, h ▸ t.2⟩ : M.clock p) ∈ I p := by rintro p _ t rfl h; exact h
     have r1 : ∀ e : κ, ∀ q, M.arr (line (chain (.inr e))) q (time (.inr e)) = M.arr _ q (s e) :=
       fun e q => cast1 _ _ q (s e) (hl e)
     have r2 : ∀ (e : κ) p (a : M.clock p), (M.arr p (line (chain (.inr e))) a < time (.inr e) ↔
@@ -440,7 +487,9 @@ theorem lawDuplication : LawDuplication M.Hist := by
           · exact ((O.lt_arr hef h'').trans_le (M.arr_mono (hs1 e).le)).ne' h'
       · rw [r1]
         exact (r2 f _ _).2.not.2 (k5 e f fun h' => h (congrArg _ (Subtype.ext h')))
-    refine ⟨_, M.pointHistory_mem (chain := chain) (line := line) (time := time) hgen,
+    refine ⟨_, M.pointHistory_memIn (chain := chain) (line := line) (time := time) hgen (by
+        rintro (e | e)
+        exacts [hO e, cast3 _ _ (s e) (hl e) (h4 e _ ((h1 e).1.trans (hs1 e)).le (hs2 e).le)]),
       ⟨.inl, fun e f => Sum.inl_injective.eq_iff, O.arr_lt_iff⟩, .inr, ?_, fun _ _ => rfl,
       fun _ _ => Sum.inr_ne_inl, fun e e' => ?_, fun e f => ⟨?_, ?_⟩⟩
     · rintro (e | e)
@@ -451,9 +500,10 @@ theorem lawDuplication : LawDuplication M.Hist := by
       rw [r1]; exact k1 e f
     · exact (r2 e _ _).1.trans (k3 f e)
 
-theorem lawInterpolation : LawInterpolation M.Hist := by
+theorem lawInterpolation_in (hord : ∀ p, (I p).OrdConnected)
+    (hsig : ∀ p q s, M.arr p q s ≠ ⊤ → p ≠ q → I q = univ) : LawInterpolation (M.HistIn I) := by
   constructor
-  · rintro H ⟨O⟩ e e' f hc hlt hcf hef
+  · rintro H ⟨O, hO⟩ e e' f hc hlt hcf hef
     have h1 := (O.arr_lt_iff e f).2 hef
     -- a moment of the line of `f` between the two arrivals
     have h2 : M.arr _ (O.line (H.chain f)) (O.time e) < M.arr _ (O.line (H.chain f)) (O.time e') := by
@@ -471,10 +521,21 @@ theorem lawInterpolation : LawInterpolation M.Hist := by
       · obtain ⟨b, hb⟩ := WithTop.ne_top_iff_exists.1 h
         exact ⟨b, WithTop.coe_lt_coe.1 (hb ▸ h2), hb.le⟩
     obtain ⟨s, hs1, hs2, hs⟩ := M.exists_generic_point hab _ O.time
-    obtain ⟨L, hL, g, x, hx, hcx, hx'⟩ := O.exists_extend f hs
+    have hsI : s ∈ I (O.line (H.chain f)) := by
+      by_cases hl : O.line (H.chain e) = O.line (H.chain f)
+      · -- on one line, the new moment is between the times of `e` and `e'`
+        have h4 : ∀ (p p' q : M.Line) (a₀ : M.clock p) (a₁ : M.clock p') (a b s : M.clock q), p = q → p' = q →
+            a₀ ∈ I p → a₁ ∈ I p' → M.arr p q a₀ = a → b ≤ M.arr p' q a₁ → a < s → s < b → s ∈ I q := by
+          rintro p _ _ a₀ a₁ a b s rfl rfl h0 h1' h h' hs1 hs2
+          rw [M.arr_self] at h h'
+          exact (hord _).out h0 h1'
+            ⟨((WithTop.coe_injective h).trans_lt hs1).le, hs2.le.trans (WithTop.coe_le_coe.1 h')⟩
+        exact h4 _ _ _ _ _ a b s hl ((congrArg O.line hc).symm.trans hl) (hO e) (hO e') ha.symm hb hs1 hs2
+      · rw [hsig _ _ _ (ha ▸ WithTop.coe_ne_top) hl]; trivial
+    obtain ⟨L, hL, g, x, hx, hcx, hx'⟩ := O.exists_extend hO f hsI hs
     exact ⟨L, hL, g, x, hx, hcx, (hx' e).2.2 (ha ▸ WithTop.coe_lt_coe.2 hs1),
       (hx' e').2.not.2 ((WithTop.coe_lt_coe.2 hs2).trans_le hb).not_gt⟩
-  · rintro H ⟨O⟩ e e' f f' hc hlt hcf hef hff hlt' hn
+  · rintro H ⟨O, hO⟩ e e' f f' hc hlt hcf hef hff hlt' hn
     have h1 := (O.arr_lt_iff e f).2 hef
     obtain ⟨a, ha⟩ := WithTop.ne_top_iff_exists.1 h1.ne_top
     -- two moments between `f` and `f'` are arrivals
@@ -494,7 +555,28 @@ theorem lawInterpolation : LawInterpolation M.Hist := by
       rw [hs, hs'] at this
       exact absurd (WithTop.coe_le_coe.1 this) (not_le.2 hb1')
     obtain ⟨r, hr1, hr2, hr⟩ := M.exists_generic_point hss _ O.time
-    obtain ⟨L, hL, g, x, hx, hcx, hx'⟩ := O.exists_extend e hr
+    -- the new moment is between the times of `e` and `e'`
+    have hr3 : O.time e ≤ r := by
+      refine (lt_of_not_ge fun h => ?_ : O.time e < s).le.trans hr1.le
+      have := M.arr_mono (q := O.line (H.chain f)) h
+      rw [hs] at this
+      exact absurd ((WithTop.coe_lt_coe.2 (show O.time f < ⟨b, hmem b hb1 hb2⟩ from hb1)).trans_le this) h1.not_gt
+    have hr4 : (r : ℝ) ≤ O.time e' := by
+      have h4 := O.lt_arr (e := e') (f := f') (by rintro rfl; exact hcf (hff.trans hc.symm)) hn
+      have h5 : ∀ (p p' q q' : M.Line) (x : M.clock p) (y : M.clock p') (z : M.clock q) (z' : M.clock q'),
+          p = p' → q = q' → (z : ℝ) < z' → M.arr p q x = z → z' < M.arr p' q' y → (x : ℝ) ≤ y := by
+        rintro p _ q _ x y z z' rfl rfl hz h h'
+        refine le_of_not_gt fun hxy => ?_
+        have h6 : M.arr p q y ≤ M.arr p q x := M.arr_mono (show y ≤ x from hxy.le)
+        exact absurd (h'.trans_le (h6.trans_eq h)) (WithTop.coe_lt_coe.2 (show z < z' from hz)).not_gt
+      exact (show (r : ℝ) ≤ s' from hr2.le).trans
+        (h5 _ _ _ _ s' _ _ _ (congrArg O.line hc) (congrArg O.line hff) hb2' hs' h4)
+    have hrI : r ∈ I (O.line (H.chain e)) := by
+      have h4 : ∀ (p p' : M.Line) (x r : M.clock p) (y : M.clock p'), p = p' → x ∈ I p → y ∈ I p' → x ≤ r →
+          (r : ℝ) ≤ y → r ∈ I p := by
+        rintro p _ x r y rfl hx hy h h'; exact (hord p).out hx hy ⟨h, h'⟩
+      exact h4 _ _ _ _ _ (congrArg O.line hc) (hO e) (hO e') hr3 hr4
+    obtain ⟨L, hL, g, x, hx, hcx, hx'⟩ := O.exists_extend hO e hrI hr
     refine ⟨L, hL, g, x, hx, hcx, (hx' f).1.not.2 ?_, (hx' f').1.2 ?_⟩
     · exact ((WithTop.coe_lt_coe.2 (show O.time f < ⟨b, hmem b hb1 hb2⟩ from hb1)).trans_le
         (hs ▸ M.arr_mono hr1.le)).not_gt
@@ -504,13 +586,25 @@ theorem lawInterpolation : LawInterpolation M.Hist := by
       exact key _ _ ⟨b', hmem b' (hb1.trans hb1') hb2'⟩ _ (congrArg O.line hff) hb2'
         (hs' ▸ M.arr_mono hr2.le)
 
+theorem lawOrder : LawOrder M.Hist := M.histIn_univ ▸ M.lawOrder_in
+
+theorem lawRestriction : LawRestriction M.Hist := M.histIn_univ ▸ M.lawRestriction_in
+
+theorem lawJointEmbedding : LawJointEmbedding M.Hist := M.histIn_univ ▸ M.lawJointEmbedding_in M.openIn_univ
+
+theorem lawDuplication : LawDuplication M.Hist := M.histIn_univ ▸ M.lawDuplication_in M.openIn_univ
+
+theorem lawInterpolation : LawInterpolation M.Hist :=
+  M.histIn_univ ▸ M.lawInterpolation_in (fun _ => ordConnected_univ) fun _ _ _ _ _ => rfl
+
 theorem lawUnboundedness : LawUnboundedness M.Hist := by
   rintro H ⟨O⟩ f c hc
   obtain ⟨s, hs⟩ := M.exists_lt_arr (O.line (H.chain c)) (O.time f)
   obtain ⟨u, hu⟩ := exists_gt s
   obtain ⟨r, hr1, hr2, hr⟩ := M.exists_generic_point hu _ O.time
-  obtain ⟨L, hL, g, x, hx, hcx, hx'⟩ := O.exists_extend c hr
-  exact ⟨L, hL, g, x, hx, hcx, (hx' f).1.not.2 (hs.trans_le (M.arr_mono hr1.le)).not_gt⟩
+  obtain ⟨L, ⟨O', _⟩, g, x, hx, hcx, hx'⟩ :=
+    O.exists_extend (I := fun _ => univ) (fun _ => trivial) c trivial hr
+  exact ⟨L, ⟨O'⟩, g, x, hx, hcx, (hx' f).1.not.2 (hs.trans_le (M.arr_mono hr1.le)).not_gt⟩
 
 end World
 

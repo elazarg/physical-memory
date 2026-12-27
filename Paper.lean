@@ -145,6 +145,13 @@ theorem prop_greatest :
       ∀ (M' : World) (P : Program) (v : P.Op → ℕ), Possible M' P v → Possible M P v :=
   let ⟨M, h, h'⟩ := exists_greatest; ⟨M, fun H => by rw [h]; exact Iff.rfl, h'⟩
 
+/-- `prop:independent`, Proposition 5.6. The laws are numbered from `0`, and no set depends on the names of
+chains and events. -/
+theorem prop_independent (i : Fin 6) : ∃ 𝓗 : Set History, 𝓗.Nonempty ∧ Invariant 𝓗 ∧
+    ∀ j, ![LawOrder 𝓗, LawRestriction 𝓗, LawJointEmbedding 𝓗, LawDuplication 𝓗, LawInterpolation 𝓗,
+      LawUnboundedness 𝓗] j ↔ j ≠ i :=
+  exists_obeys_iff_ne i
+
 /-- `thm:ra`, Theorem 6.2, and the second part of `thm:models`, Theorem 1.2. The second statement is for the
 world of `prop_greatest`. -/
 theorem thm_ra (P : Program) (hP : P.SingleWriter) (v : P.Op → ℕ) :

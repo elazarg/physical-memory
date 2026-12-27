@@ -13,4 +13,5 @@ public import PhysicalMemory.History
 public import PhysicalMemory.Frame
 public import PhysicalMemory.Laws
 public import PhysicalMemory.Greatest
+public import PhysicalMemory.Independent
 public import PhysicalMemory.ReleaseAcquire
