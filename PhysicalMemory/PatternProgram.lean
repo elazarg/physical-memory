@@ -68,14 +68,32 @@ theorem exists_strictMonoOn_extend {A C : Type*} [LinearOrder A] [LinearOrder C]
         rw [Function.update_of_ne (hne x (Finset.mem_union_left _ hx))]
         exact hgf hx
 
+/-- A countable order embeds between any two points of a dense one. -/
+theorem exists_strictMono_between {A C : Type*} [LinearOrder A] [Countable A] [LinearOrder C]
+    [DenselyOrdered C] {l u : C} (h : l < u) :
+    ∃ g : A → C, StrictMono g ∧ ∀ n, l < g n ∧ g n < u := by
+  have : Nontrivial (Ioo l u) := by
+    obtain ⟨a, h1, h2⟩ := exists_between h
+    obtain ⟨b, h3, h4⟩ := exists_between h2
+    exact ⟨⟨a, h1, h2⟩, ⟨b, h1.trans h3, h4⟩, fun h => h3.ne (congrArg Subtype.val h)⟩
+  obtain ⟨g⟩ := Order.embedding_from_countable_to_dense A (Ioo l u)
+  exact ⟨fun x => g x, fun x y h => g.strictMono h, fun x => (g x).2⟩
+
 namespace Pattern
 
 variable (Q : Pattern)
 
 /-- The registers `m e f` for pairs that reach, and `n e f` for pairs that miss. -/
 inductive PReg
-  | m (e f : Q.Event)
-  | n (e f : Q.Event)
+  | m (e f : Q.Event) (h : Q.Reaches e f)
+  | n (e f : Q.Event) (h : Q.Misses e f)
+
+instance : Finite Q.PReg :=
+  Finite.of_surjective (α := {x : Q.Event × Q.Event // Q.Reaches x.1 x.2} ⊕
+      {x : Q.Event × Q.Event // Q.Misses x.1 x.2})
+    (Sum.elim (fun x => .m _ _ x.2) fun x => .n _ _ x.2) (by
+      rintro (⟨e, f, h⟩ | ⟨e, f, h⟩)
+      exacts [⟨.inl ⟨(e, f), h⟩, rfl⟩, ⟨.inr ⟨(e, f), h⟩, rfl⟩])
 
 /-- The operations. For each event `e`, the thread of its chain first performs `got` and `seen`, which
 should return `1`, and then `send` and `unseen`, where `unseen` should return `0`. -/
@@ -129,17 +147,19 @@ noncomputable def program : Program where
   Thread := Q.Chain ⊕ Q.Event × Q.Event
   Reg := Q.PReg
   Op := Q.POp
+  finite_thread := inferInstance
+  finite_reg := inferInstance
   finite := inferInstance
   order := inferInstance
   thread
     | .help e f _ => .inr (e, f)
     | .got e _ _ | .seen e _ _ | .send e _ _ | .unseen e _ _ => .inl (Q.chain e)
   act
-    | .help e f _ => .write (.n e f) 1
-    | .got e d _ => .read (.m d e)
-    | .seen e f _ => .read (.n e f)
-    | .send e f _ => .write (.m e f) 1
-    | .unseen e d _ => .read (.n d e)
+    | .help e f h => .write (.n e f h) 1
+    | .got e d h => .read (.m d e h)
+    | .seen e f h => .read (.n e f h)
+    | .send e f h => .write (.m e f h) 1
+    | .unseen e d h => .read (.n d e h)
 
 /-- The intended outcome. -/
 def intended : Q.program.Op → ℕ
@@ -148,18 +168,18 @@ def intended : Q.program.Op → ℕ
 
 variable {Q}
 
-theorem isWrite_m {w : Q.program.Op} {e f : Q.Event} (h : Q.program.IsWrite w (.m e f)) :
-    ∃ h, w = POp.send e f h := by
+theorem isWrite_m {w : Q.program.Op} {e f : Q.Event} {hr : Q.Reaches e f}
+    (h : Q.program.IsWrite w (.m e f hr)) : w = POp.send e f hr := by
   obtain ⟨v, h⟩ := h
   cases w with
-  | send _ _ h' => cases h; exact ⟨h', rfl⟩
+  | send _ _ h' => cases h; rfl
   | _ => cases h
 
-theorem isWrite_n {w : Q.program.Op} {e f : Q.Event} (h : Q.program.IsWrite w (.n e f)) :
-    ∃ h, w = POp.help e f h := by
+theorem isWrite_n {w : Q.program.Op} {e f : Q.Event} {hm : Q.Misses e f}
+    (h : Q.program.IsWrite w (.n e f hm)) : w = POp.help e f hm := by
   obtain ⟨v, h⟩ := h
   cases w with
-  | help _ _ h' => cases h; exact ⟨h', rfl⟩
+  | help _ _ h' => cases h; rfl
   | _ => cases h
 
 /-! ### The outcome forces the pattern -/
@@ -167,30 +187,30 @@ theorem isWrite_n {w : Q.program.Op} {e f : Q.Event} (h : Q.program.IsWrite w (.
 variable {M : World}
 
 theorem known_send {E : Execution Q.program M} (hE : E.Produces Q.intended) {d e : Q.Event}
-    (h : Q.Reaches d e) : E.Known (.m d e) (POp.send d e h) (POp.got e d h) := by
-  rcases hE (POp.got e d h) (.m d e) rfl with ⟨w, hw, hb, -⟩ | ⟨-, ⟨w, hw, hk, -⟩ | ⟨h0, -⟩⟩
-  · obtain ⟨_, rfl⟩ := isWrite_m ⟨_, hw⟩
+    (h : Q.Reaches d e) : E.Known (.m d e h) (POp.send d e h) (POp.got e d h) := by
+  rcases hE (POp.got e d h) (.m d e h) rfl with ⟨w, hw, hb, -⟩ | ⟨-, ⟨w, hw, hk, -⟩ | ⟨h0, -⟩⟩
+  · obtain rfl := isWrite_m ⟨_, hw⟩
     exact absurd (Sum.inl_injective hb.1) (Q.reaches_ne _ _ h)
-  · obtain ⟨_, rfl⟩ := isWrite_m ⟨_, hw⟩
+  · obtain rfl := isWrite_m ⟨_, hw⟩
     exact hk
   · exact absurd h0 one_ne_zero
 
 theorem known_help {E : Execution Q.program M} (hE : E.Produces Q.intended) {e f : Q.Event}
-    (h : Q.Misses e f) : E.Known (.n e f) (POp.help e f h) (POp.seen e f h) := by
-  rcases hE (POp.seen e f h) (.n e f) rfl with ⟨w, hw, hb, -⟩ | ⟨-, ⟨w, hw, hk, -⟩ | ⟨h0, -⟩⟩
-  · obtain ⟨_, rfl⟩ := isWrite_n ⟨_, hw⟩
+    (h : Q.Misses e f) : E.Known (.n e f h) (POp.help e f h) (POp.seen e f h) := by
+  rcases hE (POp.seen e f h) (.n e f h) rfl with ⟨w, hw, hb, -⟩ | ⟨-, ⟨w, hw, hk, -⟩ | ⟨h0, -⟩⟩
+  · obtain rfl := isWrite_n ⟨_, hw⟩
     exact absurd hb.1 Sum.inr_ne_inl
-  · obtain ⟨_, rfl⟩ := isWrite_n ⟨_, hw⟩
+  · obtain rfl := isWrite_n ⟨_, hw⟩
     exact hk
   · exact absurd h0 one_ne_zero
 
 theorem not_known_help {E : Execution Q.program M} (hE : E.Produces Q.intended) {e f : Q.Event}
-    (h : Q.Misses e f) : ¬ E.Known (.n e f) (POp.help e f h) (POp.unseen f e h) := by
-  rcases hE (POp.unseen f e h) (.n e f) rfl with ⟨w, hw, -⟩ | ⟨-, ⟨w, hw, -⟩ | ⟨-, hn⟩⟩
-  · obtain ⟨_, rfl⟩ := isWrite_n ⟨_, hw⟩
+    (h : Q.Misses e f) : ¬ E.Known (.n e f h) (POp.help e f h) (POp.unseen f e h) := by
+  rcases hE (POp.unseen f e h) (.n e f h) rfl with ⟨w, hw, -⟩ | ⟨-, ⟨w, hw, -⟩ | ⟨-, hn⟩⟩
+  · obtain rfl := isWrite_n ⟨_, hw⟩
     injection hw with _ h1
     exact absurd h1 one_ne_zero
-  · obtain ⟨_, rfl⟩ := isWrite_n ⟨_, hw⟩
+  · obtain rfl := isWrite_n ⟨_, hw⟩
     injection hw with _ h1
     exact absurd h1 one_ne_zero
   · exact hn _ ⟨1, rfl⟩
@@ -348,12 +368,7 @@ theorem possible_of_occurs (h : Occurs Q M) : Possible M Q.program Q.intended :=
       StrictMono g ∧ ∀ x, l e < g x ∧ g x < u e := by
     intro e
     have : Countable (Fin 6 ×ₗ Q.Event) := inferInstanceAs (Countable (Fin 6 × Q.Event))
-    have : Nontrivial (Ioo (l e) (u e)) := by
-      obtain ⟨a, h1, h2⟩ := exists_between ((hlu e).1.trans (hlu e).2)
-      obtain ⟨b, h3, h4⟩ := exists_between h2
-      exact ⟨⟨a, h1, h2⟩, ⟨b, h1.trans h3, h4⟩, fun h => h3.ne (congrArg Subtype.val h)⟩
-    obtain ⟨g⟩ := Order.embedding_from_countable_to_dense (Fin 6 ×ₗ Q.Event) (Ioo (l e) (u e))
-    exact ⟨fun x => g x, fun x y h => g.strictMono h, fun x => (g x).2⟩
+    exact exists_strictMono_between ((hlu e).1.trans (hlu e).2)
   choose g hmono hg using hg
   have lex' : ∀ (a b : Fin 6) (x y : Q.Event), a < b →
       (toLex (a, x) : Fin 6 ×ₗ Q.Event) < toLex (b, y) := fun a b x y h =>
@@ -365,7 +380,7 @@ theorem possible_of_occurs (h : Occurs Q M) : Possible M Q.program Q.intended :=
   let E : Execution Q.program M :=
     { line := line
       regLine := fun r => match r with
-        | .m e _ | .n e _ => O.line (Q.chain e)
+        | .m e _ _ | .n e _ _ => O.line (Q.chain e)
       time := time
       time_lt := by
         rintro o o' ⟨h1, h2⟩
@@ -379,12 +394,12 @@ theorem possible_of_occurs (h : Occurs Q M) : Possible M Q.program Q.intended :=
           rw [← h]
           exact hmono _ h'
       land_ne := by
-        rintro (⟨e, f⟩ | ⟨e, f⟩) w w' hw hw' hne
-        · obtain ⟨_, rfl⟩ := isWrite_m hw
-          obtain ⟨_, rfl⟩ := isWrite_m hw'
+        rintro (⟨e, f, _⟩ | ⟨e, f, _⟩) w w' hw hw' hne
+        · obtain rfl := isWrite_m hw
+          obtain rfl := isWrite_m hw'
           exact absurd rfl hne
-        · obtain ⟨_, rfl⟩ := isWrite_n hw
-          obtain ⟨_, rfl⟩ := isWrite_n hw'
+        · obtain rfl := isWrite_n hw
+          obtain rfl := isWrite_n hw'
           exact absurd rfl hne }
   refine ⟨E, ?_⟩
   intro i r hi
@@ -393,28 +408,28 @@ theorem possible_of_occurs (h : Occurs Q M) : Possible M Q.program Q.intended :=
   | send => cases hi
   | got e d h =>
     cases hi
-    refine Execution.returns_of_unique (E := E) (w := POp.send d e h) rfl (fun w' hw' => (isWrite_m hw').2)
+    refine Execution.returns_of_unique (E := E) (w := POp.send d e h) rfl (fun w' hw' => isWrite_m hw')
       ⟨g d (toLex (4, e)), M.arr_self _ _, ?_⟩
     exact (M.arr_mono (hg d _).2.le).trans
       ((hreach d e h).le.trans (WithTop.coe_le_coe.2 (hg e _).1.le))
   | seen e f h =>
     cases hi
-    refine Execution.returns_of_unique (E := E) (w := POp.help e f h) rfl (fun w' hw' => (isWrite_n hw').2)
+    refine Execution.returns_of_unique (E := E) (w := POp.help e f h) rfl (fun w' hw' => isWrite_n hw')
       ⟨g e (toLex (0, f)), M.arr_self _ _, ?_⟩
     exact (le_of_eq (M.arr_self _ _)).trans
       (WithTop.coe_le_coe.2 (hmono e (lex' _ _ _ _ (by decide))).le)
   | unseen e d h =>
     cases hi
-    have hn : ¬ E.Known (.n d e) (POp.help d e h) (POp.unseen e d h) := by
+    have hn : ¬ E.Known (.n d e h) (POp.help d e h) (POp.unseen e d h) := by
       rintro ⟨ℓ, hℓ, hle⟩
       have : g d (toLex (0, e)) = ℓ := WithTop.coe_injective ((M.arr_self _ _).symm.trans hℓ)
       subst this
       exact absurd (hle.trans (WithTop.coe_le_coe.2 (hg e _).2.le))
         ((hmiss d e h).trans_le (M.arr_mono (hg d _).1.le)).not_ge
     refine .inr ⟨fun w hw hb => ?_, .inr ⟨rfl, fun w hw => ?_⟩⟩
-    · obtain ⟨_, rfl⟩ := isWrite_n hw
+    · obtain rfl := isWrite_n hw
       exact absurd hb.1 Sum.inr_ne_inl
-    · obtain ⟨_, rfl⟩ := isWrite_n hw
+    · obtain rfl := isWrite_n hw
       exact hn
 
 /-- Theorem 3.2, first part. -/
@@ -450,13 +465,9 @@ theorem card_op : Nat.card Q.program.Op =
   rw [h, Nat.card_sum, Nat.card_sum, Nat.card_sum, Nat.card_sum]
   ring
 
-theorem written_once {w w' : Q.program.Op} {r : Q.program.Reg} (h : Q.program.IsWrite w r)
-    (h' : Q.program.IsWrite w' r) : w = w' := by
-  rcases r with ⟨e, f⟩ | ⟨e, f⟩
-  · obtain ⟨_, rfl⟩ := isWrite_m h
-    exact (isWrite_m h').2.symm
-  · obtain ⟨_, rfl⟩ := isWrite_n h
-    exact (isWrite_n h').2.symm
+theorem written_once (r : Q.program.Reg) : ∃! w, Q.program.IsWrite w r := by
+  rcases r with ⟨e, f, h⟩ | ⟨e, f, h⟩
+  exacts [⟨POp.send e f h, ⟨1, rfl⟩, fun _ => isWrite_m⟩, ⟨POp.help e f h, ⟨1, rfl⟩, fun _ => isWrite_n⟩]
 
 theorem value_eq_one {w : Q.program.Op} {r : Q.program.Reg} {v : ℕ}
     (h : Q.program.act w = .write r v) : v = 1 := by
@@ -471,7 +482,7 @@ theorem read_at_most_twice (r : Q.program.Reg) : {i | Q.program.act i = .read r}
     | _ => false
   have : InjOn ev {i | Q.program.act i = .read r} := by
     intro i hi j hj h
-    rcases r with ⟨e, f⟩ | ⟨e, f⟩ <;> cases i <;> cases j <;> cases hi <;> cases hj <;>
+    rcases r with ⟨e, f, _⟩ | ⟨e, f, _⟩ <;> cases i <;> cases j <;> cases hi <;> cases hj <;>
       first | rfl | cases h
   calc _ = (ev '' {i | Q.program.act i = .read r}).ncard := this.ncard_image.symm
     _ ≤ (univ : Set Bool).ncard := ncard_le_ncard (subset_univ _)

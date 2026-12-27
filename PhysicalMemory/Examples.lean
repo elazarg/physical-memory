@@ -45,6 +45,8 @@ def loadBuffering : Program where
   Thread := Bool
   Reg := Bool
   Op := Fin 4
+  finite_thread := inferInstance
+  finite_reg := inferInstance
   finite := inferInstance
   order := inferInstance
   thread := ![false, false, true, true]

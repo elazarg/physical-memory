@@ -1,7 +1,8 @@
 # Lean formalization
 
-`Paper.lean` lists the statements that are proved, under their manuscript labels. `Audit.lean` fails the build
-if one of them uses an axiom besides `propext`, `Classical.choice` and `Quot.sound`. A successful build shows
+`Paper.lean` lists the statements that are proved, under their manuscript labels. `Audit.lean` has its own list
+of their names. The build fails if one of them is missing, is not a theorem, or uses an axiom besides `propext`,
+`Classical.choice` and `Quot.sound`, or if `Paper.lean` has a statement that is not on the list. A successful build shows
 that the proofs fit the Lean statements. Whether these say what the manuscript says is for a reader to judge,
 starting with the definitions in `World.lean`, `Program.lean` and `Pattern.lean`.
 
@@ -17,25 +18,32 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 - **Clocks** are open intervals of real numbers, as in the paper. After `World.lean` the proofs use only the order:
   signals keep their order, never have all arrived, and conditions with `<` survive small changes of the times.
 - **Threads and chains** are given together by one finite linearly ordered type with a map to threads or chains.
-  This avoids arithmetic with positions in lists.
-- **A read** is specified by a relation, `Execution.Returns`, that follows the wording of the paper.
-- **The pattern of an outcome** (Lemma 3.6) takes as events the operations and a finite set of moments on the lines of
-  the registers, and records how they compare. This replaces the choice of $z_i$, $r^-$ and $r^+$ in the paper.
+  This avoids arithmetic with positions in lists. The types of threads, registers and chains are finite too, but may
+  have elements that are not used.
+- **A read** is specified by a relation, `Execution.Returns`, that follows the wording of the paper. It gives exactly one value
+  (`Execution.existsUnique_returns`).
+- **The pattern of an outcome** (Lemma 3.4) has as events the operations and finitely many moments on the lines of the
+  registers. The manuscript now follows this proof. In Lean the pattern records all comparisons with these moments, and in
+  the manuscript only those that are used.
 - **The geometry paper** enters the memory paper only through its main theorems. Until they are proved, results
   that need them get an explicit hypothesis and no axiom.
 
 ## Coverage of the memory paper
 
+The printed numbers are those of `overleaf/memory.tex` at revision `b261ad6`. The labels do not change with the numbering.
+
 | Label | Printed | Status |
 |---|---|---|
 | `thm:main` | Theorem 1.1 | proved, also for inclusion |
+| `prop:sb` | Proposition 2.2 | proved |
 | `thm:program` | Theorem 3.2 | proved, with the size of the program |
-| `lem:strict`, `lem:trace` | Lemmas 3.5, 3.6 | proved |
+| `lem:strict`, `lem:trace` | Lemmas 3.3, 3.4 | proved |
 | `cor:bits` | Corollary 4.1 | proved |
+| `prop:oneread` | Proposition 4.2 | proved. The example with five operations after it is not formalized |
+| `prop:atwriter` | Proposition 4.3 | proved, with a program that tests a given pattern |
+| `prop:nobound` | Proposition 4.4 | proved |
 | `prop:lb` | Proposition 6.3 | proved |
-| `prop:sb` | Proposition 2.2 | next |
-| `prop:oneread`, `prop:atwriter`, `prop:nobound` | Propositions 4.2–4.4 | next |
-| `thm:laws` with its lemmas, `cor:union`, `prop:greatest` | Section 5 | open. Cantor's theorem is `Order.iso_of_countable_dense` in Mathlib |
+| `thm:laws` with its lemmas, `cor:union`, `prop:greatest` | Section 5 | next. Cantor's theorem is `Order.iso_of_countable_dense` in Mathlib |
 | `prop:independent` | Proposition 5.6 | open, six separate examples |
 | `thm:ra` | Theorem 6.2 | open, short once the greatest world exists |
 | `thm:tso` | Theorems 6.1, 1.2 | open. (1)⇔(2) needs no geometry |
@@ -60,11 +68,29 @@ sectional curvature or Weyl tensor, no invariance of domain, and nothing on Lore
 
 | Needed for the geometry paper | Candidate | Licence, Lean version |
 |---|---|---|
+| Causal relations, strong causality, limit curves, null cones, exponential map, conformal metrics, Weyl tensor | [pseudo-riemannian](https://github.com/or4nge19/pseudo-riemannian) | Apache-2.0, 4.36.0 |
 | Invariance of domain | [scottish-book-ulam](https://github.com/mateuszrajzermath-dot/scottish-book-ulam-164-165-lean), a few small files, a local version for the ball | Apache-2.0, 4.37.0-rc2 |
 | | [formal-papers](https://github.com/google-deepmind/formal-papers), `PaperLib/Topology/BorsukUlam`, injective continuous maps of a Euclidean space are open | Apache-2.0, 4.37.0 |
 | Shortest geodesics (Hopf–Rinow) | [differential-geometry](https://github.com/qinz1yang/differential-geometry) | Apache-2.0, 4.36.0 |
-| Pseudo-Riemannian metrics | [pseudo-riemannian](https://github.com/or4nge19/pseudo-riemannian) | Apache-2.0, 4.36.0 |
 | Orders of balls | [formal-papers](https://github.com/google-deepmind/formal-papers), `PaperLib/Order/Dimension/Containment`, definitions | Apache-2.0, 4.37.0 |
 
-No Lean proof was found of the theorems of Hawking, King, McCarthy and Malament. `formal-papers` and the other large
-collections are over 1 GB, so copy the few files that are needed with their notices, and do not add these projects as dependencies.
+`formal-papers` and the other large collections are over 1 GB, so copy the few files that are needed with their notices,
+and do not add these projects as dependencies.
+
+## The theorems of Hawking, King, McCarthy and Malament
+
+No Lean proof was found. We plan to prove them and to offer them upstream.
+
+- **Base.** `pseudo-riemannian` (above). It has cone structures after Minguzzi, the relations $I$ and $J$, the causal
+  ladder with limit curves and global hyperbolicity, the algebra of null cones, conformal change of the metric and the
+  exponential map. Its list of open work does not mention these theorems.
+- **Destination.** [Physlib](https://github.com/leanprover-community/physlib) (formerly PhysLean, Apache-2.0, on the same
+  Lean version as this repository). It has special relativity and Minkowski causality so far. The author of
+  `pseudo-riemannian` is submitting that library in ten parts. The first is
+  [pull request 2404](https://github.com/leanprover-community/physlib/pull/2404), open on 27 December 2026.
+- **Second choice.** [hilbert6](https://github.com/hilbert6/hilbert6) (Apache-2.0, 4.37.1) has four-dimensional spacetimes
+  with their Alexandrov topology. Our theorems need every dimension.
+- **Before starting**, ask the author of `pseudo-riemannian` whether somebody works on this. General facts, such as
+  invariance of domain, belong in Mathlib.
+- **Policy.** Physlib accepts work made with AI tools if a person vouches for every definition, statement and proof step,
+  checks the references personally, and conducts the communication with the reviewers.

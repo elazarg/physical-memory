@@ -12,12 +12,13 @@ print order under their manuscript labels. The proofs are in the library. Defini
 Formulation:
 
 * Threads, chains and their order. A finite set of finite sequences is given by one finite linearly
-  ordered type with a map to threads or chains. Only the order within one thread or chain is used.
+  ordered type with a map to threads or chains. Only the order within one thread or chain is used. There are
+  finitely many threads, registers and chains, and some of them may be unused.
 * An outcome assigns a number to every operation. Only the numbers at reads matter.
 * "Never" is `⊤`. The lines of a world form a type in the lowest universe.
 
 Every statement below must depend on no axioms besides `propext`, `Classical.choice` and `Quot.sound`.
-`papers/README.md` lists what is not covered yet.
+`Audit.lean` checks this against its own list of the statements. `papers/LEAN.md` lists what is not covered yet.
 -/
 
 @[expose] public section
@@ -38,28 +39,40 @@ theorem thm_main_inclusion (M M' : World) :
       ∀ Q : Pattern, Occurs Q M → Occurs Q M' :=
   possible_imp_iff_occurs_imp
 
+/-- Section 2: the rule for reads gives every read of an execution exactly one value. -/
+theorem read_value (M : World) (P : Program) (E : Execution P M) (r : P.Reg) (i : P.Op) :
+    ∃! v, E.Returns r i v :=
+  E.existsUnique_returns r i
+
+/-- `prop:sb`, Proposition 2.2. `M.OnePlace` says that `arr q p ∘ arr p q` is the identity for all `p` and `q`. -/
+theorem prop_sb (M : World) :
+    (∀ (P : Program) (v : P.Op → ℕ), SeqConsistent P v → Possible M P v) ∧
+      (¬ M.OnePlace → Possible M storeBuffering fun _ => 0) ∧
+      (M.OnePlace → ∀ (P : Program) (v : P.Op → ℕ), Possible M P v → SeqConsistent P v) :=
+  ⟨fun _ _ h => h.possible M, possible_storeBuffering, fun h _ _ => h.seqConsistent⟩
+
 /-- `thm:program`, Theorem 3.2: the program tests the pattern. -/
 theorem thm_program (Q : Pattern) (M : World) :
     Possible M Q.program Q.intended ↔ Occurs Q M :=
   Pattern.possible_iff_occurs
 
-/-- `thm:program`: two operations for a pair that reaches and three for a pair that misses, bits, one
-write and at most two reads for every register. -/
+/-- `thm:program`: two operations for a pair that reaches and three for a pair that misses, only the
+value `1` is written, every register is written exactly once and read at most twice. -/
 theorem thm_program_size (Q : Pattern) :
     Nat.card Q.program.Op = 2 * Nat.card {x : Q.Event × Q.Event // Q.Reaches x.1 x.2} +
         3 * Nat.card {x : Q.Event × Q.Event // Q.Misses x.1 x.2} ∧
       (∀ w r a, Q.program.act w = .write r a → a = 1) ∧
-      (∀ w w' r, Q.program.IsWrite w r → Q.program.IsWrite w' r → w = w') ∧
+      (∀ r, ∃! w, Q.program.IsWrite w r) ∧
       ∀ r, {i | Q.program.act i = .read r}.ncard ≤ 2 :=
-  ⟨Pattern.card_op, fun _ _ _ => Pattern.value_eq_one, fun _ _ _ => Pattern.written_once,
+  ⟨Pattern.card_op, fun _ _ _ => Pattern.value_eq_one, Pattern.written_once,
     Pattern.read_at_most_twice⟩
 
-/-- `lem:strict`, Lemma 3.5. -/
+/-- `lem:strict`, Lemma 3.3. -/
 theorem lem_strict (M : World) (P : Program) (v : P.Op → ℕ) (h : Possible M P v) :
     ∃ E : Execution P M, E.Strict ∧ E.Produces v :=
   exists_strict h
 
-/-- `lem:trace`, Lemma 3.6. -/
+/-- `lem:trace`, Lemma 3.4. -/
 theorem lem_trace (M : World) (P : Program) (v : P.Op → ℕ) (h : Possible M P v) :
     ∃ Q : Pattern, Occurs Q M ∧ ∀ M' : World, Occurs Q M' → Possible M' P v :=
   exists_pattern h
@@ -68,9 +81,44 @@ theorem lem_trace (M : World) (P : Program) (v : P.Op → ℕ) (h : Possible M P
 theorem cor_bits (M M' : World) (h : ∃ (P : Program) (v : P.Op → ℕ), Possible M P v ∧ ¬ Possible M' P v) :
     ∃ (P : Program) (v : P.Op → ℕ), Possible M P v ∧ ¬ Possible M' P v ∧
       (∀ w r a, P.act w = .write r a → a = 1) ∧
-      (∀ w w' r, P.IsWrite w r → P.IsWrite w' r → w = w') ∧
-      ∀ r, {i | P.act i = .read r}.ncard ≤ 2 :=
+      (∀ r, ∃! w, P.IsWrite w r) ∧ ∀ r, {i | P.act i = .read r}.ncard ≤ 2 :=
   let ⟨_, _, h1, h2⟩ := h; exists_bit_program h1 h2
+
+/-- `prop:oneread`, Proposition 4.2. -/
+theorem prop_oneread (M M' : World) (hM : Possible M storeBuffering fun _ => 0)
+    (hM' : Possible M' storeBuffering fun _ => 0) (P : Program) (v : P.Op → ℕ)
+    (hval : ∀ w r a, P.act w = .write r a → a = 1)
+    (hwrite : ∀ w w' r, P.IsWrite w r → P.IsWrite w' r → w = w')
+    (hread : ∀ i i' r, P.act i = .read r → P.act i' = .read r → i = i') :
+    Possible M P v ↔ Possible M' P v :=
+  ⟨possible_of_once hval hwrite hread (possible_storeBuffering_iff.1 hM'),
+    possible_of_once hval hwrite hread (possible_storeBuffering_iff.1 hM)⟩
+
+/-- `prop:atwriter`, Proposition 4.3, first part: Theorem 1.1 for registers at their writers. -/
+theorem prop_atwriter (M M' : World) :
+    (∀ (P : Program) (v : P.Op → ℕ), P.SingleWriter →
+        (PossibleAtWriter M P v ↔ PossibleAtWriter M' P v)) ↔
+      ∀ Q : Pattern, Occurs Q M ↔ Occurs Q M' :=
+  possibleAtWriter_iff_iff_occurs_iff
+
+/-- `prop:atwriter`, second part: a program tests the pattern with two operations for every pair, and every
+register is written once and read once. -/
+theorem prop_atwriter_program (Q : Pattern) :
+    ∃ (P : Program) (v : P.Op → ℕ), P.SingleWriter ∧
+      (∀ M : World, PossibleAtWriter M P v ↔ Occurs Q M) ∧
+      Nat.card P.Op = 2 * (Nat.card {x : Q.Event × Q.Event // Q.Reaches x.1 x.2} +
+        Nat.card {x : Q.Event × Q.Event // Q.Misses x.1 x.2}) ∧
+      (∀ w r a, P.act w = .write r a → a = 1) ∧
+      (∀ r, ∃! w, P.IsWrite w r) ∧ ∀ r, ∃! i, P.act i = .read r :=
+  ⟨Q.programAtWriter, Q.intendedAtWriter, Pattern.singleWriter, fun _ => Pattern.possibleAtWriter_iff_occurs,
+    Pattern.card_op_atWriter, fun _ _ _ => Pattern.value_eq_one_atWriter, Pattern.written_once_atWriter,
+    Pattern.read_once_atWriter⟩
+
+/-- `prop:nobound`, Proposition 4.4. -/
+theorem prop_nobound (n : ℕ) : ∃ M M' : World,
+    (∃ (P : Program) (v : P.Op → ℕ), Possible M P v ∧ ¬ Possible M' P v) ∧
+      ∀ (P : Program) (v : P.Op → ℕ), Nat.card P.Op ≤ n → (Possible M P v ↔ Possible M' P v) :=
+  exists_large_test n
 
 /-- `prop:lb`, Proposition 6.3. The operations `0` and `2` are the reads. -/
 theorem prop_lb (M : World) (v : Fin 4 → ℕ) (hx : v 0 = 1) (hy : v 2 = 1) :

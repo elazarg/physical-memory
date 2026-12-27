@@ -6,3 +6,6 @@ public import PhysicalMemory.Pattern
 public import PhysicalMemory.PatternProgram
 public import PhysicalMemory.Trace
 public import PhysicalMemory.Examples
+public import PhysicalMemory.StoreBuffering
+public import PhysicalMemory.NoBound
+public import PhysicalMemory.AtWriter

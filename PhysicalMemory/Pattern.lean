@@ -6,7 +6,7 @@ public import PhysicalMemory.World
 # Patterns
 
 Definition 3.1 of the memory paper. As for programs, the chains are given by one finite, linearly
-ordered type of events with a map to chains.
+ordered type of events with a map to chains. There are finitely many chains, and some may be empty.
 -/
 
 @[expose] public section
@@ -16,6 +16,7 @@ namespace PhysicalMemory
 structure Pattern where
   Chain : Type
   Event : Type
+  finite_chain : Finite Chain
   finite : Finite Event
   order : LinearOrder Event
   chain : Event → Chain
@@ -24,7 +25,7 @@ structure Pattern where
   reaches_ne : ∀ e f, Reaches e f → chain e ≠ chain f
   misses_ne : ∀ e f, Misses e f → chain e ≠ chain f
 
-attribute [instance] Pattern.finite Pattern.order
+attribute [instance] Pattern.finite_chain Pattern.finite Pattern.order
 
 /-- Lines for the chains and times for the events, as the pattern requires. -/
 structure Occurrence (Q : Pattern) (M : World) where

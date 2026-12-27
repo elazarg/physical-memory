@@ -8,7 +8,7 @@ public import Mathlib.SetTheory.Cardinal.Order
 /-!
 # Every outcome comes from a pattern
 
-Lemmas 3.5 and 3.6 and Theorem 1.1 of the memory paper: two worlds allow the same outcomes if and only if
+Lemmas 3.3 and 3.4 and Theorem 1.1 of the memory paper: two worlds allow the same outcomes if and only if
 the same patterns occur in them.
 -/
 
@@ -35,11 +35,11 @@ def Execution.Strict (E : Execution P M) : Prop :=
   ∀ r w i, P.IsWrite w r → P.act i = .read r → E.Known r w i →
     ∃ ℓ : M.clock (E.regLine r), E.land r w = ℓ ∧ M.arr _ (E.line (P.thread i)) ℓ < E.time i
 
-/-- Lemma 3.5. Delay all reads a little. -/
-theorem exists_strict {v : P.Op → ℕ} (h : Possible M P v) :
-    ∃ E : Execution P M, E.Strict ∧ E.Produces v := by
+/-- Lemma 3.3. Delay all reads a little. The placement stays the same. -/
+theorem Execution.exists_strict {v : P.Op → ℕ} (E : Execution P M) (hE : E.Produces v) :
+    ∃ E' : Execution P M, E'.Strict ∧ E'.Produces v ∧
+      ∀ r k, E.regLine r = E.line k → E'.regLine r = E'.line k := by
   classical
-  obtain ⟨E, hE⟩ := h
   have := Fintype.ofFinite P.Op
   -- A later moment for the operation `i`, before the operation `o` and before `o` becomes known.
   have h1 : ∀ i o, ∃ u > E.time i, (P.Before i o → (u : ℝ) ≤ E.time o) ∧
@@ -116,7 +116,7 @@ theorem exists_strict {v : P.Op → ℕ} (h : Possible M P v) :
       have h3 := hu2 i w r h hn ℓ ((hland r w h).symm.trans h1)
       have h5 : M.arr _ (E.line (P.thread i)) ℓ ≤ t i := by rw [← hr hi]; exact h2
       exact absurd (lt_trans (WithTop.coe_lt_coe.2 (ht' i w)) h3) h5.not_gt
-  refine ⟨E', ?_, ?_⟩
+  refine ⟨E', ?_, ?_, fun _ _ h => h⟩
   · intro r w i h hi hk
     obtain ⟨ℓ, h1, h2⟩ := (hknown r w i h hi).2 hk
     refine ⟨ℓ, (hland r w h).trans h1, lt_of_le_of_lt h2 (WithTop.coe_lt_coe.2 ?_)⟩
@@ -128,6 +128,10 @@ theorem exists_strict {v : P.Op → ℕ} (h : Possible M P v) :
     intro w w' h h' _ _ hl
     rw [hland r w h, hland r w' h']
     exact hl
+
+theorem exists_strict {v : P.Op → ℕ} (h : Possible M P v) :
+    ∃ E : Execution P M, E.Strict ∧ E.Produces v :=
+  let ⟨E, hE⟩ := h; let ⟨E', h1, h2, _⟩ := E.exists_strict hE; ⟨E', h1, h2⟩
 
 /-- Some order on the registers. It has no meaning, and serves to order all chains at once. -/
 @[instance_reducible]
@@ -145,6 +149,7 @@ the lines of the registers. -/
 noncomputable def tracePattern (hT : T.Finite) : Pattern where
   Chain := P.Thread ⊕ P.Reg
   Event := P.Op ⊕ T
+  finite_chain := inferInstance
   finite := have := hT.to_subtype; inferInstance
   order :=
     LinearOrder.lift'
@@ -242,7 +247,7 @@ theorem exists_time_land_ne {line : P.Thread → M.Line} {regLine : P.Reg → M.
       · rw [Function.update_of_ne (hne w hw1), Function.update_of_ne (hne w' hw1')]
         exact h2 r w hw1 w' hw1' hr hr' hww ℓ
 
-/-- Lemma 3.6. -/
+/-- Lemma 3.4. -/
 theorem exists_pattern {v : P.Op → ℕ} (h : Possible M P v) :
     ∃ Q : Pattern, Occurs Q M ∧ ∀ M' : World, Occurs Q M' → Possible M' P v := by
   classical
@@ -358,15 +363,15 @@ theorem possible_iff_iff_occurs_iff {M M' : World} :
       ∀ Q : Pattern, Occurs Q M ↔ Occurs Q M' := by
   simp only [iff_iff_implies_and_implies, forall_and, possible_imp_iff_occurs_imp]
 
-/-- Corollary 4.1. Bits that are written once and read at most twice are enough. -/
+/-- Corollary 4.1. Bits in registers that are written once and read at most twice are enough. -/
 theorem exists_bit_program {M M' : World} {P : Program} {v : P.Op → ℕ} (h : Possible M P v)
     (h' : ¬ Possible M' P v) : ∃ (P : Program) (v : P.Op → ℕ), Possible M P v ∧ ¬ Possible M' P v ∧
       (∀ w r a, P.act w = .write r a → a = 1) ∧
-      (∀ w w' r, P.IsWrite w r → P.IsWrite w' r → w = w') ∧
+      (∀ r, ∃! w, P.IsWrite w r) ∧
       ∀ r, {i | P.act i = .read r}.ncard ≤ 2 := by
   obtain ⟨Q, hQ, H⟩ := exists_pattern h
   exact ⟨Q.program, Q.intended, Pattern.possible_of_occurs hQ,
     fun hp => h' (H M' (Pattern.occurs_of_possible hp)), fun _ _ _ => Pattern.value_eq_one,
-    fun _ _ _ => Pattern.written_once, Pattern.read_at_most_twice⟩
+    Pattern.written_once, Pattern.read_at_most_twice⟩
 
 end PhysicalMemory

@@ -1,13 +1,14 @@
 module
 
 public import PhysicalMemory.World
+public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Programs, executions and outcomes
 
 Section 2 of the memory paper. A thread is a finite sequence of operations. We represent all threads at
 once by a finite, linearly ordered type of operations with a map to threads. Only the order between
-operations of one thread has a meaning.
+operations of one thread has a meaning. There are finitely many threads and registers.
 -/
 
 @[expose] public section
@@ -23,12 +24,14 @@ structure Program where
   Thread : Type
   Reg : Type
   Op : Type
+  finite_thread : Finite Thread
+  finite_reg : Finite Reg
   finite : Finite Op
   order : LinearOrder Op
   thread : Op → Thread
   act : Op → Action Reg
 
-attribute [instance] Program.finite Program.order
+attribute [instance] Program.finite_thread Program.finite_reg Program.finite Program.order
 
 /-- The operation `w` is a write to `r`. -/
 def Program.IsWrite (P : Program) (w : P.Op) (r : P.Reg) : Prop := ∃ v, P.act w = .write r v
@@ -98,6 +101,42 @@ theorem returns_congr {M' : World} {E' : Execution P M'} {r : P.Reg} {i : P.Op} 
         (hmax w' hw' ((hk w' hw').2 hk'))⟩⟩
   · exact .inr ⟨fun w' hw' hb' => (hk w' hw').1 (hown w' hw' hb'),
       .inr ⟨h0, fun w' hw' hk' => hn w' hw' ((hk w' hw').2 hk')⟩⟩
+
+/-- Two writes that land on a register do so at different times. -/
+theorem land_inj {r : P.Reg} {w w' i i' : P.Op} (hw : P.IsWrite w r) (hw' : P.IsWrite w' r)
+    (hk : E.Known r w i) (_ : E.Known r w' i') (h : E.land r w = E.land r w') : w = w' := by
+  by_contra hne
+  obtain ⟨ℓ, hℓ, -⟩ := hk
+  exact E.land_ne r w w' hw hw' hne ℓ hℓ (h.symm.trans hℓ)
+
+/-- The rule for reads determines exactly one value. -/
+theorem existsUnique_returns (E : Execution P M) (r : P.Reg) (i : P.Op) : ∃! v, E.Returns r i v := by
+  classical
+  by_cases hO : ∃ w, P.IsWrite w r ∧ P.Before w i ∧ ¬ E.Known r w i
+  · obtain ⟨w, ⟨⟨v, hv⟩, hb, hn⟩, hmax⟩ := Set.exists_max_image
+      {w | P.IsWrite w r ∧ P.Before w i ∧ ¬ E.Known r w i} id (Set.toFinite _) hO
+    refine ⟨v, .inl ⟨w, hv, hb, hn, fun w' h h' h'' => hmax w' ⟨h, h', h''⟩⟩, fun v' h => ?_⟩
+    rcases h with ⟨w', hv', hb', hn', hmax'⟩ | ⟨hown, -⟩
+    · obtain rfl := le_antisymm (hmax w' ⟨⟨_, hv'⟩, hb', hn'⟩) (hmax' w ⟨_, hv⟩ hb hn)
+      exact (Action.write.inj (hv'.symm.trans hv)).2
+    · exact absurd (hown w ⟨_, hv⟩ hb) hn
+  have hown : ∀ w, P.IsWrite w r → P.Before w i → E.Known r w i := fun w h h' => by
+    by_contra hn; exact hO ⟨w, h, h', hn⟩
+  by_cases hK : ∃ w, P.IsWrite w r ∧ E.Known r w i
+  · obtain ⟨w, ⟨⟨v, hv⟩, hk⟩, hmax⟩ := Set.exists_max_image
+      {w | P.IsWrite w r ∧ E.Known r w i} (E.land r) (Set.toFinite _) hK
+    refine ⟨v, .inr ⟨hown, .inl ⟨w, hv, hk, fun w' h h' => hmax w' ⟨h, h'⟩⟩⟩, fun v' h => ?_⟩
+    rcases h with ⟨w', hv', hb', hn', -⟩ | ⟨-, ⟨w', hv', hk', hmax'⟩ | ⟨-, hn⟩⟩
+    · exact absurd (hown w' ⟨_, hv'⟩ hb') hn'
+    · obtain rfl := land_inj ⟨_, hv'⟩ ⟨_, hv⟩ hk' hk
+        (le_antisymm (hmax w' ⟨⟨_, hv'⟩, hk'⟩) (hmax' w ⟨_, hv⟩ hk))
+      exact (Action.write.inj (hv'.symm.trans hv)).2
+    · exact absurd hk (hn w ⟨_, hv⟩)
+  · refine ⟨0, .inr ⟨hown, .inr ⟨rfl, fun w h h' => hK ⟨w, h, h'⟩⟩⟩, fun v' h => ?_⟩
+    rcases h with ⟨w', hv', hb', hn', -⟩ | ⟨-, ⟨w', hv', hk', -⟩ | ⟨h0, -⟩⟩
+    · exact absurd (hown w' ⟨_, hv'⟩ hb') hn'
+    · exact absurd ⟨w', ⟨_, hv'⟩, hk'⟩ hK
+    · exact h0
 
 end Execution
 
