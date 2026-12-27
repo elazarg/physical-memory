@@ -113,6 +113,7 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `thm:allevents` | Theorem 5.2 | proved for closed Riemannian manifolds, by the proof in Appendix A of the paper ([notes](../notes/ALL-EVENTS.md)). It uses neither the general spacetime theorem nor Obata's theorem |
 | `lem:waveorder` | Lemma 7.1 | proved in another form, see below. The limit is described by the function $S$, not by the plane wave metric. Part (1) is not formalized, and in part (2) null lines are defined by the order and not as geodesics |
 | `lem:cones`, `lem:generators` | Lemmas 7.2, 7.3 | in part and in another form, see below. The limits of pasts are taken along an ultrafilter. In place of the functions $H_n$ there is a first-order inequality at each boundary point to which $y_n$ does not converge. The convergence of $H_n$ in $C^1$, that the direction is null, the form of $J$ for unbounded $y_n$, and the null geodesic of Lemma 7.3 are open |
+| `lem:sweep`, `lem:corner` | Lemmas 8.3, 8.7 | Lemma 8.7 is proved in `Geometry/Samples.lean`, see below. Lemma 8.3 is replaced by a statement about shortest paths |
 | the rest | Sections 8–10 | open, needs Riemannian geometry that Mathlib does not have |
 
 Section 7 is in progress. It needs the square of the distance to be more than twice differentiable. In a metric of class
@@ -168,7 +169,8 @@ $P$. Lean has a statement about pairs of sequences that converge to $P$, along a
 `Magnified.exists_direction` (`Geometry/Direction.lean`) gives the direction of $J$ at a boundary point $P$ to which
 $y_n$ does not converge. It is a linear function $f\ne0$ that is not positive on the future directed timelike vectors
 at $P$. If $a_n$ and $b_n$ converge to $P$, $a_n$ is before $y_n$ and $b_n$ is not, then
-$f(a_n-b_n)\ge-\varepsilon\lVert a_n-b_n\rVert$ for every $\varepsilon>0$ and large $n$. As in the paper,
+$f(a_n-b_n)\ge-\varepsilon\lVert a_n-b_n\rVert$ for every $\varepsilon>0$ and large $n$. If $f(w)>0$, the points
+$P+\tau w$ are in $J$ for small $\tau>0$, and if $f(w)<0$ they are not (`IsPastDirection`). As in the paper,
 $S_n(\cdot,y_n)$ is divided by $L_n=1+|U_n|+|V_n|$ if $y_n$ is unbounded. The proof does not distinguish $\nu>0$ and
 $\nu=0$, and it uses no second derivatives: the derivative is a continuous function of bounded quantities
 (`RayChart.grad`), which converge along the ultrafilter. The limit is not zero because the region is small compared to
@@ -181,13 +183,30 @@ These statements of the paper are not formalized: the convergence of $H_n$ in $C
 null, that $J=\{h\le h_0\}$ if $y_n$ is unbounded, and the null geodesic in Lemma 7.3. In Section 8 the plane wave metric
 is used once more, for the curvature of the region.
 
-Two steps of the proof of Lemma 8.7 are done in advance. They are about points that converge to the same point $P$:
+Lemma 8.7 is `Samples.exists_common_direction` (`Geometry/Samples.lean`). It is stated for maps $\varphi_n$ that
+preserve the order of a dense set of samples, such that the images of all samples close to $z$ converge to $P$ in the magnified
+coordinates. There is one linear function that is the direction at $P$, up to a positive factor, for all probes of $z$ whose images do not
+converge to $P$. In place of the assumption on the injectivity radius, shortest paths between the places of the samples can
+be extended by a fixed length. In a closed manifold every point has a neighborhood with this property
+(`IsClosedRiemannian.locallyExtendable`). The steps are:
 
+- `localIn_separates` (`Geometry/Probes.lean`) takes the place of Lemma 8.3 here. Let $K$ be the product of a short
+  interval of time and a small ball. Then every event of $K$ is separated from another event of $K$ by the events close to a point
+  on the light cone. The paper finds an open cone of directions by differentiating the distance. In Lean, if $w$ is
+  separated from no event of $K$, then $K\setminus\{w\}$ is the union of two closed sets: the events whose signals
+  arrive later than those from $w$, at all places in an open set, and those whose signals arrive earlier. As it is connected, $w$ is
+  the first or the last event of $K$ for all these places, and then they are on one shortest path.
+  Only shortest paths, their extensions and the dimension are used.
+- `exists_finite_connected`: the finite set of samples that is connected in all three graphs, as in the paper.
+- `IsPastDirection.proportional` and `IsPastDirection.not_tendsto`: if $y_n\le y_n'$, then the two directions are proportional, and
+  $y_n'$ does not converge to $P$.
 - `Good.parForm_eq` (`Geometry/Cone.lean`) and `Magnified.tendsto_cone` (`Geometry/LightCone.lean`): close to $P$ the
   function $S_n$ is a quadratic form in the difference of the coordinates, and these forms converge. The paper uses a bound for
   the third derivatives of $S_n$. Here $M$ is only $C^2$, and continuity of the forms is enough.
-- `IsDirection.proportional`: two directions at $P$ that vanish at the same causal vector are proportional. A direction is
-  a linear function that is not positive on the future directed timelike vectors. It need not be null.
+- `Magnified.proportional_of_connected` (`Geometry/Corner.lean`): the differences of the images are divided by the
+  greatest of them. Two directions that vanish at the same causal vector are proportional. They need not be null.
+- `Magnified.reverse` (`Geometry/Reverse.lean`): reversing time and the geodesic gives magnified coordinates again,
+  so the statements about later probes hold for earlier ones.
 
 The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
 of a sphere, where it had two. Lean does not triangulate the sphere. It covers it by small cubes in `2^d` colors, such that

@@ -145,6 +145,14 @@ def LocallyExtendable (X : Type*) [MetricSpace X] : Prop :=
   ∀ q : X, ∃ r > 0, ∀ x ∈ ball q r, ∀ y ∈ ball q r, x ≠ y → ∀ δ, 0 ≤ δ → δ < r →
     ∃ z, dist y z = δ ∧ dist x z = dist x y + δ
 
+/-- Shortest paths between points of `B` can be extended by a length that does not depend on them. -/
+def ExtendableIn {X : Type*} [MetricSpace X] (B : Set X) : Prop :=
+  ∃ r > 0, ∀ x ∈ B, ∀ y ∈ B, x ≠ y → ∀ δ, 0 ≤ δ → δ < r → ∃ z, dist y z = δ ∧ dist x z = dist x y + δ
+
+theorem LocallyExtendable.exists_ball {X : Type*} [MetricSpace X] (h : LocallyExtendable X) (q : X) :
+    ∃ r > 0, ExtendableIn (ball q r) :=
+  let ⟨r, hr, k⟩ := h q; ⟨r, hr, r, hr, k⟩
+
 /-- The time at which a signal from `w` arrives at `x`. -/
 def arrival {X : Type*} [MetricSpace X] (w : ℝ × X) (x : X) : ℝ := w.1 + dist w.2 x
 
@@ -331,10 +339,6 @@ theorem Separates.mono {𝒴 𝒴' : Set (ℝ × X)} {w w' : ℝ × X} (h : Sepa
     Separates 𝒴' w w' :=
   let ⟨⟨y, h1, h2⟩, z, h3, h4⟩ := h; ⟨⟨y, h' h1, h2⟩, z, h' h3, h4⟩
 
-/-- The same for earlier events. -/
-def SeparatesBefore (𝒴 : Set (ℝ × X)) (w w' : ℝ × X) : Prop :=
-  (∃ y ∈ 𝒴, Before y w ∧ Spacelike y w') ∧ ∃ y ∈ 𝒴, Before y w' ∧ Spacelike y w
-
 /-- The set `K`: a short interval of time and a small ball. -/
 def box (z : ℝ × X) (δ : ℝ) : Set (ℝ × X) := Icc (z.1 - δ) (z.1 + δ) ×ˢ closedBall z.2 δ
 
@@ -427,39 +431,5 @@ theorem localIn_separates (hS : ShortestPaths X) (hN : NonBranching X) (h3 : Thr
   filter_upwards [c1.eventually_left.prod_inl_nhds w', c4.eventually_left.prod_inl_nhds w',
     c2.eventually_left.prod_inr_nhds w, c3.eventually_left.prod_inr_nhds w] with p d1 d2 d3 d4
   exact ⟨⟨y, hy, d1, d3⟩, y', hy', d4, d2⟩
-
-/-- The same for the past light cone. -/
-theorem localIn_separatesBefore (hS : ShortestPaths X) (hN : NonBranching X) (h3 : ThreePoints X) {E : Set (ℝ × X)}
-    (hE : Dense E) {z : ℝ × X} {x₁ : X} (hne : x₁ ≠ z.2)
-    (hext : ∀ᶠ δ : ℝ in 𝓝[>] 0, ∀ᶠ x in 𝓝 x₁, ∃ y, dist z.2 y = δ ∧ dist x y = dist x z.2 + δ)
-    {𝒴 : Set (ℝ × X)} (h𝒴 : 𝒴 ∈ 𝓝 (z.1 - dist z.2 x₁, x₁)) :
-    ∀ᶠ δ : ℝ in 𝓝[>] 0, LocalIn (SeparatesBefore (𝒴 ∩ E)) (box z δ) := by
-  let e : (ℝ × X) ≃ₜ (ℝ × X) := (Homeomorph.neg ℝ).prodCongr (.refl X)
-  have he : ∀ p, e (e p) = p := fun p => Prod.ext (neg_neg _) rfl
-  have hB : ∀ {p q : ℝ × X}, Before (e p) (e q) ↔ Before q p := fun {p q} => by
-    change dist p.2 q.2 < -q.1 - -p.1 ↔ dist q.2 p.2 < p.1 - q.1
-    rw [neg_sub_neg, dist_comm]
-  have hSp : ∀ {p q : ℝ × X}, Spacelike (e p) (e q) ↔ Spacelike q p := fun {p q} => by
-    change |-q.1 - -p.1| < dist p.2 q.2 ↔ |p.1 - q.1| < dist q.2 p.2
-    rw [neg_sub_neg, dist_comm]
-  have hbox : ∀ {δ p}, p ∈ box z δ → e p ∈ box (e z) δ := fun {δ p} hp =>
-    ⟨⟨by change -z.1 - δ ≤ -p.1; linarith [hp.1.2], by change -p.1 ≤ -z.1 + δ; linarith [hp.1.1]⟩, hp.2⟩
-  have hbox' : ∀ {δ p}, p ∈ box (e z) δ → e p ∈ box z δ := fun {δ p} hp => by
-    have k1 : -z.1 - δ ≤ p.1 := hp.1.1
-    have k2 : p.1 ≤ -z.1 + δ := hp.1.2
-    exact ⟨⟨by change z.1 - δ ≤ -p.1; linarith, by change -p.1 ≤ z.1 + δ; linarith⟩, hp.2⟩
-  have h𝒴' : e ⁻¹' 𝒴 ∈ 𝓝 ((e z).1 + dist (e z).2 x₁, x₁) := by
-    refine e.continuous.continuousAt.preimage_mem_nhds ?_
-    have : e ((e z).1 + dist (e z).2 x₁, x₁) = (z.1 - dist z.2 x₁, x₁) :=
-      Prod.ext (by change -(-z.1 + dist z.2 x₁) = _; ring) rfl
-    rwa [this]
-  filter_upwards [localIn_separates hS hN h3 (hE.preimage e.isOpenMap) (z := e z) hne hext h𝒴'] with δ h w hw
-  obtain ⟨w', hw', k⟩ := h (e w) (hbox hw)
-  refine ⟨e w', hbox' hw', ?_⟩
-  have k1 : Tendsto (fun p : (ℝ × X) × (ℝ × X) => (e p.1, e p.2)) (𝓝 (w, e w')) (𝓝 (e w, w')) := by
-    have := (by fun_prop : Continuous fun p : (ℝ × X) × (ℝ × X) => (e p.1, e p.2)).tendsto (w, e w')
-    rwa [he] at this
-  filter_upwards [k1.eventually k] with p ⟨⟨y, hy, c1, c2⟩, y', hy', c3, c4⟩
-  exact ⟨⟨e y, hy, hB.1 (by rwa [he]), hSp.1 (by rwa [he])⟩, e y', hy', hB.1 (by rwa [he]), hSp.1 (by rwa [he])⟩
 
 end PhysicalMemory

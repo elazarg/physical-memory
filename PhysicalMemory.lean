@@ -77,5 +77,7 @@ public import PhysicalMemory.Geometry.Gradient
 public import PhysicalMemory.Geometry.Direction
 public import PhysicalMemory.Geometry.Corner
 public import PhysicalMemory.Geometry.Probes
+public import PhysicalMemory.Geometry.Reverse
+public import PhysicalMemory.Geometry.Samples
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random

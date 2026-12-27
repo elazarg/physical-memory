@@ -404,6 +404,22 @@ theorem eventually_before_add (hP : P.2.1 ∈ N.dom) {w : ℝ × ℝ × F} (hv :
   · simpa using k5
   · simpa using k5
 
+omit [FiniteDimensional ℝ F] in
+theorem slope_line (u u' v : ℝ) : N.slope (u, v, 0) = N.slope (u', v, 0) := by simp only [slope_apply]
+
+omit [FiniteDimensional ℝ F] in
+/-- There is a timelike vector, and one that is not causal, with any `v` that is not zero. -/
+theorem exists_cone_eq (P : ℝ × ℝ × F) {v : ℝ} (hv : v ≠ 0) (c : ℝ) : ∃ u, N.cone P (u, v, 0) = c := by
+  refine ⟨(c + C.quad A (N.par₀ P, 0) (N.slope (0, v, 0)) (N.slope (0, v, 0))) / v, ?_⟩
+  rw [cone, N.slope_line (_ / v) 0]
+  simp only
+  rw [div_mul_cancel₀ _ hv, add_sub_cancel_right]
+
+omit [FiniteDimensional ℝ F] in
+theorem exists_timelike (P : ℝ × ℝ × F) : ∃ w : ℝ × ℝ × F, 0 < w.2.1 ∧ 0 < N.cone P w :=
+  let ⟨u, hu⟩ := N.exists_cone_eq P one_ne_zero 1
+  ⟨(u, 1, 0), one_pos, by rw [hu]; exact one_pos⟩
+
 /-! ### The direction -/
 
 omit [FiniteDimensional ℝ F] in
@@ -437,18 +453,25 @@ theorem sepTo_neg {Y D : ℝ × ℝ × F} (h : N.args n D Y ∈ ball (C.base F v
   have h5 : N.a n ^ 2 * N.sepTo n Y D < 0 := by simp only [sepTo]; linarith
   exact neg_of_mul_neg_right h5 (sq_nonneg _)
 
+/-- `f` is the direction at `P` of the limit of the pasts of the events `y n`. If `a n` and `b n` converge to `P`, `a n`
+is before `y n` and `b n` is not, then `f` is almost not negative on `a n - b n`. If `f w > 0`, then the points close to
+`P` in the direction `w` are in the interior of the limit, and those in the direction `-w` are outside. -/
+structure IsPastDirection (l : Filter ℕ) (y : ℕ → ℝ × X) (P : ℝ × ℝ × F) (f : ℝ × ℝ × F →L[ℝ] ℝ) : Prop where
+  isDirection : N.IsDirection P f
+  compare : ∀ a b : ℕ → ℝ × ℝ × F, Tendsto a l (𝓝 P) → Tendsto b l (𝓝 P) →
+    (∀ᶠ n in l, Causal (N.event n (a n)) (y n)) → (∀ᶠ n in l, ¬ Causal (N.event n (b n)) (y n)) →
+    ∀ ε > 0, ∀ᶠ n in l, -(ε * ‖a n - b n‖) ≤ f (a n - b n)
+  inside : ∀ w, 0 < f w → ∀ᶠ τ : ℝ in 𝓝[>] 0, ∀ᶠ n in l, Causal (N.event n (P + τ • w)) (y n)
+  outside : ∀ w, f w < 0 → ∀ᶠ τ : ℝ in 𝓝[>] 0, ∀ᶠ n in l, ¬ Causal (N.event n (P + τ • w)) (y n)
+
 /-- The direction of the boundary, in place of the functions `H n` in Lemma 7.2. Let `P` be on the boundary of the
-limit of the pasts of the events `y n`, which do not converge to `P`. If `a n` and `b n` converge to `P`, `a n` is
-before `y n` and `b n` is not, then `f` is almost not negative on `a n - b n`. -/
+limit of the pasts of the events `y n`, which do not converge to `P`. Then the limit has a direction at `P`. -/
 theorem exists_direction (hX : ShortestPaths X) (hl : (l : Filter ℕ) ≤ atTop) {y : ℕ → ℝ × X}
     (hy : ∀ᶠ n in (l : Filter ℕ), N.Near n (y n)) {P : N.wave.Point}
     (hP : P ∈ OrderLimit.limitPast (N.order hX).before (fun n P => N.event n P.1) l y \
       OrderLimit.innerPast (N.order hX).before (fun n P => N.event n P.1) l y)
     (hne : ¬ ∃ b : ℕ → N.wave.Point, Tendsto b l (𝓝 P) ∧ ∀ᶠ n in (l : Filter ℕ), y n = N.event n (b n).1) :
-    ∃ f : ℝ × ℝ × F →L[ℝ] ℝ, N.IsDirection P f ∧ ∀ a b : ℕ → ℝ × ℝ × F, Tendsto a l (𝓝 P) → Tendsto b l (𝓝 P) →
-      (∀ᶠ n in (l : Filter ℕ), Causal (N.event n (a n)) (y n)) →
-      (∀ᶠ n in (l : Filter ℕ), ¬ Causal (N.event n (b n)) (y n)) →
-      ∀ ε > 0, ∀ᶠ n in (l : Filter ℕ), -(ε * ‖a n - b n‖) ≤ f (a n - b n) := by
+    ∃ f : ℝ × ℝ × F →L[ℝ] ℝ, N.IsPastDirection l y P f := by
   have : ProperSpace F := FiniteDimensional.proper ℝ F
   have O := N.orderLimit hX hl
   have hY0 : ∀ᶠ n in (l : Filter ℕ), ∃ D, N.event n D = y n ∧ N.NearCoord n D := by
@@ -536,21 +559,64 @@ theorem exists_direction (hX : ShortestPaths X) (hl : (l : Filter ℕ) ≤ atTop
     have n4 := mul_nonneg n3.le n1
     have n5 := mul_neg_of_pos_of_neg n3 n2
     linarith [(abs_le.1 m2).2]
-  refine ⟨f, ⟨hf0, fun w hv hw => ?_⟩, fun a b ha hb h1 h2 ε hε => ?_⟩
+  have hτ : Tendsto (fun τ : ℝ => τ) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
+  have ht : ∀ w : ℝ × ℝ × F, Tendsto (fun τ : ℝ => P.1 + τ • w) (𝓝[>] 0) (𝓝 P.1) := fun w => by
+    have k := (tendsto_const_nhds (x := P.1)).add (hτ.smul_const w); rwa [zero_smul, add_zero] at k
+  have t4 := hdom.mem_nhds P.2
+  -- the difference of two values is almost linear
+  have hray : ∀ w x : ℝ × ℝ × F, f w ≠ 0 → ∀ᶠ τ : ℝ in 𝓝[>] 0, ∀ᶠ δ : ℝ in 𝓝[>] 0, ∀ᶠ n in (l : Filter ℕ),
+      N.args n (P.1 + τ • w) (Y n) ∈ ball (C.base F v₀) ρ ∧ N.args n (P.1 + δ • x) (Y n) ∈ ball (C.base F v₀) ρ ∧
+      (0 < f w → N.sepTo n (Y n) (P.1 + δ • x) < N.sepTo n (Y n) (P.1 + τ • w)) ∧
+      (f w < 0 → N.sepTo n (Y n) (P.1 + τ • w) < N.sepTo n (Y n) (P.1 + δ • x)) := fun w x hw => by
+    have hc : 0 < |f w| := abs_pos.2 hw
+    set ε := |f w| / (4 * (‖w‖ + 1))
+    have hε : 0 < ε := by positivity
+    have hεw : ε * ‖w‖ ≤ |f w| / 4 := by
+      rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith [norm_nonneg w]
+    obtain ⟨U, hU, h⟩ := hf ε hε
+    filter_upwards [(ht w).eventually_mem hU, self_mem_nhdsWithin] with τ k1 k2
+    have k2 : (0 : ℝ) < τ := k2
+    have k3 : Tendsto (fun δ : ℝ => δ * (|f x| + ε * ‖x‖)) (𝓝[>] 0) (𝓝 0) := by
+      have k := hτ.mul_const (|f x| + ε * ‖x‖); rwa [zero_mul] at k
+    filter_upwards [(ht x).eventually_mem hU, self_mem_nhdsWithin,
+      k3.eventually_lt_const (show 0 < τ * |f w| / 4 by positivity)] with δ k4 k5 k6
+    have k5 : (0 : ℝ) < δ := k5
+    filter_upwards [h] with n h
+    obtain ⟨m1, m2⟩ := h _ k1 _ k4
+    refine ⟨m1, (h _ k4 _ k1).1, ?_⟩
+    have e1 : P.1 + τ • w - (P.1 + δ • x) = τ • w - δ • x := by abel
+    have e2 : ‖τ • w - δ • x‖ ≤ τ * ‖w‖ + δ * ‖x‖ := by
+      refine (norm_sub_le _ _).trans_eq ?_
+      rw [norm_smul, norm_smul, Real.norm_of_nonneg k2.le, Real.norm_of_nonneg k5.le]
+    have e3 := mul_le_mul_of_nonneg_left e2 hε.le
+    have e4 := mul_le_mul_of_nonneg_left hεw k2.le
+    have e5 := mul_le_mul_of_nonneg_left (le_abs_self (f x)) k5.le
+    have e6 := mul_le_mul_of_nonneg_left (neg_abs_le (f x)) k5.le
+    rw [e1, map_sub, map_smul, map_smul, smul_eq_mul, smul_eq_mul] at m2
+    obtain ⟨m3, m4⟩ := abs_le.1 m2
+    have n3 := inv_pos.2 (hL n)
+    have n4 : 0 < τ * |f w| := by positivity
+    constructor
+    · intro hp
+      rw [abs_of_pos hp] at *
+      exact lt_of_mul_lt_mul_left (by linarith) n3.le
+    · intro hp
+      rw [abs_of_neg hp] at *
+      exact lt_of_mul_lt_mul_left (by linarith) n3.le
+  obtain ⟨x₀, hx₀, hx₀'⟩ := N.exists_timelike P.1
+  -- the points close to `P` are before `Q₀`
+  have t3 : ∀ᶠ D in 𝓝 P.1, ∀ h : D.2.1 ∈ N.dom, N.wave.Before (⟨D, h⟩ : N.wave.Point).1 Q₀ := by
+    have k := (O.isOpen_past Q₀).mem_nhds hQ₀
+    rw [WaveForm.isInducing_val.nhds_eq_comap, mem_comap] at k
+    obtain ⟨V, hV, hV'⟩ := k
+    filter_upwards [hV] with D hD h using hV' (a := ⟨D, h⟩) hD
+  refine ⟨f, ⟨hf0, fun w hv hw => ?_⟩, fun a b ha hb h1 h2 ε hε => ?_, fun w hw => ?_, fun w hw => ?_⟩
   · refine le_of_forall_pos_le_add fun ε hε => ?_
     rw [zero_add]
     obtain ⟨U, hU, h⟩ := key (ε / (‖w‖ + 1)) (by positivity)
-    have hτ : Tendsto (fun τ : ℝ => τ) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
     have t1 : Tendsto (fun τ : ℝ => P.1 - τ • w) (𝓝[>] 0) (𝓝 P.1) := by
       have k := (tendsto_const_nhds (x := P.1)).sub (hτ.smul_const w); rwa [zero_smul, sub_zero] at k
-    have t2 : Tendsto (fun τ : ℝ => P.1 + τ • w) (𝓝[>] 0) (𝓝 P.1) := by
-      have k := (tendsto_const_nhds (x := P.1)).add (hτ.smul_const w); rwa [zero_smul, add_zero] at k
-    have t3 : ∀ᶠ D in 𝓝 P.1, ∀ h : D.2.1 ∈ N.dom, N.wave.Before (⟨D, h⟩ : N.wave.Point).1 Q₀ := by
-      have k := (O.isOpen_past Q₀).mem_nhds hQ₀
-      rw [WaveForm.isInducing_val.nhds_eq_comap, mem_comap] at k
-      obtain ⟨V, hV, hV'⟩ := k
-      filter_upwards [hV] with D hD h using hV' (a := ⟨D, h⟩) hD
-    have t4 := hdom.mem_nhds P.2
+    have t2 := ht w
     obtain ⟨τ, ⟨c1, c2⟩, c3, c4, c5, c6, c7, c8⟩ := ((N.eventually_before_add P.2 hv hw).and
       ((t1.eventually_mem hU).and ((t2.eventually_mem hU).and ((t2.eventually t3).and
       ((t1.snd_nhds.fst_nhds.eventually_mem t4).and ((t2.snd_nhds.fst_nhds.eventually_mem t4).and
@@ -570,6 +636,27 @@ theorem exists_direction (hX : ShortestPaths X) (hl : (l : Filter ℕ) ≤ atTop
       N.eventually_before hl hb tendsto_const_nhds P.2 Q₀.2 hQ₀] with n k1 k2 k3 k4 k5 k6 k7
     rw [← k4.1] at k2 k3
     exact k1 _ k5 _ k6 k2 k3 k7.causal
+  · filter_upwards [hray w (-x₀) hw.ne', (ht w).eventually t3, (ht w).snd_nhds.fst_nhds.eventually_mem t4]
+      with τ h c1 c2
+    obtain ⟨δ, h, ⟨-, c3⟩, c4⟩ := (h.and ((N.eventually_before_add P.2 hx₀ hx₀').and
+      ((ht (-x₀)).snd_nhds.fst_nhds.eventually_mem t4))).exists
+    rw [sub_eq_add_neg, ← smul_neg] at c3
+    filter_upwards [h, hA ⟨_, c4⟩ c3, hQ₀', hY,
+      N.eventually_before hl tendsto_const_nhds tendsto_const_nhds c2 Q₀.2 (c1 c2)] with n d1 d2 d3 d4 d5
+    by_contra k
+    rw [← d4.1] at k
+    have n1 := N.sepTo_nonneg d1.2.1 d2
+    have n2 := N.sepTo_neg d1.1 k fun k' => d3 (k'.trans d5.causal)
+    linarith [d1.2.2.1 hw]
+  · filter_upwards [hray w x₀ hw.ne] with τ h
+    obtain ⟨δ, h, ⟨c3, -⟩, c4, c1⟩ := (h.and ((N.eventually_before_add P.2 hx₀ hx₀').and
+      (((ht x₀).snd_nhds.fst_nhds.eventually_mem t4).and ((ht x₀).eventually t3)))).exists
+    filter_upwards [h, hB ⟨_, c4⟩ c3, hQ₀', hY,
+      N.eventually_before hl tendsto_const_nhds tendsto_const_nhds c4 Q₀.2 (c1 c4)] with n d1 d2 d3 d4 d5 k
+    rw [← d4.1] at k
+    have n1 := N.sepTo_nonneg d1.1 k
+    have n2 := N.sepTo_neg d1.2.1 d2 fun k' => d3 (k'.trans d5.causal)
+    linarith [d1.2.2.2 hw]
 
 end Magnified
 
