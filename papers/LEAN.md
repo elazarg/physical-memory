@@ -74,25 +74,31 @@ The printed numbers are those of `overleaf/memory.tex` at revision `e2e981a`. Th
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `7d20fd4`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `01e5c09`.
 
-Everything is stated for metric spaces. In place of a closed Riemannian manifold of dimension at least two there are
-three hypotheses: `Wide`, `NonBranching`, and that a continuous injective map between the two spaces is onto. The first two
-are checked for Euclidean spaces (`Geometry/Flat.lean`) and not yet for closed manifolds.
+Everything is stated for metric spaces. That a space is a topological manifold of dimension `d` is expressed with
+Mathlib's `ChartedSpace`. In place of the Riemannian metric there are the properties that the proofs use: `Wide`,
+`NonBranching`, `ShortestPaths`, `LocallyUniquePaths` and `FlatAt`. The last one says that finite sets of points of
+`ℝ^d` can be drawn close to a point on small scales with almost the right distances. All but `ShortestPaths` are
+checked for Euclidean spaces (`Geometry/Flat.lean`). For closed Riemannian manifolds none of them is proved yet.
 
 | Label | Printed | Status |
 |---|---|---|
 | `lem:strict` | Lemma 2.2 | proved |
 | `lem:conformal` | Lemma 2.3 | proved for similar spaces, not for conformal isometries |
+| `prop:dimension` | Proposition 3.1 | proved. The theorem of Borsuk and Ulam is proved in `Topology/Odd.lean` |
 | `prop:support` | Proposition 3.3 | proved. The law of the events only has to charge every nonempty open set |
 | `prop:local` | Proposition 4.1 | proved, for compact metric spaces with at least two points |
 | `lem:chains` | Lemma 6.2 | proved |
 | `lem:envelopes`, `lem:conejumps`, `lem:nojumps` | Lemmas 6.4, 6.5, 6.6 | not stated separately, steps in `Extension.lean`. Lemma 6.5 is replaced by its consequence for distances |
 | `prop:extension` | Proposition 6.3 | proved, with a weaker (M3): the time function need not be continuous, and is only needed on the sets of events between two given ones. The dense set need not be countable, and the target need not be a manifold |
-| `thm:criterion` | Theorem 6.1 | proved, with Theorem 5.2 as a hypothesis |
-| `prop:dimension` | Proposition 3.1 | open, needs the theorem of Borsuk and Ulam and triangulations of spheres |
+| `thm:criterion` | Theorem 6.1 | proved, with Theorem 5.2 as a hypothesis. The invariance of domain is proved in `Topology/Domain.lean` |
 | `thm:allevents` | Theorem 5.2 | open, needs the theorem of Hawking, King, McCarthy and Malament, and Obata's theorem |
 | the rest | Sections 7–10 | open, needs Riemannian geometry that Mathlib does not have |
+
+The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
+of a sphere, where it had two. Lean does not triangulate the sphere. It covers it by small cubes in `2^d` colors, such that
+cubes of one color do not overlap, and the colors take the place of the dimensions of the cells.
 
 The proof of Lemma 6.6 in the paper was taken from Lean. One jump forces a jump at every point of a short path, and each
 of these a jump over one of two fixed places, at a time that increases along the path.
@@ -100,7 +106,9 @@ of these a jump over one of two fixed places, at a time that increases along the
 ## Existing Lean code
 
 Searched on 27 December 2026 through web search and GitHub code search. The licences are those that GitHub reports. Only
-file listings and some files were read. Nothing below has been built or copied here.
+file listings and some files were read. Of the projects below only `formal-papers` was used: the count of labelled simplices
+in `PhysicalMemory/Topology/Parity.lean` is copied from it and changed. The labels there come from maps between spheres,
+in seven files with about 4,400 lines that also use another library. Here they are arbitrary, and nothing else is needed.
 
 **Memory models.** Nothing found covers our statements. The x86-TSO file of
 [google/anneal](https://github.com/google/anneal) (Apache-2.0) has an axiomatic model and buffer machines for two fixed
@@ -114,7 +122,7 @@ sectional curvature or Weyl tensor, no invariance of domain, and nothing on Lore
 | Needed for the geometry paper | Candidate | Licence, Lean version |
 |---|---|---|
 | Causal relations, strong causality, limit curves, null cones, exponential map, conformal metrics, Weyl tensor | [pseudo-riemannian](https://github.com/or4nge19/pseudo-riemannian) | Apache-2.0, 4.36.0 |
-| Invariance of domain | [scottish-book-ulam](https://github.com/mateuszrajzermath-dot/scottish-book-ulam-164-165-lean), a few small files, a local version for the ball | Apache-2.0, 4.37.0-rc2 |
+| Invariance of domain (proved here in the meantime) | [scottish-book-ulam](https://github.com/mateuszrajzermath-dot/scottish-book-ulam-164-165-lean), a few small files, a local version for the ball | Apache-2.0, 4.37.0-rc2 |
 | | [formal-papers](https://github.com/google-deepmind/formal-papers), `PaperLib/Topology/BorsukUlam`, injective continuous maps of a Euclidean space are open | Apache-2.0, 4.37.0 |
 | Shortest geodesics (Hopf–Rinow) | [differential-geometry](https://github.com/qinz1yang/differential-geometry) | Apache-2.0, 4.36.0 |
 | Orders of balls | [formal-papers](https://github.com/google-deepmind/formal-papers), `PaperLib/Order/Dimension/Containment`, definitions | Apache-2.0, 4.37.0 |

@@ -9,16 +9,20 @@ The entry point for comparing Lean with the manuscript "Recovering Closed Rieman
 Orders", in the same form as `Paper.lean`. Only a part of the manuscript is formalized. Definitions are in
 `PhysicalMemory/Geometry/`, and `OccursOver` is in `PhysicalMemory/Free.lean`.
 
-The spaces are metric spaces, and events over `X` are the pairs `ℝ × X`. In place of a closed Riemannian manifold of
-dimension at least two we ask for the properties that the proofs use:
+The spaces are metric spaces, and events over `X` are the pairs `ℝ × X`. In place of a closed Riemannian manifold we ask
+for the properties that the proofs use. That a space is a topological manifold of dimension `d` is expressed by
+`ChartedSpace (EuclideanSpace ℝ (Fin d)) X`. The other properties are:
 
 * `Wide X`: close to every point there are a short shortest path through it and two points that are not in line with
-  it.
+  it. This needs dimension two or more.
 * `NonBranching Y`: two shortest paths with a common beginning lie on one line.
-* The invariance of domain, in the form that a continuous injective map from `X` to `Y` is onto.
+* `ShortestPaths Y`: any two points are joined by a shortest path.
+* `LocallyUniquePaths Y`: points close to each other are joined by only one shortest path.
+* `FlatAt d p`: close to `p`, finite sets of points of `ℝ^d` can be drawn on small scales with almost the right
+  distances.
 
-That closed manifolds have these properties is not proved here. `flat_wide` and `flat_nonBranching` check the first
-two in Euclidean space.
+That closed Riemannian manifolds have these properties is not proved here. The statements `flat_…` check the
+definitions in Euclidean space.
 -/
 
 @[expose] public section
@@ -39,6 +43,13 @@ theorem lem_similar {X Y : Type} [MetricSpace X] [MetricSpace Y] (c : ℝ) (hc :
     OccursOver X r ↔ OccursOver Y r :=
   have h : Similar X Y := ⟨c, hc, f, hf⟩
   ⟨h.ordersSubset E r, h.symm.ordersSubset E r⟩
+
+/-- `prop:dimension`, Proposition 3.1. -/
+theorem prop_dimension {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nontrivial X] [CompactSpace Y]
+    [Nonempty Y] [ChartedSpace (EuclideanSpace ℝ (Fin e)) Y] (p : X) (hX : FlatAt d p) (hY : ShortestPaths Y)
+    (hY' : LocallyUniquePaths Y)
+    (hXY : ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r) : d ≤ e :=
+  dimension_le hX hY hY' hXY
 
 /-- `prop:support`, Proposition 3.3. The law `m` of one event only has to charge every nonempty open set. The set in the
 second line consists of the families of events whose order is isomorphic to `r`. -/
@@ -75,9 +86,10 @@ theorem prop_extension {X M : Type} [MetricSpace X] (hX : Wide X) [TopologicalSp
   ⟨F, h3, h4, h5, h6, fun p hp q hq h => ⟨h7 p hp q hq h, h7 q hq p hp h.symm⟩⟩
 
 /-- `thm:criterion`, Theorem 6.1. The hypothesis `all` is Theorem 5.2, which is not proved here. -/
-theorem thm_criterion {X Y : Type} [MetricSpace X] [MetricSpace Y] [ConnectedSpace X] [CompactSpace X]
-    [Nontrivial X] [CompactSpace Y] (hd : Metric.diam (univ : Set X) = Metric.diam (univ : Set Y)) (hX : Wide X)
-    (hY : NonBranching Y) (domain : ∀ ψ : X → Y, Continuous ψ → Function.Injective ψ → Function.Surjective ψ)
+theorem thm_criterion {d : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y] [ChartedSpace (EuclideanSpace ℝ (Fin d)) X]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) Y] [ConnectedSpace X] [CompactSpace X] [Nontrivial X] [ConnectedSpace Y]
+    [CompactSpace Y] (hd : Metric.diam (univ : Set X) = Metric.diam (univ : Set Y)) (hX : Wide X)
+    (hY : NonBranching Y)
     (all : (∃ Φ : ℝ × X ≃ ℝ × Y, ∀ p q, Before p q ↔ Before (Φ p) (Φ q)) →
       ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y)
     {E : Set (ℝ × X)} (hE : Dense E) {ι : Type} (a b : ι → ℝ × X) (ha : ∀ i, a i ∈ E) (hb : ∀ i, b i ∈ E)
@@ -86,7 +98,7 @@ theorem thm_criterion {X Y : Type} [MetricSpace X] [MetricSpace Y] [ConnectedSpa
       ∃ c : ι → ℝ, (∀ i, 0 < c i) ∧ ∀ S : Finset (ℝ × X), (S : Set (ℝ × X)) ⊆ E →
         ∃ φ : ℝ × X → ℝ × Y, PreservesStrict φ S ∧
           ∀ i, a i ∈ S → b i ∈ S → c i ≤ (φ (b i)).1 - (φ (a i)).1 - dist (φ (a i)).2 (φ (b i)).2].TFAE :=
-  criterion hd hX hY domain all hE a b ha hb hab hlt
+  criterion hd hX hY (fun _ => surjective_of_injective d) all hE a b ha hb hab hlt
 
 /-- The remark after `thm:criterion`: without the numbers `c i`, statement (3) follows from the inclusion of the sets
 of finite orders. -/
@@ -102,5 +114,13 @@ theorem flat_wide {d : ℕ} (hd : 2 ≤ d) : Wide (EuclideanSpace ℝ (Fin d)) :
 /-- A check of the definition of `NonBranching`. -/
 theorem flat_nonBranching (d : ℕ) : NonBranching (EuclideanSpace ℝ (Fin d)) :=
   nonBranching_of_strictConvexSpace
+
+/-- A check of the definition of `LocallyUniquePaths`. -/
+theorem flat_locallyUniquePaths (d : ℕ) : LocallyUniquePaths (EuclideanSpace ℝ (Fin d)) :=
+  locallyUniquePaths_of_strictConvexSpace
+
+/-- A check of the definition of `FlatAt`. -/
+theorem flat_flatAt (d : ℕ) (p : EuclideanSpace ℝ (Fin d)) : FlatAt d p :=
+  flatAt_euclidean d p
 
 end PaperGeometry
