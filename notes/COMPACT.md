@@ -132,6 +132,10 @@ on to a triple containing it and skip one read. Doing this for all four triples 
 everything at rest it works for three, which gives 35, and the stored placements in 3-space and
 on the sphere run it. For all four at rest [no placement exists](#how-symmetry-limits-thread-sharing).
 
+The 38 have a simple placement on the unit sphere, with everything at rest. Put the event of $S$ at the time $1.2\,(|S|-1)$ in the
+direction of the sum of the tetrahedron vertices $v_i$, $i\in S$. Pairs are then at midpoints, and triples opposite to the missing vertex.
+All 14 events are ordered by inclusion ([check](../checks/tetrahedron_check.py)). The memory paper uses this version.
+
 **Theorem 2.** For every $d\ge1$, the nonempty proper subsets of $d+2$ elements cannot be events
 of $d$-dimensional Euclidean space with inclusion as the order of possible signals.
 
@@ -156,7 +160,8 @@ $\lambda\ne0$. Then $H=\sum\lambda_lh_l$ is constant.
 
 The proof is about events, so threads and registers may move as they like. For $d=2$ the
 theorem is due to Sidney, Sidney and Urrutia (1988), whose smallest order that is not an order
-of discs is exactly this one. The higher cases may well be known too. For $d=3$, five elements give a
+of discs is exactly this one. We read this in [Urrutia's survey](http://www.math.unam.mx/~urrutia/online_papers/GeomContS.pdf)
+(Corollary 3.1, where the order is called $Y_4$), not in the original. The higher cases may well be known too. For $d=3$, five elements give a
 program of 90 operations that runs at rest in 4-space, or 85 with motion.
 
 **Hyperbolic space is no better.** Parts at rest in the hyperbolic plane are parts that fly apart from
