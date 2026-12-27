@@ -34,30 +34,46 @@ namespace RayChart
 
 variable {X : Type} [MetricSpace X] [ChartedSpace E X] {q : X}
 
-/-- What the limits use about the form, in the ball `B` around `C.base F v₀`. -/
+/-- What the limits use about the form, in the ball `B` around `C.base F v₀`. The ball is small compared to the
+derivatives of the form, so that the limits of pasts of events with unbounded coordinates have a boundary without
+critical points. -/
 structure Good (C : RayChart E q) (A : F →L[ℝ] E) (v₀ : E) (ρ K : ℝ) : Prop where
   pos : 0 < ρ
-  contDiffAt : ∀ x ∈ ball (C.base F v₀) ρ, ContDiffAt ℝ 1 (C.form A) x
+  contDiffAt : ∀ x ∈ ball (C.base F v₀) ρ, ContDiffAt ℝ 2 (C.form A) x
   sqDist_eq : ∀ x ∈ ball (C.base F v₀) ρ, C.g x.1.1.1 x.1.1.2 x.1.1.2 = 1 →
     C.sqDist (C.points A x) = (x.1.2.1 - x.1.2.2) ^ 2 + C.form A x x.2 x.2
   near : ∀ x ∈ ball (C.base F v₀) ρ, ∀ w : F × F,
     |C.form A x w w - ‖w.1 - w.2‖ ^ 2| ≤ (‖w.1‖ ^ 2 + ‖w.2‖ ^ 2) / 8
   bound : ∀ x ∈ ball (C.base F v₀) ρ, ‖fderiv ℝ (C.form A) x‖ ≤ K
+  bound₂ : ∀ x ∈ ball (C.base F v₀) ρ, ‖fderiv ℝ (fderiv ℝ (C.form A)) x‖ ≤ K
+  small : K * ρ ≤ 1 / 100
 
 theorem IsFrame.exists_good [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] {C : RayChart E q} {A : F →L[ℝ] E}
     {v₀ : E} (h : C.IsFrame v₀ A) : ∃ ρ K, C.Good A v₀ ρ K := by
   obtain ⟨ρ₁, hρ₁, h1⟩ := C.exists_form A (v₀ := v₀)
   obtain ⟨ρ₂, hρ₂, h2⟩ := h.exists_form_near (ε := 1 / 8) (by norm_num)
-  have h3 : ContinuousAt (fderiv ℝ (C.form A)) (C.base F v₀) :=
-    ((h1 _ (mem_ball_self hρ₁)).1.fderiv_right (m := 0) (by norm_num)).continuousAt
+  have h3 : ContDiffAt ℝ 1 (fderiv ℝ (C.form A)) (C.base F v₀) :=
+    (h1 _ (mem_ball_self hρ₁)).1.fderiv_right (by norm_num)
+  have h4 : ContinuousAt (fderiv ℝ (fderiv ℝ (C.form A))) (C.base F v₀) :=
+    (h3.fderiv_right (m := 0) (by norm_num)).continuousAt
+  set K := ‖fderiv ℝ (C.form A) (C.base F v₀)‖ + ‖fderiv ℝ (fderiv ℝ (C.form A)) (C.base F v₀)‖ + 1
+  have hK : 0 < K := by positivity
+  have n1 := norm_nonneg (fderiv ℝ (C.form A) (C.base F v₀))
+  have n2 := norm_nonneg (fderiv ℝ (fderiv ℝ (C.form A)) (C.base F v₀))
   obtain ⟨ρ₃, hρ₃, h3⟩ := Metric.eventually_nhds_iff_ball.1
-    (h3.norm.tendsto.eventually_lt_const (lt_add_one ‖fderiv ℝ (C.form A) (C.base F v₀)‖))
-  have hs : ∀ {x}, x ∈ ball (C.base F v₀) (min ρ₁ (min ρ₂ ρ₃)) → x ∈ ball (C.base F v₀) ρ₁ ∧
+    ((h3.continuousAt.norm.tendsto.eventually_lt_const (u := K) (by simp only [K]; linarith)).and
+    (h4.norm.tendsto.eventually_lt_const (u := K) (by simp only [K]; linarith)))
+  have hρ₄ : 0 < 1 / (100 * K) := by positivity
+  have hs : ∀ {x}, x ∈ ball (C.base F v₀) (min (1 / (100 * K)) (min ρ₁ (min ρ₂ ρ₃))) → x ∈ ball (C.base F v₀) ρ₁ ∧
       x ∈ ball (C.base F v₀) ρ₂ ∧ x ∈ ball (C.base F v₀) ρ₃ := fun hx => by
-    simpa only [mem_ball, lt_min_iff] using hx
-  refine ⟨_, _, lt_min hρ₁ (lt_min hρ₂ hρ₃), fun x hx => (h1 x (hs hx).1).1, fun x hx => (h1 x (hs hx).1).2,
-    fun x hx w => ?_, fun x hx => (h3 x (hs hx).2.2).le⟩
-  exact (h2 x (hs hx).2.1 w).trans_eq (by ring)
+    simp only [mem_ball, lt_min_iff] at hx ⊢
+    exact hx.2
+  refine ⟨_, K, lt_min hρ₄ (lt_min hρ₁ (lt_min hρ₂ hρ₃)), fun x hx => (h1 x (hs hx).1).1,
+    fun x hx => (h1 x (hs hx).1).2, fun x hx w => ?_, fun x hx => (h3 x (hs hx).2.2).1.le,
+    fun x hx => (h3 x (hs hx).2.2).2.le, ?_⟩
+  · exact (h2 x (hs hx).2.1 w).trans_eq (by ring)
+  · calc K * _ ≤ K * (1 / (100 * K)) := by gcongr; exact min_le_left _ _
+      _ = 1 / 100 := by field_simp
 
 namespace Good
 
@@ -167,7 +183,7 @@ theorem lower {x : Args E F} (hx : x ∈ ball (C.base F v₀) ρ) (hu : C.g x.1.
   subst hw
   have h1 := mem_diag hx
   have h2 := (convex_ball (C.base F v₀) ρ).norm_image_sub_le_of_norm_fderiv_le
-    (fun y hy => (G.contDiffAt y hy).differentiableAt one_ne_zero) G.bound h1 hx
+    (fun y hy => (G.contDiffAt y hy).differentiableAt two_ne_zero) G.bound h1 hx
   have h3 : ‖(((θ, (s, s')), a • w) : Args E F) - ((θ, (s, s)), a • w)‖ = |s - s'| := by
     simp [Prod.norm_def, abs_sub_comm]
   rw [h3] at h2
@@ -189,7 +205,7 @@ theorem fderiv_diag {θ : E × E} {s : ℝ} (h : (((θ, (s, s)), 0) : Args E F) 
     (hu : C.g θ.1 θ.2 θ.2 = 1) (z : F) :
     fderiv ℝ (C.form A) ((θ, (s, s)), 0) (second E F) (z, z) (z, z) = 0 := by
   have hd : HasFDerivAt (C.form A) (fderiv ℝ (C.form A) ((θ, (s, s)), 0)) ((θ, (s, s)), 0) :=
-    ((G.contDiffAt _ h).differentiableAt one_ne_zero).hasFDerivAt
+    ((G.contDiffAt _ h).differentiableAt two_ne_zero).hasFDerivAt
   have line : ∀ d : ℝ × ℝ, HasDerivAt (fun t : ℝ => C.form A ((θ, (s, s) + t • d), 0) (z, z) (z, z))
       (fderiv ℝ (C.form A) ((θ, (s, s)), 0) ((0, d), 0) (z, z) (z, z)) 0 := fun d => by
     have k1 : HasFDerivAt (fun t : ℝ => (((θ, (s, s) + t • d), 0) : Args E F))
@@ -261,7 +277,7 @@ theorem slow {θ : E × E} {s : ℝ} (h : (((θ, (s, s)), 0) : Args E F) ∈ bal
         (((θ', (a, a)), x) : Args E F) (x := t)
       refine k.congr_of_eventuallyEq (.of_forall fun t => ?_)
       simp [c, smul_smul]
-    have k2 := ((G.contDiffAt _ (h4 _ (hcm t ht)).2).differentiableAt one_ne_zero).hasFDerivAt
+    have k2 := ((G.contDiffAt _ (h4 _ (hcm t ht)).2).differentiableAt two_ne_zero).hasFDerivAt
     have k3 := (HasFDerivAt.comp t (evalSq w).hasFDerivAt (HasFDerivAt.comp t k2 k1)).hasDerivAt
     refine (k3.congr_deriv ?_).hasDerivWithinAt
     simp

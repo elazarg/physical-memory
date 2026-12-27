@@ -49,11 +49,13 @@ structure RayChart (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] {X : Ty
   R_pos : 0 < R
   r_pos : 0 < r
   subset : ball (extChartAt 𝓘(ℝ, E) q q) R ⊆ (extChartAt 𝓘(ℝ, E) q).target
-  contDiffOn_five : ContDiffOn ℝ 5 g (ball (extChartAt 𝓘(ℝ, E) q q) R)
+  /-- The orders of differentiability are what `Adapted.lean` needs for a form that is twice continuously
+  differentiable. -/
+  contDiffOn_high : ContDiffOn ℝ 6 g (ball (extChartAt 𝓘(ℝ, E) q q) R)
   metric : LocalMetric (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b)) g g'
     (extChartAt 𝓘(ℝ, E) q q) R K
-  segments_four : Segments (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b))
-    (extChartAt 𝓘(ℝ, E) q q) R S e 4
+  segments_high : Segments (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b))
+    (extChartAt 𝓘(ℝ, E) q q) R S e 5
   near : ∀ x ∈ ball q r, x ∈ (extChartAt 𝓘(ℝ, E) q).source ∧ extChartAt 𝓘(ℝ, E) q x ∈ ball (extChartAt 𝓘(ℝ, E) q q) R
   near₂ : ∀ x ∈ ball q r, ∀ y ∈ ball q r, (extChartAt 𝓘(ℝ, E) q x, extChartAt 𝓘(ℝ, E) q y) ∈ e.target
 
@@ -61,7 +63,7 @@ theorem exists_rayChart [FiniteDimensional ℝ E] {X : Type} [MetricSpace X] [Co
     [IsManifold 𝓘(ℝ, E) ∞ X] [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
     [IsRiemannianManifold 𝓘(ℝ, E) X] [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
     (q : X) : ∃ C : RayChart E q, IsForm q C.g := by
-  obtain ⟨g, g', R, K, S, e, hg, hR, hT, H, P⟩ := exists_chart_segments (E := E) q (n := 4) (by norm_num)
+  obtain ⟨g, g', R, K, S, e, hg, hR, hT, H, P⟩ := exists_chart_segments (E := E) q (n := 5) (by norm_num)
   have h0 : (extChartAt 𝓘(ℝ, E) q q, extChartAt 𝓘(ℝ, E) q q) ∈ e.target := by
     rw [← P.apply_rest]; exact e.map_source P.mem_source
   have hc := continuousAt_extChartAt (I := 𝓘(ℝ, E)) q
@@ -73,7 +75,7 @@ theorem exists_rayChart [FiniteDimensional ℝ E] {X : Type} [MetricSpace X] [Co
   obtain ⟨r, hr, hr'⟩ := Metric.mem_nhds_iff.1 (inter_mem hU (inter_mem (extChartAt_source_mem_nhds (I := 𝓘(ℝ, E)) q)
     (hc.preimage_mem_nhds (ball_mem_nhds _ hR))))
   exact ⟨⟨g, g', R, K, S, e, r, hR, hr, hT,
-    (hg.contDiffOn.mono hT).of_le (WithTop.coe_le_coe.2 (le_top : (5 : ℕ∞) ≤ ⊤)), H, P, fun x hx => (hr' hx).2,
+    (hg.contDiffOn.mono hT).of_le (WithTop.coe_le_coe.2 (le_top : (6 : ℕ∞) ≤ ⊤)), H, P, fun x hx => (hr' hx).2,
     fun x hx y hy => hU' (mk_mem_prod (hr' hx).1 (hr' hy).1)⟩, hg⟩
 
 namespace RayChart
@@ -83,11 +85,11 @@ variable [FiniteDimensional ℝ E] {X : Type} [MetricSpace X] [ChartedSpace E X]
 
 omit [FiniteDimensional ℝ E] in
 theorem contDiffOn : ContDiffOn ℝ 2 C.g (ball (extChartAt 𝓘(ℝ, E) q q) C.R) :=
-  C.contDiffOn_five.of_le (by norm_num)
+  C.contDiffOn_high.of_le (by norm_num)
 
 omit [FiniteDimensional ℝ E] in
 theorem segments : Segments (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b))
-    (extChartAt 𝓘(ℝ, E) q q) C.R C.S C.e 1 := C.segments_four.of_le le_rfl (by norm_num)
+    (extChartAt 𝓘(ℝ, E) q q) C.R C.S C.e 1 := C.segments_high.of_le le_rfl (by norm_num)
 
 /-- The position in the chart. -/
 noncomputable def coord (_ : RayChart E q) (x : X) : E := extChartAt 𝓘(ℝ, E) q x

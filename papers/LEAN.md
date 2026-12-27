@@ -118,11 +118,11 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 Section 7 is in progress. It needs the square of the distance to be more than twice differentiable. In a metric of class
 $C^{n+1}$ this function is of class $C^{n+1}$ near the diagonal (`Segments.contDiffOn_sq_dist_of`), and `exists_chart_segments`
 gives this for every finite `n`. The neighborhood may depend on `n`, so this does not say that the function is smooth in
-one neighborhood. `RayChart` fixes `n = 4`. The coordinates `(s, z)` of `Geometry/Adapted.lean` do not use
+one neighborhood. `RayChart` fixes `n = 5`. The coordinates `(s, z)` of `Geometry/Adapted.lean` do not use
 parallel frames or the exponential map in the directions orthogonal to the geodesic. The point is displaced linearly in
 the chart, by a fixed frame projected orthogonally to the geodesic. This is enough for the form $M$ in the paper:
 
-- `RayChart.exists_form`: the square of the distance is $(s-s')^2$ plus $M[z,z']$, by `Geometry/Taylor.lean`. $M$ is $C^1$
+- `RayChart.exists_form`: the square of the distance is $(s-s')^2$ plus $M[z,z']$, by `Geometry/Taylor.lean`. $M$ is $C^2$
   in the coordinates and in the position and velocity of the geodesic.
 - `IsFrame.exists_form_near`: $M[z,z']$ differs from $|z-z'|^2$ by at most $\varepsilon(|z|^2+|z'|^2)$ close to a
   given geodesic.
@@ -160,9 +160,15 @@ of Lemma 7.1, for any order with such limits. The limit is taken along an ultraf
 $y_n$. Reversing time gives the limits of futures.
 
 What remains of Section 7 is the direction of $J$ at a boundary point, and that $J$ is bounded by a null hypersurface if
-$y_n$ is unbounded. The proof of Lemma 8.7 also compares $S_n$ with a quadratic form up to terms of third order. For this
-the form $M$ should be $C^2$, and it is now $C^1$, because `RayChart` fixes `n = 4`. In Section 8 the plane wave metric
-is used once more, for the curvature of the region.
+$y_n$ is unbounded. In Section 8 the plane wave metric is used once more, for the curvature of the region.
+
+Two steps of the proof of Lemma 8.7 are done in advance. They are about points that converge to the same point $P$:
+
+- `Good.parForm_eq` (`Geometry/Cone.lean`) and `Magnified.tendsto_cone` (`Geometry/LightCone.lean`): close to $P$ the
+  function $S_n$ is a quadratic form in the difference of the coordinates, and these forms converge. The paper uses a bound for
+  the third derivatives of $S_n$. Here $M$ is only $C^2$, and continuity of the forms is enough.
+- `IsDirection.proportional`: two directions at $P$ that vanish at the same causal vector are proportional. A direction is
+  a linear function that is not positive on the future directed timelike vectors. It need not be null.
 
 The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
 of a sphere, where it had two. Lean does not triangulate the sphere. It covers it by small cubes in `2^d` colors, such that

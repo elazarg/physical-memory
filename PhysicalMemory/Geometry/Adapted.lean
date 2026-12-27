@@ -65,42 +65,42 @@ theorem rest_mem : (extChartAt 𝓘(ℝ, E) q q, (0 : ℝ) • v₀) ∈ C.e.sou
 theorem axis_base : C.axis (extChartAt 𝓘(ℝ, E) q q, v₀) 0 = extChartAt 𝓘(ℝ, E) q q := by
   rw [axis, zero_smul, C.segments.apply_rest]
 
-theorem contDiffAt_axis : ContDiffAt ℝ 3 (fun y : (E × E) × ℝ => C.axis y.1 y.2)
+theorem contDiffAt_axis : ContDiffAt ℝ 4 (fun y : (E × E) × ℝ => C.axis y.1 y.2)
     ((extChartAt 𝓘(ℝ, E) q q, v₀), 0) := by
-  have h1 : ContDiffAt ℝ 3 C.e (extChartAt 𝓘(ℝ, E) q q, (0 : ℝ) • v₀) :=
-    (C.segments_four.contDiffOn.contDiffAt (C.e.open_source.mem_nhds C.rest_mem)).of_le (by norm_num)
+  have h1 : ContDiffAt ℝ 4 C.e (extChartAt 𝓘(ℝ, E) q q, (0 : ℝ) • v₀) :=
+    (C.segments_high.contDiffOn.contDiffAt (C.e.open_source.mem_nhds C.rest_mem)).of_le (by norm_num)
   exact contDiffAt_snd.comp _ (ContDiffAt.comp ((extChartAt 𝓘(ℝ, E) q q, v₀), (0 : ℝ)) (g := C.e)
     (f := fun y : (E × E) × ℝ => (y.1.1, y.2 • y.1.2)) h1 (by fun_prop))
 
-theorem contDiffAt_axisVelocity : ContDiffAt ℝ 3 (fun y : (E × E) × ℝ => C.axisVelocity y.1 y.2)
+theorem contDiffAt_axisVelocity : ContDiffAt ℝ 4 (fun y : (E × E) × ℝ => C.axisVelocity y.1 y.2)
     ((extChartAt 𝓘(ℝ, E) q q, v₀), 0) := by
-  have h1 : ContDiffAt ℝ 3 (fderiv ℝ C.e) (extChartAt 𝓘(ℝ, E) q q, (0 : ℝ) • v₀) :=
-    (C.segments_four.contDiffOn.contDiffAt (C.e.open_source.mem_nhds C.rest_mem)).fderiv_right (by norm_num)
+  have h1 : ContDiffAt ℝ 4 (fderiv ℝ C.e) (extChartAt 𝓘(ℝ, E) q q, (0 : ℝ) • v₀) :=
+    (C.segments_high.contDiffOn.contDiffAt (C.e.open_source.mem_nhds C.rest_mem)).fderiv_right (by norm_num)
   have h2 := ContDiffAt.comp ((extChartAt 𝓘(ℝ, E) q q, v₀), (0 : ℝ)) (g := fderiv ℝ C.e)
     (f := fun y : (E × E) × ℝ => (y.1.1, y.2 • y.1.2)) h1 (by fun_prop)
-  exact contDiffAt_snd.comp _ (h2.clm_apply (by fun_prop : ContDiffAt ℝ 3 (fun y : (E × E) × ℝ => ((0 : E), y.1.2)) _))
+  exact contDiffAt_snd.comp _ (h2.clm_apply (by fun_prop : ContDiffAt ℝ 4 (fun y : (E × E) × ℝ => ((0 : E), y.1.2)) _))
 
 theorem center_mem_ball : extChartAt 𝓘(ℝ, E) q q ∈ ball (extChartAt 𝓘(ℝ, E) q q) C.R := mem_ball_self C.R_pos
 
-theorem contDiffAt_point : ContDiffAt ℝ 3 (fun y : (E × E) × (ℝ × F) => C.point A y.1 y.2.1 y.2.2)
+theorem contDiffAt_point : ContDiffAt ℝ 4 (fun y : (E × E) × (ℝ × F) => C.point A y.1 y.2.1 y.2.2)
     ((extChartAt 𝓘(ℝ, E) q q, v₀), 0) := by
-  have h1 : ContDiffAt ℝ 3 (fun y : (E × E) × (ℝ × F) => C.axis y.1 y.2.1) ((extChartAt 𝓘(ℝ, E) q q, v₀), 0) :=
+  have h1 : ContDiffAt ℝ 4 (fun y : (E × E) × (ℝ × F) => C.axis y.1 y.2.1) ((extChartAt 𝓘(ℝ, E) q q, v₀), 0) :=
     ContDiffAt.comp (g := fun y : (E × E) × ℝ => C.axis y.1 y.2) (f := fun y : (E × E) × (ℝ × F) => (y.1, y.2.1)) _
       C.contDiffAt_axis (by fun_prop)
-  have h2 : ContDiffAt ℝ 3 (fun y : (E × E) × (ℝ × F) => C.axisVelocity y.1 y.2.1)
+  have h2 : ContDiffAt ℝ 4 (fun y : (E × E) × (ℝ × F) => C.axisVelocity y.1 y.2.1)
       ((extChartAt 𝓘(ℝ, E) q q, v₀), 0) :=
     ContDiffAt.comp (g := fun y : (E × E) × ℝ => C.axisVelocity y.1 y.2)
       (f := fun y : (E × E) × (ℝ × F) => (y.1, y.2.1)) _ C.contDiffAt_axisVelocity (by fun_prop)
-  have h3 : ContDiffAt ℝ 3 C.g (C.axis (extChartAt 𝓘(ℝ, E) q q, v₀) 0) := by
+  have h3 : ContDiffAt ℝ 4 C.g (C.axis (extChartAt 𝓘(ℝ, E) q q, v₀) 0) := by
     rw [axis_base]
-    exact (C.contDiffOn_five.contDiffAt (isOpen_ball.mem_nhds C.center_mem_ball)).of_le (by norm_num)
+    exact (C.contDiffOn_high.contDiffAt (isOpen_ball.mem_nhds C.center_mem_ball)).of_le (by norm_num)
   have h4 := ContDiffAt.comp (g := C.g) (f := fun y : (E × E) × (ℝ × F) => C.axis y.1 y.2.1)
     ((extChartAt 𝓘(ℝ, E) q q, v₀), 0) h3 h1
-  have h5 : ContDiffAt ℝ 3 (fun y : (E × E) × (ℝ × F) => A y.2.2) ((extChartAt 𝓘(ℝ, E) q q, v₀), 0) := by fun_prop
+  have h5 : ContDiffAt ℝ 4 (fun y : (E × E) × (ℝ × F) => A y.2.2) ((extChartAt 𝓘(ℝ, E) q q, v₀), 0) := by fun_prop
   exact h1.add (h5.sub (((h4.clm_apply h2).clm_apply h5).smul h2))
 
-theorem contDiffAt_sqDist : ContDiffAt ℝ 3 C.sqDist (extChartAt 𝓘(ℝ, E) q q, extChartAt 𝓘(ℝ, E) q q) := by
-  have h1 := C.segments_four.contDiffOn_sq_dist_of C.metric (by exact_mod_cast C.contDiffOn_five)
+theorem contDiffAt_sqDist : ContDiffAt ℝ 4 C.sqDist (extChartAt 𝓘(ℝ, E) q q, extChartAt 𝓘(ℝ, E) q q) := by
+  have h1 := C.segments_high.contDiffOn_sq_dist_of C.metric (by exact_mod_cast C.contDiffOn_high)
   refine (h1.contDiffAt ((C.e.open_target.inter (isOpen_ball.prod isOpen_ball)).mem_nhds ⟨?_, ?_⟩)).of_le
     (by norm_num)
   · exact C.near₂ q C.center_mem q C.center_mem
@@ -109,7 +109,7 @@ theorem contDiffAt_sqDist : ContDiffAt ℝ 3 C.sqDist (extChartAt 𝓘(ℝ, E) q
 theorem points_base : C.points A (C.base F v₀) = (extChartAt 𝓘(ℝ, E) q q, extChartAt 𝓘(ℝ, E) q q) := by
   simp only [points, Prod.fst_zero, Prod.snd_zero, point_zero, axis_base]
 
-theorem contDiffAt_points : ContDiffAt ℝ 3 (C.points A) (C.base F v₀) :=
+theorem contDiffAt_points : ContDiffAt ℝ 4 (C.points A) (C.base F v₀) :=
   (ContDiffAt.comp (g := fun y : (E × E) × (ℝ × F) => C.point A y.1 y.2.1 y.2.2)
     (f := fun x : ((E × E) × (ℝ × ℝ)) × (F × F) => (x.1.1, (x.1.2.1, x.2.1))) (C.base F v₀) (C.contDiffAt_point A)
     (by fun_prop)).prodMk
@@ -117,7 +117,7 @@ theorem contDiffAt_points : ContDiffAt ℝ 3 (C.points A) (C.base F v₀) :=
     (f := fun x : ((E × E) × (ℝ × ℝ)) × (F × F) => (x.1.1, (x.1.2.2, x.2.2))) (C.base F v₀) (C.contDiffAt_point A)
     (by fun_prop))
 
-theorem contDiffAt_sqDist_points : ContDiffAt ℝ 3 (fun x => C.sqDist (C.points A x)) (C.base F v₀) :=
+theorem contDiffAt_sqDist_points : ContDiffAt ℝ 4 (fun x => C.sqDist (C.points A x)) (C.base F v₀) :=
   ContDiffAt.comp (g := C.sqDist) (C.base F v₀) (by rw [points_base]; exact C.contDiffAt_sqDist)
     (C.contDiffAt_points A)
 
@@ -154,15 +154,15 @@ theorem eventually_axis : ∀ᶠ x : ((E × E) × (ℝ × ℝ)) × (F × F) in �
   exact ⟨b1, fun w w' => b3 _ _ (C.normalPart_orthogonal b2 w) (C.normalPart_orthogonal (k _ a4 _ a3).2.1 w')⟩
 
 /-- The square of the distance is the one on the geodesic plus a quadratic form. -/
-theorem exists_form [FiniteDimensional ℝ F] : ∃ ρ > 0, ∀ x ∈ ball (C.base F v₀) ρ, ContDiffAt ℝ 1 (C.form A) x ∧
+theorem exists_form [FiniteDimensional ℝ F] : ∃ ρ > 0, ∀ x ∈ ball (C.base F v₀) ρ, ContDiffAt ℝ 2 (C.form A) x ∧
     (C.g x.1.1.1 x.1.1.2 x.1.1.2 = 1 →
       C.sqDist (C.points A x) = (x.1.2.1 - x.1.2.2) ^ 2 + C.form A x x.2 x.2) := by
   have h1 := (C.contDiffAt_sqDist_points A (v₀ := v₀)).eventually (by norm_num)
-  have h2 : ∀ᶠ x in 𝓝 (C.base F v₀), ContDiffAt ℝ 3 C.sqDist (C.points A x) :=
+  have h2 : ∀ᶠ x in 𝓝 (C.base F v₀), ContDiffAt ℝ 4 C.sqDist (C.points A x) :=
     (C.contDiffAt_points A).continuousAt.eventually
       (by rw [points_base]; exact C.contDiffAt_sqDist.eventually (by norm_num))
   obtain ⟨ρ, hρ, h⟩ := Metric.eventually_nhds_iff_ball.1 (h1.and (h2.and C.eventually_axis))
-  have hf : ContDiffOn ℝ 3 (fun x => C.sqDist (C.points A x)) (ball (C.base F v₀) ρ) := fun x hx =>
+  have hf : ContDiffOn ℝ 4 (fun x => C.sqDist (C.points A x)) (ball (C.base F v₀) ρ) := fun x hx =>
     (h x hx).1.contDiffWithinAt
   refine ⟨ρ, hρ, fun x hx => ?_⟩
   have hseg : ∀ τ ∈ Icc (0 : ℝ) 1, (x.1, τ • x.2) ∈ ball (C.base F v₀) ρ := fun τ hτ => by
@@ -172,7 +172,7 @@ theorem exists_form [FiniteDimensional ℝ F] : ∃ ρ > 0, ∀ x ∈ ball (C.ba
     rw [norm_smul, Real.norm_of_nonneg hτ.1]
     exact mul_le_of_le_one_left (norm_nonneg _) hτ.2
   refine ⟨?_, fun hu => ?_⟩
-  · exact_mod_cast contDiffAt_remainder (k := 1) isOpen_ball (by norm_num; exact hf) hseg
+  · exact_mod_cast contDiffAt_remainder (k := 2) isOpen_ball (by norm_num; exact hf) hseg
   · have h0 := hseg 0 ⟨le_rfl, zero_le_one⟩
     rw [zero_smul] at h0
     obtain ⟨a1, a2, a3⟩ := h _ h0
@@ -347,10 +347,10 @@ theorem IsFrame.exists_coordinates [FiniteDimensional ℝ F] (h : C.IsFrame v₀
   set o := extChartAt 𝓘(ℝ, E) q q
   let G (y : ((E × E) × E) × (ℝ × F)) : E := C.point A y.1.1 y.2.1 y.2.2 - y.1.2
   let u : ((E × E) × E) × (ℝ × F) := (((o, v₀), o), 0)
-  have hG : ContDiffAt ℝ 3 G u :=
+  have hG : ContDiffAt ℝ 4 G u :=
     ContDiffAt.sub (ContDiffAt.comp (g := fun y : (E × E) × (ℝ × F) => C.point A y.1 y.2.1 y.2.2)
       (f := fun y : ((E × E) × E) × (ℝ × F) => (y.1.1, y.2)) u (C.contDiffAt_point A) (by fun_prop)) (by fun_prop)
-  have hn : (3 : WithTop ℕ∞) ≠ 0 := by norm_num
+  have hn : (4 : WithTop ℕ∞) ≠ 0 := by norm_num
   have hGu : G u = 0 := by
     simp only [G, u, Prod.fst_zero, Prod.snd_zero, point_zero]
     rw [axis_base, sub_self]
