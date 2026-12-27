@@ -34,7 +34,19 @@ theorem lem_strict {X : Type} [MetricSpace X] (S : Finset (ℝ × X)) :
     OccursOver X fun p q : S => dist p.1.2 q.1.2 < q.1.1 - p.1.1 :=
   occursOver_before S
 
-/-- `lem:conformal`, Lemma 2.3, for similar spaces only. -/
+/-- `lem:conformal`, Lemma 2.3. A conformal isometry is a continuously differentiable bijection with a continuously
+differentiable inverse that preserves the metric `-dt² + g` up to a positive factor. The dimensions are positive. -/
+theorem lem_conformal {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (e + 1))) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (e + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
+    (hY : IsClosedRiemannian (e + 1) Y) (Φ : ℝ × X ≃ ℝ × Y)
+    (h : IsConformalIsometry (EuclideanSpace ℝ (Fin (d + 1))) (EuclideanSpace ℝ (Fin (e + 1))) 1 Φ)
+    (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r] : OccursOver X r ↔ OccursOver Y r :=
+  have h' := hX.ordersSubset_of_isConformalIsometry hY h
+  ⟨h'.1 E r, h'.2 E r⟩
+
+/-- The last sentence of Lemma 2.3, for all metric spaces. -/
 theorem lem_similar {X Y : Type} [MetricSpace X] [MetricSpace Y] (c : ℝ) (hc : 0 < c) (f : X ≃ Y)
     (hf : ∀ x y, dist (f x) (f y) = c * dist x y) (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r] :
     OccursOver X r ↔ OccursOver Y r :=
@@ -253,6 +265,28 @@ theorem thm_main {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
     (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r ↔ OccursOver Y r) ↔
       Similar X Y :=
   ⟨hX.similar hY, fun h E _ r _ => ⟨h.ordersSubset E r, h.symm.ordersSubset E r⟩⟩
+
+/-- `cor:equivalent`, Corollary 1.4. The conformal isometry in (3) is smooth, and so is its inverse. By `lem_conformal`
+it is enough that they are continuously differentiable. In (4) the volume of `X` is the Hausdorff measure of its
+dimension, which differs from the Riemannian volume by a constant factor. The law of the causal order of the events
+`z i` consists of the probabilities that this order is isomorphic to `r`, for each `r` on a finite set. -/
+theorem cor_equivalent {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (e + 1))) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (e + 1)) y)]
+    [MeasurableSpace X] [BorelSpace X] [MeasurableSpace Y] [BorelSpace Y]
+    (hX : IsClosedRiemannian (d + 1) X) (hY : IsClosedRiemannian (e + 1) Y) : List.TFAE [
+      Similar X Y,
+      ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r ↔ OccursOver Y r,
+      ∃ Φ : ℝ × X ≃ ℝ × Y,
+        IsConformalIsometry (EuclideanSpace ℝ (Fin (d + 1))) (EuclideanSpace ℝ (Fin (e + 1))) ∞ Φ,
+      ∃ (m : MeasureTheory.Measure (ℝ × X)) (m' : MeasureTheory.Measure (ℝ × Y)),
+        MeasureTheory.IsProbabilityMeasure m ∧ MeasureTheory.IsProbabilityMeasure m' ∧
+        HasPositiveDensity (d + 1) m ∧ HasPositiveDensity (e + 1) m' ∧
+        ∀ (σ : Type) [Fintype σ] (r : σ → σ → Prop),
+          MeasureTheory.Measure.pi (fun _ : σ => m) {z | ∃ s : σ ≃ σ, ∀ i j, r i j ↔ Before (z (s i)) (z (s j))} =
+          MeasureTheory.Measure.pi (fun _ : σ => m') {z | ∃ s : σ ≃ σ, ∀ i j, r i j ↔ Before (z (s i)) (z (s j))}] :=
+  hX.tfae hY
 
 /-- `thm:sphere`, Theorem 1.3, first part. Every closed manifold of dimension at least two has a metric of variable
 curvature for which all finite orders over the round sphere occur, and other ones. Constant curvature is defined as in

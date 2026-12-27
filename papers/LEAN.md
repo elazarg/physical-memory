@@ -48,7 +48,7 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `0a05fc9`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `542c540`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
@@ -75,7 +75,7 @@ The printed numbers are those of `overleaf/memory.tex` at revision `0a05fc9`. Th
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `0a05fc9`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `542c540`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
@@ -102,7 +102,7 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | Label | Printed | Status |
 |---|---|---|
 | `lem:strict` | Lemma 2.2 | proved |
-| `lem:conformal` | Lemma 2.3 | proved for similar spaces, not for conformal isometries |
+| `lem:conformal` | Lemma 2.3 | proved as `lem_conformal` for conformal isometries of class $C^1$, see [below](#conformal-isometries-and-random-events), and as `lem_similar` for similar metric spaces |
 | `prop:dimension` | Proposition 3.1 | proved for closed Riemannian manifolds. The theorem of Borsuk and Ulam is proved in `Topology/Odd.lean` |
 | `prop:support` | Proposition 3.2 | proved. The law of the events only has to charge every nonempty open set |
 | `prop:local` | Proposition 4.1 | proved, for compact metric spaces with at least two points |
@@ -125,6 +125,7 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `prop:ray`, `cor:point` | Proposition 10.3, Corollary 10.4 | Proposition 10.3 is proved in `Geometry/Ray.lean`, in the form that the events close to $z$ on the line on which only $u$ grows are before $y$. It follows that $K(x)$ has at most one point if $\nu>0$ (`Magnified.twoPaths_unique`). With Proposition 10.7 this gives `similar_or_focus` in `Geometry/Focus.lean`, for all closed $X$ and $Y$: they are similar, or on some open set of places of $X$ either all $K(x)$ have at most one point or the sums of two distances have the local maxima of Proposition 10.7. Corollary 10.4 has no separate statement |
 | `lem:cut` | Lemma 10.1 | not needed and not formalized. The end of Section 10 in the paper is replaced by a metric proof that uses the curvature only for a law of cosines in small balls, see below |
 | `thm:main` of the geometry paper | Theorem 1.1 | proved as `thm_main`. In dimension one the paper uses that a closed manifold of dimension one is a circle, and Lean proves directly that the spaces are similar (`Geometry/Circle.lean`) |
+| `cor:equivalent` | Corollary 1.4 | proved as `cor_equivalent`, all four statements, see [below](#conformal-isometries-and-random-events) |
 | `thm:sphere` | Theorem 1.3, Section 11 | the first part is proved as `thm_sphere`: on every closed manifold there is a metric of variable curvature with the strict inclusion, see below. Open: for $M=S^d$ the metric can be real analytic and close to the round one |
 
 Section 7 needs the square of the distance to be more than twice differentiable. In a metric of class
@@ -301,6 +302,24 @@ sectional curvature or Weyl tensor, no invariance of domain, and nothing on Lore
 
 `formal-papers` and the other large collections are over 1 GB, so copy the few files that are needed with their notices,
 and do not add these projects as dependencies.
+
+## Conformal isometries and random events
+
+`IsConformalIsometry` in `Geometry/ConformalIsometry.lean` is a diffeomorphism of $\mathbb R\times X$ and $\mathbb R\times Y$
+that preserves the quadratic form $-dt^2+g$ up to a positive factor. For events with $d(x,y)<t'-t$ take a shortest path from
+$x$ to $y$, with the time as a linear function of its parameter. The image of this curve has a timelike velocity
+at each parameter, and the quotients of distances and times converge to its norm (`tendsto_dist_div`). So each event of
+the image is before the next ones, and the ends are ordered too (`before_of_steps`). No length of curves is needed. The
+derivative of the new time in the direction of the old one is continuous and never zero, so its sign is constant.
+
+`Geometry/SimilaritySmooth.lean` proves the part of the theorem of Myers and Steenrod that is needed: a map onto $Y$ that
+multiplies all distances by a constant is smooth. The squares of the distances to $d$ points nearby are
+coordinates of class $C^n$, for each $n$ with other points, and the map takes such coordinates to such coordinates.
+
+`Geometry/Volume.lean` has the measures of statement (4). `HasPositiveDensity` refers to the product of the length of the time
+and the Hausdorff measure of dimension $d$. This is a constant multiple of the volume, which is not proved, and
+does not affect which measures have a continuous positive density. The law of the orders is given by the probabilities of
+the isomorphism types.
 
 ## The exceptional metrics
 
