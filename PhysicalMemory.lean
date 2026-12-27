@@ -79,5 +79,13 @@ public import PhysicalMemory.Geometry.Corner
 public import PhysicalMemory.Geometry.Probes
 public import PhysicalMemory.Geometry.Reverse
 public import PhysicalMemory.Geometry.Samples
+public import PhysicalMemory.Geometry.Generators
+public import PhysicalMemory.Geometry.NullDirection
+public import PhysicalMemory.Geometry.Lines
+public import PhysicalMemory.Geometry.LinesReverse
+public import PhysicalMemory.Geometry.ProbeLine
+public import PhysicalMemory.Geometry.Slab
+public import PhysicalMemory.Geometry.Constant
+public import PhysicalMemory.Geometry.Strict
 public import PhysicalMemory.Geometry.Flat
 public import PhysicalMemory.Geometry.Random

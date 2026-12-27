@@ -112,8 +112,11 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `thm:criterion` | Theorem 6.1 | proved for closed Riemannian manifolds. The invariance of domain is proved in `Topology/Domain.lean` |
 | `thm:allevents` | Theorem 5.2 | proved for closed Riemannian manifolds, by the proof in Appendix A of the paper ([notes](../notes/ALL-EVENTS.md)). It uses neither the general spacetime theorem nor Obata's theorem |
 | `lem:waveorder` | Lemma 7.1 | proved in another form, see below. The limit is described by the function $S$, not by the plane wave metric. Part (1) is not formalized, and in part (2) null lines are defined by the order and not as geodesics |
-| `lem:cones`, `lem:generators` | Lemmas 7.2, 7.3 | in part and in another form, see below. The limits of pasts are taken along an ultrafilter. In place of the functions $H_n$ there is a first-order inequality at each boundary point to which $y_n$ does not converge. The convergence of $H_n$ in $C^1$, that the direction is null, the form of $J$ for unbounded $y_n$, and the null geodesic of Lemma 7.3 are open |
+| `lem:cones`, `lem:generators` | Lemmas 7.2, 7.3 | in part and in another form, see below. The limits of pasts are taken along an ultrafilter. In place of the functions $H_n$ there is a first-order inequality at each boundary point to which $y_n$ does not converge. The convergence of $H_n$ in $C^1$, that the direction is null, and the form of $J$ for unbounded $y_n$ are open. The null line of Lemma 7.3 is replaced by a line defined by the order (`Geometry/Lines.lean`) |
 | `lem:sweep`, `lem:corner` | Lemmas 8.3, 8.7 | Lemma 8.7 is proved in `Geometry/Samples.lean`, see below. Lemma 8.3 is replaced by a statement about shortest paths |
+| `lem:slab` | Lemma 8.5 | replaced by a simpler region, a product of an interval and a ball (`Geometry/Slab.lean`) |
+| `lem:minimal` | Lemma 8.6 | open. Its conclusion is an assumption of the next two, in the form that the limits of the samples in the finite set $Z$ are not on one null line |
+| `lem:notconstant`, `lem:notray` | Lemmas 8.8, 8.9 | proved in `Geometry/Constant.lean` and `Geometry/Strict.lean` under the assumptions listed in `Magnified.Setting`, see below. That these assumptions hold in the proof of Proposition 8.2 is not proved yet |
 | the rest | Sections 8–10 | open, needs Riemannian geometry that Mathlib does not have |
 
 Section 7 is in progress. It needs the square of the distance to be more than twice differentiable. In a metric of class
@@ -180,13 +183,13 @@ The proof of Lemma 8.7 uses $H_n$ only to compare the images of two samples, div
 inequality is enough: if $(a_n-b_n)/\varepsilon_n\to w$, then $f(w)\ge0$ (`Magnified.nonneg_of_rescaled`).
 
 These statements of the paper are not formalized: the convergence of $H_n$ in $C^1$ on a neighborhood, that the direction is
-null, that $J=\{h\le h_0\}$ if $y_n$ is unbounded, and the null geodesic in Lemma 7.3. In Section 8 the plane wave metric
+null, and that $J=\{h\le h_0\}$ if $y_n$ is unbounded. In Section 8 the plane wave metric
 is used once more, for the curvature of the region.
 
 Lemma 8.7 is `Samples.exists_common_direction` (`Geometry/Samples.lean`). It is stated for maps $\varphi_n$ that
 preserve the order of a dense set of samples, such that the images of all samples close to $z$ converge to $P$ in the magnified
 coordinates. There is one linear function that is the direction at $P$, up to a positive factor, for all probes of $z$ whose images do not
-converge to $P$. In place of the assumption on the injectivity radius, shortest paths between the places of the samples can
+converge to $P$. For earlier probes the sign is reversed. In place of the assumption on the injectivity radius, shortest paths between the places of the samples can
 be extended by a fixed length. In a closed manifold every point has a neighborhood with this property
 (`IsClosedRiemannian.locallyExtendable`). The steps are:
 
@@ -207,6 +210,24 @@ be extended by a fixed length. In a closed manifold every point has a neighborho
   greatest of them. Two directions that vanish at the same causal vector are proportional. They need not be null.
 - `Magnified.reverse` (`Geometry/Reverse.lean`): reversing time and the geodesic gives magnified coordinates again,
   so the statements about later probes hold for earlier ones.
+
+Lemmas 8.8 and 8.9 use a null line through $P$. In Lean this line is defined by the order. Two points are null related if they
+are related and not strictly related, and a set of points that are pairwise null related takes the place of a null
+geodesic. No geodesics of the limit metric, no uniqueness of solutions, and no half-spaces for unbounded $y_n$ are used:
+
+- `exists_earlier` (`Geometry/Generators.lean`): every boundary point of $J$ has an earlier boundary point that is
+  null related to it. It is a limit of points on extended shortest paths in $X$. For this, shortest paths in $X$ of length less than
+  $2\beta$ must be extendable by a fixed length (`Extends`).
+- `null_of_mem_past` (`Geometry/Lines.lean`): all points of $J$ after a boundary point are null related to each other.
+- `Up.not_before_of_down` (`Geometry/NullDirection.lean`): one direction at $P$ determines at most one null line through $P$. The proof
+  compares first derivatives of $S$, which is concave along the lines used.
+- `Samples.exists_line` (`Geometry/ProbeLine.lean`): the null line at $P$, and the step along it from a sample to a strictly
+  related one.
+- `Slab` (`Geometry/Slab.lean`): the region is $(-h,h)\times B(x_0,1000h)$, with $Z$ a finite set of samples at times
+  between $2h$ and $4h$ before and after. The set of events spacelike to $z$ need not be connected. It is enough that such an
+  event is joined to $z$ by a connected set whose other events are spacelike to $z$ (`exists_section`).
+- `Setting.not_constant` (Lemma 8.8), `Setting.not_null_line` (Lemma 8.9), and their consequence `Setting.before`:
+  the limits of two strictly related samples in the region are strictly related.
 
 The proof of Proposition 3.1 in the paper was simplified after the one in Lean: the poset has one event for each cell
 of a sphere, where it had two. Lean does not triangulate the sphere. It covers it by small cubes in `2^d` colors, such that

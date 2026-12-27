@@ -367,42 +367,43 @@ theorem Samples.exists_graph_earlier (H : N.Samples l S D φ) (hX : ShortestPath
 
 /-! ### All probes have the same direction -/
 
-/-- `f` is the direction at `P` of the past of `y`, if `y` is a later probe, or of its future, if it is an earlier
-one. -/
-def ProbeDirection (N : Magnified C A v₀ ρ K) (l : Ultrafilter ℕ) (S D V : Set (ℝ × W)) (φ : ℕ → ℝ × W → ℝ × X)
-    (z y : ℝ × W) (P : ℝ × ℝ × F) (f : ℝ × ℝ × F →L[ℝ] ℝ) : Prop :=
-  LaterProbe S D V z y ∧ N.IsPastDirection l (fun n => φ n y) P f ∨
-    EarlierProbe S D V z y ∧ N.IsFutureDirection l (fun n => φ n y) P f
-
-/-- Lemma 8.7. Two probes of `z` whose images do not converge to `P` have proportional directions at `P`. -/
+/-- Lemma 8.7. Two probes of `z` whose images do not converge to `P` have proportional directions at `P`: that of the
+past for a later probe, and that of the future for an earlier one. -/
 theorem Samples.exists_common_direction (H : N.Samples l S D φ) (hX : ShortestPaths X) (hl : (l : Filter ℕ) ≤ atTop)
     (hP : P.2.1 ∈ N.dom) [CompactSpace W] (hW : ShortestPaths W) (hN : NonBranching W) (h3 : ThreePoints W)
     (hS : Dense S) {B : Set W} (hB : IsOpen B) (hext : ExtendableIn B) (hzB : z.2 ∈ B) (hz : z ∈ S) (hV : V ∈ 𝓝 z)
-    (hVP : ∀ σ ∈ S ∩ V, N.TendsTo l φ σ P) : ∃ f : ℝ × ℝ × F →L[ℝ] ℝ, ∀ y : ℝ × W, y.2 ∈ B →
-      LaterProbe S D V z y ∨ EarlierProbe S D V z y → ¬ N.TendsTo l φ y P → N.ProbeDirection l S D V φ z y P f := by
+    (hVP : ∀ σ ∈ S ∩ V, N.TendsTo l φ σ P) : ∃ f : ℝ × ℝ × F →L[ℝ] ℝ, ∀ y : ℝ × W, y.2 ∈ B → ¬ N.TendsTo l φ y P →
+      (LaterProbe S D V z y → N.IsPastDirection l (fun n => φ n y) P f) ∧
+      (EarlierProbe S D V z y → N.IsFutureDirection l (fun n => φ n y) P f) := by
   -- both kinds of probes have a graph
-  have graph : ∀ y : ℝ × W, y.2 ∈ B → LaterProbe S D V z y ∨ EarlierProbe S D V z y → ¬ N.TendsTo l φ y P →
-      ∃ f, N.ProbeDirection l S D V φ z y P f ∧ N.IsDirection P f ∧ ∃ r : ℝ × W → ℝ × W → Prop,
+  let Kind (y : ℝ × W) (p : (ℝ × ℝ × F →L[ℝ] ℝ) → Prop) : Prop :=
+    LaterProbe S D V z y ∧ p = N.IsPastDirection l (fun n => φ n y) P ∨
+      EarlierProbe S D V z y ∧ p = N.IsFutureDirection l (fun n => φ n y) P
+  have graph : ∀ (y : ℝ × W) (p : (ℝ × ℝ × F →L[ℝ] ℝ) → Prop), y.2 ∈ B → Kind y p → ¬ N.TendsTo l φ y P →
+      ∃ f, p f ∧ N.IsDirection P f ∧ ∃ r : ℝ × W → ℝ × W → Prop,
       (∀ᶠ δ : ℝ in 𝓝[>] 0, LocalIn r (box z δ)) ∧ ∀ σ ∈ S ∩ V, ∀ σ' ∈ S ∩ V, r σ σ' → ∀ a a' : ℕ → ℝ × ℝ × F,
         Tendsto a l (𝓝 P) → Tendsto a' l (𝓝 P) → (∀ᶠ n in (l : Filter ℕ), N.event n (a n) = φ n σ) →
         (∀ᶠ n in (l : Filter ℕ), N.event n (a' n) = φ n σ') →
         ∀ ε > 0, ∀ᶠ n in (l : Filter ℕ), |f (a n - a' n)| ≤ ε * ‖a n - a' n‖ := by
-    rintro y hyB (hy | hy) hne
+    rintro y p hyB (⟨hy, rfl⟩ | ⟨hy, rfl⟩) hne
     · obtain ⟨f, hf, h⟩ := H.exists_graph hX hl hP hW hN h3 hS hB hext hzB hyB hz hV hVP hy hne
-      exact ⟨f, .inl ⟨hy, hf⟩, hf.isDirection, h⟩
+      exact ⟨f, hf, hf.isDirection, h⟩
     · obtain ⟨f, hf, h⟩ := H.exists_graph_earlier hX hl hP hW hN h3 hS hB hext hzB hyB hz hV hVP hy hne
-      refine ⟨f, .inr ⟨hy, hf⟩, ?_, h⟩
+      refine ⟨f, hf, ?_, h⟩
       have k := IsDirection.of_reverse N hP hf.isDirection
       have e : -((-(f.comp (flip (F := F)).toContinuousLinearMap)).comp (flip (F := F)).toContinuousLinearMap) = f :=
         ContinuousLinearMap.ext fun w => by simp
       rwa [e] at k
-  by_cases h0 : ∃ y : ℝ × W, y.2 ∈ B ∧ (LaterProbe S D V z y ∨ EarlierProbe S D V z y) ∧ ¬ N.TendsTo l φ y P
+  suffices ∃ f, ∀ (y : ℝ × W) (p : (ℝ × ℝ × F →L[ℝ] ℝ) → Prop), y.2 ∈ B → Kind y p → ¬ N.TendsTo l φ y P → p f from
+    let ⟨f, h⟩ := this
+    ⟨f, fun y h1 h2 => ⟨fun h3 => h y _ h1 (.inl ⟨h3, rfl⟩) h2, fun h3 => h y _ h1 (.inr ⟨h3, rfl⟩) h2⟩⟩
+  by_cases h0 : ∃ (y : ℝ × W) (p : (ℝ × ℝ × F →L[ℝ] ℝ) → Prop), y.2 ∈ B ∧ Kind y p ∧ ¬ N.TendsTo l φ y P
   swap
-  · exact ⟨0, fun y h1 h2 h3 => absurd ⟨y, h1, h2, h3⟩ h0⟩
-  obtain ⟨y₁, h1, h2, h4⟩ := h0
-  obtain ⟨f₁, -, hf₁, r₁, hr₁, g₁⟩ := graph y₁ h1 h2 h4
-  refine ⟨f₁, fun y h1 h2 h4 => ?_⟩
-  obtain ⟨f₂, hf, hf₂, r₂, hr₂, g₂⟩ := graph y h1 h2 h4
+  · exact ⟨0, fun y p h1 h2 h3 => absurd ⟨y, p, h1, h2, h3⟩ h0⟩
+  obtain ⟨y₁, p₁, h1, h2, h4⟩ := h0
+  obtain ⟨f₁, -, hf₁, r₁, hr₁, g₁⟩ := graph y₁ p₁ h1 h2 h4
+  refine ⟨f₁, fun y p h1 h2 h4 => ?_⟩
+  obtain ⟨f₂, hf, hf₂, r₂, hr₂, g₂⟩ := graph y p h1 h2 h4
   -- the finite set
   obtain ⟨δ, b1, b2, b3, b4⟩ := (hr₁.and (hr₂.and ((eventually_box_subset (interior_mem_nhds.2 hV)).and
     self_mem_nhdsWithin))).exists
@@ -432,11 +433,12 @@ theorem Samples.exists_common_direction (H : N.Samples l S D φ) (hX : ShortestP
     (fun σ hσ σ' hσ' h => g₁ σ (k1 σ hσ) σ' (k1 σ' hσ') h _ _ (ha σ hσ).1 (ha σ' hσ').1 (ha σ hσ).2 (ha σ' hσ').2)
     (k3 0).1 (k3 0).2 (k3 2).2 (k3 1).2
   rw [h]
-  refine hf.imp (And.imp_right fun k => k.smul hc) (And.imp_right fun k => ?_)
+  rcases h2 with ⟨-, rfl⟩ | ⟨-, rfl⟩
+  · exact IsPastDirection.smul hf hc
   have e : -((c • f₂).comp (flip (F := F)).toContinuousLinearMap) =
       c • -(f₂.comp (flip (F := F)).toContinuousLinearMap) := ContinuousLinearMap.ext fun w => by simp
   rw [IsFutureDirection, e]
-  exact IsPastDirection.smul k hc
+  exact IsPastDirection.smul hf hc
 
 end Magnified
 
