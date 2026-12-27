@@ -300,7 +300,32 @@ two events at different sites are guaranteed to be in order only if a chain of
 communication joins them. They ask what is guaranteed, and [LADDER](LADDER.md) asks what
 is possible.
 
-Not found: sequential consistency, TSO and release-acquire as placements.
+**[Lipton and Sandberg, PRAM](https://www.cs.princeton.edu/techreports/1988/180.pdf) (1988).** Store buffering from distance is
+theirs. Theorem 1: in a memory whose results are always serializable, the best read time plus the best write time is at least the
+time $\tau$ of a signal between processors. The proof runs the store buffering program. They note $\tau\ge d/c$, with $d$ the distance
+and $c$ the speed of light, and mention the design with one memory shared by distant processors. They do not describe the outcomes it allows
+without waiting. We read the scanned text up to Section 4.
+
+**TSO with delays.** [Condon, Hill, Plakal and Sorin](https://www.cs.ubc.ca/~condon/papers/hpca99.pdf) (1999, Section 3.2) split a store into a private
+and a public event in one total order. They prove that this implies SPARC TSO and leave out the converse. [Abdulla, Atig, Bouajjani and
+Ngo](https://arxiv.org/abs/1701.08682) (2018, Theorem 3.4) show that buffers for loads reach the same states as buffers for stores, which
+is the change of clock in [LADDER](LADDER.md#one-place-is-tso) for models without geometry. [Tardis 2.0](https://arxiv.org/abs/1511.08774) keeps a load clock and a store clock and proves soundness.
+[Morrison and Afek](https://www.cs.tau.ac.il/~mad/publications/asplos2015-tbtso.pdf) (2015) bound the time in the buffer. Delay is an assumption in all of them. Lazy caching has FIFO delays to a
+central memory but no forwarding, and gives sequential consistency.
+
+**Release-acquire with one writer.** The axiomatic half is known. [Lahav and Boker](https://www.cs.tau.ac.il/~orilahav/papers/toplas22.pdf) (2022, Theorem 3.12): weak, ordinary and
+strong release-acquire coincide without write/write races. [Govind, Krishna, Sil and Srivathsan](https://arxiv.org/abs/2604.09589) (2026, Lemma 2) say it for one writer
+per location. Without read-modify-writes the weak and strong variants are the models CC and CCv of causal consistency. [Karniel and
+Lahav](https://www.cs.tau.ac.il/~orilahav/papers/esop26full.pdf) (2026, Corollary 3) describe exactly the outcomes of replicated memory with causal broadcast, where causal delivery is assumed. We did not settle whether
+single-writer causal memory in the sense of Ahamad et al. is the same model, and the paper does not claim it.
+
+Not found, in a search in December 2026: sequential consistency, TSO and release-acquire as placements, and a theorem that every finite happens-before order
+comes from signal delays with the triangle inequality. Gilbert and Golab's paper was not read for this.
+
+**How often a register is read.** Not found: that programs with registers written once and read once separate no two models that allow store
+buffering, or that two reads suffice. The nearest results count something else: total accesses (Mador-Haim et al., below), operations per process and
+writes per value ([Cantin, Lipasti and Smith](https://pharm.ece.wisc.edu/papers/tpds2005.pdf), 2005), or writers per location (Govind et al.). [Gibbons and
+Korach](https://doi.org/10.1137/S0097539794279614) (1997) treat many restricted cases of testing one execution. We could not read their table, so it should be looked at before submission.
 
 **[Lamport, On interprocess communication](https://lamport.azurewebsites.net/pubs/interprocess.pdf) (1985).** The nearest
 earlier axioms. An operation is a set of events in a partial order, and two relations between operations are derived:
