@@ -54,7 +54,7 @@ Clone directly into that directory, then use `git -C overleaf status` to see
 manuscript changes. The research checkout and its checks work without it.
 
 [Paper.lean](Paper.lean) and [PaperGeometry.lean](PaperGeometry.lean) are the entry points for comparing the
-formal statements with the two papers. [Challenge.lean](Challenge.lean) states the main theorems of the geometry
+formal statements with the two papers. [FiniteCausalOrders/Statements.lean](FiniteCausalOrders/Statements.lean) states the main theorems of the geometry
 paper over Mathlib alone. [Notes.lean](Notes.lean) does the same for the short programs,
 the tests for motion and the reconstruction of fixed delay tables in the notes and slides. The proofs are in `PhysicalMemory/`. [Lean formalization](papers/LEAN.md) has the build commands, the coverage and the
 plan, and the [audit plan](papers/README.md#lean-audit) the rules for adding statements.

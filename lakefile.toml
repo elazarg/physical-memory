@@ -1,6 +1,6 @@
 name = "PhysicalMemory"
 version = "0.1.0"
-defaultTargets = ["PhysicalMemory", "Paper", "PaperGeometry", "Notes", "Audit", "Challenge", "Solution"]
+defaultTargets = ["PhysicalMemory", "Paper", "PaperGeometry", "Notes", "Audit", "FiniteCausalOrders"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -27,8 +27,7 @@ name = "Notes"
 [[lean_lib]]
 name = "Audit"
 
+# The two files declare the same names, so no file can import both.
 [[lean_lib]]
-name = "Challenge"
-
-[[lean_lib]]
-name = "Solution"
+name = "FiniteCausalOrders"
+roots = ["FiniteCausalOrders.Statements", "FiniteCausalOrders.Proofs"]

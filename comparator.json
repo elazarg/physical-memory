@@ -1,6 +1,6 @@
 {
-  "challenge_module": "Challenge",
-  "solution_module": "Solution",
+  "challenge_module": "FiniteCausalOrders.Statements",
+  "solution_module": "FiniteCausalOrders.Proofs",
   "theorem_names": [
     "FiniteCausalOrders.same_orders_iff_similar",
     "FiniteCausalOrders.similar_or_round_of_orders_subset",
