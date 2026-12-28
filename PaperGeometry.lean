@@ -14,11 +14,12 @@ manifold of dimension `d`, in terms of the Riemannian manifolds of Mathlib: `Cha
 `RiemannianBundle` the inner products of the tangent spaces, and the distance is the infimum of the lengths of paths.
 Where no more is used, the statements are for metric spaces.
 
-Sections 2 to 6 use only the following properties of closed Riemannian manifolds, which are proved in
+Except for Lemma 2.3 and Corollary 1.4, Sections 2 to 6 use only the following properties of closed Riemannian manifolds, which are proved in
 `PhysicalMemory/Geometry/Riemannian.lean`: any two points are joined by a shortest path, close to a point shortest
 paths do not branch and are determined by their ends, and close to a point finite sets of points of `ℝ^d` can be drawn
 on small scales with almost the right distances. Theorem 5.2 also uses that the square of the distance is twice
-continuously differentiable close to the diagonal (`PhysicalMemory/Geometry/Distance.lean`).
+continuously differentiable close to the diagonal (`PhysicalMemory/Geometry/Distance.lean`). Lemma 2.3 uses the
+velocities of shortest paths, and Corollary 1.4 the smoothness of similarities and the Hausdorff measure.
 -/
 
 @[expose] public section

@@ -48,7 +48,7 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `4ff0ad1`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `98bf8fc`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
@@ -75,7 +75,7 @@ The printed numbers are those of `overleaf/memory.tex` at revision `4ff0ad1`. Th
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `4ff0ad1`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `98bf8fc`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
@@ -336,9 +336,10 @@ two places is the same as on the sphere if the sum of their heights above the eq
 their distance on the sphere (`RoundCap.dist_eq`). The bound depends on $d$, since the shortest path between two almost opposite
 points close to the equator can pass close to the pole.
 
-The inclusion is strict for some $s$. Otherwise all these metrics would have the same orders, and by Theorem 1.1 they would be
-similar to one of them. In each of them two points at distance $\pi$ are joined by two shortest paths, and close
-points of a closed manifold are not. This bounds the factors of the similarities, while the diameters are at least $s/2$.
+For $s=7$ the inclusion is strict. Otherwise the space would be similar to the unit sphere, by Theorem 1.1 and because the unit
+sphere is a closed Riemannian manifold (`IsClosedRiemannian.similar_unitSphere`, `Geometry/RoundMetric.lean`). On the unit sphere two points that are
+joined by two shortest paths have the greatest distance, and a similarity preserves this (`TwoPaths.not_similar_of_far`). But two
+points of the equator at distance $\pi$ are joined by two shortest paths, and some distance is at least $\frac72$.
 
 `Geometry/CapCurvature.lean` shows that the curvature is not constant for $s>2\pi$. Two great circles in the cap start at one point
 and meet again at distance $\pi$, so by the law of cosines a constant curvature would be at least one. Then no distance
@@ -348,16 +349,12 @@ The metrics $h_a=(1+a|q|^4)^2h$ on the sphere are in `Geometry/ThickMetric.lean`
 other arguments (`ThickSphere`, `Geometry/ThickSphere.lean`) use only that shortest paths exist and that $h_a$ multiplies small distances by
 $1+a|q|^4$. The paper compares volumes to show that the curvature is not constant. Lean uses no volume:
 
-- Opposite points $p,-p$ of the circle $C$ have distance $\pi$ for $h_a$, and they are not poles (`ThickSphere.not_poles`): if
-  $d_a(p,y)+d_a(y,-p)=\pi$ for all $y$, then $d_a(p,\cdot)$ is the angle from $p$, but close to a point $y\notin C$ it grows faster along
-  a shortest path from $p$ to $y$.
-- A similarity to the unit sphere has the factor one, since $p$ and $-p$ are joined by two shortest paths. Then they would be poles
-  (`ThickSphere.not_similar`). With Theorem 1.1 this gives the strict inclusion, because the unit sphere is itself a closed Riemannian
-  manifold (`sphere_round`).
+- Opposite points $p,-p$ of the circle $C$ have distance $\pi$ for $h_a$ and are joined by two shortest paths. Opposite points
+  $y,-y$ far from $C$ have a greater distance (`ThickSphere.exists_long_pair`), because a path from $y$ is longer than its image on the unit
+  sphere already close to $y$. As before, the space is not similar to the unit sphere, and the inclusion is strict.
 - If the curvature is a constant $k$, the law of cosines holds in small balls. For a triangle with one side of length $2\rho$ on $C$ and its
   third vertex at height $\eta\to0$ above the midpoint, the terms of order $\eta^2$ are those of the round sphere. This gives
-  $\tan_k\rho=\tan\rho$ for small $\rho$, so $k=1$ (`ThickSphere.curvature_eq_one`). Then the geodesics from $p$ meet again at
-  distance $\pi$, and $p,-p$ would be poles.
+  $\tan_k\rho=\tan\rho$ for small $\rho$, so $k=1$ (`ThickSphere.curvature_eq_one`). Then no distance would be greater than $\pi$.
 
 ## The theorems of Hawking, King, McCarthy and Malament
 

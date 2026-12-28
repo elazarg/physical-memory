@@ -7,7 +7,8 @@ public import PhysicalMemory.Geometry.ThickSphere
 # The curvature of the thick sphere is not constant
 
 A constant curvature would be one, by the law of cosines for thin triangles with one side on the circle: the metric
-agrees with the round one up to fourth order there. Then opposite points of the circle would be poles, and they are not.
+agrees with the round one up to fourth order there. Then no distance would be greater than `π`, but there are such
+distances.
 -/
 
 set_option maxSynthPendingDepth 3
@@ -228,43 +229,10 @@ theorem curvature_eq_one {k r : ℝ} (hL : LawOfCosines X k r) (hr : Short k r) 
 /-- The curvature is not constant. -/
 theorem not_constantSpace {k r e : ℝ} {n : ℕ} (hn : 2 ≤ n) (S : ConstantSpace X k r e n) {N : V} (hN : ‖N‖ = 1)
     (h : ∀ z, inner ℝ (J z) N = 0) : False := by
-  have hpi := Real.pi_pos
   obtain rfl := H.curvature_eq_one S.law S.short hN h
-  have h1 : ‖J 1‖ = 1 := by simp
-  have h2 : ‖J Complex.I‖ = 1 := by simp
-  have h3 : inner ℝ (J 1) (J Complex.I) = 0 := (inner_plane_plane J 1 Complex.I).trans (by simp)
-  let C (t : ℝ) : X := Y.symm (circle h1 h2 h3 t)
-  have hray : IsRay C 0 Real.pi := fun s hs t ht =>
-    H.dist_circle (abs_le.2 ⟨by linarith [hs.2, ht.1], by linarith [hs.1, ht.2]⟩) h1 h2 h3
-  have a5 : |Real.pi - 0| = Real.pi := by rw [sub_zero, abs_of_pos hpi]
-  have d5 : dist (C 0) (C Real.pi) = Real.pi := (hray 0 ⟨le_rfl, hpi.le⟩ _ ⟨hpi.le, le_rfl⟩).trans a5
-  have hd : dist (Y (C 0)) (Y (C Real.pi)) = Real.pi := by
-    simp only [C, Y.apply_symm_apply]; rw [PhysicalMemory.dist_circle _ _ _ a5.le, a5]
-  refine H.not_poles hN h d5 hd ?_ fun y => ?_
-  · simp only [C, Y.apply_symm_apply, circle, Real.cos_zero, Real.sin_zero, one_smul, zero_smul, add_zero]
-    exact h 1
-  -- a longer geodesic through `y` arrives at the opposite point
-  rcases eq_or_ne (C 0) y with rfl | hy
-  · rw [dist_self, zero_add]
-  have hy0 := dist_pos.2 hy
-  have hyπ : dist (C 0) y ≤ Real.pi := by
-    by_contra! hlt
-    have := (S.twoPaths_of_long hn one_pos (x := C 0) (w := y) (by rw [Real.sqrt_one, one_mul]; exact hlt.le)).1
-    rw [Real.sqrt_one, one_mul] at this
-    linarith
-  obtain ⟨σ, σ0, σ1, hσ⟩ := H.shortest (C 0) y
-  have hσ : IsRay σ 0 (dist (C 0) y) := hσ
-  obtain ⟨u, hu, hue, hle⟩ := S.exists_step hy0
-  obtain ⟨G, g1, g2⟩ := S.exists_long hu hue hσ.localRay hle Real.pi
-  have G0 : G 0 = C 0 := (g1 ⟨le_rfl, hy0.le⟩).trans σ0
-  have Gy : G (dist (C 0) y) = y := (g1 ⟨hy0.le, le_rfl⟩).trans σ1
-  have hu0 := hu.pos
-  have hmeet := S.meet hn one_pos (T := Real.pi) (by rw [Real.sqrt_one, one_mul]) (by linarith : 0 < 2 * u)
-    hray.localRay g2 G0.symm
-  have k1 := g2.dist_le (by linarith) (s := dist (C 0) y) (t := Real.pi) ⟨hy0.le, hyπ⟩ ⟨hpi.le, le_rfl⟩ hyπ
-  rw [Gy, ← hmeet] at k1
-  have k2 := dist_triangle (C 0) y (C Real.pi)
-  linarith
+  obtain ⟨x, y, hxy⟩ := H.exists_long_pair hN h
+  have hd := (S.twoPaths_of_long hn one_pos (x := x) (w := y) (by simpa using hxy.le)).1
+  exact hxy.ne' (by simpa using hd)
 
 end ThickSphere
 

@@ -1,14 +1,15 @@
 module
 
 public import PhysicalMemory.Geometry.CapCurvature
+public import PhysicalMemory.Geometry.RoundMetric
 
 /-!
 # A sphere that is thicker away from a great circle
 
-The round metric is multiplied by the square of `1 + a q ^ 4`, where `q` is the distance from the plane of a great circle
-in the ambient space. All finite orders over the round sphere occur over this space too, since they occur close to the
+The round metric is multiplied by the square of `1 + a q ^ 4`, where `q` is the distance from the plane of a great
+circle in the ambient space. All finite orders over the round sphere occur over this space too, since they occur close to the
 circle, where the change of the distances is smaller than the margins. The space is not similar to the round sphere:
-opposite points of the circle are not poles.
+opposite points of the circle have distance `π` and are joined by two shortest paths, and other distances are greater.
 -/
 
 set_option maxSynthPendingDepth 3
@@ -56,60 +57,6 @@ structure ThickSphere (a : ℝ) (X : Type) [MetricSpace X] (Y : X ≃ UnitSphere
   continuous_symm : Continuous Y.symm
   near : ∀ x, ∀ κ > 1, ∀ᶠ y in 𝓝 x, thickness J a (Y x).val * dist (Y x) (Y y) ≤ κ * dist x y ∧
     dist x y ≤ κ * (thickness J a (Y x).val * dist (Y x) (Y y))
-
-/-- Two shortest paths on the round sphere join opposite points only. -/
-theorem UnitSphere.dist_of_twoPaths {u v : UnitSphere V} (h : TwoPaths u v) : dist u v = Real.pi := by
-  obtain ⟨z, z', hne, h1, h2, h3⟩ := h
-  by_contra hL
-  have hL' := (UnitSphere.dist_le_pi u v).lt_of_ne hL
-  have h0 : 0 < dist u v := by
-    by_contra! h0
-    have a1 := dist_nonneg (x := u) (y := z)
-    have a2 := dist_nonneg (x := z) (y := v)
-    have a3 := dist_nonneg (x := z') (y := v)
-    exact hne ((dist_eq_zero.1 (by linarith : dist u z = 0)).symm.trans
-      (dist_eq_zero.1 (by linarith : dist u z' = 0)))
-  have hs : 0 < Real.sin (dist u v) := Real.sin_pos_of_mem_Ioo ⟨h0, hL'⟩
-  -- the point is determined by the two distances
-  have key : ∀ w, dist u w + dist w v = dist u v →
-      w.val = (Real.sin (dist u v))⁻¹ • (Real.sin (dist w v) • u.val + Real.sin (dist u w) • v.val) := fun w hw => by
-    have e1 := UnitSphere.cos_dist u w
-    have e2 := UnitSphere.cos_dist w v
-    have e3 := UnitSphere.cos_dist u v
-    rw [← hw] at e3 hs ⊢
-    set α := dist u w
-    set β := dist w v
-    refine sub_eq_zero.1 (norm_eq_zero.1 (sq_eq_zero_iff.1 ?_))
-    rw [← real_inner_self_eq_norm_sq]
-    have self : ∀ p : UnitSphere V, inner ℝ p.val p.val = 1 := fun p => by
-      rw [real_inner_self_eq_norm_sq, p.norm_eq, one_pow]
-    have e1' : inner ℝ w.val u.val = Real.cos α := by rw [real_inner_comm, e1]
-    have e2' : inner ℝ v.val w.val = Real.cos β := by rw [real_inner_comm, e2]
-    have e3' : inner ℝ v.val u.val = Real.cos (α + β) := by rw [real_inner_comm, e3]
-    simp only [inner_sub_left, inner_sub_right, inner_add_left, inner_add_right, real_inner_smul_left,
-      real_inner_smul_right, self, e1', e2', e3', ← e1, ← e2, ← e3]
-    have hs' := hs.ne'
-    have p1 := Real.sin_sq_add_cos_sq α
-    have p2 := Real.sin_sq_add_cos_sq β
-    rw [Real.sin_add] at hs' ⊢
-    rw [Real.cos_add]
-    field_simp
-    have q1 : Real.cos α ^ 2 = 1 - Real.sin α ^ 2 := by linarith
-    have q2 : Real.cos β ^ 2 = 1 - Real.sin β ^ 2 := by linarith
-    ring_nf
-    simp only [q1, q2]
-    ring
-  exact hne (UnitSphere.ext ((key z h2).trans (by
-    rw [key z' h3, h1, show dist z v = dist z' v by linarith])))
-
-/-- Opposite points of the round sphere are poles. -/
-theorem UnitSphere.add_eq_of_dist {u v : UnitSphere V} (h : dist u v = Real.pi) (w : UnitSphere V) :
-    dist u w + dist w v = Real.pi := by
-  have h1 : v.val = -u.val := by
-    have := UnitSphere.cos_dist u v
-    rw [h, Real.cos_pi] at this
-    exact (neg_eq_iff_eq_neg.2 ((inner_eq_neg_one_iff_of_norm_eq_one u.norm_eq v.norm_eq).1 this.symm)).symm
-  rw [dist_comm u w, UnitSphere.dist_eq, UnitSphere.dist_eq, h1, InnerProductGeometry.angle_neg_right]; ring
 
 namespace ThickSphere
 
@@ -233,60 +180,40 @@ theorem dist_circle {s t : ℝ} (hst : |t - s| ≤ Real.pi) (h1 : ‖J 1‖ = 1)
   · have := H.le_dist (Y.symm (circle h1 h2 h3 s)) (Y.symm (circle h1 h2 h3 t))
     rwa [Y.apply_symm_apply, Y.apply_symm_apply, h0] at this
 
-/-- Opposite points of the circle are not poles. -/
-theorem not_poles {N : V} (hN : ‖N‖ = 1) (h : ∀ z, inner ℝ (J z) N = 0) {x w : X} (hxw : dist x w = Real.pi)
-    (hxw' : dist (Y x) (Y w) = Real.pi) (hx : inner ℝ (Y x).val N = 0) (hp : ∀ y, dist x y + dist y w = dist x w) :
-    False := by
-  have hpi := Real.pi_pos
+/-- The distance of two opposite points far from the circle is greater than `π`, since a path from the first one is
+longer than its image on the unit sphere already close to its beginning. -/
+theorem exists_long_pair {N : V} (hN : ‖N‖ = 1) (h : ∀ z, inner ℝ (J z) N = 0) :
+    ∃ x y : X, Real.pi < dist x y := by
+  let x := Y.symm ⟨N, hN⟩
+  let y := Y.symm ⟨-N, by rw [norm_neg, hN]⟩
+  have hxy : dist (Y x) (Y y) = Real.pi := by
+    apply UnitSphere.dist_eq_of_cos Real.pi_pos.le le_rfl
+    simp [x, y, inner_neg_right, hN]
+  have ht : thickness J a (Y x).val = 1 + a := by
+    have h1 := transverse_circle J hN h 0 0 1
+    rw [zero_smul, one_smul, zero_add, abs_one] at h1
+    simp [x, thickness, h1]
   have ha := H.pos
-  let n : UnitSphere V := ⟨N, hN⟩
-  set y := Y.symm n
-  have hy : Y y = n := Y.apply_symm_apply n
-  have h1 : dist (Y x) (Y y) = Real.pi / 2 := by
-    rw [hy]
-    exact UnitSphere.dist_eq_of_cos (by positivity) (by linarith) (by rw [Real.cos_pi_div_two]; exact hx)
-  have h2 : dist x y = Real.pi / 2 := by
-    have k1 := UnitSphere.add_eq_of_dist hxw' (Y y)
-    have k2 := H.le_dist x y
-    have k3 := H.le_dist y w
-    have k4 := hp y
-    linarith
-  have ht : thickness J a (Y y).val = 1 + a := by
-    have := transverse_circle J hN h 0 0 1
-    rw [zero_smul, one_smul, zero_add, abs_one] at this
-    rw [hy, thickness, this]; ring
-  -- a shortest path arrives at the pole of the circle
+  have hpos := Real.pi_pos.trans_le (hxy.ge.trans (H.le_dist x y))
+  obtain ⟨δ, hδ, hn⟩ := Metric.eventually_nhds_iff.1 (H.near x (1 + a / 2) (by linarith))
   obtain ⟨σ, σ0, σ1, hσ⟩ := H.shortest x y
-  rw [h2] at σ1 hσ
-  have m1 : Real.pi / 2 ∈ Icc 0 (Real.pi / 2) := ⟨by positivity, le_rfl⟩
-  have m0 : (0 : ℝ) ∈ Icc 0 (Real.pi / 2) := ⟨le_rfl, by positivity⟩
-  have hlim : Tendsto σ (𝓝[Ioo 0 (Real.pi / 2)] (Real.pi / 2)) (𝓝 y) := by
-    refine tendsto_iff_dist_tendsto_zero.2 ?_
-    have k : Tendsto (fun s : ℝ => |Real.pi / 2 - s|) (𝓝[Ioo 0 (Real.pi / 2)] (Real.pi / 2)) (𝓝 0) :=
-      ((by fun_prop : Continuous fun s : ℝ => |Real.pi / 2 - s|).tendsto' _ 0 (by simp)).mono_left nhdsWithin_le_nhds
-    exact k.congr' (by
-      filter_upwards [self_mem_nhdsWithin] with s hs
-      rw [← hσ s (Ioo_subset_Icc_self hs) _ m1, σ1])
-  have : (𝓝[Ioo 0 (Real.pi / 2)] (Real.pi / 2)).NeBot := by
-    rw [nhdsWithin_Ioo_eq_nhdsLT (by positivity)]; infer_instance
-  obtain ⟨t, k1, k2⟩ := ((hlim.eventually (H.near y (1 + a / 2) (by linarith))).and self_mem_nhdsWithin).exists
-  have mt := Ioo_subset_Icc_self k2
-  have k3 := k1.1
-  rw [ht, dist_comm y, ← σ1, hσ t mt _ m1, σ1, abs_of_pos (by linarith [k2.2])] at k3
-  have k4 : dist (Y x) (Y (σ t)) ≤ t := by
-    have := H.le_dist x (σ t)
-    nth_rewrite 2 [← σ0] at this
-    rwa [hσ 0 m0 t mt, sub_zero, abs_of_pos k2.1] at this
-  have k5 := dist_triangle (Y x) (Y (σ t)) (Y y)
-  rw [h1, dist_comm (Y (σ t))] at k5
-  have k6 : 0 < Real.pi / 2 - t := by linarith [k2.2]
-  have k7 : (1 + a) * (Real.pi / 2 - t) ≤ (1 + a) * dist (Y y) (Y (σ t)) :=
-    mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-  nlinarith [mul_pos ha k6]
+  obtain ⟨t, ht0, htδ⟩ := exists_between (lt_min hδ hpos)
+  obtain ⟨hδt, htd⟩ := lt_min_iff.mp htδ
+  have mt : t ∈ Icc 0 (dist x y) := ⟨ht0.le, htd.le⟩
+  have d1 := hσ 0 ⟨le_rfl, hpos.le⟩ t mt
+  have d2 := hσ t mt (dist x y) ⟨hpos.le, le_rfl⟩
+  rw [σ0, sub_zero, abs_of_pos ht0] at d1
+  rw [σ1, abs_of_pos (sub_pos.mpr htd)] at d2
+  have h1 := (hn (y := σ t) (by rw [dist_comm, d1]; exact hδt)).1
+  rw [ht, d1] at h1
+  have hlt : dist (Y x) (Y (σ t)) < t := by
+    apply lt_of_mul_lt_mul_left _ (by linarith : 0 ≤ 1 + a)
+    nlinarith [mul_pos ha ht0]
+  refine ⟨x, y, ?_⟩
+  linarith [dist_triangle (Y x) (Y (σ t)) (Y y), H.le_dist (σ t) y]
 
-/-- The space is not similar to the round sphere. -/
-theorem not_similar {N : V} (hN : ‖N‖ = 1) (h : ∀ z, inner ℝ (J z) N = 0) : ¬ Similar X (UnitSphere V) := by
-  rintro ⟨c, hc, f, hf⟩
+/-- Opposite points of the circle have distance `π`, and two shortest paths join them. -/
+theorem exists_twoPaths : ∃ p w : X, TwoPaths p w ∧ dist p w = Real.pi := by
   have hpi := Real.pi_pos
   have h1 : ‖J 1‖ = 1 := by simp
   have h2 : ‖J Complex.I‖ = 1 := by simp
@@ -312,23 +239,21 @@ theorem not_similar {N : V} (hN : ‖N‖ = 1) (h : ∀ z, inner ℝ (J z) N = 0
   rw [a4, e] at d4
   rw [a5] at d5
   rw [a6] at d6
-  have two : TwoPaths (f (C 0)) (f (C Real.pi)) := by
-    refine ⟨f (C (Real.pi / 2)), f (C (-(Real.pi / 2))), fun h => ?_, by rw [hf, hf, d1, d2], ?_, ?_⟩
-    · rw [← f.injective h, dist_self] at d6; linarith
-    · rw [hf, hf, hf, d1, d3, d5]; ring
-    · rw [hf, hf, hf, d2, d4, d5]; ring
-  have k1 := UnitSphere.dist_of_twoPaths two
-  have hc1 : c = 1 := by
-    rw [hf, d5] at k1
-    exact mul_right_cancel₀ hpi.ne' (k1.trans (one_mul _).symm)
-  have hd : dist (Y (C 0)) (Y (C Real.pi)) = Real.pi := by
-    simp only [C, Y.apply_symm_apply]; rw [PhysicalMemory.dist_circle _ _ _ a5.le, a5]
-  refine H.not_poles hN h d5 hd ?_ fun y => ?_
-  · simp only [C, Y.apply_symm_apply, circle, Real.cos_zero, Real.sin_zero, one_smul, zero_smul, add_zero]
-    exact h 1
-  · have := UnitSphere.add_eq_of_dist k1 (f y)
-    rw [hf, hf, hc1, one_mul, one_mul] at this
-    rw [this, d5]
+  refine ⟨_, _, ⟨C (Real.pi / 2), C (-(Real.pi / 2)), fun h => ?_, by rw [d1, d2], ?_, ?_⟩, d5⟩
+  · rw [h, dist_self] at d6
+    linarith
+  · rw [d1, d3, d5]
+    ring
+  · rw [d2, d4, d5]
+    ring
+
+/-- The space is not similar to the round sphere. -/
+theorem not_similar {N : V} (hN : ‖N‖ = 1) (h : ∀ z, inner ℝ (J z) N = 0) :
+    ¬ Similar X (UnitSphere V) := by
+  obtain ⟨p, w, two, hpw⟩ := H.exists_twoPaths
+  obtain ⟨u, v, huv⟩ := H.exists_long_pair hN h
+  have hfar : dist p w < dist u v := by linarith
+  exact two.not_similar_of_far hfar V
 
 end ThickSphere
 

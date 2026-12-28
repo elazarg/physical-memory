@@ -1,16 +1,16 @@
 module
 
+public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import PhysicalMemory.Geometry.CapCurvature
-public import PhysicalMemory.Geometry.Existence
-public import PhysicalMemory.Geometry.Main
+public import PhysicalMemory.Geometry.RoundMetric
 
 /-!
 # The round sphere is an exception
 
 Every closed manifold of dimension at least two has a metric of variable curvature for which all finite orders over the
 round sphere occur, and other ones. This is the first part of Theorem 1.3 of the geometry paper. The metrics close to
-the round one are not treated.
+the round one are in `PhysicalMemory/Geometry/ThickMetric.lean`.
 -/
 
 set_option maxSynthPendingDepth 3
@@ -20,40 +20,6 @@ set_option maxSynthPendingDepth 3
 namespace PhysicalMemory
 
 open Set Filter Topology Metric Manifold Bundle ContDiff
-
-/-- Two quantities are almost equal if their squares differ by a term of third order. -/
-theorem eventually_near {A : Type} {l : Filter A} {n D : A → ℝ} (hn : Tendsto n l (𝓝 0)) (hn0 : ∀ a, 0 ≤ n a)
-    (hD : ∀ a, 0 ≤ D a) {m C : ℝ} (hm : 0 < m) (h : ∀ᶠ a in l, |D a ^ 2 - (m * n a) ^ 2| ≤ C * n a ^ 3) {κ : ℝ}
-    (hκ : 1 < κ) : ∀ᶠ a in l, m * n a ≤ κ * D a ∧ D a ≤ κ * (m * n a) := by
-  have hκ0 : 0 < κ := by linarith
-  have k1 : 1 < κ ^ 2 := one_lt_pow₀ hκ two_ne_zero
-  have t : Tendsto (fun a => C * n a) l (𝓝 0) := by simpa using hn.const_mul C
-  have h1 : ∀ᶠ a in l, C * n a < (1 - 1 / κ ^ 2) * m ^ 2 := t.eventually (gt_mem_nhds (by
-    have : 1 / κ ^ 2 < 1 := by rw [div_lt_one (by positivity)]; exact k1
-    have : 0 < 1 - 1 / κ ^ 2 := by linarith
-    positivity))
-  have h2 : ∀ᶠ a in l, C * n a < (κ ^ 2 - 1) * m ^ 2 := t.eventually (gt_mem_nhds (by
-    have : 0 < κ ^ 2 - 1 := by linarith
-    positivity))
-  filter_upwards [h, h1, h2] with a h h1 h2
-  obtain ⟨h3, h4⟩ := abs_le.1 h
-  have s0 := sq_nonneg (n a)
-  constructor
-  · refine abs_le_of_sq_le_sq' ?_ (mul_nonneg hκ0.le (hD a)) |>.2
-    have h5 : C * n a ^ 3 ≤ (1 - 1 / κ ^ 2) * m ^ 2 * n a ^ 2 := by
-      calc _ = C * n a * n a ^ 2 := by ring
-        _ ≤ _ := by gcongr
-    have h6 : (m * n a) ^ 2 / κ ^ 2 ≤ D a ^ 2 := by
-      have : (m * n a) ^ 2 / κ ^ 2 = (m * n a) ^ 2 - (1 - 1 / κ ^ 2) * m ^ 2 * n a ^ 2 := by ring
-      linarith
-    rw [div_le_iff₀ (by positivity)] at h6
-    linarith [mul_pow κ (D a) 2]
-  · refine abs_le_of_sq_le_sq' ?_ (mul_nonneg hκ0.le (mul_nonneg hm.le (hn0 a))) |>.2
-    have h5 : C * n a ^ 3 ≤ (κ ^ 2 - 1) * m ^ 2 * n a ^ 2 := by
-      calc _ = C * n a * n a ^ 2 := by ring
-        _ ≤ _ := by gcongr
-    calc D a ^ 2 ≤ (m * n a) ^ 2 + (κ ^ 2 - 1) * m ^ 2 * n a ^ 2 := by linarith
-      _ = _ := by ring
 
 section Factor
 
@@ -231,42 +197,6 @@ theorem RoundCap.not_hasConstantCurvature {d : ℕ} {X : Type} [MetricSpace X]
   obtain ⟨r', e, C⟩ := hlaw.exists_constantSpace (d := d + 1) (by omega) hX hr
   exact H.not_constantSpace hs j (by omega) C
 
-/-- In a compact space with locally unique shortest paths, points joined by two of them are not close. -/
-theorem LocallyUniquePaths.exists_le {X : Type} [MetricSpace X] [CompactSpace X] (h : LocallyUniquePaths X) :
-    ∃ r > 0, ∀ x w : X, TwoPaths x w → r ≤ dist x w := by
-  choose r hr hu using h
-  obtain ⟨δ, hδ, hL⟩ := lebesgue_number_lemma_of_metric (s := (univ : Set X)) isCompact_univ
-    (c := fun q => ball q (r q)) (fun q => isOpen_ball) fun q _ => mem_iUnion.2 ⟨q, mem_ball_self (hr q)⟩
-  refine ⟨δ, hδ, fun x w ⟨z, z', hne, h1, h2, h3⟩ => ?_⟩
-  by_contra! hlt
-  obtain ⟨q, hq⟩ := hL x (mem_univ x)
-  exact hne (hu q x (hq (mem_ball_self hδ)) w (hq (mem_ball'.2 hlt)) z z' h2 h3 h1)
-
-/-- A similarity between two of the spaces bounds the length of the collar. -/
-theorem RoundCap.le_of_similar {E X₀ X : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Nontrivial E]
-    [MetricSpace X₀] [MetricSpace X] {s : ℝ} {Y : X → E} {Z : E → X} {m : E → ℝ} (H : RoundCap X s Y Z m)
-    (hs : 2 * Real.pi ≤ s) (j : ℂ →ₗᵢ[ℝ] E) (h : Similar X₀ X) {r D : ℝ} (hr : 0 < r)
-    (h1 : ∀ x w : X₀, TwoPaths x w → r ≤ dist x w) (h2 : ∀ x w : X₀, dist x w ≤ D) :
-    s ≤ 2 * (Real.pi / r * D) := by
-  obtain ⟨k, hk, f, hf⟩ := h
-  have hf' : ∀ x y, dist x y = k * dist (f.symm x) (f.symm y) := fun x y => by rw [← hf]; simp
-  obtain ⟨x, w, ⟨z, z', hne, e1, e2, e3⟩, hd⟩ := H.exists_twoPaths hs j
-  have h3 : TwoPaths (f.symm x) (f.symm w) := by
-    refine ⟨f.symm z, f.symm z', fun h => hne (f.symm.injective h), ?_, ?_, ?_⟩ <;>
-      refine mul_left_cancel₀ hk.ne' ?_
-    · rw [← hf', ← hf', e1]
-    · rw [mul_add, ← hf', ← hf', ← hf', e2]
-    · rw [mul_add, ← hf', ← hf', ← hf', e3]
-  have h4 := h1 _ _ h3
-  rw [hf'] at hd
-  have h5 : k ≤ Real.pi / r := by
-    rw [le_div_iff₀ hr, ← hd]; gcongr
-  obtain ⟨a, b, hab⟩ := H.exists_far (by linarith [Real.pi_pos])
-  rw [hf'] at hab
-  have h6 : k * dist (f.symm a) (f.symm b) ≤ Real.pi / r * D :=
-    mul_le_mul h5 (h2 _ _) dist_nonneg (by positivity)
-  linarith
-
 theorem exists_plane {d : ℕ} : Nonempty (ℂ →ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (d + 2))) := by
   let a : EuclideanSpace ℝ (Fin (d + 2)) := EuclideanSpace.single 0 1
   let b : EuclideanSpace ℝ (Fin (d + 2)) := EuclideanSpace.single 1 1
@@ -299,33 +229,16 @@ theorem exists_ordersSubset_unitSphere {d : ℕ} {X : Type} [TopologicalSpace X]
     UnitSphere.similar (by
       rw [(WithLp.linearEquiv 2 ℝ (F × ℝ)).finrank_eq, Module.finrank_prod, finrank_euclideanSpace_fin,
         finrank_euclideanSpace_fin, Module.finrank_self])
-  have hpi := Real.pi_pos
-  by_contra hcon
-  -- otherwise all the metrics with a round cap have the orders of the sphere
-  have key : ∀ s, 2 * Real.pi < s → ∃ g : SmoothMetric (d + 2) X,
-      (@OrdersSubset (UnitSphere V) X _ (metricSpaceOf g) ∧ @OrdersSubset X (UnitSphere V) (metricSpaceOf g) _) ∧
-      ∃ Y Z m, @RoundCap F _ X (metricSpaceOf g) s Y Z m := fun s hs => by
-    obtain ⟨g, Y, Z, m, H⟩ := exists_roundCap (d := d + 2) (X := X) s
-    have i : @OrdersSubset (UnitSphere V) X _ (metricSpaceOf g) := fun E _ r _ h =>
-      @RoundCap.ordersSubset _ _ _ X (metricSpaceOf g) _ _ _ _ H hs.le j E _ r _ (hS.ordersSubset E r h)
-    refine ⟨g, ⟨i, ?_⟩, Y, Z, m, H⟩
-    by_contra h
-    exact hcon ⟨g, fun ⟨k, hk⟩ => @RoundCap.not_hasConstantCurvature d X (metricSpaceOf g) _ ⟨g.toRiemannianMetric⟩
-      (isClosedRiemannian_of_metric g) _ _ _ _ H hs j k hk, i, h⟩
-  obtain ⟨g₀, ⟨i₀, i₀'⟩, -⟩ := key (2 * Real.pi + 1) (by linarith)
-  have c₀ := isClosedRiemannian_of_metric g₀
-  obtain ⟨r, hr, h1⟩ := @LocallyUniquePaths.exists_le X (metricSpaceOf g₀) inferInstance
-    (@IsClosedRiemannian.locallyUniquePaths _ X (metricSpaceOf g₀) _ ⟨g₀.toRiemannianMetric⟩ c₀)
-  obtain ⟨D, hD⟩ : ∃ D, ∀ x w : X, @dist X (metricSpaceOf g₀).toDist x w ≤ D := by
-    let := metricSpaceOf g₀
-    exact ⟨_, fun x w => dist_le_diam_of_mem isCompact_univ.isBounded (mem_univ x) (mem_univ w)⟩
-  let s := max (2 * Real.pi) (2 * (Real.pi / r * D)) + 1
-  have hs : 2 * Real.pi < s := (le_max_left _ _).trans_lt (lt_add_one _)
-  obtain ⟨g, ⟨i, i'⟩, Y, Z, m, H⟩ := key s hs
-  have sim := @IsClosedRiemannian.similar (d + 1) (d + 1) X X (metricSpaceOf g₀) (metricSpaceOf g) _ _
-    ⟨g₀.toRiemannianMetric⟩ ⟨g.toRiemannianMetric⟩ c₀ (isClosedRiemannian_of_metric g)
-    fun E _ r _ => ⟨fun h => i E r (i₀' E r h), fun h => i₀ E r (i' E r h)⟩
-  have h2 := @RoundCap.le_of_similar F X X _ _ _ (metricSpaceOf g₀) (metricSpaceOf g) _ _ _ _ H hs.le j sim r D hr h1 hD
-  linarith [le_max_right (2 * Real.pi) (2 * (Real.pi / r * D))]
+  have hs : 2 * Real.pi < 7 := by linarith [Real.pi_lt_d2]
+  obtain ⟨g, Y, Z, m, H⟩ := exists_roundCap (d := d + 2) (X := X) 7
+  let : RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 2)) x) := ⟨g.toRiemannianMetric⟩
+  let : MetricSpace X := metricSpaceOf g
+  have hX : IsClosedRiemannian (d + 2) X := isClosedRiemannian_of_metric g
+  have i : OrdersSubset (UnitSphere V) X := fun E _ r _ h => H.ordersSubset hs.le j E r (hS.ordersSubset E r h)
+  refine ⟨g, fun ⟨k, hk⟩ => H.not_hasConstantCurvature hX hs j k hk, i, fun i' => ?_⟩
+  -- the collar is longer than the distance of two points of the cap with two shortest paths
+  obtain ⟨p, w, h, hpw⟩ := H.exists_twoPaths hs.le j
+  obtain ⟨u, v, huv⟩ := H.exists_far (by norm_num)
+  exact h.not_similar_of_far (by linarith : dist p w < dist u v) V (hX.similar_unitSphere i i')
 
 end PhysicalMemory
