@@ -1,7 +1,6 @@
 module
 
-public import PhysicalMemory.LocalCAT
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import PhysicalMemory.ModelChord
 
 /-!
 # Midpoint comparison for an upper curvature bound −1/R²
@@ -28,6 +27,20 @@ def LocalCosh (R : ℝ) (X : Type) [MetricSpace X] : Prop :=
 
 theorem CoshOn.mono {R : ℝ} {U V : Set X} (h : CoshOn R U) (hV : V ⊆ U) : CoshOn R V :=
   fun a ha b hb u hu => h a (hV ha) b (hV hb) u (hV hu)
+
+theorem sn_hyperbolic {R : ℝ} (hR : 0 < R) (s : ℝ) :
+    sn (-(1/R^2)) s = R * sinh (s/R) := by
+  rw [show 1/R^2 = (R⁻¹)^2 by ring, sn_neg_sq (inv_pos.mpr hR), div_inv_eq_mul,
+    inv_mul_eq_div, mul_comm]
+
+theorem cs_hyperbolic {R : ℝ} (hR : 0 < R) (s : ℝ) :
+    cs (-(1/R^2)) s = cosh (s/R) := by
+  rw [show 1/R^2 = (R⁻¹)^2 by ring, cs_neg_sq (inv_pos.mpr hR), inv_mul_eq_div]
+
+theorem coshOn_iff {R : ℝ} (hR : 0 < R) {U : Set X} :
+    CoshOn R U ↔ ModelMidOn (-(1/R^2)) U := by
+  have hp : 0 < 1/R^2 := by positivity
+  simp only [CoshOn, ModelMidOn, neg_neg, mul_le_mul_iff_right₀ hp, cs_hyperbolic hR, div_div]
 
 /-- The vectors at o have hyperbolic sine lengths. Opposite segments
 of equal length at the same point give opposite vectors. -/

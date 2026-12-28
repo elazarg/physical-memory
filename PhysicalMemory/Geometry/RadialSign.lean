@@ -8,7 +8,8 @@ public import PhysicalMemory.Geometry.FirstEigenvalue
 # Hessian comparison for either sign of curvature
 
 Along each ray, compare the Hessian of `vs k` of the distance with
-`cs k` times the metric, for a model curvature `k ≤ 0`. At zero model curvature
+`cs k` times the metric. Use rays short enough to keep `sn k` positive
+and `cs k` at least one half away from the centre. At zero model curvature
 this compares the Hessian of half the squared distance with the metric.
 Give the difference the sign σ dictated by the curvature bound.
 At a first contact with an eigenvalue −ε of this signed difference,
@@ -34,7 +35,7 @@ namespace RadialField
 connection terms in the derivative of N cancel by symmetry. -/
 private theorem contact {c : ℝ → E} {y w : E} {t ε S A : ℝ} {N : E → E →L[ℝ] E}
     {T : E →L[ℝ] E →L[ℝ] E}
-    (hg : DifferentiableAt ℝ g (c t)) (hS : 0 < S) (hA : 1 ≤ A) (he : ε ∈ Ioo 0 1)
+    (hg : DifferentiableAt ℝ g (c t)) (hS : 0 < S) (hA : 1/2 ≤ A) (he : ε ∈ Ioo 0 (1/2))
     (hc : HasDerivAt c y t) (hN : HasFDerivAt N T (c t))
     (hw : 0 < g (c t) w w) (heig : N (c t) w = (-ε) • w)
     (hs : ∀ u, g (c t) (N (c t) u) w = g (c t) (N (c t) w) u)
@@ -66,11 +67,12 @@ private theorem contact {c : ℝ → E} {y w : E} {t ε S A : ℝ} {N : E → E 
   exact add_pos_of_nonneg_of_pos hr (mul_pos (mul_pos he.1 (sub_pos.mpr hε)) hw)
 
 private theorem defect_sign [FiniteDimensional ℝ E] (h : RadialField g Γ k f V W)
-    (hk : k ≤ 0) {σ : ℝ} (hσ : σ = 1 ∨ σ = -1)
+    {σ : ℝ} (hσ : σ = 1 ∨ σ = -1)
     (hcurv : ∀ x ∈ W, ∀ u v, 0 ≤ g x (σ • (curv Γ x u v u + k • (g x u u • v - g x u v • u))) v)
     {c c' : ℝ → E} {ℓ : ℝ} (hc : ∀ t ∈ Ioc 0 ℓ, HasDerivAt c (c' t) t)
     (hm : ∀ t ∈ Ioc 0 ℓ, c t ∈ W) (hV : ∀ t ∈ Ioc 0 ℓ, V (c t) = sn k t • c' t)
     (hS : ∀ t ∈ Ioc 0 ℓ, HasDerivAt (sn k) (1 - k * f (c t)) t)
+    (hshort : ∀ t ∈ Ioc 0 ℓ, 0 < sn k t ∧ 1/2 ≤ cs k t)
     (h0 : Tendsto (fun t => defect Γ k f V (c t)) (𝓝[>] 0) (𝓝 0))
     {t : ℝ} (ht : t ∈ Ioc 0 ℓ) : ∀ v, 0 ≤ g (c t) (σ • defect Γ k f V (c t) v) v := by
   have hs (s : ℝ) (hs : s ∈ Ioc 0 ℓ) (u v : E) :
@@ -80,17 +82,15 @@ private theorem defect_sign [FiniteDimensional ℝ E] (h : RadialField g Γ k f 
   have hN (s : ℝ) (hs : s ∈ Ioc 0 ℓ) :=
     (h.differentiableAt_defect (hm s hs)).hasFDerivAt.const_smul σ
   refine nonneg_of_first_eigenvalue (g := fun s => g (c s))
-    (N := fun s => σ • defect Γ k f V (c s))
+    (N := fun s => σ • defect Γ k f V (c s)) (show (0:ℝ) < 1/2 by norm_num)
     (fun s hs => ((hg s hs).continuousAt.comp (hc s hs).continuousAt).continuousWithinAt)
     (fun s hs => ((hN s hs).continuousAt.comp (hc s hs).continuousAt).continuousWithinAt)
     (by simpa using h0.const_smul σ) (fun s hs => h.leviCivita.pos _ (hm s hs)) hs
     (fun s hs => h.leviCivita.symm _ (hm s hs)) ?_ t ht
   intro ε he s hmem w hw heig
   have hσ' : σ ≤ 1 := by rcases hσ with rfl | rfl <;> norm_num
-  have hsn : 0 < sn k s := sn_pos ⟨hmem.1, fun hpos => (hk.not_gt hpos).elim⟩
-  have hcs : 1 ≤ 1 - k * f (c s) := by
-    rw [(hS s hmem).unique (hasDerivAt_sn s), cs_eq]
-    exact le_sub_iff_add_le.mpr (add_le_of_nonpos_right (mul_nonpos_of_nonpos_of_nonneg hk (vs_nonneg s)))
+  obtain ⟨hsn, hcs⟩ := hshort s hmem
+  rw [← (hS s hmem).unique (hasDerivAt_sn s)] at hcs
   refine contact (hg s hmem).differentiableAt hsn hcs he (hc s hmem) (hN s hmem)
     (h.leviCivita.pos _ (hm s hmem) w hw) heig (fun u => hs s hmem u w)
     (fun u => h.leviCivita.symm _ (hm s hmem) u w) hσ'
@@ -112,8 +112,9 @@ theorem defect_nonneg [FiniteDimensional ℝ E] (h : RadialField g Γ 0 f V W)
     (hm : ∀ t ∈ Ioc 0 ℓ, c t ∈ W) (hV : ∀ t ∈ Ioc 0 ℓ, V (c t) = t • c' t)
     (h0 : Tendsto (fun t => defect Γ 0 f V (c t)) (𝓝[>] 0) (𝓝 0))
     {t : ℝ} (ht : t ∈ Ioc 0 ℓ) : ∀ v, 0 ≤ g (c t) (defect Γ 0 f V (c t) v) v := by
-  simpa using h.defect_sign le_rfl (σ := 1) (.inl rfl) (by simpa using hk) hc hm
-    (by simpa using hV) (fun s _ => by simpa using hasDerivAt_sn (k := 0) s) h0 ht
+  simpa using h.defect_sign (σ := 1) (.inl rfl) (by simpa using hk) hc hm
+    (by simpa using hV) (fun s _ => by simpa using hasDerivAt_sn (k := 0) s)
+    (fun s hs => by simpa using (show 0 < s ∧ (1:ℝ)/2 ≤ 1 from ⟨hs.1, by norm_num⟩)) h0 ht
 
 /-- In nonnegative curvature the metric bounds the Hessian from above. -/
 theorem defect_nonpos [FiniteDimensional ℝ E] (h : RadialField g Γ 0 f V W)
@@ -122,8 +123,9 @@ theorem defect_nonpos [FiniteDimensional ℝ E] (h : RadialField g Γ 0 f V W)
     (hm : ∀ t ∈ Ioc 0 ℓ, c t ∈ W) (hV : ∀ t ∈ Ioc 0 ℓ, V (c t) = t • c' t)
     (h0 : Tendsto (fun t => defect Γ 0 f V (c t)) (𝓝[>] 0) (𝓝 0))
     {t : ℝ} (ht : t ∈ Ioc 0 ℓ) : ∀ v, g (c t) (defect Γ 0 f V (c t) v) v ≤ 0 := by
-  simpa using h.defect_sign le_rfl (σ := -1) (.inr rfl) (by simpa using hk) hc hm
-    (by simpa using hV) (fun s _ => by simpa using hasDerivAt_sn (k := 0) s) h0 ht
+  simpa using h.defect_sign (σ := -1) (.inr rfl) (by simpa using hk) hc hm
+    (by simpa using hV) (fun s _ => by simpa using hasDerivAt_sn (k := 0) s)
+    (fun s hs => by simpa using (show 0 < s ∧ (1:ℝ)/2 ≤ 1 from ⟨hs.1, by norm_num⟩)) h0 ht
 
 private theorem tendsto_defect {c c' : ℝ → E} {M : ℝ}
     (hM : ∀ᶠ t in 𝓝[>] (0 : ℝ), ‖defect Γ k f V (c t)‖ ≤ M * |sn k t| ∧ ‖Γ (c t) (c' t)‖ ≤ M) :
@@ -131,17 +133,18 @@ private theorem tendsto_defect {c c' : ℝ → E} {M : ℝ}
   have hl := ((contDiff_sn (k := k)).continuous.tendsto 0).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
   exact squeeze_zero_norm' (hM.mono fun _ hs => hs.1) (by simpa using hl.abs.const_mul M)
 
-/-- An upper bound `k ≤ 0` on sectional curvature gives the lower Hessian
-bound for the model function `vs k` of the distance. -/
+/-- An upper bound `k` on sectional curvature gives the lower Hessian
+bound for the model function `vs k` of the distance on short rays. -/
 theorem defect_nonneg_of_curvature_le [FiniteDimensional ℝ E] (h : RadialField g Γ k f V W)
-    (hk : k ≤ 0) (hcurv : ∀ x ∈ W, ∀ u v, 0 ≤ g x (curv Γ x u v u) v + k * (g x u u * g x v v - g x u v ^ 2))
+    (hcurv : ∀ x ∈ W, ∀ u v, 0 ≤ g x (curv Γ x u v u) v + k * (g x u u * g x v v - g x u v ^ 2))
     {c c' : ℝ → E} {ℓ M : ℝ} (hc : ∀ t ∈ Ioc 0 ℓ, HasDerivAt c (c' t) t)
     (hm : ∀ t ∈ Ioc 0 ℓ, c t ∈ W) (hV : ∀ t ∈ Ioc 0 ℓ, V (c t) = sn k t • c' t)
     (hS : ∀ t ∈ Ioc 0 ℓ, HasDerivAt (sn k) (1 - k * f (c t)) t)
+    (hshort : ∀ t ∈ Ioc 0 ℓ, 0 < sn k t ∧ 1/2 ≤ cs k t)
     (hM : ∀ᶠ t in 𝓝[>] (0 : ℝ), ‖defect Γ k f V (c t)‖ ≤ M * |sn k t| ∧ ‖Γ (c t) (c' t)‖ ≤ M)
     {t : ℝ} (ht : t ∈ Ioc 0 ℓ) : ∀ v, 0 ≤ g (c t) (defect Γ k f V (c t) v) v := by
-  simpa using h.defect_sign hk (σ := 1) (.inl rfl) (by simpa [pow_two] using hcurv)
-    hc hm hV hS (tendsto_defect hM) ht
+  simpa using h.defect_sign (σ := 1) (.inl rfl) (by simpa [pow_two] using hcurv)
+    hc hm hV hS hshort (tendsto_defect hM) ht
 
 /-- Hessian lower bound with linear control near the centre. -/
 theorem defect_nonneg_of_eventually [FiniteDimensional ℝ E] (h : RadialField g Γ 0 f V W)

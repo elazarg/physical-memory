@@ -1,6 +1,6 @@
 module
 
-public import PhysicalMemory.CoshChord
+public import PhysicalMemory.ChordInterpolation
 public import PhysicalMemory.CoshJoin
 
 /-!

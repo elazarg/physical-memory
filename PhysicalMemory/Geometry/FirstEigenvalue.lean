@@ -130,17 +130,17 @@ private theorem positive_of_first_zero {a b : ℝ} (hab : a ≤ b) {F : ℝ × E
     (sub_nonpos.mpr (le_of_lt hs))
 
 /-- A family of self-adjoint operators tending to zero stays positive
-semidefinite if, at every eigenvalue in (−1, 0), the corresponding
+semidefinite if, at every eigenvalue in (−δ, 0), the corresponding
 shifted form has strictly positive time derivative on each eigenvector.
 The form g need not have a limit at zero. -/
 theorem nonneg_of_first_eigenvalue
-    {g : ℝ → E →L[ℝ] E →L[ℝ] ℝ} {N : ℝ → E →L[ℝ] E} {L : ℝ}
+    {g : ℝ → E →L[ℝ] E →L[ℝ] ℝ} {N : ℝ → E →L[ℝ] E} {L δ : ℝ} (hδ : 0 < δ)
     (hg : ContinuousOn g (Ioc 0 L)) (hN : ContinuousOn N (Ioc 0 L))
     (h0 : Tendsto N (𝓝[>] 0) (𝓝 0))
     (hpos : ∀ t ∈ Ioc 0 L, ∀ w : E, w ≠ 0 → 0 < g t w w)
     (hsym : ∀ t ∈ Ioc 0 L, ∀ v w, g t (N t v) w = g t (N t w) v)
     (hgsym : ∀ t ∈ Ioc 0 L, ∀ v w, g t v w = g t w v)
-    (hd : ∀ ε ∈ Ioo (0 : ℝ) 1, ∀ t ∈ Ioc 0 L, ∀ w : E, w ≠ 0 → N t w = (-ε) • w →
+    (hd : ∀ ε ∈ Ioo (0 : ℝ) δ, ∀ t ∈ Ioc 0 L, ∀ w : E, w ≠ 0 → N t w = (-ε) • w →
       ∃ d : ℝ, 0 < d ∧ HasDerivAt (fun s => g s (N s w) w + ε * g s w w) d t) :
     ∀ t ∈ Ioc 0 L, ∀ v : E, 0 ≤ g t (N t v) v := by
   intro t ht v
@@ -149,7 +149,7 @@ theorem nonneg_of_first_eigenvalue
     have hid : Tendsto id (𝓝[>] (0 : ℝ)) (𝓝 0) := tendsto_id.mono_left nhdsWithin_le_nhds
     simpa using (hid.mul_const (g t v v)).const_add (g t (N t v) v)
   apply ge_of_tendsto hlim
-  filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with ε hε
+  filter_upwards [Ioo_mem_nhdsGT hδ] with ε hε
   have hsmall : ∀ᶠ a in 𝓝[>] (0 : ℝ), ‖N a‖ < ε :=
     h0.norm.eventually (gt_mem_nhds (by simpa using hε.1))
   obtain ⟨a, ha, ha'⟩ := (hsmall.and (Ioo_mem_nhdsGT ht.1)).exists

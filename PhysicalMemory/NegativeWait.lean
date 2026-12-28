@@ -1,7 +1,7 @@
 module
 
 public import PhysicalMemory.CartanHyperbolic
-public import PhysicalMemory.CoshPtolemy
+public import PhysicalMemory.ModelPtolemy
 public import PhysicalMemory.HyperbolicWaitBound
 public import PhysicalMemory.WaitCurvature
 public import PhysicalMemory.WaitDiagonals
@@ -33,11 +33,11 @@ theorem bounded_lt_of_curvature (hX : IsCompleteRiemannian d X) (ht : SimplyConn
     (hh : 0 ≤ h) (he : Bounded X D h) :
     h < 2*D - 4*R*arsinh (sinh (D/(2*R))/√2) := by
   have := hX.proper
-  obtain ⟨hcat, hc⟩ := cartan_hyperbolic hX ht hR hk
+  have hc := cartan_hyperbolic hX ht hR hk
   have hu := (hX.localCATZero (fun p K h => (hk p K h).trans
     (neg_nonpos.mpr (by positivity)))).unique hX.shortestPaths
   obtain ⟨A, B, C, x, hab, hcx, hx, hy⟩ := he.diagonals hX (fun p q _ => hu p q) hh
-  have hp := hc.ptolemy hR hX.shortestPaths hcat A B C x
+  have hp := hc.ptolemy hR hX.shortestPaths A B C x
   rw [hab, hcx] at hp
   have hD : 0 ≤ D := dist_nonneg.trans hab.le
   have upper {a b : ℝ} (hs : a + b + h < 2*D) :

@@ -3,7 +3,7 @@ module
 public import PhysicalMemory.CartanHadamard
 public import PhysicalMemory.CoshGlobal
 public import PhysicalMemory.CoshTangent
-public import PhysicalMemory.Geometry.LocalCosh
+public import PhysicalMemory.Geometry.ModelHessian
 
 /-!
 # Cartan–Hadamard comparison for a negative upper bound
@@ -37,10 +37,10 @@ theorem IsCompleteRiemannian.localCosh (hX : IsCompleteRiemannian d X) (hR : 0 <
 
 theorem cartan_hyperbolic (hX : IsCompleteRiemannian d X) (ht : SimplyConnectedSpace X)
     (hR : 0 < R) (hk : ∀ p : X, ∀ K, SectionalCurvature d p K → K ≤ -(1/R^2)) :
-    CATZeroComparison X ∧ CoshOn R (univ : Set X) := by
+    CoshOn R (univ : Set X) := by
   have := hX.proper
   have hcat := cartan_hadamard hX ht fun p K h => (hk p K h).trans (neg_nonpos.mpr (by positivity))
   obtain ⟨F, hF⟩ := hX.cosh_model hR hcat
-  exact ⟨hcat, F.global hX.shortestPaths hcat (hX.localCosh hR hk) hF⟩
+  exact F.global hX.shortestPaths hcat (hX.localCosh hR hk) hF
 
 end PhysicalMemory

@@ -1,6 +1,6 @@
 module
 
-public import PhysicalMemory.CoshChord
+public import PhysicalMemory.ChordInterpolation
 
 /-!
 # Hyperbolic comparison at the vertex of a triangle
@@ -174,8 +174,8 @@ theorem IsCompleteRiemannian.cosh_model (hX : IsCompleteRiemannian d X) {R : ℝ
   have ht' := Ioc_subset_Icc_self ht
   have hy := hc o t b ht'
   have hy' := hcat.ball_convex o ho b hb t ht' _ hy
-  have h₃ := h.chord hR hX.shortestPaths hcat hcat.ball_convex ho ha hy' ht' (hc o t a ht')
-  have h₄ := h.chord hR hX.shortestPaths hcat hcat.ball_convex ho hb ha ht' hy
+  have h₃ := h.chord hR hX.shortestPaths hcat.ball_convex ho ha hy' ht' (hc o t a ht')
+  have h₄ := h.chord hR hX.shortestPaths hcat.ball_convex ho hb ha ht' hy
   rw [hy.1, mul_div_assoc] at h₃
   rw [dist_comm (c o t b) a, dist_comm b a] at h₄
   have h₅ := CoshModel.radial_bound ht.1 (by positivity) (by positivity) (by positivity) h₃ h₄

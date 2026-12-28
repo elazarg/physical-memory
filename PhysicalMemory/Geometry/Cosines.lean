@@ -418,7 +418,7 @@ theorem exists_defect_of_radial (hg : IsForm q C.g) {U : Set E} (hU : IsOpen U) 
         (∀ t ∈ Ioc 0 ℓ, HasDerivAt c (c' t) t) →
         (∀ t ∈ Ioc 0 ℓ, c t ∈ W) → (∀ t ∈ Ioc 0 ℓ, V (c t) = sn k t • c' t) →
         (∀ t ∈ Ioc 0 ℓ, HasDerivAt (sn k) (1 - k * f (c t)) t) → Tendsto (sn k) (𝓝[>] 0) (𝓝 0) →
-        (∀ t ∈ Ioc 0 ℓ, sn k t ≠ 0) → ContinuousOn c' (Ioc 0 ℓ) →
+        (∀ t ∈ Ioc 0 ℓ, 0 < sn k t ∧ 1/2 ≤ cs k t) → ContinuousOn c' (Ioc 0 ℓ) →
         (∀ᶠ t in 𝓝[>] (0 : ℝ), ‖RadialField.defect (christoffel C.g) k f V (c t)‖ ≤ M * |sn k t| ∧
           ‖christoffel C.g (c t) (c' t)‖ ≤ M) → ∀ {t : ℝ}, t ∈ Ioc 0 ℓ →
         P (c t) (RadialField.defect (christoffel C.g) k f V (c t))) :
@@ -427,11 +427,19 @@ theorem exists_defect_of_radial (hg : IsForm q C.g) {U : Set E} (hU : IsOpen U) 
         (C.field k (C.coord w)) (C.coord x)) := by
   obtain ⟨r₁, h1, h1', hthrough⟩ := C.exists_through
   obtain ⟨r₂, h2, hpull⟩ := C.exists_fderiv_pull
-  have h3 : 0 < Real.pi / (2 * (√k + 1)) := by have := Real.sqrt_nonneg k; have := Real.pi_pos; positivity
+  have hnear : ∀ᶠ t in 𝓝[>] (0:ℝ), 0 < sn k t ∧ 1/2 ≤ cs k t := by
+    have ht : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
+    have hπ := (ht.const_mul (√k)).eventually (gt_mem_nhds (by simpa using Real.pi_pos))
+    have hcs := (((contDiff_cs (k := k)).continuous.tendsto 0).comp ht).eventually
+      (lt_mem_nhds (show 1/2 < cs k 0 by norm_num))
+    filter_upwards [self_mem_nhdsWithin, hπ, hcs] with t ht ha hb
+    exact ⟨sn_pos ⟨ht, fun _ => ha⟩, le_of_lt hb⟩
+  obtain ⟨δ, hδ, hshort⟩ := mem_nhdsGT_iff_exists_Ioc_subset.mp hnear
   have hcq : ContinuousAt C.coord q := continuousAt_extChartAt q
   obtain ⟨r₃, h4, h5⟩ := Metric.mem_nhds_iff.1 (hcq.preimage_mem_nhds (hU.mem_nhds hqU))
-  refine ⟨min (min r₁ (r₃ / 3)) (min r₂ (Real.pi / (2 * (√k + 1)))),
-    lt_min (lt_min h1 (by positivity)) (lt_min h2 h3), ((min_le_left _ _).trans (min_le_left _ _)).trans h1',
+  refine ⟨min (min r₁ (r₃ / 3)) (min r₂ (δ / 2)),
+    lt_min (lt_min h1 (by positivity)) (lt_min h2 (half_pos hδ)),
+    ((min_le_left _ _).trans (min_le_left _ _)).trans h1',
     fun w hw x hx hne => ?_⟩
   have hw1 := ball_subset_ball ((min_le_left _ _).trans (min_le_left _ _)) hw
   have hw2 := ball_subset_ball ((min_le_right _ _).trans (min_le_left _ _)) hw
@@ -474,13 +482,7 @@ theorem exists_defect_of_radial (hg : IsForm q C.g) {U : Set E} (hU : IsOpen U) 
       have := (contDiff_sn (k := k)).continuous.tendsto 0
       rw [sn_zero] at this
       exact this.mono_left nhdsWithin_le_nhds)
-    (fun t ht => (sn_pos ⟨ht.1, fun hk0 => by
-      have k1 : t < 2 * (Real.pi / (2 * (√k + 1))) := by linarith [ht.2, dist_triangle_right w x q]
-      have k2 : 0 < √k := Real.sqrt_pos.2 hk0
-      have k3 : √k * t < √k * (2 * (Real.pi / (2 * (√k + 1)))) := mul_lt_mul_of_pos_left k1 k2
-      refine k3.trans ?_
-      rw [show √k * (2 * (Real.pi / (2 * (√k + 1)))) = Real.pi * (√k / (√k + 1)) by field_simp]
-      exact mul_lt_of_lt_one_right Real.pi_pos ((div_lt_one (by linarith)).2 (by linarith))⟩).ne')
+    (fun t ht => hshort ⟨ht.1, by linarith [ht.2, dist_triangle_right w x q]⟩)
     (fun t ht => (C.hasDerivAt_velocity a1 a2 (mem t ht)).continuousAt.continuousWithinAt) hM md
   have hdd := hdom d md
   simp only [a4] at key hdd
@@ -493,8 +495,9 @@ theorem exists_defect_zero (hg : IsForm q C.g) {U : Set E} (hU : IsOpen U) (hqU 
       RadialField.defect (christoffel C.g) k (fun x => vs k (C.chartDist (C.coord w) x)) (C.field k (C.coord w))
         (C.coord x) = 0 := by
   refine C.exists_defect_of_radial (k := k) hg hU hqU (fun _ N => N = 0) ?_
-  intro f V W hF hsub c c' ℓ M hc hm hV hS hS0 hS1 hc' hM t ht
-  exact hF.defect_eq_zero_of_eventually (fun x hx => hk x (hsub hx)) hc hm hV hS hS0 hS1 hc' hM ht
+  intro f V W hF hsub c c' ℓ M hc hm hV hS hS0 hshort hc' hM t ht
+  exact hF.defect_eq_zero_of_eventually (fun x hx => hk x (hsub hx)) hc hm hV hS hS0
+    (fun s hs => (hshort s hs).1.ne') hc' hM ht
 
 /-- Statement (L) of the notes, close to `q`. -/
 theorem exists_lawful (hg : IsForm q C.g) (hk : ∀ᶠ x in 𝓝 (C.coord q), CurvatureAt C.g x k) :
