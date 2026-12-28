@@ -117,7 +117,7 @@ private theorem cut (h : Transfer d w d' w' K) (hk : 0 < K)
       (Finset.mem_image_of_mem _ (Finset.mem_range.mpr hn)))).2 rfl hr
     linarith [(hj f hf).1 (by linarith)]
 
-private theorem fraction {x y : ℝ} (hx : 0 < x) (h : x < y) :
+theorem fraction {x y : ℝ} (hx : 0 < x) (h : x < y) :
     ∃ p n : ℕ, 0 < (n:ℝ) ∧ x < (p:ℝ) / n ∧ (p:ℝ) / n < y := by
   obtain ⟨n, hn⟩ := exists_nat_gt (y-x)⁻¹
   obtain ⟨z, hlo, hhi⟩ := exists_div_btwn h hn
