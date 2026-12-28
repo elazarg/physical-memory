@@ -1,6 +1,20 @@
 module
 
-public import PhysicalMemory.Loop
+public import PhysicalMemory.LoopOrders
+public import PhysicalMemory.OnlyWrites
+public import PhysicalMemory.OneReadThread
+public import PhysicalMemory.TreeMetric
+public import PhysicalMemory.SpeedTest
+public import PhysicalMemory.TriangleTest
+public import PhysicalMemory.CompareDistances
+public import PhysicalMemory.BoundedWait
+public import PhysicalMemory.Seventeen
+public import PhysicalMemory.SeventeenWitness
+public import PhysicalMemory.Nineteen
+public import PhysicalMemory.NineteenSphere
+public import PhysicalMemory.TwentyNine
+public import PhysicalMemory.TwentyNineWitness
+public import PhysicalMemory.Reconstruction
 public import PhysicalMemory.Ring
 public import PhysicalMemory.RotatingSquare
 public import PhysicalMemory.Steady
@@ -10,7 +24,8 @@ public import PhysicalMemory.Steady
 
 The program definitions in the named namespaces specify every operation.
 The vector `values` is consulted only at reads. `Final` asks for a register's
-value after every write has landed. All signals arrive in these worlds.
+value after the last landing. The replay theorems allow arbitrary source
+worlds. The metric, motion and fixed-table tests have no missing signals.
 The operation counts are upper bounds. None of these statements asserts minimality.
 -/
 
@@ -122,5 +137,172 @@ theorem nine_loop_wait (D : Delays X) {h : ℝ} (hh : 0 ≤ h) :
     (∃ E : Execution Loop.program D.world, E.Gap h ∧ E.Produces Loop.values) ↔
     ∃ A y x, D A y + D y x + D x A + 4*h < D y A + D x y + D A x :=
   Loop.timed_iff D hh
+
+/-- LOOP. Full landing orders let us omit a read from the nine-operation test. -/
+theorem eight_orders (D : Delays X) : Nat.card LoopOrders.program.Op = 8 ∧
+    ((∃ E : Execution LoopOrders.program D.world, E.Produces LoopOrders.values ∧ LoopOrders.Orders E) ↔
+      ∃ p rs, D.imbalance p p rs ≠ 0) :=
+  ⟨Nat.card_fin 8, LoopOrders.unequal_loop_iff D⟩
+
+theorem eight_orders_wait (D : Delays X) {h : ℝ} (hh : 0 ≤ h) :
+    (∃ E : Execution LoopOrders.program D.world,
+      E.Gap h ∧ E.Produces LoopOrders.values ∧ LoopOrders.Orders E) ↔
+    ∃ A y x, D A y + D y x + D x A + 4*h < D y A + D x y + D A x :=
+  LoopOrders.timed_iff D hh
+
+/-- A line can reproduce the reads and final values without the required order. -/
+theorem orders_vs_finals :
+    (¬ ∃ E : Execution LoopOrders.program (Delays.metric ℝ).world,
+      E.Produces LoopOrders.values ∧ LoopOrders.Orders E) ∧
+    (∃ E : Execution LoopOrders.program (Delays.metric ℝ).world,
+      E.Produces LoopOrders.values ∧ E.Final false 3 ∧ E.Final true 2) := by
+  obtain ⟨E, hv, hx, hy, _⟩ := LoopOrders.line_finals
+  exact ⟨LoopOrders.line_impossible, E, hv, hx, hy⟩
+
+/-- RECALL. With only final values observed, any program can be replayed
+on the plane and on every circle of positive circumference. -/
+theorem finals_only {P : Program} {M : World} {f : P.Reg → ℕ}
+    (E : Execution P M) (hf : ∀ r, E.Final r (f r)) :
+    (∃ F : Execution P (World.rest (EuclideanSpace ℝ (Fin 2))), ∀ r, F.Final r (f r)) ∧
+    (∀ L : ℝ, ∀ [Fact (0 < L)], ∃ F : Execution P (World.rest (AddCircle L)), ∀ r, F.Final r (f r)) :=
+  ⟨OnlyWrites.plane E hf, fun L _ => OnlyWrites.circle L E hf⟩
+
+section Distances
+
+variable [MetricSpace X]
+
+/-- SPACES. Nine operations with two final values, or eleven with reads alone. -/
+theorem strict_triangle : Nat.card (TriangleTest.program 0).Op = 9 ∧
+    ((∃ E : Execution (TriangleTest.program 0) (World.rest X),
+      E.Produces (TriangleTest.values 0) ∧ E.Final false 3 ∧ E.Final true 3) ↔ TriangleTest.StrictTriangle X) ∧
+    Nat.card (TriangleTest.program 2).Op = 11 ∧
+    (Possible (World.rest X) (TriangleTest.program 2) (TriangleTest.values 2) ↔ TriangleTest.StrictTriangle X) :=
+  ⟨TriangleTest.card 0, TriangleTest.nine_iff, TriangleTest.card 2, TriangleTest.eleven_iff⟩
+
+/-- PLACES. The threads stay at A, B and C. The four registers may be placed freely. -/
+theorem ten_distances (n : ℕ) (A B C : X) : Nat.card (CompareDistances.program n).Op = 10 ∧
+    (CompareDistances.Fits n A B C ↔ dist A B < dist A C) :=
+  ⟨Nat.card_fin 10, CompareDistances.possible_iff n A B C⟩
+
+omit [MetricSpace X] in
+theorem ten_round_trips (n : ℕ) (D : Delays X) (A B C : X) {h : ℝ} (hh : 0 ≤ h) :
+    (∃ E : Execution (CompareDistances.program n) D.world,
+      E.line = ![A,B,C] ∧ E.Gap h ∧ E.Produces (CompareDistances.values n)) ↔
+    D A B + D B A + 4*h < D A C + D C A :=
+  CompareDistances.timed_iff n D A B C hh
+
+/-- SPACES. The two diagonals AB and Cx have length at most D. -/
+theorem longest_wait {D h : ℝ} (hD : 0 ≤ D) (hh : 0 ≤ h) :
+    (FourPoint.Bounded X D h → h < D) ∧
+    (Quadrilateral X → FourPoint.Bounded X D h → h < (2 - Real.sqrt 2)*D) ∧
+    (FourPoint.Bounded (EuclideanSpace ℝ (Fin 2)) D h ↔ h < (2 - Real.sqrt 2)*D) :=
+  ⟨FourPoint.bounded_lt hh, fun hq => FourPoint.bounded_lt_of_quadrilateral hq hh,
+    FourPoint.bounded_plane_iff hD hh⟩
+
+/-- MINIMAL. Both read outcomes violate the quadrilateral inequality.
+The squared-distance comparison for CAT(0) spaces implies this inequality. -/
+theorem quadrilateral_tests :
+    (CATZeroComparison X → Quadrilateral X) ∧
+    (Quadrilateral X → (¬ Possible (World.rest X) Seventeen.program Seventeen.values) ∧
+      ¬ Possible (World.rest X) Nineteen.program Nineteen.values) :=
+  ⟨CATZeroComparison.quadrilateral, fun h => ⟨Seventeen.impossible h, Nineteen.impossible h⟩⟩
+
+/-- MINIMAL and ORDERS. Read values alone rule out every Euclidean dimension. -/
+theorem flat_exclusions (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] :
+    (¬ Possible (World.rest V) Seventeen.program Seventeen.values) ∧
+    (¬ Possible (World.rest V) Nineteen.program Nineteen.values) ∧
+    ¬ Possible (World.rest V) TwentyNine.program TwentyNine.values :=
+  ⟨Seventeen.inner V, Nineteen.impossible_inner V, TwentyNine.impossible V⟩
+
+theorem seventeen (R : Set.Ioi (0 : ℝ)) : Nat.card Seventeen.program.Op = 17 ∧
+    Possible (World.rest (RoundSphere R)) Seventeen.program Seventeen.values :=
+  ⟨Nat.card_fin 17, Seventeen.possible_sphere R⟩
+
+theorem nineteen (L : ℝ) [Fact (0 < L)] (R : Set.Ioi (0 : ℝ)) :
+    Nat.card Nineteen.program.Op = 19 ∧
+    Possible (World.rest (AddCircle L)) Nineteen.program Nineteen.values ∧
+    Possible (World.rest (RoundSphere R)) Nineteen.program Nineteen.values ∧
+    (∀ f : AddCircle L → X, Isometry f → Possible (World.rest X) Nineteen.program Nineteen.values) :=
+  ⟨Nat.card_fin 19, Nineteen.circle L, Nineteen.possible_sphere R, fun _ => Nineteen.of_circle⟩
+
+theorem twenty_nine : Nat.card TwentyNine.program.Op = 29 ∧
+    Possible (World.rest UpperHalfPlane) TwentyNine.program TwentyNine.values :=
+  ⟨Nat.card_fin 29, TwentyNine.hyperbolic⟩
+
+theorem three_branches (o A B C : X) {s : ℝ} (hs : 0 < s)
+    (hA : dist A o = 3*s) (hB : dist B o = 4*s) (hC : dist C o = 6*s)
+    (hAB : dist A B = 7*s) (hBC : dist B C = 10*s) (hCA : dist C A = 9*s) :
+    Possible (World.rest X) TwentyNine.program TwentyNine.values :=
+  TwentyNine.branch o A B C hs hA hB hC hAB hBC hCA
+
+end Distances
+
+section Tables
+
+variable {I R : Type} [Finite I] [Finite R] [Nontrivial I] [Nontrivial R] {D E : Fixed.Table I R}
+
+/-- INVERSE. Fixed threads and registers, independent nonnegative delays.
+Only the first table needs positive round trips. -/
+theorem fixed_table (size : 3 ≤ Nat.card I ∨ 3 ≤ Nat.card R) (hd : D.Positive) :
+    Fixed.Includes D E ↔ ∃ (a : ℝ) (p : I → ℝ) (q : R → ℝ), 0 < a ∧
+      ∀ i x, E.send i x = a * D.send i x + q x - p i ∧
+        E.back i x = a * D.back i x + p i - q x :=
+  Fixed.reconstruct size hd
+
+theorem fixed_landings (size : 3 ≤ Nat.card I ∨ 3 ≤ Nat.card R) (hd : D.Positive) :
+    Fixed.Includes D E ↔ Fixed.Full D E ∧ Fixed.Full E D :=
+  Fixed.full_iff size hd
+
+theorem symmetric_table (size : 3 ≤ Nat.card I ∨ 3 ≤ Nat.card R) (hd : D.Positive)
+    (hs : ∀ i x, D.send i x = D.back i x) (ht : ∀ i x, E.send i x = E.back i x)
+    (h : Fixed.Includes D E) :
+    ∃ a : ℝ, 0 < a ∧ ∀ i x, E.send i x = a * D.send i x ∧ E.back i x = a * D.back i x :=
+  ((Fixed.reconstruct size hd).mp h).symmetric_scale hs ht
+
+end Tables
+
+/-- RECALL. Only the read values are observed. The original world may
+have horizons. One site per cell plus one spare suffices at rest. -/
+theorem one_read [MetricSpace X] {P : Program} {v : P.Op → ℕ} {M : World}
+    (h : ∀ i j r s, P.act i = .read r → P.act j = .read s → P.thread i = P.thread j → i = j)
+    (hv : Possible M P v) :
+    Possible (World.rest ℝ) P v ∧ ((Option P.Reg ↪ X) → Possible (World.rest X) P v) :=
+  ⟨OneReadThread.line h hv, fun f => OneReadThread.possible h f hv⟩
+
+/-- SPACES. All distances on any finite list of sites can be realized
+as path lengths in a finite rooted tree. Sites may coincide. -/
+theorem finite_trees [MetricSpace X] :
+    (¬ NineWrites.PossibleFinal X) ↔ ∀ (I : Type) [Finite I] (f : I → X), TreeMetric.Representable f :=
+  TreeMetric.nine_writes_iff
+
+theorem tree_exclusion {I : Type} [Finite I] [Nonempty I] (T : TreeMetric.Tree I) :
+    ¬ ∃ E : Execution NineWrites.program T.delays.world,
+      E.Final 0 1 ∧ E.Final 1 2 ∧ E.Final 2 3 :=
+  T.excludes_nine
+
+open TreeMetric in
+theorem tree_replay [MetricSpace X] {P : Program} (h : ¬ NineWrites.PossibleFinal X)
+    (E : Execution P (Delays.metric X).world) :
+    ∃ (T : TreeMetric.Tree (Option (P.Thread ⊕ P.Reg))) (F : Execution P T.delays.world),
+      (∀ i, F.issue i = E.issue i) ∧
+      (∀ i j, T.distance (sites F i) (sites F j) = @dist X _ (sites E i) (sites E j)) ∧
+      E.Agrees F :=
+  replay h E
+
+/-- SHORT and ECHOES. Two stationary observers and a third receding
+after the pass. The outer clocks are set by flashes from the middle. -/
+theorem post_pass {v : ℝ} (hv : 0 < v) (hs : v < 1) (i j : Fin 3) {s t : ℝ} (h : 0 < s) (g : 0 < t) :
+    Speed.time v j t - Speed.time v i s = |Speed.position v j t - Speed.position v i s| ↔
+    Speed.arrive (Speed.factor v) i j s = t :=
+  Speed.signal_iff hv hs i j h g
+
+theorem three_values (M : World) :
+    Possible M Speed.three Speed.answers ↔ Possible M Speed.program Speed.values :=
+  Speed.three_iff M
+
+theorem fourteen {v : ℝ} (hv : 0 < v) (hs : v < 1) :
+    Nat.card Speed.three.Op = 14 ∧
+    (Possible (Speed.world (Speed.factor_gt hv hs)) Speed.three Speed.answers ↔ 1/3 < v) :=
+  ⟨Nat.card_fin 14, Speed.possible_iff hv hs⟩
 
 end Notes

@@ -55,7 +55,7 @@ manuscript changes. The research checkout and its checks work without it.
 
 [Paper.lean](Paper.lean) and [PaperGeometry.lean](PaperGeometry.lean) are the entry points for comparing the
 formal statements with the two papers. [Notes.lean](Notes.lean) does the same for the short programs,
-steady motion and turning in the notes and slides. The proofs are in `PhysicalMemory/`. [Lean formalization](papers/LEAN.md) has the build commands, the coverage and the
+the tests for motion and the reconstruction of fixed delay tables in the notes and slides. The proofs are in `PhysicalMemory/`. [Lean formalization](papers/LEAN.md) has the build commands, the coverage and the
 plan, and the [audit plan](papers/README.md#lean-audit) the rules for adding statements.
 
 ## License

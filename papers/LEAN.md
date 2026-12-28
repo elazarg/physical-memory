@@ -51,12 +51,17 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 
 ## Coverage of the notes and slides
 
-[Notes.lean](../Notes.lean) uses the same `Program`, `Execution` and read rule as the memory paper.
-See [Examples.lean](../PhysicalMemory/Examples.lean) for `Delays` and [Delays.lean](../PhysicalMemory/Delays.lean)
-for `Final`, `Gap` and the lemmas about competing writes. Every signal arrives. Clocks run over the real line.
+[Notes.lean](../Notes.lean) uses the memory paper's `Program` and read rule.
 A read can forward an earlier write of its own thread before the signal returns. Otherwise the latest known
-landing determines its value. Final values are taken after all writes have landed, with zero for an unwritten cell.
-The times of two writes to the same cell must differ at landing, even if neither wins.
+landing determines its value. With final values observed, every write to the observed register must land.
+An unwritten register has final value zero. Two writes cannot land together on the same register.
+
+Most tests below use [time-independent delays](../PhysicalMemory/Examples.lean) with the triangle
+inequality. Every signal arrives and clocks range over the real line. A gap $h$ is a lower bound on
+the time between operations of one thread. A zero gap still requires strictly increasing issue times.
+See [Delays.lean](../PhysicalMemory/Delays.lean) for `Final`, `Gap` and the read lemmas. The speed test
+uses moving lines and restricted clocks. The replay theorems about memory can start in arbitrary
+worlds. The fixed-table model is described below the table.
 
 | Statement | What Lean checks |
 |---|---|
@@ -74,13 +79,52 @@ The times of two writes to the same cell must differ at landing, even if neither
 | `rotating_square` | [RotatingSquare.lean](../PhysicalMemory/RotatingSquare.lean) checks straight signal travel between moving stations on a unit circle. For angles $p-\omega t$ with $\lvert\omega\rvert<1$, the indicated order of the four stations works exactly for $\omega>0$. It also proves the strict one-sixth bound on the gap. |
 | `nine_loop` | [Loop.lean](../PhysicalMemory/Loop.lean) proves that [nine operations](../notes/LOOP.md) with free placement detect a closed trip with unequal times in the two directions. This is equivalent to the impossibility of making all delays symmetric with clock offsets. The five reads force the final values. |
 | `nine_loop_wait` | For the same program, a local gap of at least $h\ge0$ works exactly when some triangle has a difference greater than $4h$. |
+| `eight_orders` | [LoopOrders.lean](../PhysicalMemory/LoopOrders.lean) detects [unequal loops](../notes/LOOP.md) with eight operations if the observer sees the reads and the full landing orders. Positions are free. |
+| `eight_orders_wait` | With a minimum local gap $h\ge0$, the same triangle difference must exceed $4h$. |
+| `orders_vs_finals` | On a line the eight operations can produce the reads and final values. They cannot produce the reads with the required landing orders. |
+| `finals_only` | When [only final values](../notes/RECALL.md#only-writes) are observed, [OnlyWrites.lean](../PhysicalMemory/OnlyWrites.lean) replays any execution with those finals on a Euclidean plane or any circle of positive circumference. Positions are free. |
+| `strict_triangle` | [TriangleTest.lean](../PhysicalMemory/TriangleTest.lean) tests for [three points with all triangle inequalities strict](../notes/SPACES.md#nine-operations-for-a-triangle). Nine operations suffice with reads and final values. Eleven suffice with reads alone. |
+| `ten_distances` | With the three threads fixed and the four cells free, the [ten operations](../notes/PLACES.md#is-c-farther-from-a-than-b-is) give the four read values exactly when $AB<AC$. The competing pairs write $n$ and $n+1$, covering the slides ($n=0$) and the notes ($n=1$). |
+| `ten_round_trips` | [CompareDistances.lean](../PhysicalMemory/CompareDistances.lean) proves the directed version. With a minimum local gap $h\ge0$, the round trip to C must exceed that to B by more than $4h$. |
+| `longest_wait` | [BoundedWait.lean](../PhysicalMemory/BoundedWait.lean) bounds the [wait](../notes/SPACES.md#the-longest-wait-and-curvature) in the six-read test when $AB,Cx\le D$. Waiting longer than $h\ge0$ requires $h<D$. Under the quadrilateral inequality it requires $h<(2-\sqrt 2)D$. This last condition suffices in the Euclidean plane. |
+| `quadrilateral_tests` | [Quadrilateral.lean](../PhysicalMemory/Quadrilateral.lean) derives the four-point squared-distance inequality from the CAT(0) comparison in `CATZeroComparison`. Both the 17- and 19-operation read outcomes contradict that inequality. |
+| `flat_exclusions` | [Seventeen.lean](../PhysicalMemory/Seventeen.lean), [Nineteen.lean](../PhysicalMemory/Nineteen.lean) and [TwentyNine.lean](../PhysicalMemory/TwentyNine.lean) rule out the respective reads for **all** placements at rest in any real inner product space. |
+| `seventeen` | The [17 operations](../notes/MINIMAL.md#seventeen-operations-for-positive-curvature) work on a [round two-sphere of every radius](../PhysicalMemory/SeventeenWitness.lean). |
+| `nineteen` | The [19 operations](../notes/MINIMAL.md#nineteen-operations-for-a-closed-loop) work on any [intrinsic circle or isometric copy](../PhysicalMemory/NineteenWitness.lean) and on [every round two-sphere](../PhysicalMemory/NineteenSphere.lean). |
+| `twenty_nine` | The [29 operations](../notes/ORDERS.md#hyperbolic-space-with-29-or-23-operations) work in the hyperbolic plane. [TwentyNineWitness.lean](../PhysicalMemory/TwentyNineWitness.lean) bounds the distances in Mathlib's upper half-plane model. |
+| `three_branches` | The same 29 operations work in any metric space containing the centre and endpoints of a tripod of lengths $3s,4s,6s$ for some $s>0$. |
+| `fixed_table` | [Reconstruction.lean](../PhysicalMemory/Reconstruction.lean) proves the [positive round-trip theorem](../notes/INVERSE.md). Inclusion of tagged read outcomes for every finite program is equivalent to a common positive scale and one clock offset per thread and register. |
+| `fixed_landings` | That one-way inclusion is equivalent to matching in **both** directions with all write landing orders on each register preserved, even with repeated values. |
+| `symmetric_table` | When both tables have equal outward and return delays, tagged reads recover every entry up to a common positive scale. |
+| `one_read` | With [at most one read per thread](../notes/RECALL.md#one-read), [OneReadThread.lean](../PhysicalMemory/OneReadThread.lean) replays any world's read outcome on a line, or at rest in any space with one site per register and one spare. The original world may have horizons. |
+| `finite_trees` | The [nine-write outcome](../notes/SPACES.md#nine-writes-on-a-tree) is impossible exactly when every finite configuration fits a tree. [TreeMetric.lean](../PhysicalMemory/TreeMetric.lean) represents a finite rooted tree by nested or disjoint sets of labels with depths, allowing zero-length edges. |
+| `tree_exclusion` | Every such tree excludes the three final values, even if several labels represent the same site. |
+| `tree_replay` | In the absence of that outcome, every execution at rest has a tree replay preserving all site distances, issue times, knowledge, landing orders, reads and finals. The tree can depend on the execution. |
+| `post_pass` | [SpeedLine.lean](../PhysicalMemory/SpeedLine.lean) checks the [echo clocks](../notes/ECHOES.md) against unit-speed signals. Two observers are stationary and a third recedes along the same line. The clocks show positive flash times after the pass. |
+| `three_values` | [SpeedTags.lean](../PhysicalMemory/SpeedTags.lean) proves that replacing the distinct tags on the first cell by three values preserves feasibility in every world. Intervening local writes force three distinct sources. |
+| `fourteen` | [SpeedTest.lean](../PhysicalMemory/SpeedTest.lean) proves the [14-operation test](../notes/SHORT.md#fourteen-operations-for-the-speed-threshold) with just the reads. For $0<v<1$ the outcome is possible exactly when $v>1/3$. The three threads and both cells can each use any of the three lines. |
 
-Both turning tests use time-independent directed delays with the triangle inequality.
-A zero gap still requires strictly increasing issue times on each thread.
-The four-point condition is the metric criterion used here. The tree representation theorem,
-the classification of all geodesic spaces passing the seven-read test, and the search proofs of
-minimality are outside this audit. The steady-motion statement concerns the parts moving together.
-It does not address independently moving paths in a wind.
+The three longer geometry programs use only reads for the observation. Their literal operations are in
+[SeventeenProgram.lean](../PhysicalMemory/SeventeenProgram.lean),
+[NineteenProgram.lean](../PhysicalMemory/NineteenProgram.lean) and
+[TwentyNineProgram.lean](../PhysicalMemory/TwentyNineProgram.lean).
+[IntegerSchedule.lean](../PhysicalMemory/IntegerSchedule.lean) turns bounds on travel times and
+integer schedules into executions using the same forwarding rule. The witnesses and exclusions
+leave open parts of the six-space table, the general curvature and closed-manifold criteria
+for the short tests, and the classification of geodesic spaces passing the seven-read test.
+No minimality search is part of this audit.
+
+For fixed tables there are at least two threads and two registers and at least three of one kind.
+The indices stay fixed. [Table.lean](../PhysicalMemory/Table.lean) takes arbitrary nonnegative
+outward and return delays. Only the source needs positive round trips. There is no triangle
+inequality assumption. [FixedProgram.lean](../PhysicalMemory/FixedProgram.lean) uses `ReadsValue`
+with effective times $t+\omega$ for a write and $t-\rho$ for a read. Write tags are distinct and
+nonzero. [TableObserve.lean](../PhysicalMemory/TableObserve.lean) converts observations of tags
+to comparisons, [TableRows.lean](../PhysicalMemory/TableRows.lean) and
+[TableColumns.lean](../PhysicalMemory/TableColumns.lean) recover the ratios, and
+[TableAffine.lean](../PhysicalMemory/TableAffine.lean) transports all executions under the recovered
+clock changes. The $2\times 2$ exception and the extension allowing zero round trips in the source
+are outside this proof.
 
 ## Coverage of the memory paper
 

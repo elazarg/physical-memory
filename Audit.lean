@@ -34,7 +34,11 @@ def geometryStatements : List Name :=
 def noteStatements : List Name :=
   [`nine_writes, `nine_moving, `line_plane, `four_point_reads, `four_point_wait, `seven_reads,
     `tree_circle_plane, `clock_changes, `steady, `eight, `eight_finals, `rotating_square,
-    `nine_loop, `nine_loop_wait]
+    `nine_loop, `nine_loop_wait, `eight_orders, `eight_orders_wait, `orders_vs_finals,
+    `finals_only, `strict_triangle, `ten_distances, `ten_round_trips, `longest_wait,
+    `quadrilateral_tests, `flat_exclusions, `seventeen, `nineteen, `twenty_nine, `three_branches,
+    `fixed_table, `fixed_landings, `symmetric_table, `one_read, `finite_trees, `tree_exclusion,
+    `tree_replay, `post_pass, `three_values, `fourteen]
 
 def badAxioms (n : Name) : CommandElabM (Array Name) := do
   return (← liftCoreM (collectAxioms n)).filter (· ∉ [``propext, ``Classical.choice, ``Quot.sound])
