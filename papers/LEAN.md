@@ -84,7 +84,7 @@ It does not address independently moving paths in a wind.
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `a96dd15`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `8a9b0b5`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
