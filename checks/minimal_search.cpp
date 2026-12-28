@@ -3,6 +3,10 @@
 //
 //   minimal_search n [part parts] [--line | --ring] [--unpruned]
 //   minimal_search n [part parts] --line-reads
+//   minimal_search n [part parts] --four-point [--layouts-only]
+//
+// --four-point uses the planar reduction in FOURPOINT.md. It preserves the
+// numbering of parts. --layouts-only measures the filter without generating histories.
 //
 // --line-reads uses reductions for a shortest obstruction with read values alone.
 // Python checks the misses on the line with all landing orders and classifies the obstructions.
@@ -334,6 +338,8 @@ struct Search {
     bool ring = false;
     bool read_values = false;
     bool prune = true;
+    bool four_point = false, layouts_only = false;
+    long long subdivisions = 0, skipped = 0;
     // the layout: operations 0..ops-1 belong to long threads
     int threads = 0, helpers = 0, registers = 0, ops = 0, channels = 0;
     int length[MaxOps], first[MaxOps], thread[MaxOps], place[MaxOps], helper_count[MaxOps], index[MaxOps], channel[MaxOps];
@@ -893,11 +899,25 @@ struct Search {
     }
 
     // ------------------------------------------------------------ layouts
-    // The used pairs form a graph. Without a K4 minor (for the line: without a cycle) every metric
-    // on it is realized in the plane. Removing vertices of degree at most two decides this.
+    // Only long threads occur here. Helpers can be put at their register.
+    using Graph = array<Mask, MaxOps>;
+    Graph graph(Graph* repeated = nullptr) const {
+        Graph g{};
+        for (int i = 0; i < ops; i++) {
+            const int a = thread[i], b = threads + place[i];
+            if (repeated && (g[a] & bit(b))) {
+                (*repeated)[a] |= bit(b);
+                (*repeated)[b] |= bit(a);
+            }
+            g[a] |= bit(b);
+            g[b] |= bit(a);
+        }
+        return g;
+    }
+    // Without a K4 minor (for the line: without a cycle) every metric on the graph
+    // is realized in the plane. Removing vertices of degree at most two decides this.
     bool needs_shape() const {
-        Mask g[MaxOps] = {};
-        for (int i = 0; i < ops; i++) { g[thread[i]] |= bit(threads + place[i]); g[threads + place[i]] |= bit(thread[i]); }
+        Graph g = graph();
         const int points = threads + registers;
         for (bool change = true; change;) {
             change = false;
@@ -909,7 +929,41 @@ struct Search {
                 change = true;
             }
         }
-        return any_of(g, g + points, [](Mask m) { return m; });
+        return any_of(g.begin(), g.end(), [](Mask m) { return m; });
+    }
+    // Count the branch paths containing a repeated pair. Return -1 outside
+    // the ordinary subdivisions of K4, where this test makes no decision.
+    int repeated_paths() const {
+        Graph repeated{};
+        const Graph g = graph(&repeated);
+        const int points = threads + registers;
+        Mask branches = 0;
+        for (int i = 0; i < points; i++) {
+            const int degree = __builtin_popcount(g[i]);
+            if (degree == 3) branches |= bit(i);
+            else if (degree != 2) return -1;
+        }
+        if (__builtin_popcount(branches) != 4) return -1;
+        int marked = 0;
+        Mask covered = branches;
+        FOR_BITS(a, branches) {
+            Mask ends = 0;
+            FOR_BITS(next, g[a]) {
+                int x = a, y = next;
+                bool mark = repeated[x] & bit(y);
+                while (!(branches & bit(y))) {
+                    covered |= bit(y);
+                    const int z = __builtin_ctz(g[y] & ~bit(x));  // degree two
+                    mark |= bool(repeated[y] & bit(z));
+                    x = y;
+                    y = z;
+                }
+                ends |= bit(y);
+                if (a < y && mark) marked++;
+            }
+            if (ends != (branches & ~bit(a))) return -1;
+        }
+        return covered == bit(points) - 1 ? marked : -1;
     }
     bool canonical() const {
         vector<int> mine(place, place + ops), p(threads);
@@ -939,7 +993,15 @@ struct Search {
         if (read_values && registers == 2)
             for (int c = 0; c < 2; c++) if (count(place, place + ops, c) + helper_count[c] == 2) return;
         if (!canonical() || canonical_layouts++ % parts != part) return;
+        if (four_point) {
+            const int marked = repeated_paths();
+            if (marked >= 0) {
+                subdivisions++;
+                if (marked <= 1) { skipped++; return; }
+            }
+        }
         layouts++;
+        if (layouts_only) return;
         for (int c = 0, i = ops; c < registers; c++) for (int k = 0; k < helper_count[c]; k++, i++) {
             place[i] = c; thread[i] = threads + i - ops; later[i] = 0;
         }
@@ -1029,6 +1091,10 @@ struct Search {
     void run() {
         placer.dim = dim;
         for (helpers = 0; n - helpers >= 4; helpers++) { ops = n - helpers; shapes(0, ops); }
+        if (four_point)
+            printf("n %d total %lld subdivisions %lld skipped %lld remaining %lld\n",
+                   n, layouts + skipped, subdivisions, skipped, layouts);
+        if (layouts_only) return;
         printf("n %d part %d of %d: layouts %lld cases %lld closer %lld learned %lld placed %lld uncertified %ld failures %lld\n",
                n, part, parts, layouts, cases, slow, learned, placed, metric.uncertified, failures);
     }
@@ -1046,6 +1112,8 @@ int main(int argc, char** argv) {
             s.prune = false;
         }
         else if (string_view(argv[i]) == "--unpruned") s.prune = false;
+        else if (string_view(argv[i]) == "--four-point") s.four_point = true;
+        else if (string_view(argv[i]) == "--layouts-only") s.layouts_only = true;
         else numbers.push_back(atoi(argv[i]));
     }
     assert(numbers.size() == 1 || numbers.size() == 3);
@@ -1053,5 +1121,7 @@ int main(int argc, char** argv) {
     if (numbers.size() == 3) { s.part = numbers[1]; s.parts = numbers[2]; }
     assert(4 <= s.n && s.n < MaxOps && 0 <= s.part && s.part < s.parts);
     if (s.read_values) assert(!s.ring && s.n <= 11);
+    if (s.four_point) assert(s.dim == 2 && s.prune);
+    if (s.layouts_only) assert(s.four_point);
     s.run();
 }

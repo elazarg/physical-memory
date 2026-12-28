@@ -943,12 +943,19 @@ def main():
     print('12 writes with landing orders: four inequalities, four sites, plane and branch replays')
     # Theorem 5: the lower bound.
     jobs = [(n,) for n in range(8, 11)] + [(n, '--line') for n in range(4, 10)]
+    jobs += [(n, '--four-point') for n in range(8, 12 if full else 11)]
     jobs += [(n, '--ring') for n in range(4, 12 if full else 11)]
     jobs += [(n, '--line-reads') for n in (9, 10)]
     if full:
         jobs += [(11, p, 3, '--line-reads') for p in range(3)]
         jobs += [(11, p, 6) for p in range(6)] + [(9, p, 3, '--line', '--unpruned') for p in range(3)]
     results = search(jobs)
+    # Compare the optional geometric reduction against the original enumeration.
+    reduced = {args[0]: (layouts, cases) for args, layouts, cases, _ in results if '--four-point' in args}
+    expected = {8: (0, 0), 9: (10, 9317), 10: (2380, 1026593)}
+    if full:
+        expected[11] = (41020, 31561543)
+    assert reduced == expected, reduced
     line, unpruned, ring = [], [], []
     reads, obstructions = {}, Counter()
     for args, layouts, cases, failed in results:

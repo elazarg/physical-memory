@@ -237,7 +237,7 @@ and both others true. Thus all three matter to the planar question.
 | Third | 02 | 20 | 11 | 01 | 20 | 02 | 21 |
 
 **The plane is equivalent to every higher Euclidean dimension for this
-candidate.** Fix a plane containing $x,y,z$. Project C orthogonally onto
+program.** Fix a plane containing $x,y,z$. Project C orthogonally onto
 it, decreasing or preserving all its distances. For A, hold $Ay,Az$
 fixed and maximize $Ax$. Rotate A around the line $yz$ into the plane
 on the side away from $x$. This can only help. Do the same for B around
@@ -358,6 +358,11 @@ triangle inequalities. It is found in floating point, rounded to integers and ch
 
 The count leaves out executions in which two registers already contradict each other.
 
+**A further reduction.** When the whole graph is a subdivision of $K_4$, a
+[change of clock origins](FOURPOINT.md) rules out every layout in which all
+repeated pairs are on a single branch path. This includes all 21 layouts
+at size eight. The counts above predate this optional reduction.
+
 **A test of the reductions.** With the line in place of the plane the same program finds nothing up
 to eight operations and 17 obstructions at nine, the known threshold
 ([GEOMETRY](GEOMETRY.md#why-the-line-first-fails-at-nine-operations)). A smallest obstruction
@@ -371,7 +376,7 @@ characterizes CAT(0) spaces among geodesic spaces. For distances alone much more
 [Toyoda](https://arxiv.org/abs/1907.09074) proved that five points fit into some CAT(0) space
 exactly when every four of them satisfy the inequalities of this kind.
 [Six points can break further inequalities](https://arxiv.org/abs/2411.13877), and all of them are
-quadratic by a theorem of Andoni, Naor and Neiman. Our programs have six parts, but they see
+quadratic by a theorem of Andoni, Naor and Neiman. The 17 and 19 have six parts, but they see
 only certain sums of distances and never a single one. We know of no earlier work on the least
 number of reads and writes that reveals curvature. The programs came from a random search, and the
 short identities from linear programming.
@@ -379,7 +384,7 @@ short identities from linear programming.
 ## Checks
 
 [minimal_check.py](../checks/minimal_check.py) derives the landing orders from the values, checks that the
-loops are forced, verifies the three proofs in exact arithmetic and replays the programs on the
+loops are forced, verifies the three algebraic proofs and the [interval proof](FIFTEEN.md), and replays the programs on the
 sphere and on rings. It also checks the three inequalities for fifteen and the results in
 [RING](RING.md) and [SPACES](SPACES.md#why-eleven-operations-cannot-separate-a-circle-from-all-trees).
 It runs the searches up to ten operations. With `--full` it adds eleven
