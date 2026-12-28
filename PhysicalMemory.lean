@@ -143,6 +143,7 @@ public import PhysicalMemory.Moving
 public import PhysicalMemory.TSO
 public import PhysicalMemory.ReleaseAcquire
 public import PhysicalMemory.Free
+public import PhysicalMemory.Hamming
 public import PhysicalMemory.Subsets
 public import PhysicalMemory.Sphere
 public import PhysicalMemory.Count

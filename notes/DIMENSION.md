@@ -27,8 +27,8 @@ Two families of tests give two different numbers.
 | flat torus | all | 7 |
 | Euclidean space | all | at least 5 (classically any $n$) |
 
-The first column counts the directions a signal can arrive from. The second says which
-complete graphs can be drawn in the space. A test of 55 operations separates the plane from
+The first column counts the directions a signal can arrive from. On a surface the second
+requires a drawing of the complete graph. A test of 55 operations separates the plane from
 three-dimensional space.
 
 ## Clocks
@@ -159,23 +159,28 @@ many directions.
 Take $n$ writers of $n$ locations and one reader for each pair. The reader sees its two
 writes and then misses the other $n-2$. For $n=3$ this is the previous test.
 
-**Claim.** If this happens in a space with shortest paths, the complete graph on $n$
-vertices can be drawn in the space without crossings. In a network it is a minor of the
-network.
+**Claim.** For $n\ge 3$, if this happens on a surface with shortest
+paths, the complete graph on $n$ vertices embeds in the surface. In a
+network it is a minor (allowing subdivisions for sites inside edges).
 
-Let $p_i=(t_i,x_i)$ be the landings and $f_i(X)=t_i+d(X,x_i)$ the first time $p_i$ is visible
-at place $X$. The reader for $\{i,k\}$ gives a place where $f_i$ and $f_k$ are below every
-other $f_m$. Label the pair so that $f_i\le f_k$ there.
-Move along a shortest path towards $x_k$. Then $f_k$ falls at rate one and no
-$f_m$ falls faster, so $k$ stays ahead of the rest. Either $f_i=f_k$ is reached, or the path
-ends at $x_k$ with $p_i$ able to signal $p_k$. The second is excluded because another reader
-sees $k$ without $i$. So there is a place $X_{ik}$ where $i$ and $k$ tie ahead of all others.
-The same monotonicity shows that the region where $i$ is strictly first contains a shortest
-path from each of its points to $x_i$. These regions are connected and disjoint. From
-$X_{ik}$ a shortest path to $x_i$ and one to $x_k$ meet no third region, and leave the set
-where $i$ and $k$ tie into the first and the second region. Contracting each region to a
-point draws the complete graph. In the plane this is the planarity of the
-[additively weighted Voronoi diagram](https://doc.cgal.org/5.0/Apollonius_graph_2/index.html).
+Let $p_i=(t_i,x_i)$ be the landings and $f_i(X)=t_i+d(X,x_i)$ the first
+time $p_i$ is visible at place $X$. At its second hit the pair reader
+has both writes in view and still misses every other write. For each
+$i$ and $j\ne i$ there is a reader who sees $i$ without $j$, using a
+third label. Thus $f_i<f_j$ somewhere, hence at $x_i$ by the triangle
+inequality. So $i$ wins alone at its own site.
+
+Join the pair witness for $i,k$ to $x_i$ and $x_k$ by shortest paths.
+On the first $f_i$ falls at rate one and no other arrival time falls
+faster, and likewise for $k$ on the second. Throughout this path
+$\min(f_i,f_k)$ beats all other labels. Thus paths for disjoint pairs
+cannot meet, and two paths sharing $i$ can meet only where $i$ wins
+alone. These winning regions are connected by the same shortest path
+argument. [Joining the crossings inside them](SURFACES.md#from-reads-to-a-drawing)
+and contracting gives the complete graph. In a finite network one
+can subdivide the paths at vertices and endpoints of overlaps and
+contract the connected pieces directly. No uniqueness of shortest
+paths or isolated ties is needed.
 
 Consequences:
 

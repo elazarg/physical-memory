@@ -20,8 +20,9 @@ Three things come out on the way.
   runs in Euclidean space and not in the plane.
 - **Hardness.** Deciding whether a given outcome is possible in the Euclidean plane is
   complete for the existential theory of the reals.
-- **Closed spaces.** Two closed manifolds have the same outcomes only if one is a
-  [rescaling of the other](#closed-spaces).
+- **Closed spaces.** Two smooth closed Riemannian manifolds have the same outcomes only
+  if one is a [rescaling of the other](#closed-spaces). Even [one exceptional
+  point](ONEPOINT.md) can change this in dimension three and up.
 
 ## Setting
 

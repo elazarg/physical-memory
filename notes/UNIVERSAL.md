@@ -200,9 +200,12 @@ Localizing the experiments changes the data available to the observer.
 ## Scope and checks
 
 The surface for all requests is noncompact and has infinite topology. This does not contradict
-[rigidity for closed stationary spaces](COMPLETE.md#closed-spaces). It has to be infinite: [no
-closed space allows every order](CLOSED.md#the-pattern-of-a-closed-space), and over a closed
-space the global outcomes do show whether the spacetime is conformally flat. The argument uses
+[rigidity for closed stationary spaces](COMPLETE.md#closed-spaces). It has to be infinite. [No
+smooth closed space allows every order](CLOSED.md#the-pattern-of-a-closed-space), and over a
+smooth closed space the global outcomes do show whether the spacetime is conformally flat.
+For a prescribed closed manifold of dimension at least three, [ONEPOINT](ONEPOINT.md)
+gives every order up to any fixed size with a smooth metric, and every order at once
+with one exceptional point. The hyperbolic example here uses
 ordinary hyperbolic surface constructions. Its relation to earlier work on universal metric
 spaces has not been assessed. The distance and order arguments are proofs on paper.
 

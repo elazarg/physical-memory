@@ -122,11 +122,16 @@ For spheres coarse cells suffice. The square on a circle gives 16 events and the
 $S^2$ gives 52. The second order occurs in $\mathbb R\times S^2$ and in no small region with
 two dimensions of space, curved or not.
 
-**Corollary 5.** No closed space allows every finite order. In UNIVERSAL a different closed
+**Corollary 5.** No smooth closed Riemannian space allows every finite order. In UNIVERSAL a different closed
 surface is needed for every request, or an infinite one.
 
 *Proof.* By Theorem 4 some order $\sigma$ is not local in $N$. So some $\sigma[k]$ does not
 occur. $\square$
+
+The smooth hypothesis here is essential. [ONEPOINT](ONEPOINT.md) gives
+a closed example with just one exceptional point in each dimension
+from three up. The argument with copies beside one event still works
+there. Every order fits arbitrarily near the exceptional point.
 
 ## With all events the shape is determined
 

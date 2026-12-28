@@ -95,10 +95,10 @@
 <div class="wide cols two cards">
 <div><h3>Programs see who had heard from whom</h3><p>Take a few moments in the lives of the threads, and note which of them had news of which others. This is a finite happens-before order. Which results are possible depends only on which of these orders can occur, and every such order has a program that tests it.</p></div>
 <div><h3>Two memory models are rules for placing cells</h3><p>If all cells must be at one place, the possible results, taking all spaces together, are exactly those of TSO, the model of x86. If every cell has one writer and stays beside it, they are exactly those of release–⁠acquire. With cells anywhere, more is possible than in either.</p></div>
-<div><h3>Shape shows</h3><p>Short programs tell a line, a plane and a globe apart. And take any two surfaces of finite size without an edge, such as those of a ball and an egg. Some program tells them apart, unless one is an enlarged copy of the other. The same holds in higher dimensions.</p></div>
+<div><h3>Shape shows</h3><p>Short programs tell a line, a plane and a globe apart. Take any two smooth surfaces of finite size without an edge, such as those of a ball and an egg. Some program tells them apart, unless one is an enlarged copy of the other. The same holds in higher dimensions.</p></div>
 <div><h3>Size and steady motion do not show</h3><p>If all distances and all times double, the same results are possible as before. The same is true if everything moves along together at a steady speed. But if everything turns, that does show.</p></div>
 </div>
-<footer class="src"><span class="known">Known</span><span>The two memory models, and the physics behind the last box.</span><span class="new">Added here</span><span>Lean checked the first two boxes, the result on closed surfaces and the tests for shape and motion on this slide.</span></footer>
+<footer class="src"><span class="known">Known</span><span>The two memory models, and the physics behind the last box.</span><span class="new">Added here</span><span>Lean checked the first two boxes, the result on smooth closed surfaces and the tests for shape and motion on this slide.</span></footer>
 </section>
 
 <section id="plan" data-part="In short">
@@ -106,7 +106,7 @@
 <h2>How to take it, and what follows</h2>
 <p><b>What it is good for.</b> It explains two memory models by one picture, turns litmus tests into comparisons of distances, and says exactly what communication alone reveals about a space.</p>
 <p><b>What it is not.</b> It studies one cause of weak behavior, the time that news needs. It does not claim that delays in real processors come from distance. Fences and atomic updates are left out. And it is about what is possible, not about what is likely.</p>
-<p><b>How sure it is.</b> The proofs were written with AI assistants, and no person has refereed them. Lean has checked the proofs on memory models, patterns and closed surfaces, and several short tests for shape and motion.</p>
+<p><b>How sure it is.</b> The proofs were written with AI assistants, and no person has refereed them. Lean has checked the proofs on memory models, patterns and smooth closed surfaces, and several short tests for shape and motion.</p>
 <p>You can stop here. The rest goes over the same ground slowly. Each slide uses only what was explained before it, and most chapters end with a question to check yourself.</p>
 </div>
 <figure class="plain"><ol class="map">
@@ -115,7 +115,7 @@
 <li><b>Shape</b> Lines, planes and globes</li>
 <li><b>Motion</b> What shows if everything moves</li>
 <li><b>Patterns</b> What programs see, exactly</li>
-<li><b>Closed spaces</b> Results determine the shape</li>
+<li><b>Closed spaces</b> Results determine the shape if the space is smooth</li>
 <li><b>Summary</b> What is new, and how far to trust it</li>
 <li><b>Further</b> More results, for browsing</li>
 </ol>
@@ -498,15 +498,21 @@
 
 <section id="closedshape" data-part="Closed spaces">
 <div class="text">
-<h2>Results determine the shape of a closed space</h2>
-<p>The surfaces of a ball, an egg and a doughnut are <dfn>closed</dfn>: they are finite and have no edge. There are closed spaces of every dimension, but it is enough to think of a surface.</p>
+<h2>What programs see in a closed space</h2>
+<p>The surfaces of a ball, an egg and a doughnut are <dfn>closed</dfn>. They are finite and have no edge. There are closed spaces of every dimension.</p>
 <p>Threads and cells move freely on the surface, slower than signals. News travels along the surface too.</p>
-<p class="thm"><b>Theorem.</b> Two closed spaces allow the same results of all programs exactly when they have the same shape.</p>
+<p class="thm"><b>Theorem.</b> Two smooth closed spaces allow the same results of all programs exactly when they have the same shape.</p>
 <p>So some program distinguishes a ball from an egg, and a thin doughnut from a thick one. A small ball and a large one have the same shape, and no program distinguishes them.</p>
-<p>The theorem compares all possible results. It is not a method of measuring, since a result that was not seen may still be possible.</p>
+<p>The theorem compares all possible results. Even a result we never see might be possible.</p>
+<button data-dlg>What if the space is rough at one point?</button><dialog><form method="dialog"><h3>How much does smoothness matter?</h3><button>Close</button></form>
+<p>Suppose news still follows shortest paths and nearby places are exactly those a signal can reach quickly. The following holds with everything at rest and with free motion, comparing each case separately.</p>
+<p><b>On a closed surface</b> the programs still tell which surface it is, even if it is rough everywhere. They can tell a doughnut from a sphere or a surface with a twist. Readers who see just two particular writes before the others tell us which graphs can be drawn on the surface without crossings.</p>
+<p><b>From three dimensions up</b> even the number of dimensions can disappear. Pick any two smooth closed spaces and set a limit on the number of operations. We can change travel times by as little as we like, keeping both spaces smooth, so the programs within that limit give the same possible results in both.</p>
+<p><b>With one rough point in each space</b> the same holds for programs of every length at once. In a tiny ball, draw a network of fast routes that copies any one finite table of distances to high accuracy, at a smaller scale. In three dimensions all the routes can pass one another. Use infinitely many such balls shrinking towards one point.</p>
+<p class="small">Written proofs in SURFACES.md and ONEPOINT.md. Lean checked how the tables give patterns and read results with free motion. The geometry is still a written proof.</p></dialog>
 </div>
 <figure id="f-closedshape"></figure>
-<footer class="src"><span class="known">Known</span><span>“Can have heard of” on all events, infinitely many, fixes shape (Hawking, King, McCarthy 1976; Malament 1977).</span><span class="new">Added here</span><span>That finite patterns are enough, for closed spaces whose shape does not change with time.</span></footer>
+<footer class="src"><span class="known">Known</span><span>“Can have heard of” on all events, infinitely many, fixes shape (Hawking, King, McCarthy 1976; Malament 1977).</span><span class="new">Added here</span><span>Finite patterns suffice for smooth closed spaces whose shape stays fixed.</span></footer>
 </section>
 
 <section id="small" data-part="Closed spaces">
@@ -532,9 +538,9 @@
 <tr><th>Shape</th><td>Curvature shows in distances</td><td>Short programs that tell lines, planes, globes and others apart, without clocks or positions</td></tr>
 <tr><th>Motion</th><td>Steady motion does not show, and turning does</td><td>Eight operations that notice turning</td></tr>
 <tr><th>Patterns</th><td>Happens-before, and light cones</td><td>Programs see finite patterns and nothing else. Six rules say which collections of patterns are spaces</td></tr>
-<tr><th>Closed spaces</th><td>“Can have heard of”, on all events, fixes the shape</td><td>The finite patterns that occur are enough</td></tr>
+<tr><th>Closed spaces</th><td>“Can have heard of”, on all events, fixes the shape</td><td>For smooth spaces the finite patterns suffice. In three dimensions one rough point can hide the shape</td></tr>
 </table>
-<p>In short, <b>a space is a memory model. Its programs see who has heard of whom, and nothing else.</b> For closed spaces, this determines the shape.</p>
+<p>In short, <b>a space is a memory model. Its programs see who has heard of whom, and nothing else.</b> For smooth closed spaces, this determines the shape.</p>
 </div>
 <footer>“Added here” means that searches found nothing earlier. The closest earlier work is on <a class="to" href="#prior">slide</a>.</footer>
 </section>
@@ -551,7 +557,7 @@
 <figure class="plain"><table class="grid"><tr><th>Result</th><th>Lean</th><th>Search</th></tr>
 <tr><td>Patterns and the six rules</td><td class="y">yes</td><td></td></tr>
 <tr><td>TSO and release–⁠acquire</td><td class="y">yes</td><td></td></tr>
-<tr><td>Shape of closed spaces</td><td class="y">yes</td><td></td></tr>
+<tr><td>Shape of smooth closed spaces</td><td class="y">yes</td><td></td></tr>
 <tr><td>Nine writes, line and plane</td><td class="y">yes</td><td></td></tr>
 <tr><td>Trees and circles in 7 reads</td><td class="y">yes</td><td></td></tr>
 <tr><td>17, 19, 29, 55 fail in Euclidean space</td><td class="y">yes</td><td></td></tr>
@@ -977,7 +983,7 @@
 <div class="text">
 <h2>Possible somewhere, or at any size?</h2>
 <p>The 43 events can also occur without tides. If space closes up like the surface of a cylinder, news can take two routes. There is even an endless space, with infinitely many handles, where <b>every</b> pattern occurs. Yet each small part of it is like a part of a space that allows no more than flat space does.</p>
-<p>So all results together need not show what space is like nearby. <b>In a closed universe they do</b>, one that is finite and has no edge.</p>
+<p>So all results together need not show what space is like nearby. <b>In a smooth closed universe they do.</b></p>
 <p>Take one event z. News crosses a closed universe in some longest time D. So whatever has not heard of z, and is unknown at z, happens within D of it. Now do an experiment many times in a row, always unrelated to z. All copies share a time of 2D, so one of them is short, and a short experiment is small.</p>
 <div class="controls"><label>Number of copies <input type="range" id="co-k" min="1" max="16" step="1" value="5"></label></div>
 <p>So <b>a pattern fits at any size exactly when any number of copies fits beside one event</b>. With the 43 events this shows whether there are tides. One result is never enough for that, as some other universe without tides allows it too.</p>
@@ -1025,8 +1031,8 @@
 <tr><th>Question</th><th>Answer</th></tr>
 <tr><td>What does a program see?</td><td>Which finite patterns of “had heard of” can occur. Nothing else.</td></tr>
 <tr><td>Which patterns can occur at all?</td><td>Those that follow six rules (<a class="to" href="#common">slide</a>).</td></tr>
-<tr><td>What do they tell if everything is at rest?</td><td>The shape of space, without its size. Two closed spaces with the same results have the same shape.</td></tr>
-<tr><td>What do they tell if everything may move?</td><td>Whether there are tides, if the region is small (<a class="to" href="#tides">slide</a>) or the universe is closed (<a class="to" href="#copies">slide</a>). If it is closed and its shape never changes, also this shape (<a class="to" href="#closedshape">slide</a>). Still, one universe can allow more than another. All experiments on a round sphere fit in some uneven universes too. In a small region not whether space is curved, as that depends on who is called still (<a class="to" href="#still">slide</a>).</td></tr>
+<tr><td>What do they tell if everything is at rest?</td><td>On smooth closed spaces, the shape without the size. On rough closed surfaces, at least the topology.</td></tr>
+<tr><td>What do they tell if everything may move?</td><td>Whether there are tides, if the region is small (<a class="to" href="#tides">slide</a>) or the universe is smooth and closed (<a class="to" href="#copies">slide</a>). In that case, if the shape stays fixed, they recover it (<a class="to" href="#closedshape">slide</a>). Still, one universe can allow more than another. All experiments on a round sphere fit in some uneven universes too. In a small region not whether space is curved, as that depends on who is called still (<a class="to" href="#still">slide</a>).</td></tr>
 <tr><td>Can flat space be described by rules?</td><td>Yes, at rest and in motion. Not by forbidding finitely many patterns, unless we know that the world is time and a space without an edge. Then three are enough, and they leave flat and hyperbolic space.</td></tr>
 <tr><td>How hard is it to decide what is possible?</td><td>In a plane or more, as hard as solving polynomial inequalities. On a line it is NP-complete, since two threads that hear of A, B and C in opposite orders put B in the middle.</td></tr>
 </table>
@@ -1044,7 +1050,7 @@
 <tr><th>Dimension</th><td>light cones, two clocks on a line, planar maps</td><td>the shortest tests that fail only on lines (9 operations), on trees (9), on lines and circles (11), and on trees and circles (12); with reads only 11, 12, 12, 12; 17 rule out flat space of any dimension; 34 show a third dimension</td></tr>
 <tr><th>Curvature</th><td>distance inequalities, curved delay maps, a finite test for curved spacetime</td><td>one fixed program for each sign of the curvature of space, 17 operations for positive and 55 for negative; both impossible only in flat, endless space and on a circle; three programs tell six kinds of space apart; one timed pause tests any limit on it from zero down; if parts move, 43 events in a small region show tides</td></tr>
 <tr><th>Motion</th><td>Lorentz transformation, Sagnac effect, speeds from echoes with a clock, round trips that commute</td><td>eight operations show rotation, and nine find any loop that is faster one way; 11 show parts passing each other, which two parts never show; 14 test a speed; how much evidence motion needs</td></tr>
-<tr><th>Limits</th><td>the full order fixes spacetime; nothing finite shows a horizon</td><td>if parts move, finite programs see the finite patterns of events and no more. With three parts that is the order of echoes, with two the number of bounces. So no size and no horizon. In a closed universe they fix its shape. Six rules say what all spaces share, and a few more single out flat space</td></tr>
+<tr><th>Limits</th><td>the full order fixes spacetime; nothing finite shows a horizon</td><td>Programs see finite patterns (echo order for three parts, bounce count for two). Size and horizons stay hidden. Smooth closed spaces reveal their shape. One rough point can hide dimension. Six rules hold everywhere and a few more single out flat space</td></tr>
 </table>
 </div>
 </section>
@@ -1059,7 +1065,7 @@
 <tr><th>Lewis and van der Schaaf, 2026</th><td>A logical formula about “can signal” holds with one dimension of space and fails in flat spacetime with more.</td><td>A finite program. The formula speaks about all events.</td></tr>
 <tr><th>Jonckheere and others, 2011; Quraishi, 2026</th><td>For four points, the largest sum of opposite distances minus the next, divided by the size, tells flat, hyperbolic and spherical apart.</td><td>A program in which this difference is the longest possible wait.</td></tr>
 <tr><th>Le Gouic, 2015</th><td>Comparing distances fixes the shape of a space without gaps, up to scale.</td><td>Finitely many points.</td></tr>
-<tr><th>Braun, 2025</th><td>How often each finite order occurs among random events determines a spacetime of known finite volume.</td><td>Only which patterns are possible, for ordinary time over a closed space. Size stays hidden.</td></tr>
+<tr><th>Braun, 2025</th><td>How often each finite order occurs among random events determines a spacetime of known finite volume.</td><td>Only which patterns are possible, for ordinary time over a smooth closed space. Size stays hidden.</td></tr>
 </table>
 <p class="small">Two papers by Walker from 1946, on functions that commute, have not been read. They could contain more of the results on motion. The full comparison is in <code class="i">PRIOR.md</code>.</p>
 </div>

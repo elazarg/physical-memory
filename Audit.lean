@@ -45,7 +45,7 @@ def noteStatements : List Name :=
     `finals_local, `one_read_final, `two_per_thread,
     `ratio_shared, `ratio_final, `ratio_disjoint, `recover_distances,
     `repeated_echo, `echo_placement, `rational_speed, `recover_speed,
-    `all_views, `distinguish_dimensions, `two_sided_views,
+    `all_views, `distinguish_dimensions, `two_sided_views, `hamming_orders, `hamming_outcomes,
     `subset_obstruction, `thirty_five, `thirty_five_curved,
     `sphere_subset_obstruction, `forty, `forty_curved, `forty_sites, `local_replay, `forty_local,
     `six_spaces, `seventeen_sites, `fifty_five, `bend_comparisons, `bend_schedule, `bend_obstruction, `bend_branch,

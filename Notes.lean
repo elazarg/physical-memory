@@ -42,6 +42,7 @@ public import PhysicalMemory.HyperbolicWait
 public import PhysicalMemory.FlatClassification
 public import PhysicalMemory.WaitCriterion
 public import PhysicalMemory.WaitAsymptotic
+public import PhysicalMemory.Hamming
 
 /-!
 # Audited statements from the research notes and slides
@@ -529,6 +530,24 @@ theorem two_sided_views (d n : ℕ) :
   two_sided_iff d n
 
 end Dimension
+
+section Universality
+
+variable [MetricSpace X]
+
+omit [Nonempty X] in
+/-- ONEPOINT. One approximate Hamming table handles every order of up to n events. -/
+theorem hamming_orders {n : ℕ} (hc : Hamming.Copy X n) {E : Type} [Finite E]
+    (hn : Nat.card E ≤ n) (r : E → E → Prop) [IsStrictOrder E r] : OccursOver X r :=
+  hc.occursOver hn r
+
+/-- ONEPOINT. Both threads and registers can move. Only read values are specified. -/
+theorem hamming_outcomes (hX : ShortestPaths X) (hc : ∀ n, Hamming.Copy X n)
+    {M : World} {P : Program} {v : P.Op → ℕ} (h : Possible M P v) :
+    Possible (World.moving X) P v :=
+  Hamming.possible hX hc h
+
+end Universality
 
 section Compact
 

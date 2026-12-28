@@ -9,7 +9,7 @@ nothing else. For parts at rest the patterns amount to the shape of space withou
 For parts that move freely, they amount to the finite orders of events.
 It matters whether the experiment must fit in a small neighborhood or can happen
 anywhere. Two spacetimes with identical local geometry can have the least and the
-greatest sets of global outcomes. For ordinary time over a closed space
+greatest sets of global outcomes. For ordinary time over a smooth closed space
 the finite outcomes recover the entire spatial metric up to scale, even
 with free motion. Six laws characterize which histories come from a world.
 
@@ -62,9 +62,9 @@ regions. In three spatial dimensions its 43-event order also occurs globally on 
 [flat cylinder](CYLINDER.md). More strongly, [two locally isometric spacetimes](UNIVERSAL.md)
 allow respectively just the Minkowski orders and every finite order. So over infinite spaces
 even the complete set of global outcomes cannot decide whether the spacetime is locally
-conformally flat. Over a closed space [it does](CLOSED.md): an order fits in arbitrarily small
+conformally flat. Over a smooth closed space [it does](CLOSED.md). An order fits in arbitrarily small
 regions exactly when any number of copies of it, one after another, can happen beside a single
-unrelated event. More is true. **Two connected closed spaces with ordinary time and the same finite
+unrelated event. More is true. **Two smooth connected closed spaces with ordinary time and the same finite
 outcomes have [the same shape](COLLAPSE.md#only-regions-of-constant-curvature-can-be-shrunk), up to scale.** A dense enough experiment in a region of
 variable curvature cannot be copied at arbitrarily small size. Magnification along a light ray
 gives a plane wave. Time reflection in the static source forces that wave to be conformally
@@ -78,6 +78,15 @@ variable-curvature space occurs in a second closed space, their shapes already a
 But the [round sphere](EQUATOR.md) admits strictly fewer outcomes than some metrics
 of variable curvature. Every one of its finite experiments fits arbitrarily close
 to a single great circle.
+
+**How much of this needs smoothness?** With any compatible length distance,
+programs still [recover the topology of a closed surface](SURFACES.md).
+From dimension three up, even the dimension can be hidden. Any prescribed
+closed manifolds admit [smooth metrics agreeing through any given finite
+budget](ONEPOINT.md). Allow one exceptional point on each and they can
+agree on all programs. Among compatible length distances, copying every
+finite metric up to scale and limits is [generic](GENERIC.md). These
+assertions work both at rest and with free motion.
 
 **6. Space comes from saying who stands still.** With free motion, flat spacetime and
 ordinary hyperbolic space with time have the same outcomes. In Minkowski space with

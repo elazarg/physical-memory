@@ -11,6 +11,11 @@ cannot, unless the curvature is constant, and that case is settled in
 [SPACEFORMS](SPACEFORMS.md). A time-dependent universe, an
 infinite space or a restriction on the travelers is a change of problem.
 
+Smoothness matters even for a static product. In dimension at least three
+[one exceptional point](ONEPOINT.md) can hide the topology and dimension
+from all finite programs. On [closed surfaces](SURFACES.md) the topology
+is determined for every compatible length distance.
+
 | What we can recover in this class | Argument |
 |---|---|
 | Spatial dimension | [A small sphere in a chart](WINDINGS.md#dimension-and-the-cost-of-a-second-route) |
