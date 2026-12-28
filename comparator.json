@@ -1,0 +1,11 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "FiniteCausalOrders.same_orders_iff_similar",
+    "FiniteCausalOrders.similar_or_round_of_orders_subset",
+    "FiniteCausalOrders.exists_metric_with_more_orders_than_round"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

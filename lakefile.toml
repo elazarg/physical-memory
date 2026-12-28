@@ -1,6 +1,6 @@
 name = "PhysicalMemory"
 version = "0.1.0"
-defaultTargets = ["PhysicalMemory", "Paper", "PaperGeometry", "Notes", "Audit"]
+defaultTargets = ["PhysicalMemory", "Paper", "PaperGeometry", "Notes", "Audit", "Challenge", "Solution"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -26,3 +26,9 @@ name = "Notes"
 
 [[lean_lib]]
 name = "Audit"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

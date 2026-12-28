@@ -10,6 +10,12 @@ A successful build shows that the proofs fit the Lean statements. Whether these 
 papers and notes say is for a reader to judge, starting with the definitions in `World.lean`, `Program.lean` and
 `Pattern.lean`.
 
+[Challenge.lean](../Challenge.lean) is the shortest way to read the main theorems of the geometry paper. It states Theorems 1.1
+and 1.2 and the first part of Theorem 1.3 with short definitions that need only Mathlib, and [Solution.lean](../Solution.lean)
+derives them from `PaperGeometry.lean`. `lake comparator --config comparator.json` checks that both files state the same
+and that the proofs use only the three axioms. These files and `formalization.yaml` follow the rules of the registry
+[Palomar](https://palomar-registry.org/how-to-submit), which also asks that every Lean file is a module.
+
 ```sh
 lake exe cache get   # prebuilt Mathlib; skip this if Mathlib is already built
 lake build
@@ -296,7 +302,7 @@ Remarks between the numbered statements are formalized only where the table says
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `3a28039`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `4b1242e`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every

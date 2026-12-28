@@ -1,6 +1,9 @@
+module
+
 import Paper
 import PaperGeometry
 import Notes
+meta import Lean
 
 /-!
 Checks `Paper.lean`, `PaperGeometry.lean` and `Notes.lean` against lists of the statements that they must contain. Each must be a
@@ -10,6 +13,8 @@ declaration, in whatever namespace. Update the lists by hand.
 The library is checked too: no declaration of a module `PhysicalMemory.…` may use another axiom, so this includes
 results that no statement needs, such as the checks of the definitions in flat space.
 -/
+
+meta section
 
 open Lean Elab Command
 
@@ -102,7 +107,23 @@ def auditLibrary (root : Name) : CommandElabM Unit := do
     unless bad.isEmpty do throwError "{n} depends on {bad}"
   logInfo m!"{names.size} declarations of the library {root}, standard axioms only"
 
-run_cmd audit `Paper statements
-run_cmd audit `PaperGeometry geometryStatements
-run_cmd audit `Notes noteStatements
-run_cmd auditLibrary `PhysicalMemory
+/-- Needed to load the source positions of imported declarations. -/
+unsafe def allowInitializersUnsafe : IO Unit := enableInitializersExecution
+
+@[implemented_by allowInitializersUnsafe]
+def allowInitializers : IO Unit := pure ()
+
+/-- Runs `act` with all declarations of the three files and the library, including the private ones and all proofs. As a
+module this file imports only their public parts, where a theorem has no proof. -/
+def withProofs (act : CommandElabM Unit) : CommandElabM Unit := do
+  let env ← getEnv
+  let imports : Array Import := #[{ module := `Paper }, { module := `PaperGeometry }, { module := `Notes }]
+  allowInitializers
+  setEnv (← importModules imports (← getOptions) (loadExts := true) (level := .private))
+  try act finally setEnv env
+
+run_cmd withProofs do
+  audit `Paper statements
+  audit `PaperGeometry geometryStatements
+  audit `Notes noteStatements
+  auditLibrary `PhysicalMemory

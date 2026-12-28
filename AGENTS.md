@@ -15,6 +15,8 @@
   belong in PhysicalMemory/. Run `lake build` after Lean edits; Audit.lean fails it on a
   `sorry` or an extra axiom. Update the coverage table in papers/LEAN.md with each new
   statement. Code copied from elsewhere keeps its licence notice and source.
+- Challenge.lean and Solution.lean must contain the same definitions and statements. After edits run
+  `lake comparator --config comparator.json`. Start every new Lean file with `module`.
 - upstream/ has the theorem on order isomorphisms for the library pseudo-riemannian. It is not part of
   `lake build`. Run `./upstream/check.sh` after edits to it or to the files that the script copies.
 - deck/ is the source of the published slides, the current overview for people.
