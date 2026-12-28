@@ -29,7 +29,7 @@ public import PhysicalMemory.TwoTableSeparation
 public import PhysicalMemory.Echo
 public import PhysicalMemory.RationalSpeed
 public import PhysicalMemory.DimensionTestSphere
-public import PhysicalMemory.DimensionTestHyperbolic
+public import PhysicalMemory.DimensionForty
 public import PhysicalMemory.Views
 public import PhysicalMemory.ShapeTable
 public import PhysicalMemory.ShortLoop
@@ -553,6 +553,66 @@ theorem thirty_five_curved (R : Set.Ioi (0 : ℝ)) :
   ⟨possible_sphere R, not_rest_hyperbolic, not_moving_hyperbolic⟩
 
 end Compact
+
+section Forty
+
+open DimensionForty Metric Manifold Bundle
+open scoped ContDiff
+
+omit [Nonempty X] in
+/-- COMPACT. Even an exact arrival counts as a signal. A subset of a
+round sphere inherits its arc distances from the whole sphere. -/
+theorem sphere_subset_obstruction {d : ℕ} (hd : 0 < d) [MetricSpace X]
+    (R : Set.Ioi (0 : ℝ)) (f : X → EuclideanSpace ℝ (Fin (d+1)))
+    (hf : ∀ x, ‖f x‖ = 1) (hR : ∀ x y, dist x y = R.val * Real.arccos (inner ℝ (f x) (f y)))
+    (o : ℝ × X) :
+    ¬ ∃ e : Middle (d+2) → ℝ × X, (∀ S, Spacelike o (e S)) ∧
+      ∀ S T, Reach (e S) (e T) ↔ S.1 ⊆ T.1 :=
+  SpherePatch.not_signal_order hd R f hf hR o
+
+/-- Five extra operations, one common writer for the four singletons. -/
+theorem forty (d : ℕ) :
+    Nat.card program.Op = 40 ∧ Nat.card program.Thread = 8 ∧ Nat.card program.Reg = 11 ∧
+    (Possible (World.rest (EuclideanSpace ℝ (Fin d))) program values ↔ 3 ≤ d) ∧
+    (Possible (World.moving (EuclideanSpace ℝ (Fin d))) program values ↔ 3 ≤ d) :=
+  ⟨card_program, Nat.card_fin _, Nat.card_fin _, rest_iff, moving_iff⟩
+
+theorem forty_curved (R : Set.Ioi (0 : ℝ)) :
+    ¬ Possible (World.rest (RoundSphere R)) program values ∧
+    ¬ Possible (World.moving (RoundSphere R)) program values ∧
+    ¬ Possible (World.rest UpperHalfPlane) program values ∧
+    ¬ Possible (World.moving UpperHalfPlane) program values :=
+  ⟨not_rest_sphere R, not_moving_sphere R, not_rest_hyperbolic, not_moving_hyperbolic⟩
+
+/-- The prescribed sites can deviate from the rescaled certificate. -/
+theorem forty_sites [MetricSpace X] (a : Fin 8 → X) (b : Fin 11 → X) {s : ℝ} (hs : 0 < s)
+    (h : ∀ i r, |dist (a i) (b r) - s * dist (threadSite i) (cellSite r)| ≤ s/32) :
+    ∃ E : Execution program (World.rest X), E.line = a ∧ E.regLine = b ∧ E.Produces values :=
+  at_approximate_sites a b hs h
+
+/-- The local replay step applies to every finite program at rest.
+It preserves the order of actual writes on each register. -/
+theorem local_replay [MetricSpace X] {m d : ℕ} {p : X} {ρ : ℝ} {P : Program}
+    (hp : FlatAt d p) (hd : m ≤ d) (hρ : 0 < ρ)
+    (E : Execution P (World.rest (EuclideanSpace ℝ (Fin m)))) :
+    ∃ F : Execution P (World.rest X), (∀ i, F.line i ∈ ball p ρ) ∧ (∀ r, F.regLine r ∈ ball p ρ) ∧
+      (∀ r w i, E.Known r w i ↔ F.Known r w i) ∧
+      (∀ r u w, P.IsWrite u r → P.IsWrite w r → (E.land r u ≤ E.land r w ↔ F.land r u ≤ F.land r w)) ∧
+      (∀ v, E.Produces v ↔ F.Produces v) ∧ ∀ r v, E.Final r v ↔ F.Final r v :=
+  hp.replay_rest hd hρ E
+
+theorem forty_local [MetricSpace X]
+    (V : Type) [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+    [ChartedSpace V X] [IsManifold 𝓘(ℝ, V) ∞ X]
+    [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, V) x)]
+    [IsContMDiffRiemannianBundle 𝓘(ℝ, V) ∞ V (fun x : X => TangentSpace 𝓘(ℝ, V) x)]
+    [IsRiemannianManifold 𝓘(ℝ, V) X] (hd : 3 ≤ Module.finrank ℝ V)
+    (p : X) {ρ : ℝ} (hρ : 0 < ρ) :
+    ∃ F : Execution program (World.rest X), F.Produces values ∧
+      (∀ i, F.line i ∈ ball p ρ) ∧ ∀ r, F.regLine r ∈ ball p ρ :=
+  DimensionForty.riemannian V hd p hρ
+
+end Forty
 
 section Curvature
 

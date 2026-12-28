@@ -135,6 +135,12 @@ every signal arrives. The fixed-table model is described below the table.
 | `subset_obstruction` | [COMPACT, Theorem 2](../notes/COMPACT.md#dimension-with-35-operations). In positive Euclidean dimension $d$, signals between events cannot realize inclusion of the nonempty proper subsets of $d+2$ elements, even allowing exact arrival. |
 | `thirty_five` | The [35 operations](../PhysicalMemory/DimensionTestProgram.lean) force this order on 14 events. [DimensionTest.lean](../PhysicalMemory/DimensionTest.lean) proves that the read outcome is possible exactly in Euclidean dimensions at least three, at rest or with motion. |
 | `thirty_five_curved` | The outcome works at rest on [every round sphere](../PhysicalMemory/DimensionTestSphere.lean) of positive radius and fails even with motion in the [hyperbolic plane](../PhysicalMemory/DimensionTestHyperbolic.lean). |
+| `sphere_subset_obstruction` | In every positive dimension $d$, the subsets of Theorem 2 together with one unrelated event cannot occur on the round $d$-sphere. [SpherePatch.lean](../PhysicalMemory/SpherePatch.lean) preserves the signal relation in both directions, including exact arrival. |
+| `forty` | [COMPACT, three dimensions and not a sphere](../notes/COMPACT.md#three-dimensions-and-not-a-sphere). The [40 operations](../PhysicalMemory/DimensionFortyProgram.lean) use eight threads and eleven registers. The read values occur exactly in Euclidean dimensions at least three, at rest or with motion. |
+| `forty_curved` | [DimensionFortyEvents.lean](../PhysicalMemory/DimensionFortyEvents.lean) makes the extra landing unrelated to all 14 subset events. [DimensionForty.lean](../PhysicalMemory/DimensionForty.lean) rules out the round two-sphere of every positive radius and the hyperbolic plane, even with moving threads and registers. |
+| `forty_sites` | The [integer schedule](../PhysicalMemory/DimensionFortySpace.lean) tolerates errors up to $s/32$ in every thread-to-register distance at prescribed stationary sites, for any scale $s>0$. |
+| `local_replay` | [LocalSchedule.lean](../PhysicalMemory/LocalSchedule.lean) copies any finite stationary Euclidean execution into any ball about a point with a Euclidean tangent of at least that dimension. Known writes, read values, all actual landing orders and final values are preserved. |
+| `forty_local` | All sites of the 40-operation program can stay at rest inside any prescribed ball of any smooth Riemannian manifold of dimension at least three. |
 | `six_spaces` | All 18 entries of the [three-program table](../notes/SPACES.md#six-spaces-with-three-yes-or-no-questions) for the real line, geodesic trees with a branch, intrinsic circles, Euclidean spaces of dimension at least two, round two-spheres and the hyperbolic upper half-plane. [ShapeTable.lean](../PhysicalMemory/ShapeTable.lean) uses only read values and allows different placements for the three runs. |
 | `seventeen_sites` | At **fixed** sites the [four strict comparisons](../notes/MINIMAL.md#seventeen-operations-for-positive-curvature) are necessary and sufficient. [SeventeenScheduleGeneral.lean](../PhysicalMemory/SeventeenScheduleGeneral.lean) constructs issue times for all 17 operations. |
 | `fifty_five` | The [bend program](../PhysicalMemory/BendProgram.lean) uses 55 operations on four threads and seven bits. Every read asks for 1. |
@@ -231,8 +237,9 @@ and the earlier small squares at a single point give matching bounds.
 
 **Scope.** The explicit sphere and hyperbolic plane in the table are
 two-dimensional. The curvature bound and the limit have the dimension
-hypotheses stated in their rows. The [40-operation test](../notes/COMPACT.md#three-dimensions-and-not-a-sphere)
-excluding the sphere is still on paper. No minimality search is part of the audit.
+hypotheses stated in their rows. The sphere obstruction for subset events holds in every positive
+dimension. The program audit covers the 40 operations. The 96-operation placement in four dimensions
+is a [computational replay](../checks/compact_check.py). No minimality search is part of the audit.
 
 The positive reconstruction theorem needs at least two threads and two registers and at least three of one kind.
 The indices stay fixed. [Table.lean](../PhysicalMemory/Table.lean) takes arbitrary nonnegative

@@ -180,23 +180,61 @@ Z  Ww1 Wx1 Wx2 Wx3 Wx4
 each triple  ...  Rx_l=0  Rw=0
 ```
 
-**Theorem.** These 40 operations are impossible on the round sphere, even with moving threads and
-registers. They run at rest in 3-space, and so in small pieces of every space of three or more dimensions.
+**Theorem.** These 40 operations are impossible on the round two-sphere of any positive radius,
+even with moving threads and registers. In Euclidean space the read values are possible exactly
+in dimensions at least three, both at rest and with motion. The test also runs at rest in any
+ball of a smooth Riemannian manifold of dimension at least three.
 More generally let $n=d+2$ elements give $N$ operations against $\mathbb R^d$. Then $N+1+n$ are
 impossible on the $d$-dimensional round sphere too. This is 96 for $d=3$.
 
-*Proof.* Let $o$ be the event where Z writes $w$, and let $w^*$ be an event on the line of $w$ just before this
-write lands. Since landings are first arrivals, $o$ cannot signal $w^*$. Every event of a subset
-comes after $o$. Every one can signal a triple, and no triple has seen $w$ land. So for $w^*$ close enough to the landing,
-no event of a subset comes after $w^*$. None comes before $w^*$ either, since then $o$ would. So **all of them are
-unrelated to one event**.
+*Proof.* Let $o$ be the issue of the write to $w$, and $w^*$ its landing. Forget the five extra
+operations and let the four singleton writers follow Z's path. This gives a run of the 35 with
+the same read values. No read of a singleton is on Z, so splitting Z does not change forwarding.
+This already rules out the Euclidean and hyperbolic planes, even with motion.
 
-On the sphere the events unrelated to a given event form a copy of flat spacetime of the same
-dimension, with the same possible signals. (This is the standard picture of flat spacetime inside the static universe whose space is
-a sphere. The given event is its point at infinity.) So the subsets would be events of the plane, against Theorem 2.
+Now $o$ can signal every subset event **early**. It strictly precedes all four singleton writes
+on Z, and the singleton landings can signal all sets containing them. If any subset event could
+signal $w^*$, then $o$ could signal $w^*$ early, contrary to first arrival. In the other direction,
+each subset event can signal a triple, whose thread goes on to read 0 from $w$. A signal from
+$w^*$ to the subset would make this read return 1. So **all subset events are unrelated to
+the landing**. This argument also works with the maximal proper subsets in higher dimensions.
 
-In 3-space keep the stored placement of the 35. Put Z anywhere and $w$ so far away that its landing is
-seen only much later. $\square$
+For a sphere of radius $R$, set the time of $w^*$ to zero and write $p$ for its unit direction.
+An unrelated event at time $Rs$ in unit direction $x$ has $D=\cos s-p\cdot x>0$. Give it
+the following time and position in flat space of the same spatial dimension, identifying
+$p^\perp$ with $\mathbb R^d$.
+
+$$
+T=\frac{\sin s}{D},\qquad X=\frac{x-(p\cdot x)p}{D}.
+$$
+
+For a second event $(Rt,y)$ with denominator $E$, the squared time difference minus the
+squared distance is $2(x\cdot y-\cos(t-s))/(DE)$. The three spherical angles between
+$p,x,y$ sum to at most $2\pi$, by the triangle inequality through $-p$. Thus
+$|t-s|<2\pi-\angle(x,y)$, so this expression is nonnegative exactly when a signal can connect
+the events. To see the direction, write $a=\angle(p,x)$. Then
+$2T=\cot((a-s)/2)-\cot((a+s)/2)$. Along a forward signal between distinct events the first
+cotangent cannot decrease and the second cannot increase, by the triangle inequality.
+At least one changes strictly. This preserves even signals arriving exactly on time.
+Theorem 2 now rules out the subsets.
+
+In 3-space keep the [stored placement](../checks/compact_check.py) of the other threads and
+registers. Put Z at $(20,-20,0)$ and $w$ at $(300,0,0)$. In quarter-unit ticks Z writes at
+$0,7,30,69,83$, in the printed order. The [schedule](../PhysicalMemory/DimensionFortySpace.lean)
+still works if each thread-to-register distance changes by at most $1/32$.
+After scaling the placement and times by $s>0$ this tolerance becomes $s/32$. $\square$
+
+**Local replay.** In fact [every finite execution at rest](../PhysicalMemory/LocalSchedule.lean)
+in Euclidean space can be replayed at rest inside any prescribed ball of a smooth Riemannian
+manifold of at least that dimension. Copy the finite set of sites at a small scale in a chart.
+Scale the times by a slightly larger factor so that, relative to the new time unit, no trip takes
+longer than before. This keeps even exact arrivals on time. There are finitely many late returns
+and strict landing comparisons, so sufficiently small errors preserve them all. This preserves
+the known writes, the read values, the order of all writes landing on each register and its
+final value.
+
+[Lean](../PhysicalMemory/DimensionForty.lean) checks the 40 operations and the obstruction for
+events in every positive dimension. The separate [96-operation schedule](../checks/compact_check.py) is checked by replay.
 
 The earlier way to separate 3-space from the sphere was the [test with five writers](DIMENSION.md#every-pair-seen-first),
 which has 55 operations. The proof there is that five countries cannot all touch.
@@ -433,9 +471,10 @@ spatial coordinates. It gives 90 operations at rest.
   programs both at rest and in motion in 3-space, on the sphere, in
   4-space and on cube networks. Both 4-space placements have integer
   certificates for all required hits and misses.
-- The 40 and the 96 are replayed at rest. The checker does not test that the sphere fails. A separate
-  numerical search on the sphere placed the 35 in five of eight starts. With the 40 its best slack stayed
-  just below zero in all eight.
+- The checker replays the 40 at rest in both the printed order and the earlier order 2, 1, 4, 3. It also
+  replays the 96 at rest in four dimensions. The sphere exclusion for the 40 is proved in Lean.
+- An earlier numerical search on the sphere placed the 35 in five of eight starts. With the 40 its best
+  slack stayed just below zero in all eight.
 - The enumeration is a mode of `short_search.cpp`.
 
 **A caution about searches.** The programs were shortened by a computer that deleted operations

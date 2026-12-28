@@ -545,24 +545,25 @@
 <p><b>Known.</b> What the slides mark as known is in textbooks or published papers.</p>
 <p><b>Checked in Lean.</b> Lean checks each proof against a precise statement. A person still has to judge whether that statement says what the slides say.</p>
 <p><b>Computed.</b> A computer replayed the programs. The claims about the shortest possible programs rely on searches.</p>
-<p><b>Only on paper.</b> The 35 operations for a third dimension also work on a sphere. The proof that five more exclude the sphere is still on paper. AI assistants helped write the proofs. No person has refereed them.</p>
+<p><b>One example.</b> Lean checked that the same reads work in flat 3D space and on a sphere with 35 operations. Put the first four writes on one thread and add one write and four reads. The 40 still work in 3D. They fail on the sphere even if every part can move.</p>
+<p>AI assistants helped write the proofs. No person has refereed them.</p>
 </div>
-<figure class="plain"><table class="grid"><tr><th>Result</th><th>Lean</th><th>Search</th><th>Paper only</th></tr>
-<tr><td>Patterns and the six rules</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>TSO and release–⁠acquire</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>Shape of closed spaces</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>Nine writes, line and plane</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>Trees and circles in 7 reads</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>17, 19, 29, 55 fail in Euclidean space</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>Steady motion together</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>8 and 9 operations for turning</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>Distance ratios and speeds</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>Shortest possible programs</td><td></td><td class="y">yes</td><td></td></tr>
-<tr><td>The 17 in dimension ≥ 2</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>When the 55 work</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>When 17 and 55 both fail</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>Wait and curvature</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>40 exclude the sphere</td><td></td><td></td><td class="y">yes</td></tr></table></figure>
+<figure class="plain"><table class="grid"><tr><th>Result</th><th>Lean</th><th>Search</th></tr>
+<tr><td>Patterns and the six rules</td><td class="y">yes</td><td></td></tr>
+<tr><td>TSO and release–⁠acquire</td><td class="y">yes</td><td></td></tr>
+<tr><td>Shape of closed spaces</td><td class="y">yes</td><td></td></tr>
+<tr><td>Nine writes, line and plane</td><td class="y">yes</td><td></td></tr>
+<tr><td>Trees and circles in 7 reads</td><td class="y">yes</td><td></td></tr>
+<tr><td>17, 19, 29, 55 fail in Euclidean space</td><td class="y">yes</td><td></td></tr>
+<tr><td>Steady motion together</td><td class="y">yes</td><td></td></tr>
+<tr><td>8 and 9 operations for turning</td><td class="y">yes</td><td></td></tr>
+<tr><td>Distance ratios and speeds</td><td class="y">yes</td><td></td></tr>
+<tr><td>Shortest possible programs</td><td></td><td class="y">yes</td></tr>
+<tr><td>The 17 in dimension ≥ 2</td><td class="y">yes</td><td></td></tr>
+<tr><td>When the 55 work</td><td class="y">yes</td><td></td></tr>
+<tr><td>When 17 and 55 both fail</td><td class="y">yes</td><td></td></tr>
+<tr><td>Wait and curvature</td><td class="y">yes</td><td></td></tr>
+<tr><td>40 exclude the sphere</td><td class="y">yes</td><td></td></tr></table></figure>
 </section>
 
 <section id="further" data-part="Summary">
@@ -1105,7 +1106,7 @@
 <p>These are in the project’s notes but not explained in the slides. The small names are the files there.</p>
 <div class="more">
 <div><h3>Distances and dimension</h3><dl>
-<dt>A third dimension with 35 operations</dt><dd>Four people form 14 groups of one, two or three. Can balls fit inside one another exactly as the groups do? Lean checked that 3D space and the sphere work. The flat and hyperbolic planes fail. Five more operations exclude the sphere too, on paper. <small>COMPACT.md</small></dd>
+<dt>A third dimension with 35 operations</dt><dd>Four people form 14 groups of one, two or three. Can balls fit inside one another exactly as the groups do? Flat 3D space and the sphere work. The flat and hyperbolic planes fail. Five more operations rule out the sphere and still work in 3D. Lean checked both tests. <small>COMPACT.md</small></dd>
 <dt>Other short tests</dt><dd>With final values, 11 operations rule out lines and circles. If the places are given, ten tell whether they could lie on a line. <small>RING.md, SPACES.md</small></dd>
 <dt>Round waves</dt><dd>If news spread in cubes instead of balls, enough dimensions would allow every result that any space allows. <small>DIMENSION.md</small></dd>
 <dt>No finite list</dt><dd>People stand in a ring, and each two neighbours have a listener who hears only them. That is impossible on a line, but any part of the ring is possible. All higher dimensions have such patterns of every size too. <small>LAWS.md, FLAT.md</small></dd>

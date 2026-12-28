@@ -47,6 +47,7 @@ def noteStatements : List Name :=
     `repeated_echo, `echo_placement, `rational_speed, `recover_speed,
     `all_views, `distinguish_dimensions, `two_sided_views,
     `subset_obstruction, `thirty_five, `thirty_five_curved,
+    `sphere_subset_obstruction, `forty, `forty_curved, `forty_sites, `local_replay, `forty_local,
     `six_spaces, `seventeen_sites, `fifty_five, `bend_comparisons, `bend_schedule, `bend_obstruction, `bend_branch,
     `curvature_models, `wait_circle, `wait_sphere, `wait_hyperbolic, `wait_ptolemy,
     `sectional_curvature, `positive_section, `negative_section, `wait_cubic,
