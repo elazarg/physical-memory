@@ -227,7 +227,9 @@ C  Wy1 Wz1 Wz2 Wx1
 **Theorem.** Among geodesic spaces this outcome is impossible exactly on
 real trees and circles. A real tree is a geodesic space in which shortest
 segments are unique and every geodesic triangle is a tripod, possibly
-degenerate. This includes all intervals.
+degenerate. This includes all intervals. The circle carries arc length
+distance. The [classification in Lean](../PhysicalMemory/RingClassification.lean)
+uses no assumption of completeness or compactness.
 
 In particular the outcome tests the [conjunction of two older tests](SPACES.md),
 one for leaving trees and one for leaving circles.
@@ -283,7 +285,7 @@ of the three shortest arcs from B must start in the same direction,
 and the shorter lies inside the longer. The strict inequalities also
 exclude coincidences.
 
-**Five sites are necessary for this outcome.** The strict pairing
+**[Five sites are necessary](../PhysicalMemory/Ring.lean) for this outcome.** The strict pairing
 inequality requires four distinct points $A,C,y,z$. The three strict
 bounds at B exclude B coinciding with $C,y,z$, and $B=A$ would
 contradict the first inequality in (1) by $Cy\le AC+Ay$. Since we
@@ -311,33 +313,35 @@ f(t)&=\min\{f(0)+t, f(L)+(L-t)\} &&\text{for all }t.
 \end{aligned}
 $$
 
-To see why, put $g(t)=t+f(t)$ and $k(t)=t-f(t)$. Both are continuous
-and nondecreasing. Suppose $s<t<u$ and
+Here is the [argument checked in Lean](../PhysicalMemory/RingProfile.lean).
+Put $g(t)=t+f(t)$ and $k(t)=t-f(t)$. Both are nondecreasing, and
+$g(t)+k(t)=2t$. Put $A,y,B,z$ at parameters $0,s,t,L$ in order.
+The three inequalities (1), taken in order 1, 3, 2, become
 
 $$
-k(s)<k(t),\qquad g(t)<g(u).
+g(0)<g(s),\qquad k(s)<k(t),\qquad g(t)<g(L).
 $$
 
-Put $y,B,z$ at $s,t,u$ and start A at $y$. The first inequality
-of (1) is an equality and the other two are strict. Moving A a
-little to the left, to $v<s$, would make the first strict if
-$g(v)<g(s)$. So $g$ must be constant just to the left of $s$.
-Reversing the segment and exchanging $y,z$ shows that $k$ must be
-constant just to the right of $u$. At an endpoint the corresponding
-one-sided assertion is vacuous.
+Call this pattern $g,k,g$. It is forbidden. Reversing the segment also
+forbids $k,g,k$.
 
-If $f$ ever falls strictly below the inverted V, take such a $t$
-with $s=0,u=L$. Both strict conditions hold, and persist for all
-small positive $s$. Thus $g$ is constant on an initial interval.
-Here we use that a continuous function locally constant to the left at
-every interior point is constant on the interval, by taking the first
-point to reach any intermediate value.
+If $f$ ever falls below the inverted V, take such a $t$. Then
+$k(0)<k(t)$ and $g(t)<g(L)$. We claim $g(t)=g(0)$ or $k(t)=k(L)$.
+Otherwise put $s=t-(k(t)-k(0))/4$. As $k$ can grow by at most twice
+the distance travelled, $0<s<t$ and $k(s)>k(0)$. If $g(s)<g(t)$
+we have $k,g,k$. If $g(s)=g(t)$ then $k(s)<k(t)$ and we have $g,k,g$.
 
-Let $r>0$ be the last point with $g(r)=g(0)$. We have $r<L$. Choose a
-new $t$ strictly between 0 and $r$. Then $k(t)>k(0)$, and every $u>r$
-has $g(u)>g(t)$. The right-hand assertion makes $k$ constant from
-$r$ to $L$. Thus $f$ first falls at speed one and then rises at speed
-one, exactly the lower V.
+So $f$ touches the lower V at $t$. Suppose it were above it at $r$,
+so $g(r)>g(0)$ and $k(r)<k(L)$. If $r\le t$, then $g(t)>g(0)$,
+forcing $k(t)=k(L)$. This gives $g,k,g$ at $r,t$. If $t\le r$,
+then $k(t)<k(L)$, forcing $g(t)=g(0)$. This gives $k,g,k$ at $t,r$.
+Thus $f$ follows the lower V throughout.
+
+There is also a single-point version. In a $g,k,g$ pattern, take a
+point between $s$ and $t$ where $k$ is strictly between $k(s)$ and
+$k(t)$, by continuity. At that point both $k$ and $g$ lie strictly
+between their respective endpoint values, so $f$ lies strictly between
+the V and the inverted V. Reversal covers $k,g,k$ as well.
 
 ### From the two shapes to the whole space
 
@@ -356,25 +360,22 @@ length $L$. Put C at parameter $s$ on the second where the segments
 differ. On the first the lower V would be $|t-s|$, which would give
 distance zero at $s$. So the distance is the inverted V,
 $\min(t+s,2L-t-s)$. In particular the two points at $s$ are
-$2\min(s,L-s)$ apart. The set of parameters where they differ is
-both open and closed in $(0,L)$ by this formula and continuity.
-Thus the union is an isometric circle.
+$2\min(s,L-s)$ apart. The paths must differ at every interior
+parameter $t$, since $|t-s|<\min(t+s,2L-t-s)$. Repeating the argument
+at each such parameter gives all the distances across the two arcs.
+Thus the union is [an isometric circle](../PhysicalMemory/ProfileCircle.lean).
 
-**Nothing can lie outside that circle.** Otherwise take an outside
-point $z$ with a nearest point B on the circle. On any arc shorter
-than half a turn with B in its interior, distance to $z$ has an
-interior minimum. Only the lower V is possible, with its minimum at B.
-Hence $d(z,P)=d(z,B)+d(B,P)$ everywhere on the circle, including the
-antipode by continuity. This gives the branch witness above, contradicting
-failure of the test.
+**Nothing can lie outside that circle.** Suppose there is an outside
+point $z$ at distance $h>0$ from the circle. Measure in units making
+its circumference eight, with a nearest point at 0. On each half turn
+containing 0 in its interior, distance to $z$ has an interior minimum.
+Only the lower V is possible, with its minimum at 0. In particular the
+distances to $z$ from $1,3,-2$ are $h+1,h+3,h+2$ respectively.
 
-In fact the distance profiles alone exclude that last case. Scale the
-circle to circumference eight with the junction at 0. Follow a shortest
-path from the outside point to 0 and continue via 1 to 4. This is still a
-shortest path. For distance to the point at 7, the value at 1 is 2. The
-lower and upper bounds there are $0$ and $\min(2+2h,6)$ respectively,
-where $h>0$ is the distance to the junction from outside. Thus the value
-lies strictly between the bounds.
+Take a shortest path from $z$ through 1 to 3. Along this path measure
+distance to $-2$. At 1 the value is 3, while the lower and upper
+bounds there are $1$ and $\min(2h+3,5)$. This
+[contradicts both profiles](../PhysicalMemory/ProfileOutside.lean).
 
 So **a geodesic space is a real tree or a circle exactly when every
 distance profile follows one of the two bounds**. On a tree this follows

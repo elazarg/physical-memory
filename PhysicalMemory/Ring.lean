@@ -181,6 +181,22 @@ theorem fits_iff (a b : Fin 3 → X) :
     change U < T + dist C z + dist B z
     unfold V at hV; linarith
 
+omit [Nonempty X] in
+/-- Move register x to C. This minimizes both detours via x. -/
+private theorem reduce {A B C x y z : X} (h : Conditions A B C x y z) :
+    dist A C + dist B y + dist B z < dist A z + dist C y ∧
+    dist A y + dist B C + dist B y < dist A z + dist C z ∧
+    dist A y + dist B C + dist B z < dist A z + dist C y := by
+  obtain ⟨h₁,h₂,h₃⟩ := h
+  have ha := dist_triangle A x C
+  have hb := dist_triangle B x C
+  rw [dist_comm x C] at ha hb
+  exact ⟨by linarith, by linarith, by linarith⟩
+
+theorem Fits.relocate {a b : Fin 3 → X} (h : Fits a b) : Fits a ![a 2, b 1, b 2] := by
+  apply (fits_iff _ _).2
+  simpa [Conditions] using reduce (necessary h)
+
 /-- With free placement x can stand at C. -/
 theorem possible_iff : Possible (World.rest X) program values ↔
     ∃ A B C y z : X, dist A C + dist B y + dist B z < dist A z + dist C y ∧
@@ -190,21 +206,71 @@ theorem possible_iff : Possible (World.rest X) program values ↔
   · rintro ⟨E, hr⟩
     let a : Fin 3 → X := E.line
     let b : Fin 3 → X := E.regLine
-    obtain ⟨h₁,h₂,h₃⟩ := necessary (a := a) (b := b) ⟨E, rfl, rfl, hr⟩
-    have ha := dist_triangle (a 0) (b 0) (a 2)
-    have hb := dist_triangle (a 1) (b 0) (a 2)
-    rw [dist_comm (b 0) (a 2)] at ha hb
-    exact ⟨a 0, a 1, a 2, b 1, b 2, by linarith, by linarith, by linarith⟩
+    exact ⟨a 0, a 1, a 2, b 1, b 2, reduce (necessary (a := a) (b := b) ⟨E, rfl, rfl, hr⟩)⟩
   · rintro ⟨A,B,C,y,z,h₁,h₂,h₃⟩
     obtain ⟨E, _, _, hr⟩ := (fits_iff ![A,B,C] ![C,y,z]).2 (by
       simp [Conditions]; exact ⟨h₁,h₂,h₃⟩)
     exact ⟨E, hr⟩
 
+omit [Nonempty X] in
+private theorem pairing {A B C y z : X}
+    (h₁ : dist A C + dist B y + dist B z < dist A z + dist C y)
+    (h₃ : dist A y + dist B C + dist B z < dist A z + dist C y) :
+    dist A C + dist z y < dist A z + dist C y ∧ dist A y + dist z C < dist A z + dist C y :=
+  ⟨by linarith [dist_triangle z B y, dist_comm z B],
+   by linarith [dist_triangle z B C, dist_comm z B]⟩
+
 theorem four_point (h : Possible (World.rest X) program values) : FourPointGap X 0 := by
   obtain ⟨A,B,C,y,z,h₁,_,h₃⟩ := possible_iff.mp h
-  refine ⟨A,z,C,y,?_,?_⟩
-  · linarith [dist_triangle z B y, dist_comm z B]
-  · linarith [dist_triangle z B C, dist_comm z B]
+  exact ⟨A,z,C,y,by simpa only [add_zero] using pairing h₁ h₃⟩
+
+omit [Nonempty X] in
+/-- None of C, y, z lies on a shortest path from B to another of the three. -/
+private theorem separate {A B C y z : X}
+    (h₁ : dist A C + dist B y + dist B z < dist A z + dist C y)
+    (h₂ : dist A y + dist B C + dist B y < dist A z + dist C z)
+    (h₃ : dist A y + dist B C + dist B z < dist A z + dist C y) :
+    |dist B C - dist B y| < dist C y ∧ |dist B C - dist B z| < dist C z ∧
+    |dist B y - dist B z| < dist y z := by
+  have az₁ := dist_triangle A C z
+  have az₂ := dist_triangle A y z
+  have cy : dist C y ≤ dist B C + dist B y := by rw [dist_comm B C]; exact dist_triangle _ _ _
+  have cz : dist C z ≤ dist B C + dist B z := by rw [dist_comm B C]; exact dist_triangle _ _ _
+  have yz : dist y z ≤ dist B y + dist B z := by rw [dist_comm B y]; exact dist_triangle _ _ _
+  simp only [abs_lt]
+  exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
+
+/-- Five actual sites in every successful placement, even with x left in place. -/
+theorem Fits.five_sites {a b : Fin 3 → X} (h : Fits a b) :
+    [a 0, a 1, a 2, b 1, b 2].Nodup := by
+  obtain ⟨h₁,h₂,h₃⟩ := reduce (necessary h)
+  obtain ⟨p,q⟩ := pairing h₁ h₃
+  obtain ⟨u,v,w⟩ := separate h₁ h₂ h₃
+  generalize a 0 = A, a 1 = B, a 2 = C, b 1 = y, b 2 = z at *
+  have diff (r s : X) (hr : |dist B r - dist B s| < dist r s) :
+      B ≠ r ∧ B ≠ s ∧ r ≠ s := by
+    refine ⟨?_, ?_, dist_pos.mp ((abs_nonneg _).trans_lt hr)⟩
+    · rintro rfl
+      simp [abs_of_nonneg dist_nonneg] at hr
+    · rintro rfl
+      rw [dist_comm r B] at hr
+      simp [abs_of_nonneg dist_nonneg] at hr
+  obtain ⟨bc,by',cy⟩ := diff _ _ u
+  obtain ⟨_,bz,cz⟩ := diff _ _ v
+  have yz := (diff _ _ w).2.2
+  have ab : A ≠ B := by
+    rintro rfl
+    linarith [dist_triangle C A y, dist_comm C A]
+  have ac : A ≠ C := by
+    rintro rfl
+    linarith [dist_comm z A]
+  have ay : A ≠ y := by
+    rintro rfl
+    linarith [dist_comm z A, dist_comm C A]
+  have az : A ≠ z := by
+    rintro rfl
+    linarith [dist_self A, dist_triangle C A y, dist_comm C A]
+  simp [ab, ac, ay, az, bc, by', bz, cy, cz, yz]
 
 /-- On the intrinsic circle, two of three shortest arcs from B start
 in the same direction. Their endpoints are the difference of their lengths apart. -/
@@ -236,25 +302,12 @@ theorem circle (L : ℝ) [Fact (0 < L)] : ¬ Possible (World.rest (AddCircle L))
   intro h
   obtain ⟨A,B,C,y,z,h₁,h₂,h₃⟩ := possible_iff.mp h
   obtain ⟨side, hd⟩ := circle_arcs B
-  have az₁ := dist_triangle A C z
-  have az₂ := dist_triangle A y z
-  have u : dist B y + dist B z < dist C y + dist C z := by linarith
-  have v : dist B C + dist B y < dist y z + dist C z := by linarith
-  have w : dist B C + dist B z < dist y z + dist C y := by linarith
-  have cy : dist C y ≤ dist B C + dist B y := by rw [dist_comm B C]; exact dist_triangle _ _ _
-  have cz : dist C z ≤ dist B C + dist B z := by rw [dist_comm B C]; exact dist_triangle _ _ _
-  have yz : dist y z ≤ dist B y + dist B z := by rw [dist_comm B y]; exact dist_triangle _ _ _
+  obtain ⟨u,v,w⟩ := separate h₁ h₂ h₃
   have same : (side C ↔ side y) ∨ (side C ↔ side z) ∨ (side y ↔ side z) := by tauto
   rcases same with he | he | he
-  · have ht := hd C y he
-    rw [abs_eq_max_neg] at ht
-    rcases max_choice (dist B C - dist B y) (-(dist B C - dist B y)) with h | h <;> linarith
-  · have ht := hd C z he
-    rw [abs_eq_max_neg] at ht
-    rcases max_choice (dist B C - dist B z) (-(dist B C - dist B z)) with h | h <;> linarith
-  · have ht := hd y z he
-    rw [abs_eq_max_neg] at ht
-    rcases max_choice (dist B y - dist B z) (-(dist B y - dist B z)) with h | h <;> linarith
+  · exact u.ne (hd C y he).symm
+  · exact v.ne (hd C z he).symm
+  · exact w.ne (hd y z he).symm
 
 /-- Integer distances from the five-site example in the notes. -/
 theorem plane : Possible (World.rest (EuclideanSpace ℝ (Fin 2))) program values := by
