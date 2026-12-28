@@ -175,8 +175,17 @@ every signal arrives. The fixed-table model is described below the table.
 | `flat_euclidean` | A complete simply connected flat manifold of dimension $d$ is [isometric to Euclidean $d$-space](../PhysicalMemory/FlatComparison.lean). |
 | `profiles_in_dimension_one` | On a geodesic [one-dimensional manifold](../PhysicalMemory/OneDimProfiles.lean) every distance profile is one of the two endpoint bounds. |
 | `both_impossible_classification` | In every dimension the 17 and 55 both fail [exactly on Euclidean spaces and intrinsic circles](../PhysicalMemory/FlatClassification.lean) among complete Riemannian manifolds. The circle case requires dimension one. |
+| `cartan_hyperbolic` | On a simply connected complete Riemannian manifold of sectional curvature at most $-1/R^2$, [hyperbolic midpoint comparison](../PhysicalMemory/CartanHyperbolic.lean) holds at all distances. |
+| `hyperbolic_ptolemy` | Under the same assumptions [Ptolemy's inequality](../PhysicalMemory/ModelPtolemy.lean) holds for the chord function $\sinh(d/(2R))$. |
+| `wait_negative_criterion` | On a complete Riemannian manifold the [hyperbolic wait bound](../PhysicalMemory/NegativeWait.lean) at every positive scale is equivalent to simple connectivity and sectional curvature at most $-1/R^2$. |
+| `wait_cutoff` | In any nonempty metric space the test succeeds for a nonnegative threshold exactly when it is strictly below the [supremum of achievable thresholds](../PhysicalMemory/WaitCutoff.lean), with zero included. |
+| `wait_criterion` | For each $k\le0$ the [observed cutoff stays below or equal to the model cutoff](../PhysicalMemory/WaitCriterion.lean) at every scale exactly when a complete manifold is simply connected with sectional curvature at most $k$. |
+| `max_section` | On a closed Riemannian manifold of dimension at least two, some tangent plane [realizes the largest sectional curvature](../PhysicalMemory/SectionMax.lean). |
+| `wait_small_comparison` | On a closed manifold with any nonzero upper curvature bound, [comparison with the model square](../PhysicalMemory/SmallWait.lean) holds for every placement at all sufficiently small scales. |
+| `wait_cubic_upper` | If all sectional curvatures on a closed manifold are at most $K$, then for every $k>K$ the 12 operations cannot beat $(2-\sqrt2)D+(\sqrt2/48)kD^3$ for sufficiently small $D>0$. |
+| `wait_asymptotic` | In dimension at least two on a closed manifold, subtracting the flat cutoff from the observed cutoff and dividing by $D^3$ gives [a limit](../PhysicalMemory/WaitAsymptotic.lean) of $\sqrt2/48$ times the largest sectional curvature. |
 
-The curvature tests use read values alone. All parts are at rest, signals always arrive,
+The untimed curvature tests use read values alone. All parts are at rest, signals always arrive,
 and positions are free except where fixed explicitly. In the wait tests only the two
 diagonals $AB,Cx$ are bounded by $D$. Success at a threshold $h\ge0$ means that A
 can wait **strictly longer** than $h$ between its reads. The model formulas are in
@@ -187,7 +196,7 @@ for an orthonormal pair in a chart, with the metric determined by the Riemannian
 bundle. [NormalCurvature.lean](../PhysicalMemory/NormalCurvature.lean) relates this to
 the fourth-order term in squared distance. [NormalExpansion.lean](../PhysicalMemory/NormalExpansion.lean)
 controls the error even when the rays approach collinearity. The two local tests
-and the cubic estimate need no completeness. The global hypotheses are collected
+and the cubic lower estimate need no completeness. The global hypotheses are collected
 in [IsCompleteRiemannian](../PhysicalMemory/LoopSeventeenComplete.lean).
 
 [Cartan–Hadamard](../PhysicalMemory/CartanHadamard.lean) has two parts.
@@ -207,11 +216,23 @@ until local comparison applies. The [tangent space model](../PhysicalMemory/Tang
 compares all points at once. With both curvature bounds it preserves
 distances exactly and [fills the target space](../PhysicalMemory/FlatOnto.lean).
 
-**Remaining gaps.** For a strictly negative curvature bound the general
-upper estimate on waits still assumes a metric comparison inequality.
-The upper half of the small-scale cubic asymptotic remains open in this
-formalization. The table covers the two-dimensional spherical and hyperbolic
-models. No minimality search is part of the audit.
+For negative upper bounds the [Hessian estimate](../PhysicalMemory/Geometry/ModelHessian.lean)
+uses the hyperbolic cosine of the distance in units of the curvature radius.
+[Bisecting a longest side](../PhysicalMemory/CoshGlobal.lean) and
+[joining the comparisons](../PhysicalMemory/CoshJoin.lean) prove the
+global bound. The proof of [Ptolemy's inequality](../PhysicalMemory/ModelPtolemy.lean)
+uses two weighted points on the diagonals. [Extending the diagonals](../PhysicalMemory/WaitDiagonals.lean)
+to the size bound then gives the wait estimate.
+
+For the cubic term, [compactness](../PhysicalMemory/SmallComparison.lean)
+gives a common comparison radius. The same argument on small balls
+includes positive curvature. The [fourth-order expansion](../PhysicalMemory/CubicSide.lean)
+and the earlier small squares at a single point give matching bounds.
+
+**Scope.** The explicit sphere and hyperbolic plane in the table are
+two-dimensional. The curvature bound and the limit have the dimension
+hypotheses stated in their rows. The [40-operation test](../notes/COMPACT.md#three-dimensions-and-not-a-sphere)
+excluding the sphere is still on paper. No minimality search is part of the audit.
 
 The positive reconstruction theorem needs at least two threads and two registers and at least three of one kind.
 The indices stay fixed. [Table.lean](../PhysicalMemory/Table.lean) takes arbitrary nonnegative

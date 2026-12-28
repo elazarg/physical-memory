@@ -40,6 +40,8 @@ public import PhysicalMemory.CircleWait
 public import PhysicalMemory.SphereWait
 public import PhysicalMemory.HyperbolicWait
 public import PhysicalMemory.FlatClassification
+public import PhysicalMemory.WaitCriterion
+public import PhysicalMemory.WaitAsymptotic
 
 /-!
 # Audited statements from the research notes and slides
@@ -816,6 +818,62 @@ theorem both_impossible_classification (hX : IsCompleteRiemannian d X) :
       ¬ Possible (World.rest X) Bend.program Bend.values) ↔
       Nonempty (X ≃ᵢ EuclideanSpace ℝ (Fin d)) ∨ (d = 1 ∧ IsIntrinsicCircle X) :=
   both_impossible_iff hX
+
+omit [Nonempty X] in
+/-- The midpoint comparison holds at every scale. -/
+theorem cartan_hyperbolic (hX : IsCompleteRiemannian d X) (ht : SimplyConnectedSpace X)
+    {R : ℝ} (hR : 0 < R) (hk : ∀ p : X, ∀ K, SectionalCurvature d p K → K ≤ -(1/R^2)) :
+    CoshOn R (Set.univ : Set X) :=
+  PhysicalMemory.cartan_hyperbolic hX ht hR hk
+
+omit [Nonempty X] in
+theorem hyperbolic_ptolemy (hX : IsCompleteRiemannian d X) (ht : SimplyConnectedSpace X)
+    {R : ℝ} (hR : 0 < R) (hk : ∀ p : X, ∀ K, SectionalCurvature d p K → K ≤ -(1/R^2))
+    (A B C x : X) :
+    sinh (dist A B / (2*R)) * sinh (dist C x / (2*R)) ≤
+      sinh (dist A C / (2*R)) * sinh (dist B x / (2*R)) +
+      sinh (dist C B / (2*R)) * sinh (dist A x / (2*R)) :=
+  (cartan_hyperbolic hX ht hR hk).ptolemy hR hX.shortestPaths A B C x
+
+theorem wait_negative_criterion (hX : IsCompleteRiemannian d X) {R : ℝ} (hR : 0 < R) :
+    (∀ D : ℝ, 0 < D → ¬ FourPoint.Bounded X D (2*D - 4*R*arsinh (sinh (D/(2*R))/√2))) ↔
+    SimplyConnectedSpace X ∧ ∀ p : X, ∀ K, SectionalCurvature d p K → K ≤ -(1/R^2) :=
+  FourPoint.negative_cutoff_iff hX hR
+
+/-- SPACES. Only AB and Cx are bounded, all positions are free, and
+the wait between two reads must strictly exceed the threshold. -/
+theorem wait_cutoff {D h : ℝ} (hh : 0 ≤ h) :
+    FourPoint.Bounded X D h ↔ h < FourPoint.cutoff X D :=
+  FourPoint.bounded_iff_lt_cutoff hh
+
+theorem wait_criterion (hX : IsCompleteRiemannian d X) {k : ℝ} (hk : k ≤ 0) :
+    (∀ D : ℝ, 0 < D → FourPoint.cutoff X D ≤ FourPoint.modelWait k D) ↔
+      SimplyConnectedSpace X ∧ ∀ p : X, ∀ K, SectionalCurvature d p K → K ≤ k :=
+  FourPoint.cutoff_iff hX hk
+
+theorem max_section (hX : IsClosedRiemannian d X) (hd : 2 ≤ d) :
+    ∃ p : X, ∃ K : ℝ, SectionalCurvature d p K ∧ ∀ q : X, ∀ L, SectionalCurvature d q L → L ≤ K :=
+  hX.max_section hd
+
+/-- The radius works for all quadruples, without a hypothesis on loops. -/
+theorem wait_small_comparison (hX : IsClosedRiemannian d X) {k : ℝ} (hk : k ≠ 0)
+    (hK : ∀ p : X, ∀ K, SectionalCurvature d p K → K ≤ k) :
+    ∀ᶠ D in 𝓝[>] (0:ℝ), ∀ h, 0 ≤ h → FourPoint.Bounded X D h →
+      vs k D < 2 * vs k (D-h/2) :=
+  FourPoint.small_wait hX hk hK
+
+theorem wait_cubic_upper (hX : IsClosedRiemannian d X) {K k : ℝ}
+    (hK : ∀ p : X, ∀ L, SectionalCurvature d p L → L ≤ K) (hk : K < k) :
+    ∀ᶠ t in 𝓝[>] (0:ℝ), ¬ FourPoint.Bounded X (2*t) ((2-√2)*(2*t) + √2/48*k*(2*t)^3) :=
+  FourPoint.cubic_upper hX hK hk
+
+/-- SPACES. The cubic coefficient of the measured cutoff determines
+the largest sectional curvature, including its sign. -/
+theorem wait_asymptotic (hX : IsClosedRiemannian d X) (hd : 2 ≤ d) :
+    ∃ p : X, ∃ K : ℝ, SectionalCurvature d p K ∧
+      (∀ q : X, ∀ L, SectionalCurvature d q L → L ≤ K) ∧
+      Tendsto (fun D : ℝ => (FourPoint.cutoff X D - (2-√2)*D) / D^3) (𝓝[>] 0) (𝓝 (√2/48*K)) :=
+  FourPoint.longest_wait_asymptotic hX hd
 
 end Curvature
 

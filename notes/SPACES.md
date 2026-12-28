@@ -740,16 +740,79 @@ that direction, with its corners at distance $r=D/2$ from the centre. Its sides 
 more than $w_k(D)$. Now suppose that $M$ is not simply connected. It has [loops that are almost circles](#every-complete-space),
 and quarter turns on them give a wait of almost $D$.
 
-Lean [derives](../PhysicalMemory/WaitCurvature.lean) simple connectivity
-and the upper bound on every sectional curvature from the bound on waits.
-For $k=0$ it [also proves the converse](../PhysicalMemory/ComparisonTests.lean).
-Thus in dimension at least two the 17 work exactly when the timed test
-can exceed the flat bound at some scale. For $k<0$ the general upper
-estimate still takes a comparison inequality as a hypothesis. The proofs
-for the four explicit models in the table use their own distances directly.
-
 **Small sizes.** The square where the curvature is $K$ gives the lower bound. For small $D$ all four points lie in a
 ball that is CAT($K$), which gives the upper bound. $\square$
+
+### How the Lean proof gets the upper bounds
+
+The [cutoff](../PhysicalMemory/WaitCutoff.lean) is the supremum of zero
+and all nonnegative thresholds that A can exceed with the required reads.
+The program succeeds at $h\ge0$ exactly when $h<w(D)$. The bound $D$
+applies only to the two diagonals. The sites are freely chosen and at rest,
+and all signals arrive.
+
+Lean [proves the equivalence](../PhysicalMemory/WaitCriterion.lean) for every
+$k\le0$. The [argument from a wait bound](../PhysicalMemory/WaitCurvature.lean)
+uses small squares and almost circular loops. In dimension at least two
+the 17 work exactly when the timed test can beat the flat bound at some
+scale. Here are the steps for the other direction when $k=-1/R^2$.
+
+* **Small triangles.** Along a unit-speed shortest path, write
+  $F(s)=\cosh(d(w,\gamma(s))/R)$ for a fixed point $w$. The
+  [Hessian estimate](../PhysicalMemory/Geometry/ModelHessian.lean) gives
+  $F''\ge F/R^2$ near $w$, with equality along a segment through $w$.
+  For a segment from A to B with midpoint M, this gives
+
+  $$
+  2\cosh(AB/(2R))\cosh(Mw/R)\le\cosh(Aw/R)+\cosh(Bw/R).
+  $$
+
+* **Large triangles.** At each vertex O, draw [tangent vectors](../PhysicalMemory/CoshTangent.lean)
+  $v_A,v_B$ toward the other vertices with lengths $\sinh(OA/R),\sinh(OB/R)$.
+  Write $c_{AB}=\cosh(AB/R)$. Applying the comparison on both arms
+  and taking a limit at O gives the law of cosines inequality
+  $c_{OA}c_{OB}\le c_{AB}+\langle v_A,v_B\rangle$.
+  [Join two triangles](../PhysicalMemory/CoshJoin.lean) OAM and OBM
+  along OM. The vectors at M toward A and B cancel, giving the midpoint
+  inequality. At A and B use the doubling formula for the hyperbolic
+  sine. At O, adding the comparisons against $v_M$ gives
+
+  $$
+  (c_{OA}+c_{OB})c_{OM}\le 2c_{AM}+\langle v_A+v_B,v_M\rangle.
+  $$
+
+  By Cauchy–Schwarz and $c_{OM}^2=1+\lVert v_M\rVert^2$, this implies
+  $(c_{OA}+c_{OB})^2\le4c_{AM}^2+\lVert v_A+v_B\rVert^2$.
+  Expanding gives exactly the comparison at O for the whole triangle.
+  The [induction](../PhysicalMemory/CoshGlobal.lean) bisects a longest
+  side. By the flat median bound, each half has at most three quarters
+  of the original sum of squared side lengths. All the triangles stay
+  in one compact ball, with one local radius.
+* **Four sites.** [Extend each diagonal](../PhysicalMemory/WaitDiagonals.lean)
+  to length $D$ along a shortest path. This works in the manifold
+  itself since shortest paths are unique. To prove
+  [Ptolemy's inequality](../PhysicalMemory/ModelPtolemy.lean), interpolate
+  the midpoint inequality to arbitrary points on the two diagonals.
+  Choose the weights so the two terms from each opposite pair of sides
+  are equal. Cauchy–Schwarz gives the chord product bound above.
+
+For the [cubic limit](../PhysicalMemory/WaitAsymptotic.lean), compactness
+gives both a [plane attaining the maximum](../PhysicalMemory/SectionMax.lean)
+and a [common comparison radius](../PhysicalMemory/SmallComparison.lean).
+The same chord argument works locally, including for positive curvature.
+The reads force both side sums below $2D$, so all four sites are in
+one comparison ball for sufficiently small $D$. In this case only short
+segments need to extend.
+
+To see the coefficient, let $V_k$ have $V_k(0)=V_k'(0)=0$ and
+$V_k''=1-kV_k$. The model square of side $s$ satisfies
+$V_k(D)=2V_k(s)$. A successful threshold $h$ gives the strict inequality
+$V_k(D)<2V_k(D-h/2)$ for a nonzero upper bound $k$ and small $D$.
+The [expansion](../PhysicalMemory/CubicSide.lean)
+$V_k(s)=s^2/2-ks^4/24+o(s^4)$ rules out every cubic coefficient above
+$\sqrt2 K/48$. One may take a nonzero comparison bound arbitrarily
+close to $K$ from above, even if $K=0$. Small squares at a maximizing
+plane realize every smaller coefficient.
 
 **What is known.** The value $\ln2$ for the hyperbolic plane is due to
 [Nica and Špakula](https://arxiv.org/abs/1408.0250) (2016).

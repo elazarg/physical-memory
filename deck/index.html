@@ -545,11 +545,10 @@
 <p><b>Known.</b> What the slides mark as known is in textbooks or published papers.</p>
 <p><b>Checked in Lean.</b> Lean checks each proof against a precise statement. A person still has to judge whether that statement says what the slides say.</p>
 <p><b>Computed.</b> A computer replayed the programs. The claims about the shortest possible programs rely on searches.</p>
-<p><b>Only on paper.</b> Some proofs in “Further” are still on paper, including one direction of the general wait test for negative curvature. AI assistants helped write the proofs. No person has refereed them.</p>
+<p><b>Only on paper.</b> The 35 operations for a third dimension also work on a sphere. The proof that five more exclude the sphere is still on paper. AI assistants helped write the proofs. No person has refereed them.</p>
 </div>
 <figure class="plain"><table class="grid"><tr><th>Result</th><th>Lean</th><th>Search</th><th>Paper only</th></tr>
-<tr><td>Programs see patterns</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>Six rules</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>Patterns and the six rules</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>TSO and release–⁠acquire</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Shape of closed spaces</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Nine writes, line and plane</td><td class="y">yes</td><td></td><td></td></tr>
@@ -562,7 +561,8 @@
 <tr><td>The 17 in dimension ≥ 2</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>When the 55 work</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>When 17 and 55 both fail</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>General wait test for k &lt; 0</td><td class="y">part</td><td></td><td class="y">part</td></tr></table></figure>
+<tr><td>Wait and curvature</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>40 exclude the sphere</td><td></td><td></td><td class="y">yes</td></tr></table></figure>
 </section>
 
 <section id="further" data-part="Summary">
@@ -790,14 +790,14 @@
 <p>Choose any curvature k that is zero or negative. In a smooth, complete space A never waits longer than the curve for k allows, whatever D is, <b>exactly when</b> the space curves at most k everywhere and every loop in it can be shrunk to a point. The curves shown are for k = 0 and for k = −1, with the radius of curvature as unit.</p>
 <p><b>If it curves more somewhere,</b> put the four places at the corners of a small square there. Its sides are shorter than they should be, so A can wait longer.</p>
 <p><b>If some loop cannot be shrunk,</b> put them at quarter turns around an almost shortest one. Then A can wait for almost D, more than flat space allows.</p>
-<p><b>Otherwise</b> Ptolemy’s inequality for four places holds in the form for curvature k, and it gives exactly the curve. In the flat and hyperbolic planes and on the globe, a square with diagonals D gives the cutoff. A can wait for any shorter time. Up to the diameter the cutoffs are</p>
+<p><b>Otherwise</b> Ptolemy’s inequality for curvature k bounds the wait from above by the curve for k. In the flat and hyperbolic planes and on the globe, a square with diagonals D gives the cutoff. A can wait for any shorter time. Up to the diameter the cutoffs are</p>
 <p class="formula">flat: (2 − √2) · D<br>hyperbolic: 2D − 4 arsinh(sinh(D/2) / √2)<br>sphere: 2D − 4 arcsin(sin(D/2) / √2)<br>circle: 2D − half the circumference, or 0 if that is negative</p>
-<p>For k &lt; 0 the proof from curvature to the wait bound in a general space is still on paper. D itself has to come from elsewhere, for instance from two echoes.</p></dialog></div>
+<p><b>Small experiments recover the largest curvature.</b> In a closed space of dimension at least two, subtract the flat cutoff from the measured cutoff and divide by D³. As D shrinks to zero the result tends to √2/48 times the largest sectional curvature. D itself has to come from elsewhere, for instance from two echoes.</p></dialog></div>
 <p id="wa-out" class="small"></p>
 <p>In flat space a larger arrangement always allows a longer wait. In hyperbolic space the wait stays below 1.39 times the radius of curvature, however large the arrangement.</p>
 </div>
 <figure id="f-wait"></figure>
-<footer class="src"><span class="known">Known</span><span>The curves, used to judge networks whose distances are known (Jonckheere and others; Quraishi).</span><span class="new">Added here</span><span>Lean checked all four curves, how a wait bound limits curvature, and both directions for k = 0.</span><span class="sur">How surprising?</span><span>That one pause of one thread is enough. But the size D has to be known.</span></footer>
+<footer class="src"><span class="known">Known</span><span>The curves, used to judge networks whose distances are known (Jonckheere and others; Quraishi).</span><span class="new">Added here</span><span>Lean checked all four curves, both directions for every k ≤ 0 and the limit at small sizes.</span><span class="sur">How surprising?</span><span>That one pause of one thread is enough. But the size D has to be known.</span></footer>
 </section>
 
 <section id="moving" data-part="Further" data-chapter="Moving threads" data-needs="owner mp">
