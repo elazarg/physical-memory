@@ -238,13 +238,17 @@ open Manifold Bundle
 open scoped ContDiff
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {X : Type} [MetricSpace X] [CompactSpace X] [ChartedSpace E X] [IsManifold 𝓘(ℝ, E) ∞ X]
+
+section Local
+
+variable {X : Type} [MetricSpace X] [ChartedSpace E X] [IsManifold 𝓘(ℝ, E) ∞ X]
   [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)] [IsRiemannianManifold 𝓘(ℝ, E) X]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
 
-/-- Every point of a closed Riemannian manifold has a chart with coordinates for the short paths. The square of the
+/-- Every point of a Riemannian manifold has a chart with coordinates for the short paths. The square of the
 distance is continuously differentiable `n + 1` times there by `Segments.contDiffOn_sq_dist_of`. -/
-theorem exists_chart_segments (q : X) {n : ℕ} (hn : 1 ≤ n) : ∃ g g' R K S e, IsForm q g ∧ 0 < R ∧
+theorem exists_chart_segments_local (q : X) {n : ℕ} (hn : 1 ≤ n) :
+    ∃ g g' R K S e, IsForm q g ∧ 0 < R ∧
     ball (extChartAt 𝓘(ℝ, E) q q) R ⊆ (extChartAt 𝓘(ℝ, E) q).target ∧
     LocalMetric (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b)) g g'
       (extChartAt 𝓘(ℝ, E) q q) R K ∧
@@ -253,8 +257,14 @@ theorem exists_chart_segments (q : X) {n : ℕ} (hn : 1 ≤ n) : ∃ g g' R K S 
   obtain ⟨g, hg⟩ := exists_isForm (E := E) q
   obtain ⟨g', R, K, hR, hT, H⟩ := hg.exists_localMetric
   set φ := extChartAt 𝓘(ℝ, E) q
-  obtain ⟨r, hr, hr'⟩ := Metric.mem_nhds_iff.1 (inter_mem (extChartAt_source_mem_nhds (I := 𝓘(ℝ, E)) q)
+  have : ProperSpace E := FiniteDimensional.proper ℝ E
+  have : LocallyCompactSpace X := ChartedSpace.locallyCompactSpace E X
+  obtain ⟨δ, hδ, hc⟩ := exists_isCompact_closedBall q
+  obtain ⟨r₀, hr₀, H₀⟩ := Metric.mem_nhds_iff.1 (inter_mem (extChartAt_source_mem_nhds (I := 𝓘(ℝ, E)) q)
     ((continuousAt_extChartAt (I := 𝓘(ℝ, E)) q).preimage_mem_nhds (ball_mem_nhds (φ q) hR)))
+  let r := min r₀ δ
+  have hr : 0 < r := lt_min hr₀ hδ
+  have hr' := (ball_subset_ball (min_le_left r₀ δ)).trans H₀
   have h1 : ∀ᶠ a in 𝓝 (φ q), φ.symm a ∈ ball q (r / 3) :=
     (continuousAt_extChartAt_symm (I := 𝓘(ℝ, E)) q).preimage_mem_nhds
       (by rw [extChartAt_to_inv (I := 𝓘(ℝ, E)) q]; exact ball_mem_nhds q (by positivity))
@@ -263,12 +273,14 @@ theorem exists_chart_segments (q : X) {n : ℕ} (hn : 1 ≤ n) : ∃ g g' R K S 
     (WithTop.coe_le_coe.2 (le_top : ((n + 1 : ℕ) : ℕ∞) ≤ ⊤))) (by
     filter_upwards [h2.prod_nhds h2] with ⟨a, b⟩ ⟨⟨ha, ha'⟩, hb, hb'⟩ hne
     simp only at ha ha' hb hb' hne ⊢
-    obtain ⟨σ, s0, s1, hσ⟩ := shortestPaths_of_riemannian E (X := X) (φ.symm a) (φ.symm b)
     set ℓ := dist (φ.symm a) (φ.symm b) with hℓe
     have hℓ : 0 < ℓ := dist_pos.2 fun h => hne (φ.symm.injOn ha' hb' h)
     have hℓr : ℓ < 2 * (r / 3) := by
       have := dist_triangle_right (φ.symm a) (φ.symm b) q
       linarith [mem_ball.1 ha, mem_ball.1 hb]
+    have hxy : dist q (φ.symm a) + ℓ < δ :=
+      lt_of_lt_of_le (by linarith [mem_ball'.1 ha] : dist q (φ.symm a) + ℓ < r) (min_le_right r₀ δ)
+    obtain ⟨σ, s0, s1, hσ⟩ := (almostShortestPaths E).shortestPath_of_isCompact hc hxy
     have hin : ∀ t ∈ Icc 0 ℓ, σ t ∈ ball q r := fun t ht => by
       have h3 := dist_triangle q (σ 0) (σ t)
       rw [hσ 0 ⟨le_rfl, hℓ.le⟩ t ht, sub_zero, abs_of_nonneg ht.1, s0] at h3
@@ -279,6 +291,21 @@ theorem exists_chart_segments (q : X) {n : ℕ} (hn : 1 ≤ n) : ∃ g g' R K S 
     · rw [Function.comp_apply, s0, φ.right_inv ha']
     · rw [Function.comp_apply, s1, φ.right_inv hb'])
   exact ⟨g, g', R, K, S, e, hg, hR, hT, H, P⟩
+
+end Local
+
+/-- Every point of a closed Riemannian manifold has a chart with coordinates for the short paths. The square of the
+distance is continuously differentiable `n + 1` times there by `Segments.contDiffOn_sq_dist_of`. -/
+theorem exists_chart_segments {X : Type} [MetricSpace X] [CompactSpace X] [ChartedSpace E X]
+    [IsManifold 𝓘(ℝ, E) ∞ X] [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
+    [IsRiemannianManifold 𝓘(ℝ, E) X] [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
+    (q : X) {n : ℕ} (hn : 1 ≤ n) : ∃ g g' R K S e, IsForm q g ∧ 0 < R ∧
+    ball (extChartAt 𝓘(ℝ, E) q q) R ⊆ (extChartAt 𝓘(ℝ, E) q).target ∧
+    LocalMetric (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b)) g g'
+      (extChartAt 𝓘(ℝ, E) q q) R K ∧
+    Segments (fun a b => dist ((extChartAt 𝓘(ℝ, E) q).symm a) ((extChartAt 𝓘(ℝ, E) q).symm b))
+      (extChartAt 𝓘(ℝ, E) q q) R S e n :=
+  exists_chart_segments_local (E := E) q hn
 
 end Manifold
 

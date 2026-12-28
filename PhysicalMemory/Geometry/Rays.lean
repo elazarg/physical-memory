@@ -6,9 +6,8 @@ public import PhysicalMemory.Geometry.Clock
 # Rays
 
 A ray is a path of unit speed that is a shortest path. We collect what the coordinates of `Segments` say about the
-short rays close to a point `q` of a closed Riemannian manifold: they are twice continuously differentiable in the
-chart, two rays with the same position and velocity at one time are equal close to it, and there is a ray through `q`
-in every direction.
+short rays close to a point `q` of a Riemannian manifold. The rays are twice continuously differentiable in the chart.
+Two rays with the same position and velocity at one time agree near it. There is a ray through `q` in every direction.
 -/
 
 set_option maxSynthPendingDepth 3
@@ -59,11 +58,11 @@ structure RayChart (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] {X : Ty
   near : ∀ x ∈ ball q r, x ∈ (extChartAt 𝓘(ℝ, E) q).source ∧ extChartAt 𝓘(ℝ, E) q x ∈ ball (extChartAt 𝓘(ℝ, E) q q) R
   near₂ : ∀ x ∈ ball q r, ∀ y ∈ ball q r, (extChartAt 𝓘(ℝ, E) q x, extChartAt 𝓘(ℝ, E) q y) ∈ e.target
 
-theorem exists_rayChart [FiniteDimensional ℝ E] {X : Type} [MetricSpace X] [CompactSpace X] [ChartedSpace E X]
+theorem exists_rayChart_local [FiniteDimensional ℝ E] {X : Type} [MetricSpace X] [ChartedSpace E X]
     [IsManifold 𝓘(ℝ, E) ∞ X] [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
     [IsRiemannianManifold 𝓘(ℝ, E) X] [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
     (q : X) : ∃ C : RayChart E q, IsForm q C.g := by
-  obtain ⟨g, g', R, K, S, e, hg, hR, hT, H, P⟩ := exists_chart_segments (E := E) q (n := 5) (by norm_num)
+  obtain ⟨g, g', R, K, S, e, hg, hR, hT, H, P⟩ := exists_chart_segments_local (E := E) q (n := 5) (by norm_num)
   have h0 : (extChartAt 𝓘(ℝ, E) q q, extChartAt 𝓘(ℝ, E) q q) ∈ e.target := by
     rw [← P.apply_rest]; exact e.map_source P.mem_source
   have hc := continuousAt_extChartAt (I := 𝓘(ℝ, E)) q
@@ -77,6 +76,12 @@ theorem exists_rayChart [FiniteDimensional ℝ E] {X : Type} [MetricSpace X] [Co
   exact ⟨⟨g, g', R, K, S, e, r, hR, hr, hT,
     (hg.contDiffOn.mono hT).of_le (WithTop.coe_le_coe.2 (le_top : (6 : ℕ∞) ≤ ⊤)), H, P, fun x hx => (hr' hx).2,
     fun x hx y hy => hU' (mk_mem_prod (hr' hx).1 (hr' hy).1)⟩, hg⟩
+
+theorem exists_rayChart [FiniteDimensional ℝ E] {X : Type} [MetricSpace X] [CompactSpace X] [ChartedSpace E X]
+    [IsManifold 𝓘(ℝ, E) ∞ X] [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
+    [IsRiemannianManifold 𝓘(ℝ, E) X] [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
+    (q : X) : ∃ C : RayChart E q, IsForm q C.g :=
+  exists_rayChart_local (E := E) q
 
 namespace RayChart
 

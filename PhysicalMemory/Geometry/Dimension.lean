@@ -101,11 +101,21 @@ theorem ShortestPaths.exists_divides (hY : ShortestPaths Y) (x y : Y) {s : ℝ} 
     rw [this]; ring
 
 /-- The dividing point depends continuously on the ends and the ratio where it is unique. -/
-theorem tendsto_divides [CompactSpace Y] {α : Type*} {l : Filter α} {x' y' z' : α → Y} {s' : α → ℝ} {x y z : Y} {s : ℝ}
+theorem tendsto_divides [ProperSpace Y] {α : Type*} {l : Filter α} {x' y' z' : α → Y} {s' : α → ℝ} {x y z : Y} {s : ℝ}
     (hx : Tendsto x' l (𝓝 x)) (hy : Tendsto y' l (𝓝 y)) (hs : Tendsto s' l (𝓝 s))
     (hz' : ∀ a, Divides (x' a) (y' a) (s' a) (z' a)) (huniq : ∀ w, Divides x y s w → w = z) :
     Tendsto z' l (𝓝 z) := by
-  refine isCompact_univ.tendsto_nhds_of_unique_mapClusterPt (univ_mem' fun _ => mem_univ _) fun w _ hw => huniq w ?_
+  -- The dividing points eventually lie in one compact ball.
+  have hb : Tendsto (fun a => dist (x' a) x + s' a * dist (x' a) (y' a)) l
+      (𝓝 (dist x x + s * dist x y)) :=
+    (hx.dist tendsto_const_nhds).add (hs.mul (hx.dist hy))
+  have hm : ∀ᶠ a in l, z' a ∈ closedBall x (dist x x + s * dist x y + 1) := by
+    filter_upwards [hb.eventually_lt_const (lt_add_one _)] with a ha
+    rw [mem_closedBall']
+    apply (dist_triangle x (x' a) (z' a)).trans
+    rw [dist_comm x (x' a), (hz' a).1]
+    exact ha.le
+  refine (isCompact_closedBall _ _).tendsto_nhds_of_unique_mapClusterPt hm fun w _ hw => huniq w ?_
   obtain ⟨U, hU, hw⟩ := mapClusterPt_iff_ultrafilter.1 hw
   have hx := hx.mono_left hU
   have hy := hy.mono_left hU

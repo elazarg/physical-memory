@@ -120,7 +120,7 @@ theorem smoothDist_iff [IsManifold 𝓘(ℝ, E) 2 X] {x w q q' : X} (hx : x ∈ 
 
 section Step
 
-variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) 2 X] [CompactSpace X]
+variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) 2 X] [ProperSpace X]
 
 /-- One step from `y` to `x`, where `x`, `y` and a point `a` before them are close to each other. -/
 theorem smoothDist_step (hS : ShortestPaths X) (hN : NonBranching X) {q : X} (C : RayChart E q) {r : ℝ} (hr : r ≤ C.r)
@@ -279,7 +279,7 @@ section Global
 
 open Bundle
 
-variable [FiniteDimensional ℝ E] [CompactSpace X] [IsManifold 𝓘(ℝ, E) ∞ X]
+variable [FiniteDimensional ℝ E] [ProperSpace X] [IsManifold 𝓘(ℝ, E) ∞ X]
   [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)] [IsRiemannianManifold 𝓘(ℝ, E) X]
   [IsContMDiffRiemannianBundle 𝓘(ℝ, E) ∞ E (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
 
@@ -288,25 +288,27 @@ differentiable close to `(x, w)`. -/
 theorem smoothDist_of_between (hS : ShortestPaths X) (hN : NonBranching X) {a x w : X} (hax : a ≠ x) (hxw : x ≠ w)
     (h : dist a w = dist a x + dist x w) : SmoothDist E x w := by
   have : IsManifold 𝓘(ℝ, E) 2 X := IsManifold.of_le (n := ∞) (WithTop.coe_le_coe.2 (le_top : (2 : ℕ∞) ≤ ⊤))
-  choose C hC using fun q : X => exists_rayChart (E := E) q
+  choose C hC using fun q : X => exists_rayChart_local (E := E) q
   choose r hr hrC hr' using fun q : X => (C q).exists_mixed
-  obtain ⟨δ, hδ, hcov⟩ := lebesgue_number_lemma_of_metric (isCompact_univ (X := X))
+  -- Only centers on the remaining segment to w need a uniform chart radius.
+  let D := dist x w
+  obtain ⟨δ, hδ, hcov⟩ := lebesgue_number_lemma_of_metric (isCompact_closedBall w D)
     (fun q => isOpen_ball (x := q) (ε := r q))
     fun q _ => mem_iUnion.2 ⟨q, mem_ball_self (hr q)⟩
-  have close : ∀ x w : X, dist x w < δ → SmoothDist E x w := fun x w hd => by
-    obtain ⟨q, hq⟩ := hcov x (mem_univ x)
+  have close : ∀ x : X, dist x w ≤ D → dist x w < δ → SmoothDist E x w := fun x hxD hd => by
+    obtain ⟨q, hq⟩ := hcov x (mem_closedBall.mpr hxD)
     have hx := hq (mem_ball_self hδ)
     have hw : w ∈ ball q (r q) := hq (mem_ball'.2 hd)
     exact (smoothDist_iff ((C q).near x (ball_subset_ball (hrC q) hx)).1
       ((C q).near w (ball_subset_ball (hrC q) hw)).1).2 (hr' q x hx w hw).1
-  have main : ∀ n : ℕ, ∀ a x w : X, a ≠ x → x ≠ w → dist a w = dist a x + dist x w → dist x w ≤ n * (δ / 2) →
-      SmoothDist E x w := fun n => by
+  have main : ∀ n : ℕ, ∀ a x : X, a ≠ x → x ≠ w → dist a w = dist a x + dist x w → dist x w ≤ D →
+      dist x w ≤ n * (δ / 2) → SmoothDist E x w := fun n => by
     induction n with
-    | zero => intro a x w _ hxw _ hd; exact absurd (dist_le_zero.1 (by simpa using hd)) hxw
+    | zero => intro a x _ hxw _ _ hd; exact absurd (dist_le_zero.1 (by simpa using hd)) hxw
     | succ n ih =>
-      intro a x w hax hxw h hd
+      intro a x hax hxw h hxD hd
       by_cases hlt : dist x w < δ
-      · exact close x w hlt
+      · exact close x hxD hlt
       push Not at hlt
       have hα := dist_pos.2 hax
       obtain ⟨σ, s0, s1, hσ⟩ := hS x w
@@ -321,7 +323,8 @@ theorem smoothDist_of_between (hS : ShortestPaths X) (hN : NonBranching X) {a x 
       set y := σ (δ / 2)
       have hxy : x ≠ y := dist_pos.1 (by rw [y1]; exact half_pos hδ)
       have hyw : y ≠ w := dist_pos.1 (by rw [y2]; linarith)
-      have hy := ih x y w hxy hyw (by rw [y1, y2]; ring) (by rw [y2]; push_cast at hd; linarith)
+      have hy := ih x y hxy hyw (by rw [y1, y2]; ring) (by rw [y2]; linarith)
+        (by rw [y2]; push_cast at hd; linarith)
       obtain ⟨τ, t0, t1, hτ⟩ := hS x a
       have n0 : (0 : ℝ) ∈ Icc 0 (dist x a) := ⟨le_rfl, dist_nonneg⟩
       have n1 : dist x a ∈ Icc 0 (dist x a) := ⟨dist_nonneg, le_rfl⟩
@@ -335,7 +338,7 @@ theorem smoothDist_of_between (hS : ShortestPaths X) (hN : NonBranching X) {a x 
         conv_lhs => rw [← t1]
         rw [hτ _ n2 _ n1, abs_of_nonneg (sub_nonneg.2 n2.2)]
       have hsδ : s ≤ δ / 2 := min_le_left _ _
-      obtain ⟨q, hq⟩ := hcov x (mem_univ x)
+      obtain ⟨q, hq⟩ := hcov x (mem_closedBall.mpr hxD)
       refine smoothDist_step hS hN (C q) (hrC q) (hr' q) (a := τ s) (y := y) (hq ?_) (hq (mem_ball_self hδ)) (hq ?_)
         (dist_pos.1 (by rw [a1]; exact hs)) hxy hyw ?_ hy
       · rw [mem_ball, a1]; linarith
@@ -347,7 +350,7 @@ theorem smoothDist_of_between (hS : ShortestPaths X) (hN : NonBranching X) {a x 
         rw [y1, y2]
         linarith
   obtain ⟨n, hn⟩ := exists_nat_ge (dist x w / (δ / 2))
-  exact main n a x w hax hxw h ((div_le_iff₀ (half_pos hδ)).1 hn)
+  exact main n a x hax hxw h le_rfl ((div_le_iff₀ (half_pos hδ)).1 hn)
 
 end Global
 

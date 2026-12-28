@@ -134,26 +134,30 @@ theorem AlmostShortestPaths.properSpace [CompleteSpace X] [LocallyCompactSpace X
     linarith [le_csSup hbd h1]
   exact .of_seq_closedBall (x := x) (l := atTop) (r := id) tendsto_id ((eventually_ge_atTop 0).mono key)
 
-/-- If closed balls are compact, almost shortest paths have a limit. -/
-theorem AlmostShortestPaths.shortestPaths [ProperSpace X] (h : AlmostShortestPaths X) : ShortestPaths X := by
-  intro x y
+/-- The local version of `AlmostShortestPaths.shortestPaths`. The paths
+approaching the optimal length eventually stay in a single compact
+ball. Completeness of the ambient space is immaterial. -/
+theorem AlmostShortestPaths.shortestPath_of_isCompact (h : AlmostShortestPaths X)
+    {q x y : X} {r : ℝ} (hc : IsCompact (closedBall q r)) (hxy : dist q x + dist x y < r) :
+    ∃ σ : ℝ → X, σ 0 = x ∧ σ (dist x y) = y ∧
+      ∀ s ∈ Icc 0 (dist x y), ∀ t ∈ Icc 0 (dist x y), dist (σ s) (σ t) = |t - s| := by
   have : Nonempty X := ⟨x⟩
   choose σ h0 h1 hσ using fun n : ℕ => h.exists_almost x y (show 0 < 1 / ((n : ℝ) + 1) by positivity)
   let F : Ultrafilter ℕ := hyperfilter ℕ
   have hF : (F : Filter ℕ) ≤ atTop := by rw [← Nat.cofinite_eq_atTop]; exact hyperfilter_le_cofinite
+  have hε : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) F (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat.mono_left hF
   have m0 : (0 : ℝ) ∈ Icc 0 (dist x y) := ⟨le_rfl, dist_nonneg⟩
   have m1 : dist x y ∈ Icc 0 (dist x y) := ⟨dist_nonneg, le_rfl⟩
   have hlim : ∀ s, s ∈ Icc 0 (dist x y) → ∃ p, Tendsto (fun n => σ n s) F (𝓝 p) := fun s hs => by
-    have h2 : ∀ n, σ n s ∈ closedBall x (s + 1) := fun n => by
+    have h2 : ∀ᶠ n in F, σ n s ∈ closedBall q r := by
+      filter_upwards [hε.eventually_lt_const (sub_pos.mpr hxy)] with n hn
       have h3 := (hσ n 0 m0 s hs hs.1).2
-      have h4 : 1 / ((n : ℝ) + 1) ≤ 1 := (div_le_one (by positivity)).2 (by linarith [n.cast_nonneg (α := ℝ)])
       rw [h0] at h3
-      rw [mem_closedBall']; linarith
-    obtain ⟨p, -, hp⟩ := (isCompact_closedBall x (s + 1)).ultrafilter_le_nhds (F.map fun n => σ n s)
-      (le_principal_iff.2 (mem_map.2 (univ_mem' h2)))
+      rw [mem_closedBall']
+      linarith [dist_triangle q x (σ n s), hs.2]
+    obtain ⟨p, -, hp⟩ := hc.ultrafilter_le_nhds (F.map fun n => σ n s) (le_principal_iff.2 (mem_map.2 h2))
     exact ⟨p, hp⟩
   choose! p hp using hlim
-  have hε : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) F (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat.mono_left hF
   have key : ∀ s ∈ Icc 0 (dist x y), ∀ t ∈ Icc 0 (dist x y), s ≤ t → dist (p s) (p t) = t - s := by
     intro s hs t ht hst
     have h2 := (hp s hs).dist (hp t ht)
@@ -164,5 +168,10 @@ theorem AlmostShortestPaths.shortestPaths [ProperSpace X] (h : AlmostShortestPat
   · rcases le_total s t with h | h
     · rw [key s hs t ht h, abs_of_nonneg (sub_nonneg.2 h)]
     · rw [dist_comm, key t ht s hs h, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 h)]
+
+/-- If closed balls are compact, almost shortest paths have a limit. -/
+theorem AlmostShortestPaths.shortestPaths [ProperSpace X] (h : AlmostShortestPaths X) : ShortestPaths X := by
+  intro x y
+  exact h.shortestPath_of_isCompact (isCompact_closedBall x (dist x y + 1)) (by simp)
 
 end PhysicalMemory

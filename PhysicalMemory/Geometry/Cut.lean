@@ -28,24 +28,23 @@ theorem Divides.add_eq {x y z : X} {s : ℝ} (h : Divides x y s z) : dist x z + 
   rw [h.1, h.2]; ring
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E] [ChartedSpace E X]
-  [CompactSpace X]
 
 omit [Nontrivial E] in
-/-- The image of the map that shrinks the paths from `x` is open where the paths are unique. -/
-theorem exists_open_shrink (hS : ShortestPaths X) (hN : NonBranching X) (x : X) {T : Set X}
-    (hT : ∀ w, TwoPaths x w → w ∈ T) (hTc : IsClosed T) : ∃ s ∈ Ioo (0 : ℝ) 1, ∃ θ : X → X,
-      (∀ y, Divides x y s (θ y)) ∧ (∀ y, θ y ∈ (extChartAt 𝓘(ℝ, E) x).source) ∧ ContinuousOn θ Tᶜ ∧ InjOn θ Tᶜ ∧
+/-- On a bounded open set of points with unique shortest paths from `x`, shrinking
+along the paths puts the image in one chart, where it is open. -/
+theorem exists_open_shrink_of_bounded [ProperSpace X] (hS : ShortestPaths X) (hN : NonBranching X)
+    (x : X) {T : Set X} (hT : ∀ w, TwoPaths x w → w ∈ T) (hTc : IsClosed T)
+    {D : ℝ} (hD : 0 ≤ D) (hbound : ∀ y ∉ T, dist x y ≤ D) :
+    ∃ s ∈ Ioo (0 : ℝ) 1, ∃ θ : X → X, (∀ y, Divides x y s (θ y)) ∧
+      (∀ y, dist x y ≤ D → θ y ∈ (extChartAt 𝓘(ℝ, E) x).source) ∧ ContinuousOn θ Tᶜ ∧ InjOn θ Tᶜ ∧
       ∀ y ∉ T, extChartAt 𝓘(ℝ, E) x '' (θ '' Tᶜ) ∈ 𝓝 (extChartAt 𝓘(ℝ, E) x (θ y)) := by
   obtain ⟨r, hr, hr'⟩ := Metric.mem_nhds_iff.1 (extChartAt_source_mem_nhds (I := 𝓘(ℝ, E)) x)
-  set D := Metric.diam (univ : Set X)
-  have hD : 0 ≤ D := Metric.diam_nonneg
   set s := min (1 / 2) (r / (2 * (D + 1)))
   have hs0 : 0 < s := lt_min (by norm_num) (by positivity)
   have hs1 : s < 1 := (min_le_left _ _).trans_lt (by norm_num)
   choose θ hθ using fun y => hS.exists_divides x y ⟨hs0.le, hs1.le⟩
-  have hsrc : ∀ y, θ y ∈ (extChartAt 𝓘(ℝ, E) x).source := fun y => hr' (by
+  have hsrc : ∀ y, dist x y ≤ D → θ y ∈ (extChartAt 𝓘(ℝ, E) x).source := fun y h1 => hr' (by
     rw [mem_ball', (hθ y).1]
-    have h1 := Metric.dist_le_diam_of_mem isCompact_univ.isBounded (mem_univ x) (mem_univ y)
     calc s * dist x y ≤ r / (2 * (D + 1)) * D := by gcongr; exact min_le_right _ _
       _ < r := by rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]; nlinarith)
   have hcont : ∀ y ∉ T, ContinuousAt θ y := fun y hy => by
@@ -70,6 +69,7 @@ theorem exists_open_shrink (hS : ShortestPaths X) (hN : NonBranching X) (x : X) 
       rw [h5, sub_self, abs_zero] at h4
       exact dist_eq_zero.1 h4.symm
   refine ⟨s, ⟨hs0, hs1⟩, θ, hθ, hsrc, fun y hy => (hcont y hy).continuousWithinAt, hinj, fun y hy => ?_⟩
+  have src : ∀ z ∉ T, θ z ∈ (extChartAt 𝓘(ℝ, E) x).source := fun z hz => hsrc z (hbound z hz)
   -- the map in charts
   set φ := extChartAt 𝓘(ℝ, E) y
   set φx := extChartAt 𝓘(ℝ, E) x
@@ -83,14 +83,28 @@ theorem exists_open_shrink (hS : ShortestPaths X) (hN : NonBranching X) (x : X) 
     have c1 : ContinuousAt φ.symm v := (continuousOn_extChartAt_symm y).continuousAt
       ((isOpen_extChartAt_target y).mem_nhds hv.1)
     have c2 : ContinuousAt φx (θ (φ.symm v)) := (continuousOn_extChartAt x).continuousAt
-      ((isOpen_extChartAt_source x).mem_nhds (hsrc _))
+      ((isOpen_extChartAt_source x).mem_nhds (src _ hv.2))
     exact ContinuousAt.comp (g := φx) (f := fun v => θ (φ.symm v)) c2
       (ContinuousAt.comp (g := θ) (hcont _ hv.2) c1)) fun v hv v' hv' h => by
-        exact φ.symm.injOn hv.1 hv'.1 (hinj hv.2 hv'.2 (φx.injOn (hsrc _) (hsrc _) h))
+        exact φ.symm.injOn hv.1 hv'.1 (hinj hv.2 hv'.2 (φx.injOn (src _ hv.2) (src _ hv'.2) h))
   rw [hφ] at h1
   refine mem_of_superset h1 ?_
   rintro _ ⟨v, hv, rfl⟩
   exact mem_image_of_mem _ (mem_image_of_mem _ hv.2)
+
+variable [CompactSpace X]
+
+omit [Nontrivial E] in
+/-- The image of the map that shrinks the paths from `x` is open where the paths are unique. -/
+theorem exists_open_shrink (hS : ShortestPaths X) (hN : NonBranching X) (x : X) {T : Set X}
+    (hT : ∀ w, TwoPaths x w → w ∈ T) (hTc : IsClosed T) : ∃ s ∈ Ioo (0 : ℝ) 1, ∃ θ : X → X,
+      (∀ y, Divides x y s (θ y)) ∧ (∀ y, θ y ∈ (extChartAt 𝓘(ℝ, E) x).source) ∧ ContinuousOn θ Tᶜ ∧ InjOn θ Tᶜ ∧
+      ∀ y ∉ T, extChartAt 𝓘(ℝ, E) x '' (θ '' Tᶜ) ∈ 𝓝 (extChartAt 𝓘(ℝ, E) x (θ y)) := by
+  have hD : ∀ y, dist x y ≤ Metric.diam (univ : Set X) := fun y =>
+    Metric.dist_le_diam_of_mem isCompact_univ.isBounded (mem_univ x) (mem_univ y)
+  obtain ⟨s, hs, θ, hθ, hsrc, h⟩ :=
+    exists_open_shrink_of_bounded (E := E) hS hN x hT hTc Metric.diam_nonneg (fun y _ => hD y)
+  exact ⟨s, hs, θ, hθ, fun y => hsrc y (hD y), h⟩
 
 /-- If at most one point has two shortest paths from `x`, all points are on shortest paths from `x` to one point. -/
 theorem exists_antipode (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E]
