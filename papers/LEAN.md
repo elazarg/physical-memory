@@ -296,7 +296,7 @@ Remarks between the numbered statements are formalized only where the table says
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `7b6a59d`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `8352184`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
@@ -349,6 +349,8 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `cor:equivalent` | Corollary 1.4 | proved as `cor_equivalent`, all four statements, see [below](#conformal-isometries-and-random-events) |
 | `thm:sphere` | Theorem 1.3, Section 11 | proved. The first part is `thm_sphere`: on every closed manifold there is a metric of variable curvature with the strict inclusion. The second is `thm_sphere_analytic`, for the metrics $(1+a\lvert q\rvert^4)^2h$ on the sphere, see [below](#the-exceptional-metrics) |
 | `thm:size`, `lem:cells`, `lem:figure`, `lem:clock`, `lem:compare` | Theorem 12.1, Lemmas 12.2 to 12.5 | not formalized. The proofs are also in [RESOLUTION](../notes/RESOLUTION.md) |
+| `lem:table` | Lemma 13.2 | proved as `hamming_orders` in `Notes.lean` |
+| `thm:rough`, `lem:copy`, `thm:surfaces`, `lem:visible` | Theorem 13.1, Lemma 13.3, Theorem 13.4, Lemma 13.5 | not formalized. See also [ONEPOINT](../notes/ONEPOINT.md) and [SURFACES](../notes/SURFACES.md) |
 | `lem:regular` | Lemma A.1 | proved as `lem_regular`. The given order isomorphism of products is a smooth conformal isometry preserving the future timelike cone |
 | `rem:local` | Remark after Lemma A.1 | proved as `rem_local` using the diamond basis and local squared intervals of the remark. See [below](#the-theorems-of-hawking-king-mccarthy-and-malament) |
 
