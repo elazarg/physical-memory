@@ -25,9 +25,11 @@ two bounds to 17 and 19. The 17 also work for the sphere and for a
 network against all Euclidean dimensions. It also extended
 the plane lower bound through thirteen. [RING](RING.md) gives the exact
 thresholds for a circle, eleven with final values and twelve with read
-values alone. For the subset tests we have [exact minima](#how-many-operations-does-the-subset-argument-need)
+values alone. For subset tests with one write per register we have [exact minima](#how-many-operations-does-the-subset-argument-need)
 even with extra relays. The two programs of size 35 use different
-arguments. The subset lower bound applies only to the dimension test.
+arguments. [Repeated writes](REVERSE.md) now give 34 operations at rest
+for a third dimension and 39 to exclude the sphere too. With last values
+these drop to 29 and 37. The table above records the earlier constructions.
 
 The rules are those of [the ladder](LADDER.md). Only the returned values are observed. In the
 35- and 40-operation curvature programs the writes to a register carry different values, up to
@@ -294,7 +296,7 @@ shows that none exists, and for each metric case it finds points in the plane.
 
 The counts are for executions with at least three threads that do more than one operation and at
 least three registers. The later [search through thirteen](MINIMAL.md#the-lower-bound)
-narrows the ranges at rest to 14–17 for positive curvature, 14–35 for a third dimension
+narrows the ranges at rest to 14–17 for positive curvature, [14–34](REVERSE.md) for a third dimension
 and 14–29 for the hyperbolic plane.
 
 ## How many operations does the subset argument need?
@@ -491,7 +493,7 @@ The programs, the two identities and Theorem 3 are new as far as we know, and no
 
 Open:
 
-1. The shortest unrestricted program for any row of the table. The gap between 14 and 35 for a third dimension is wide.
+1. The shortest unrestricted program for any row of the table. For a third dimension the gap is now [14–34, or 14–29 with last values](REVERSE.md).
 2. Can a different set of comparisons beat 55 for negative curvature,
    or match it with larger timing gaps?
 3. Can the first-arrival condition shorten the higher-dimensional tests as it does for

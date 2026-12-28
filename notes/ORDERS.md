@@ -30,8 +30,11 @@ Everything is at rest unless stated otherwise. The rules are those of [the ladde
 | Not a circle | 12 | 11 | [both minimal](RING.md#why-eleven-is-minimal) |
 | Neither a tree nor a circle | 12 | 12 | [both minimal](RING.md#twelve-operations-with-reads-alone) |
 | Third body no faster, after two passes | 11 | 9 | [both minimal](SHORT.md#eleven-operations-at-any-two-speeds) |
-| The round sphere, not the plane | 17 | 16 | [upper bounds](MINIMAL.md), at least 14 |
-| A closed loop | 19 | 16 | [upper bounds](MINIMAL.md), at least 14 |
+| The round sphere against the plane | 17 | 15 | [upper bounds](FIFTEEN.md), at least 14 |
+| A circle against Euclidean space | 19 | 15 | [upper bounds](FIFTEEN.md), at least 14 |
+| A closed loop against all CAT(0) spaces | 19 | 16 | [upper bounds](MINIMAL.md), at least 14 |
+| A third dimension against both planes | 34 | 29 | [upper bounds](REVERSE.md), at least 14 |
+| A third dimension against the round sphere | 39 | 37 | [upper bounds](REVERSE.md#excluding-the-round-sphere), at least 14 |
 | The hyperbolic plane, not Euclidean space | **29**, was 40 | **23** | new, at least 14 |
 | Some negative curvature | 55 | **45** | [least for the method of BEND](#negative-curvature-with-45-operations) |
 | Speed above one third of the signal speed | 14 | **12** | upper bounds |
@@ -43,14 +46,14 @@ ask the same question. Both succeed on every branching tree.
 
 **No saving is known** in these cases.
 
-* *Positive curvature in a small patch*: 17 either way. The 16 for the sphere uses a great circle.
+* *Positive curvature in a small patch*: 17 either way. The 15 for the sphere use a great circle.
   No operation of the 17 [can be removed](MINIMAL.md#seventeen-operations-for-positive-curvature)
   even if the orders are seen.
 * *Third body faster, after two passes*: 8 either way, and 8 is minimal.
 * *Three or four different places*: [7 and 10](PLACES.md) either way, and both are minimal. For more places the saving
   is at most two.
-* *A third or fourth dimension*: the programs with [35 and 90 operations](COMPACT.md#dimension-with-35-operations)
-  write every register once, so there is no order to see. Their lower bounds hold for that method
+* *A fourth dimension*: the program with [90 operations](COMPACT.md#dimension-with-35-operations)
+  writes every register once, so there is no order to see. Its lower bound holds for that method
   only. A different program might gain.
 
 ## Why, and how much
@@ -96,6 +99,7 @@ The shorter programs share their operations, so they need a look one by one.
 
 | Program | Last values | Why the order is known |
 |---|---|---|
+| [15 for a circle against Euclidean space](FIFTEEN.md) | $x=4$, $y=3$, $z=4$ | The three loops use only last landings and external hits |
 | [16 for the sphere or a closed loop](MINIMAL.md#nineteen-operations-for-a-closed-loop) | $x=5$, $y=3$, $z=4$ | Every link ends at the last write, except from 1 to 2 on $x$ and on $z$. There C and A read the 2 after writing the 1 |
 | [23 for the hyperbolic plane](#hyperbolic-space-with-29-or-23-operations) | below | Two registers are doubled |
 | [9 after two passes](SHORT.md#eleven-operations-at-any-two-speeds) and the speed tests with $3m+6$ | $x=2$, $y=1$ | U reads a 2 before each of its $m$ zeros, and a 2 is last. So V's $m+1$ twos and the zeros alternate |

@@ -24,12 +24,12 @@ test of any size.
 | **Point** | — | — | — | — | — | — | — | — |
 | **Line** | 4 | — | — | — | — | — | — | — |
 | **Tree** | 4 | 11 / 9 | — | 12 / 11 | 14–29 / 14–23 | 14–29 / 14–23 | 14–29 / 14–23 | — |
-| **Circle** | 4 | 11 / 9 | 12 / 9 | — | 14–19 / 14–16 | 14–19 / 14–16 | — | 14–19 / 14–16 |
+| **Circle** | 4 | 11 / 9 | 12 / 9 | — | 14–19 / 14–15 | 14–19 / 14–15 | — | 14–19 / 14–16 |
 | **Plane** | 4 | 11 / 9 | 12 / 9 | 12 / 11 | — | — | — | — |
-| **3-space** | 4 | 11 / 9 | 12 / 9 | 12 / 11 | 14–35 | — | 14–40 | 14–35 |
-| **Sphere** | 4 | 11 / 9 | 12 / 9 | 12 / 11 | 14–17 / 14–16 | 14–17 / 14–16 | — | 14–17 / 14–16 |
+| **3-space** | 4 | 11 / 9 | 12 / 9 | 12 / 11 | 14–34 / 14–29 | — | 14–39 / 14–37 | 14–34 / 14–29 |
+| **Sphere** | 4 | 11 / 9 | 12 / 9 | 12 / 11 | 14–17 / 14–15 | 14–17 / 14–15 | — | 14–17 / 14–16 |
 | **Hyperbolic plane** | 4 | 11 / 9 | 12 / 9 | 12 / 11 | 14–29 / 14–23 | 14–29 / 14–23 | 14–29 / 14–23 | — |
-| *Anywhere* | 4 | 11 / 9 | 12 / 9 | 12 / 11 | 14–17 / 14–16 | 14–17 / 14–16 | 14–29 / 14–23 | 14–17 / 14–16 |
+| *Anywhere* | 4 | 11 / 9 | 12 / 9 | 12 / 11 | 14–17 / 14–15 | 14–17 / 14–15 | 14–29 / 14–23 | 14–17 / 14–16 |
 
 Of the 56 ordered pairs, 18 are inclusions, 23 are settled and 15 are ranges. The last row gives the least size of
 **any** outcome that some metric space allows and this one does not.
@@ -40,16 +40,17 @@ The size of a sphere or circle does not matter, since programs have no unit of l
 **Every dash is an inclusion.** A small piece of a curved surface is nearly flat. A great circle is a circle.
 Seen from far away the hyperbolic plane contains trees.
 
-**All 15 ranges share one lower bound and five programs.** Everything possible with 13 operations is
+**All 15 ranges share one lower bound.** Everything possible with 13 operations is
 [possible in the plane](MINIMAL.md#the-lower-bound).
 
 | Program | Possible on | Impossible on | Reads / last values |
 |---|---|---|---|
-| [Positive curvature](MINIMAL.md#seventeen-operations-for-positive-curvature) | sphere | all other columns | 17 / 16 |
+| [Positive curvature](MINIMAL.md#seventeen-operations-for-positive-curvature) | sphere | all other columns | 17 with reads |
+| [Circle against flat space](FIFTEEN.md) | circle, sphere | all other columns except possibly the hyperbolic plane | 15 with last values |
 | [Closed loop](MINIMAL.md#nineteen-operations-for-a-closed-loop) | circle, sphere | all other columns | 19 / 16 |
 | [Branch or negative curvature](ORDERS.md#hyperbolic-space-with-29-or-23-operations) | tree, hyperbolic plane | all other columns | 29 / 23 |
-| [Third dimension](COMPACT.md#dimension-with-35-operations) | 3-space, sphere | all other columns | 35 |
-| [Third dimension, not a sphere](COMPACT.md#three-dimensions-and-not-a-sphere) | 3-space | all other columns | 40 |
+| [Third dimension](REVERSE.md) | 3-space, sphere | all other columns | 34 / 29 |
+| [Third dimension, not a sphere](REVERSE.md#excluding-the-round-sphere) | 3-space | all other columns | 39 / 37 |
 
 **More dimensions.** Flat and hyperbolic 4-space are separated from 3-space of either kind by [90 operations](COMPACT.md#dimension-with-35-operations), and from the round
 3-sphere by 96. In every dimension a test exists, because $d$-dimensional flat space
@@ -117,8 +118,8 @@ The curvature tests need parts at rest. If threads and registers may move, these
 | Possible in, with motion | Impossible in, even with motion | Reads / last values |
 |---|---|---:|
 | the plane | a line | [11 / 9](GEOMETRY.md#eleven-operations-with-read-values-alone), exact |
-| 3-space, the round sphere | the plane | 11–34 / 9–34 |
-| 3-space | the round sphere | 11–39 / 9–39 |
+| 3-space, the round sphere | the plane | [11–34 / 9–29](REVERSE.md) |
+| 3-space | the round sphere | [11–39 / 9–37](REVERSE.md#excluding-the-round-sphere) |
 | 4-space | 3-space | 11–85 / 9–85 |
 | some network | Euclidean space of any dimension | 11–206 / 9–206 |
 
@@ -155,10 +156,12 @@ and so are 34, 85 and 206 with motion. The 55 and 45 are least for
 
 1. **Fourteen operations at rest.** One search decides whether all 15 ranges start at 15.
    It would take about 270 hours of processor time.
-2. **Fifteen operations with last values.** There is a [candidate](MINIMAL.md#fifteen-operations-with-landing-orders) that runs on
-   a circle. If the plane cannot run it, the 16s become 15 for the plane and 3-space. This is a question about three inequalities.
-3. **A third dimension, 14–35.** We have not looked for programs that write a register
-   more than once. For curvature such programs were much shorter.
+2. **Fifteen operations with last values.** For a circle or sphere against flat space
+   only 14 and 15 remain. Can the hyperbolic plane run [the 15](FIFTEEN.md)?
+   If it cannot, the same two sizes remain against that plane too.
+3. **A third dimension, 14–34 or 14–29.** [Repeated writes](REVERSE.md) save six operations
+   with last values. Can reads alone force more than one of the four missing signals
+   by first arrival without using up the saving?
 4. **The hyperbolic plane, 14–29.** There is an unproved candidate with 28.
 5. **Speed and given positions.** The speed thresholds have no lower bound. With reads
    alone the [round-trip comparison](COMPLETE.md#the-price-of-a-comparison) has a gap of

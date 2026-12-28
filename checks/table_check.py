@@ -14,7 +14,7 @@ import loop_check as loop
 import middle_check as middle
 import minimal_check as minimal
 import orders_check as orders
-from compact_check import four_subsets, lattice, witnessed
+import reverse_check as reverse
 
 HERE = Path(__file__).resolve().parents[1] / 'notes'
 SPACES = ['point', 'line', 'tree', 'circle', 'plane', '3-space', 'sphere', 'hyperbolic']
@@ -35,9 +35,7 @@ def size(rows, extra=0):
 
 def programs():
     """name, size with read values alone, size with final values, possible on, impossible on."""
-    _, rest = four_subsets()
-    threads, _ = lattice(4, rest)
-    lengths = [sum(map(len, threads)), sum(map(len, witnessed(threads, 4, (1, 2, 3, 4))))]
+    dimension, exclude_sphere = reverse.sizes()
     thin = {'point', 'line'}
     return [
         ('two places', 4, 4, ALL - {'point'}, {'point'}),
@@ -48,10 +46,12 @@ def programs():
          ALL - thin - {'tree', 'circle'}, thin | {'tree', 'circle'}),
         ('positive curvature', size(minimal.CURVATURE), size(minimal.CURVATURE), {'sphere'}, ALL - {'sphere'}),
         ('closed loop', size(minimal.RING), size(minimal.ORDERED), {'circle', 'sphere'}, ALL - {'circle', 'sphere'}),
+        ('fifteen with last values', None, size(minimal.FIFTEEN),
+         {'circle', 'sphere'}, thin | FLAT | {'tree'}),
         ('branch or hyperbolic', size(orders.HYPERBOLIC), size(orders.DOUBLED),
          {'tree', 'hyperbolic'}, ALL - {'tree', 'hyperbolic'}),
-        ('third dimension', lengths[0], lengths[0], {'3-space', 'sphere'}, ALL - {'3-space', 'sphere'}),
-        ('third dimension, not a sphere', lengths[1], lengths[1], {'3-space'}, ALL - {'3-space'}),
+        ('third dimension', *dimension, {'3-space', 'sphere'}, ALL - {'3-space', 'sphere'}),
+        ('third dimension, not a sphere', *exclude_sphere, {'3-space'}, ALL - {'3-space'}),
     ]
 
 
@@ -76,7 +76,8 @@ def show(low, high):
 def matrix():
     inside, tests = closure(), programs()
     for name, _, _, yes, no in tests:
-        assert not yes & no and yes | no == ALL, name
+        unknown = {'hyperbolic'} if name == 'fifteen with last values' else set()
+        assert not yes & no and yes | no == ALL - unknown, name
         assert all(inside[x] <= yes for x in yes), name     # a larger world can still do it
     cells = {}
     for x in SPACES:
@@ -89,7 +90,7 @@ def matrix():
             assert found, f'no program is possible on {x} and impossible on {y}'
             bounds = []
             for k in (0, 1):
-                high = min(t[1+k] for t in found)
+                high = min(t[1+k] for t in found if t[1+k] is not None)
                 low = 1 + max((REPRODUCES[z][k] for z in REPRODUCES if y in inside[z]), default=0)
                 assert low <= high, (x, y, low, high)
                 bounds.append((low, high))

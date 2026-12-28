@@ -866,6 +866,33 @@ def search(jobs, workers=3):
     return result
 
 
+def fifteen():
+    """The circle witness, necessity with final values and the Euclidean exclusion."""
+    threads = parse(FIFTEEN)
+    given = {'x': (1, 2, 3, 4), 'y': (1, 2, 3), 'z': (1, 2, 3, 4)}
+    orders = [o for o in landing_orders(threads) if all(o[r][-1] == given[r][-1] for r in given)]
+    assert sum(map(len, threads)) == 15 and given in orders and len(orders) == 9
+    check_loops(threads, FIFTEEN_LOOPS, orders)
+    assert sufficient(threads, given, FIFTEEN_LOOPS) == (45, True)
+    planar_pairs()
+    for n, points in [(10, [1, 5, 4, 9, 6, 0, 4]), (12, [1, 6, 5, 10, 7, 0, 4])]:
+        d = table(points, ring_distance(n))
+        assert slacks(FIFTEEN_LOOPS, d) == [2, 2, 2]
+        assert replay(threads, schedule(threads, given, d, F(1, 10)), d, given)
+    sums = [(0,), (1,), (2,), (0, 1), (0, 0, 0, 1, 2), (0, 0, 1, 2, 2)]
+    assert ring_bound(FIFTEEN_LOOPS, sums, F(1, 5)) == 23040
+    assert all(grid_excluded(FIFTEEN_LOOPS, n) for n in range(3, 10))
+    # Keep the three slacks used in the independent geometric argument in this order.
+    assert list(FIFTEEN_LOOPS) == [
+        'Ay Cy Cz Dx < Ax Dz', 'Ay Bx Cx Cx Dy Dy < Ax By', 'Ay Az Az Bz Dx Dy Dy < Ax By Dz']
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(__file__).with_name('fifteen.cpp')
+        binary = Path(folder)/'fifteen'
+        subprocess.run(['g++', '-O3', '-std=c++17', str(source), '-o', str(binary)], check=True)
+        subprocess.run([str(binary)], check=True)
+    print('15 with final values: all nine orders force three loops, possible on a circle, impossible in the plane')
+
+
 def main():
     full = '--full' in sys.argv[1:]
     # Theorem 1: seventeen operations.
@@ -899,21 +926,7 @@ def main():
     d = table(ORDERED_RING, ring_distance(12))
     assert min(d.values()) >= 1 and replay(threads, schedule(threads, given, d, F(1, 20)), d, given)
     print('16 operations with landing orders: identity and replay on a ring of twelve: ok')
-    # Fifteen operations with the landing orders.
-    threads = parse(FIFTEEN)
-    given = {'x': (1, 2, 3, 4), 'y': (1, 2, 3), 'z': (1, 2, 3, 4)}
-    assert sum(map(len, threads)) == 15 and given in landing_orders(threads)
-    check_loops(threads, FIFTEEN_LOOPS, [given])
-    assert sufficient(threads, given, FIFTEEN_LOOPS) == (45, True)
-    planar_pairs()
-    for n, points in [(10, [1, 5, 4, 9, 6, 0, 4]), (12, [1, 6, 5, 10, 7, 0, 4])]:
-        d = table(points, ring_distance(n))
-        assert slacks(FIFTEEN_LOOPS, d) == [2, 2, 2]
-        assert replay(threads, schedule(threads, given, d, F(1, 10)), d, given)
-    sums = [(0,), (1,), (2,), (0, 1), (0, 0, 0, 1, 2), (0, 0, 1, 2, 2)]
-    assert ring_bound(FIFTEEN_LOOPS, sums, F(1, 5)) == 23040
-    assert all(grid_excluded(FIFTEEN_LOOPS, n) for n in range(3, 10))
-    print('15 operations with landing orders: 45 costs reduce to three, least regular ring has ten vertices')
+    fifteen()
     triangle_test()
     print('9 operations with final values or 11 with reads: possible exactly on a strict triangle')
     branch_test()

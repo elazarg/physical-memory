@@ -161,7 +161,7 @@ circle, and in no other complete space.
 Earlier versions of this statement assumed that $M$ is simply connected. With three more programs one can
 name a single space. Among complete spaces, **Euclidean 3-space is the only one** where the 17 and
 the 55 are impossible, the 11 are possible (no line and no circle), the
-[35 for a third dimension](COMPACT.md) are possible, and the 90 for a fourth are impossible.
+[34 for a third dimension](REVERSE.md) are possible, and the 90 for a fourth are impossible.
 
 *Proof.* Let $\ell(p)$ be the length of the shortest loop through $p$ that cannot be shrunk. It is
 positive, and $|\ell(p)-\ell(q)|\le2\,d(p,q)$.

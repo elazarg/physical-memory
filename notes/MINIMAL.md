@@ -25,9 +25,10 @@ reproduces every possible read outcome.
 | Some network from Euclidean space of every dimension | 217 | **17** |
 | A closed loop, or a space of nonpositive curvature without one | 35 | **19** |
 | The same if the last value on each register is observed too | | **16** |
+| A circle or sphere against any Euclidean dimension, with last values | 16 | **[15](FIFTEEN.md)** |
 | Smallest size not excluded, for every test that the plane fails | 11 | **14** |
 
-The last row also applies to tests that are not in the table: 35 operations for 3-space from
+The last row also applies to tests that are not in the table: [34 operations for 3-space](REVERSE.md) from
 the plane and [29 for the hyperbolic plane](ORDERS.md#hyperbolic-space-with-29-or-23-operations)
 from Euclidean space. [ORDERS](ORDERS.md) says which tests get shorter if the last values are seen,
 and [TABLE](TABLE.md) lists all sizes and open ranges.
@@ -171,7 +172,9 @@ and coefficients 1, 2 and 3.
 
 ## Fifteen operations with landing orders
 
-The following candidate has a particularly small geometric description. The values
+**[Fifteen suffice](FIFTEEN.md) for a circle or sphere against Euclidean space
+of every dimension.** The proof combines geometric inequalities and an interval
+check. Everything is at rest and the placements are free. The values
 number the landings on each register. Here too the last values $x=4,y=3,z=4$ force everything that is used below.
 
 ```
@@ -190,7 +193,9 @@ all three inequalities hold.
 | A1 A2 D3 D4 B1 B2 C1 C2 | $Ay+Bx+2Cx+2Dy<Ax+By$ |
 | A1 A2 D3 D4 B1 B3 A3 A4 D1 D2 | $Ay+2Az+Bz+Dx+2Dy<Ax+By+Dz$ |
 
-Necessity follows from the displayed loops. For sufficiency the checker lists all
+For necessity the checker verifies the displayed loops in all nine landing orders
+that respect the reads, final values and local comparisons. For sufficiency it
+uses the numbered order and lists all
 45 distinct simple loop sums. Exact linear arithmetic rules out any nonnegative
 sum under these three conditions and the triangle inequalities.
 
@@ -276,8 +281,9 @@ gives precisely the displayed test, since a separating normal must have
 nonnegative components and can be scaled to $(t,1-t)$. For fixed parameters
 one only needs a quadratic check where the right side is nonnegative.
 
-The remaining question is whether the plane can satisfy these three inequalities.
-The ring placement alone does not improve the bound of 16 in Theorem 3.
+[FIFTEEN](FIFTEEN.md) rules out all three together in the plane. It uses
+the projection at B directly and reduces the remaining check to three
+parameters by bounding the contributions of A, C and D separately.
 
 ## The least apparatus
 
@@ -384,14 +390,15 @@ They take under an hour and about ten hours of processor time with `minimal_sear
 ## Not settled
 
 * **The minimum.** With values alone it is between 14 and 17 for positive curvature and for the
-  sphere, and between 14 and 19 for a loop. With last values or landing orders it is between 14 and 16
-  for a loop or a sphere. The search grows about 27-fold with each operation, so size 14 would take
-  some 270 hours of processor time. It would raise the lower bound of [every open pair](TABLE.md) at once.
-* **Fifteen operations** with landing orders may be enough. The [three inequalities](#fifteen-operations-with-landing-orders)
-  have resisted numerical searches for a planar placement. No impossibility proof is known here.
+  sphere, and between 14 and 19 for a loop. With last values or landing orders it is
+  **14 or 15** for a circle or sphere against Euclidean space. The search grows
+  about 27-fold with each operation, so size 14 would take some 270 hours of processor
+  time. Excluding 14 would raise the lower bound of [every open pair](TABLE.md) at once.
+* **The hyperbolic plane.** The 16 exclude every CAT(0) space. Whether the
+  [15](FIFTEEN.md) exclude the hyperbolic plane is open.
 * **Sixteen with values alone.** Random searches with three or four threads and three registers find
   17 within minutes. None has found 16, in about 4,600 runs with three threads and 2,700 with four.
   Deleting operations from 143 of the programs found gave none below 17, and none below 19 for a
   loop. These are numerical tests and not proofs.
-* **A third dimension and negative curvature.** The programs above fail in every CAT(0) space, which
-  includes 3-space and the hyperbolic plane. So they do not help there.
+* **A third dimension and negative curvature.** The 17, 19 and 16 fail in every CAT(0)
+  space, including 3-space and the hyperbolic plane. The 15 fail in every Euclidean space.
