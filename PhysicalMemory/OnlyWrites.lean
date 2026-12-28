@@ -103,14 +103,15 @@ private theorem coordinates (T : Type) [Finite T] {l : ℝ} (hl : 0 < l) :
 
 /-- In the Euclidean plane place the writers on a unit circle and use
 their antipodes. The parallelogram law makes each maximum strict. -/
-theorem plane (E : Execution P M) (hf : ∀ r, E.Final r (f r)) :
-    ∃ F : Execution P (World.rest (EuclideanSpace ℝ (Fin 2))), ∀ r, F.Final r (f r) := by
-  obtain ⟨t,hinj,ht⟩ := coordinates P.Thread (show (0:ℝ) < 1 from one_pos)
-  let a : P.Thread → EuclideanSpace ℝ (Fin 2) := fun i => !₂[t i, √(1 - t i ^ 2)]
+theorem plane_positions (T : Type) [Finite T] :
+    ∃ a b : T → EuclideanSpace ℝ (Fin 2),
+      ∀ i j, i ≠ j → dist (a i) (b j) < dist (a j) (b j) := by
+  obtain ⟨t, hinj, ht⟩ := coordinates T (show (0:ℝ) < 1 from one_pos)
+  let a : T → EuclideanSpace ℝ (Fin 2) := fun i => !₂[t i, √(1 - t i ^ 2)]
   have unit (i) : ‖a i‖ ^ 2 = 1 := by
     have h : 0 ≤ 1 - t i ^ 2 := by nlinarith [(ht i).1, (ht i).2]
     simp [a, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Real.norm_eq_abs, Real.sq_sqrt h]
-  refine realize a (fun i => -a i) ?_ (fun r => candidate E (hf r))
+  refine ⟨a, fun i => -a i, ?_⟩
   intro i j hne
   have h : a i ≠ a j :=
     fun he => hne (hinj (congrArg (fun p : EuclideanSpace ℝ (Fin 2) => p 0) he))
@@ -120,6 +121,12 @@ theorem plane (E : Execution P M) (hf : ∀ r, E.Final r (f r)) :
   have hq := parallelogram_law_with_norm ℝ (a j) (a j)
   rw [sub_self, norm_zero] at hq
   linarith [unit i, unit j, pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr h)) 2]
+
+/-- Every vector of final values possible in a world is possible in the plane. -/
+theorem plane (E : Execution P M) (hf : ∀ r, E.Final r (f r)) :
+    ∃ F : Execution P (World.rest (EuclideanSpace ℝ (Fin 2))), ∀ r, F.Final r (f r) := by
+  obtain ⟨a, b, far⟩ := plane_positions P.Thread
+  exact realize a b far (fun r => candidate E (hf r))
 
 /-- With the intrinsic distance on a circle, the two representatives of
 the antipode differ by L. Choose the one that gives the shorter arc. -/
