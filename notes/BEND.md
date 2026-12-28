@@ -57,6 +57,65 @@ $$
 Equality in flat space is attained at signed positions $1,4,-2$
 on a line through O. Exactly on the line every curvature looks flat.
 
+**Why distant sites obey the same bound.** The [proof in Lean](../PhysicalMemory/BendCriterion.lean)
+uses triangle comparison from below. When sectional curvature is nonnegative,
+each point of a shortest side is at least as far from the opposite vertex
+as its counterpart in the Euclidean triangle with the same three side
+lengths. In a small ball this follows by
+[bounding the second derivative](../PhysicalMemory/Geometry/LocalHessian.lean)
+of half the squared distance along unit-speed geodesics. This derivative
+is at most one.
+
+Here is how the [global argument](../PhysicalMemory/CBBGlobal.lean) works.
+Take shortest paths from O to A and B of positive lengths $r,s$, and put
+$d=AB$. At distance $t$ along each, mark $P,Q$. We want
+
+$$
+t^2(d^2-(r-s)^2-\varepsilon)\le rs\cdot PQ^2
+$$
+
+for every $\varepsilon>0$ and all sufficiently small $t>0$. This is a
+[hinge comparison](../PhysicalMemory/CBBHinge.lean) with error $\varepsilon$ in
+the squared opposite side. For a small triangle it follows from local
+comparison twice, even with $\varepsilon=0$. To recover triangle comparison at
+a dividing point M of a side, [join the two hinges](../PhysicalMemory/CBBJoin.lean)
+based there, one pointing to each end and both to the opposite vertex.
+The marks toward the ends have midpoint M, so the two squared distances
+from them to the third mark add up to at most $4t^2$ by local comparison.
+Multiply each hinge inequality by the length from M to the other end,
+add, and let the errors tend to zero.
+
+For the [induction on size](../PhysicalMemory/CBBSubdivision.lean), assume
+$r\ge s$ and cut OA at M one quarter of the way from O. Write $x=r/4$
+and $u=MB$. Of the three new hinges, O with ends M and B, and M with
+ends O and B, have total arm length at most $3(r+s)/4$. The third,
+M with ends A and B, has total $3x+u$. The decrease is $x+s-u$.
+Fix an upper bound $R$ on $r+s$ and set $E=\varepsilon/2$.
+
+* If this decrease is appreciable, use the comparison on both hinges
+  at M. Joining them gives $d^2-(r-s)^2\le4(u^2-(x-s)^2)$ up to the
+  errors. The hinge at O with ends M and B now gives the desired bound.
+* If the decrease is tiny, $u$ is close to $x+s$. The triangle
+  inequality $d\le r+s$ then gives the same bound up to the error.
+  More precisely, for a decrease of at most $E/(16R)$,
+  $4((x+s)^2-u^2)\le E/2$.
+
+Keep $E$ fixed and use the remaining allowance for errors on the two
+smaller hinges. Each time the third hinge needs another cut its
+arm sum drops by at least $E/(16R)$, so there are only finitely many
+such cuts. Its endpoints A and B stay fixed. In applying the
+smaller scale to the other two hinges we allow the endpoints to move
+by $R$. These allowances form a geometric series, so all triangles stay
+in one compact ball where a common local comparison radius works.
+
+Finally shorten the three radii from O by the same factor $t$.
+Comparison gives each new side length at least $t$ times the old
+one. Rescale by $1/t$ in a chart at O and [take a common limit](../PhysicalMemory/TangentModel.lean).
+This gives Euclidean vectors of the original lengths whose pairwise
+distances dominate the three sides. The weighted bound follows.
+The [same vectors](../PhysicalMemory/HingeComparison.lean) rule out the
+29 operations as well.
+
 ## Bend the line
 
 Fix a tangent two-plane with curvature $K<0$. Use a length scale

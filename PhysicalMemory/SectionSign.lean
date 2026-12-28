@@ -20,12 +20,12 @@ open Manifold Bundle Metric
 
 variable {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-private theorem all_pairs {B : E →L[ℝ] E →L[ℝ] ℝ}
+private theorem all_pairs {s : ℝ} {B : E →L[ℝ] E →L[ℝ] ℝ}
     {Γ : E → E →L[ℝ] E →L[ℝ] E} {x : E}
     (hp : ∀ a, a ≠ 0 → 0 < B a a)
     (hz : ∀ a b, B (curv Γ x a b a) a = 0)
-    (hk : ∀ a b, B a a = 1 → B b b = 1 → B a b = 0 → 0 ≤ B (curv Γ x a b a) b)
-    (u v : E) : 0 ≤ B (curv Γ x u v u) v := by
+    (hk : ∀ a b, B a a = 1 → B b b = 1 → B a b = 0 → 0 ≤ s * B (curv Γ x a b a) b)
+    (u v : E) : 0 ≤ s * B (curv Γ x u v u) v := by
   by_cases hu : u = 0
   · simp [hu, curv]
   let w := v - (B u v / B u u) • u
@@ -48,18 +48,18 @@ private theorem all_pairs {B : E →L[ℝ] E →L[ℝ] ℝ}
       (a*b)^2 * B (curv Γ x u w u) w := by
     simp only [curv, map_smul, map_sub, map_add, smul_apply, sub_apply, add_apply, smul_eq_mul]
     ring
-  rw [hm] at h
+  rw [hm, mul_left_comm s] at h
   exact nonneg_of_mul_nonneg_right h (sq_pos_of_ne_zero (mul_ne_zero ha hb))
 
 variable {d : ℕ} {X : Type} [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin d)) X]
   [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)]
 
-/-- Nonpositivity on orthonormal pairs at a point is equivalent to the
-opposite sign on arbitrary pairs with the last two entries reversed. -/
-theorem nonpositive_center_iff {q : X} (C : RayChart (EuclideanSpace ℝ (Fin d)) q)
+/-- Swapping the last two entries reverses the curvature sign. The
+factor `s` lets us use the same argument for both signs. -/
+theorem sign_center_iff (s : ℝ) {q : X} (C : RayChart (EuclideanSpace ℝ (Fin d)) q)
     (hg : IsForm q C.g) :
-    (∀ K, SectionalCurvature d q K → K ≤ 0) ↔
-      ∀ u v, 0 ≤ C.g (C.coord q) (curv (christoffel C.g) (C.coord q) u v u) v := by
+    (∀ K, SectionalCurvature d q K → s * K ≤ 0) ↔
+      ∀ u v, 0 ≤ s * C.g (C.coord q) (curv (christoffel C.g) (C.coord q) u v u) v := by
   unfold RayChart.coord
   have h := C.leviCivita hg
   have skew := h.skew isOpen_ball C.center_mem_ball
@@ -75,7 +75,7 @@ theorem nonpositive_center_iff {q : X} (C : RayChart (EuclideanSpace ℝ (Fin d)
       rw [symm u] at hz
       linarith
     · intro u v hu hv huv
-      rw [skew u v u v, symm u, neg_nonneg]
+      rw [skew u v u v, symm u, mul_neg, neg_nonneg]
       exact hk _ ⟨C.g, hg.eq_inner, u, v, hu, hv, huv, rfl⟩
   · rintro hn K ⟨g,hg',u,v,_,_,_,rfl⟩
     have he : g = C.g := by
@@ -83,8 +83,22 @@ theorem nonpositive_center_iff {q : X} (C : RayChart (EuclideanSpace ℝ (Fin d)
       rw [hg', hg.eq_inner]
     subst g
     have hneg := hn u v
-    rw [skew u v u v, symm u, neg_nonneg] at hneg
+    rw [skew u v u v, symm u, mul_neg, neg_nonneg] at hneg
     exact hneg
+
+/-- Nonpositivity on orthonormal pairs at a point is equivalent to the
+opposite sign on arbitrary pairs with the last two entries reversed. -/
+theorem nonpositive_center_iff {q : X} (C : RayChart (EuclideanSpace ℝ (Fin d)) q)
+    (hg : IsForm q C.g) :
+    (∀ K, SectionalCurvature d q K → K ≤ 0) ↔
+      ∀ u v, 0 ≤ C.g (C.coord q) (curv (christoffel C.g) (C.coord q) u v u) v := by
+  simpa using sign_center_iff 1 C hg
+
+theorem nonnegative_center_iff {q : X} (C : RayChart (EuclideanSpace ℝ (Fin d)) q)
+    (hg : IsForm q C.g) :
+    (∀ K, SectionalCurvature d q K → 0 ≤ K) ↔
+      ∀ u v, C.g (C.coord q) (curv (christoffel C.g) (C.coord q) u v u) v ≤ 0 := by
+  simpa using sign_center_iff (-1) C hg
 
 /-- The curvature term at the centre of any geodesic chart has the
 required sign for arbitrary tangent vectors. -/
@@ -94,5 +108,12 @@ theorem nonpositive_center (_hX : IsCompleteRiemannian d X)
     (u v : EuclideanSpace ℝ (Fin d)) :
     0 ≤ C.g (C.coord q) (curv (christoffel C.g) (C.coord q) u v u) v :=
   (nonpositive_center_iff C hg).mp (hk q) u v
+
+theorem nonnegative_center (_hX : IsCompleteRiemannian d X)
+    (hk : ∀ p : X, ∀ K, SectionalCurvature d p K → 0 ≤ K) {q : X}
+    (C : RayChart (EuclideanSpace ℝ (Fin d)) q) (hg : IsForm q C.g)
+    (u v : EuclideanSpace ℝ (Fin d)) :
+    C.g (C.coord q) (curv (christoffel C.g) (C.coord q) u v u) v ≤ 0 :=
+  (nonnegative_center_iff C hg).mp (hk q) u v
 
 end PhysicalMemory.SectionalCurvature
