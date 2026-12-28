@@ -317,13 +317,24 @@ private theorem compare
 end Columns
 
 open Columns in
-/-- Any two threads can calibrate their write and read delays when three
-columns are available. Only the source needs positive round trips. -/
-public theorem Transfers.columns {I R : Type} [Nontrivial I] [Nontrivial R] {D E : Table I R}
-    (h : Transfers D E) (hd : D.Positive)
-    (third : ∀ i j : R, ∃ k, k ≠ i ∧ k ≠ j) : ColPairs D E := by
-  apply ColPairs.of_triples third hd
-  intro i j hij x y z hxy hzx hzy hne v v' hv
+/-- With two threads, the marks can be recovered in all columns if two
+columns have positive total round trips. Other columns may have zero width. -/
+public theorem Transfers.col_pair {I R : Type} {D E : Table I R} (h : Transfers D E)
+    (thirdR : ∀ x y : R, ∃ z, z ≠ x ∧ z ≠ y) (i j : I) (hij : i ≠ j)
+    (wide : ∃ x y, x ≠ y ∧ 0 < D.send i x + D.back i x + D.send j x + D.back j x ∧
+      0 < D.send i y + D.back i y + D.send j y + D.back j y) :
+    ∃ a b : ℝ, 0 < a ∧ ∀ x,
+      -E.back i x - E.send j x = a * (-D.back i x - D.send j x) + b ∧
+      E.send i x - E.send j x = a * (D.send i x - D.send j x) + b ∧
+      E.send i x + E.back j x = a * (D.send i x + D.back j x) + b := by
+  refine calibrate_of_two (fun x => -D.back i x - D.send j x) (fun x => D.send i x - D.send j x)
+    (fun x => D.send i x + D.back j x) (fun x => -E.back i x - E.send j x)
+    (fun x => E.send i x - E.send j x) (fun x => E.send i x + E.back j x) thirdR ?_ ?_ ?_
+  · intro x
+    linarith [D.send_nonneg i x, D.back_nonneg i x, D.send_nonneg j x, D.back_nonneg j x]
+  · obtain ⟨x, y, hxy, hx, hy⟩ := wide
+    exact ⟨x, y, hxy, by linarith, by linarith⟩
+  intro x y z hxy hzx hzy hne v v' hv
   have hc : ∃ c : Column R, c.x = z ∧ (c.a = true ∨ c.b = true) ∧
       mark i j c D = v ∧ mark i j c E = v' := by
     rcases hv with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
@@ -337,5 +348,15 @@ public theorem Transfers.columns {I R : Type} [Nontrivial I] [Nontrivial R] {D E
   refine ⟨a, mark i j (low y) E - a * mark i j (low y) D, ha, ?_⟩
   simp only [mark, high, low, ite_true, Bool.false_eq_true, ite_false, sub_neg_eq_add] at h₁ h₂ ⊢
   exact ⟨by linarith, by linarith, by linarith⟩
+
+/-- Any two threads can calibrate their write and read delays when three
+columns are available. Only the source needs positive round trips. -/
+public theorem Transfers.columns {I R : Type} [Nontrivial I] [Nontrivial R] {D E : Table I R}
+    (h : Transfers D E) (hd : D.Positive)
+    (third : ∀ i j : R, ∃ k, k ≠ i ∧ k ≠ j) : ColPairs D E := by
+  intro i j hij
+  obtain ⟨x, y, hxy⟩ := exists_pair_ne R
+  exact h.col_pair third i j hij
+    ⟨x, y, hxy, by linarith [hd i x, hd j x], by linarith [hd i y, hd j y]⟩
 
 end PhysicalMemory.Fixed

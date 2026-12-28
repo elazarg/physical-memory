@@ -18,7 +18,7 @@ programs with repeated write values, preserving all landing orders.
 
 namespace PhysicalMemory.Fixed
 
-private theorem third {T : Type} [Finite T] (h : 3 ≤ Nat.card T) (x y : T) :
+theorem third {T : Type} [Finite T] (h : 3 ≤ Nat.card T) (x y : T) :
     ∃ z, z ≠ x ∧ z ≠ y := by
   classical
   let := Fintype.ofFinite T

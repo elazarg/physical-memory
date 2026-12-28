@@ -164,14 +164,26 @@ end Rows
 
 open Rows
 
-/-- For two registers and at least three threads, transferring the ordinary
-comparisons suffices to calibrate every row. Use i to write x and read y,
-j to read x and write y, and choose both roles of k to select its mark. -/
-theorem Transfers.rows [Nontrivial I] [Nontrivial R] (h : Transfers D E)
-    (hd : D.Positive) (third : ∀ i j : I, ∃ k, k ≠ i ∧ k ≠ j) : RowPairs D E := by
+/-- For a pair of registers, two rows with positive total round trips
+suffice. Use i to write x and read y, j to read x and write y, and choose
+both roles of k to select its mark. The remaining rows may have zero width. -/
+theorem Transfers.row_pair (h : Transfers D E)
+    (thirdI : ∀ i j : I, ∃ k, k ≠ i ∧ k ≠ j) (x y : R) (hxy : x ≠ y)
+    (wide : ∃ i j, i ≠ j ∧ 0 < D.send i x + D.back i x + D.send i y + D.back i y ∧
+      0 < D.send j x + D.back j x + D.send j y + D.back j y) :
+    ∃ a b : ℝ, 0 < a ∧ ∀ i,
+      -E.back i x - E.send i y = a * (-D.back i x - D.send i y) + b ∧
+      E.send i x - E.send i y = a * (D.send i x - D.send i y) + b ∧
+      E.send i x + E.back i y = a * (D.send i x + D.back i y) + b := by
   classical
-  apply RowPairs.of_triples third hd
-  intro x y hxy i j k hij hki hkj hne v v' hv
+  refine calibrate_of_two (fun i => -D.back i x - D.send i y) (fun i => D.send i x - D.send i y)
+    (fun i => D.send i x + D.back i y) (fun i => -E.back i x - E.send i y)
+    (fun i => E.send i x - E.send i y) (fun i => E.send i x + E.back i y) thirdI ?_ ?_ ?_
+  · intro i
+    linarith [D.send_nonneg i x, D.back_nonneg i x, D.send_nonneg i y, D.back_nonneg i y]
+  · obtain ⟨i, j, hij, hi, hj⟩ := wide
+    exact ⟨i, j, hij, by linarith, by linarith⟩
+  intro i j k hij hki hkj hne v v' hv
   let value (T : Table I R) (p q : Bool) :=
     (if p then T.send k x else -T.back k x) - (if q then T.send k y else -T.back k y)
   have choice : ∃ p q, value D p q = v ∧ value E p q = v' := by
@@ -196,5 +208,13 @@ theorem Transfers.rows [Nontrivial I] [Nontrivial R] (h : Transfers D E)
     simp [travel, shift, W, hxy.symm, hki, hkj, value]
   have ha := triple h W reader hr hx hy k (by rwa [hi, hj])
   rwa [hi, hj, hk, hi, hj, hk, hp, hp'] at ha
+
+/-- Positive round trips allow calibration for every pair of registers. -/
+theorem Transfers.rows [Nontrivial I] [Nontrivial R] (h : Transfers D E)
+    (hd : D.Positive) (third : ∀ i j : I, ∃ k, k ≠ i ∧ k ≠ j) : RowPairs D E := by
+  intro x y hxy
+  obtain ⟨i, j, hij⟩ := exists_pair_ne I
+  exact h.row_pair third x y hxy
+    ⟨i, j, hij, by linarith [hd i x, hd i y], by linarith [hd j x, hd j y]⟩
 
 end PhysicalMemory.Fixed
