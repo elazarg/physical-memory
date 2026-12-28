@@ -329,7 +329,7 @@
 <li>The last two give Cy − Cz &lt; q and 2·Cz &lt; p + q. So yz &lt; p + 2q.</li>
 <li>Any four points in flat space satisfy Az² + By² ≤ Ay² + Bz² + 2·AB·yz. Put in the bounds on AB and yz and multiply out. What remains is <b>(p − q)·(4·Bz + p − 2·Ay − 3q) &lt; 0</b>.</li>
 </ol>
-<p>But both factors are positive, by 1 and 2. The inequality in 4 also holds in every space without positive curvature and without loops.</p></dialog></div>
+<p>But both factors are positive, by 1 and 2. The inequality in 4 also holds in a smooth, complete space without positive curvature if every loop shrinks to a point.</p></dialog></div>
 </div>
 <figure id="f-positive"></figure>
 <footer class="src"><span class="known">Known</span><span>The inequality between four points that the proof uses (Reshetnyak; Berg and Nikolaev).</span><span class="new">Added here</span><span>Lean checked all four comparisons, failure in Euclidean space and success wherever a patch curves positively.</span></footer>
@@ -545,7 +545,7 @@
 <p><b>Known.</b> What the slides mark as known is in textbooks or published papers.</p>
 <p><b>Checked in Lean.</b> Lean checks each proof against a precise statement. A person still has to judge whether that statement says what the slides say.</p>
 <p><b>Computed.</b> A computer replayed the programs. The claims about the shortest possible programs rely on searches.</p>
-<p><b>Only on paper.</b> Some steps in “Further”, including how local curvature bounds control distances across a whole space. These proofs were written with AI assistants, and no person has refereed them.</p>
+<p><b>Only on paper.</b> In “Further”, the 17 and the 55 together single out flat, endless space and circles. Parts of that proof are still on paper. AI assistants helped write the proofs. No person has refereed them.</p>
 </div>
 <figure class="plain"><table class="grid"><tr><th>Result</th><th>Lean</th><th>Search</th><th>Paper only</th></tr>
 <tr><td>Programs see patterns</td><td class="y">yes</td><td></td><td></td></tr>
@@ -553,15 +553,15 @@
 <tr><td>TSO and release–⁠acquire</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Shape of closed spaces</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Nine writes, line and plane</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>12 operations exclude trees and circles</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>Seven reads, trees and circles</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>17, 19, 29, 55 fail in Euclidean space</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Steady motion together</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>8 and 9 operations for turning</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>Distance ratios and speed tests</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>Distance ratios and speeds</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Shortest possible programs</td><td></td><td class="y">yes</td><td></td></tr>
-<tr><td>17 on all closed surfaces</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>When the 17 work in dimension ≥ 2</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Local curvature tests</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>General curvature criteria</td><td></td><td></td><td class="y">yes</td></tr></table></figure>
+<tr><td>When 17 and 55 both fail</td><td></td><td></td><td class="y">yes</td></tr></table></figure>
 </section>
 
 <section id="further" data-part="Summary">
@@ -694,7 +694,7 @@
 <p><b>The last row.</b> Walk along a shortest path while z stands still. The distance to z stays between a V and a roof. In a tree it follows the V, on a circle the V or the roof. In every other space some walk gets <b>strictly between</b>, and that is what the 12 need.</p>
 <div class="controls" id="fo-s"><label><input type="radio" name="fo" id="fo-tree">Tree</label><label><input type="radio" name="fo" id="fo-circle">Circle</label><label><input type="radio" name="fo" id="fo-plane" checked>Plane</label><label><input type="radio" name="fo" id="fo-branch">Circle with a branch</label><button data-dlg>Show the 12 operations</button><dialog><form method="dialog"><h3>12 operations for more than a tree or a circle</h3><button>Close</button></form>
 <div class="prog rows"><h4>A</h4><code>x → 1; y → 0; y → 2; z → 1</code><h4>B</h4><code>x → 1; y → 0; z → 1; y ← 2</code><h4>C</h4><code>y ← 1; z ← 1; z ← 2; x ← 1</code></div>
-<p>The seven values read are enough. Nobody has to look at the cells at the end. With x placed where C is, the result says</p>
+<p>The seven values read are enough. A, B, C, y and z must be at five different places. We can always put x at C. Then the result says</p>
 <p class="formula">AC + By + Bz &lt; Az + Cy<br>Ay + BC + By &lt; Az + Cz<br>Ay + BC + Bz &lt; Az + Cy</p>
 <p id="fo-out"></p>
 <p><b>A tree fails.</b> The first and third give AC + yz &lt; Az + Cy and Ay + Cz &lt; Az + Cy. Four places in a tree can be paired up in three ways, and the two largest sums are always equal.</p>
@@ -702,7 +702,7 @@
 <p><b>Where the nine writes are impossible,</b> four places never break the rule for trees. Then every result of every finite program could also come from a tree.</p></dialog></div>
 </div>
 <figure id="f-four"></figure>
-<footer class="src"><span class="known">Known</span><span>The rule for four places in a tree, and that places which obey it fit into a tree.</span><span class="new">Added here</span><span>Lean checked both tests for “No tree fits”, the tree construction and why trees and circles fail the last test. The sizes rely on searches.</span><span class="sur">How surprising?</span><span>That each combination has a test of its own, and that all four are so short.</span></footer>
+<footer class="src"><span class="known">Known</span><span>The rule for four places in a tree, and that places which obey it fit into a tree.</span><span class="new">Added here</span><span>Lean checked both “No tree fits” tests and when the seven reads work. The lower bounds rely on searches.</span><span class="sur">How surprising?</span><span>That each combination has a test of its own, and that all four are so short.</span></footer>
 </section>
 
 <section id="five" data-part="Further" data-chapter="Dimension" data-needs="nine">
@@ -755,7 +755,7 @@
 <p><b>If not,</b> it has a loop that cannot be shrunk to a point, as around a doughnut. Put the parts along a shortest one. Two of the four comparisons are now ties, both with A–y–B on the slow side. Move <code class="i">y</code> off the loop, and A–y–B gets slower. The other two have room to spare.</p>
 <div class="controls"><label>Distance of y from the loop <input type="range" id="cd-h" min="0" max="1.5" step=".05" value=".9"></label></div>
 <p id="cd-out" class="small"></p>
-<p>In any smooth, complete space of dimension two or more, two shortest paths between the same points suffice. A loop that cannot shrink guarantees such a pair.</p>
+<p>In any smooth, complete space of dimension two or more, the 17 work <b>exactly when</b> some patch curves positively or some loop cannot shrink. Two distinct shortest paths between the same points suffice.</p>
 <button data-dlg>Why this always works</button><dialog><form method="dialog"><h3>Why this always works</h3><button>Close</button></form>
 <ol>
 <li><b>There is a loop.</b> In a space without positive curvature and without such loops, shortest paths run on for ever and never meet again. So it is endless (Cartan and Hadamard).</li>
@@ -776,7 +776,7 @@
 <tr><th>55 operations</th><td>no</td><td class="y">yes</td><td>no</td><td>no</td><td class="y">yes</td></tr>
 </table>
 <p>Among all smooth spaces without edges or gaps, both are impossible only in flat, endless space and on a circle. No experiment can show this: it never proves a result impossible.</p></div>
-<footer class="src"><span class="known">Known</span><span>That a closed space without positive curvature must have such a loop (Cartan and Hadamard).</span><span class="new">Added here</span><span>Lean checked both the closed case and the result about two shortest paths.</span><span class="sur">How surprising?</span><span>That two fixed programs single out flat space, with nothing assumed about its overall shape.</span></footer>
+<footer class="src"><span class="known">Known</span><span>That a closed space without positive curvature must have such a loop (Cartan and Hadamard).</span><span class="new">Added here</span><span>Lean checked the exact condition for the 17, including the case of two shortest paths.</span><span class="sur">How surprising?</span><span>That two fixed programs single out flat space, with nothing assumed about its overall shape.</span></footer>
 </section>
 
 <section id="wait" data-part="Further" data-chapter="Curvature" data-needs="four closed">
@@ -796,7 +796,7 @@
 <p>In flat space a larger arrangement always allows a longer wait. In hyperbolic space the wait stays below 1.39 times the radius of curvature, however large the arrangement.</p>
 </div>
 <figure id="f-wait"></figure>
-<footer class="src"><span class="known">Known</span><span>The curves, used to judge networks whose distances are known (Jonckheere and others; Quraishi).</span><span class="new">Added here</span><span>Lean checked all four curves and how an upper bound on the wait limits curvature.</span><span class="sur">How surprising?</span><span>That one pause of one thread is enough. But the size D has to be known.</span></footer>
+<footer class="src"><span class="known">Known</span><span>The curves, used to judge networks whose distances are known (Jonckheere and others; Quraishi).</span><span class="new">Added here</span><span>Lean checked all four curves, how a wait bound limits curvature, and both directions for k = 0.</span><span class="sur">How surprising?</span><span>That one pause of one thread is enough. But the size D has to be known.</span></footer>
 </section>
 
 <section id="moving" data-part="Further" data-chapter="Moving threads" data-needs="owner mp">

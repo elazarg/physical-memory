@@ -33,7 +33,8 @@ def geometryStatements : List Name :=
 /-- In the order of `Notes.lean`. -/
 def noteStatements : List Name :=
   [`nine_writes, `nine_moving, `line_plane, `four_point_reads, `four_point_wait, `seven_reads,
-    `tree_circle_plane, `clock_changes, `steady, `eight, `eight_finals, `rotating_square,
+    `tree_circle_plane, `seven_sites, `tree_four_point, `distance_profiles, `seven_classification, `seven_strict,
+    `clock_changes, `steady, `eight, `eight_finals, `rotating_square,
     `nine_loop, `nine_loop_wait, `eight_orders, `eight_orders_wait, `orders_vs_finals,
     `finals_only, `strict_triangle, `ten_distances, `ten_round_trips, `longest_wait,
     `quadrilateral_tests, `flat_exclusions, `seventeen, `nineteen, `twenty_nine, `three_branches,
@@ -50,7 +51,9 @@ def noteStatements : List Name :=
     `curvature_models, `wait_circle, `wait_sphere, `wait_hyperbolic, `wait_ptolemy,
     `sectional_curvature, `positive_section, `negative_section, `wait_cubic,
     `seventeen_two_paths, `seventeen_closed, `seventeen_loop,
-    `nineteen_loop, `bend_comparison, `both_impossible, `wait_loop, `wait_flat_bound, `wait_negative_bound]
+    `nineteen_loop, `bend_comparison, `both_impossible, `wait_loop, `wait_flat_bound, `wait_negative_bound,
+    `local_to_global, `cartan_hadamard, `seventeen_criterion, `nineteen_nonpositive,
+    `wait_flat_criterion, `seventeen_wait]
 
 def badAxioms (n : Name) : CommandElabM (Array Name) := do
   return (← liftCoreM (collectAxioms n)).filter (· ∉ [``propext, ``Classical.choice, ``Quot.sound])

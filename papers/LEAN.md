@@ -73,6 +73,11 @@ every signal arrives. The fixed-table model is described below the table.
 | `four_point_wait` | A single wait longer than $h\ge0$ works exactly when the largest sum beats both alternatives by more than $h$. [FourPoint.lean](../PhysicalMemory/FourPoint.lean) also proves the exact conditions at fixed positions. |
 | `seven_reads` | The [other twelve operations](../notes/RING.md#twelve-operations-with-reads-alone) have seven reads. [Ring.lean](../PhysicalMemory/Ring.lean) proves the three inequalities at fixed positions and reduces free placement to five sites. |
 | `tree_circle_plane` | This seven-read outcome violates the tree four-point condition, fails on every positive-circumference circle with arc length distance and works in the Euclidean plane. |
+| `seven_sites` | Every [successful placement](../PhysicalMemory/Ring.lean) puts the three threads and registers $y,z$ at five distinct sites. The same read values remain possible after moving $x$ to C. |
+| `tree_four_point` | In a space with shortest paths the four-point condition is equivalent to [unique segments and tripod triangles](../PhysicalMemory/ProfileTree.lean). |
+| `distance_profiles` | A geodesic space is a real tree or an intrinsic circle exactly when every distance along a segment follows one of the [two endpoint bounds](../PhysicalMemory/DistanceProfile.lean) throughout. |
+| `seven_classification` | The [seven reads](../PhysicalMemory/RingClassification.lean) are impossible exactly on real trees and intrinsic circles among geodesic spaces. No compactness or completeness is assumed. |
+| `seven_strict` | In a geodesic space the seven reads are possible exactly when some distance along a shortest path is [strictly between both bounds](../PhysicalMemory/RingProfile.lean) at one point. |
 | `clock_changes` | [ClockShift.lean](../PhysicalMemory/ClockShift.lean) transports every program under a common positive change of time units and local offsets. The mapped execution preserves knowledge, all read values, all landing orders and final values. |
 | `steady` | [Steady.lean](../PhysicalMemory/Steady.lean) verifies the [unit-speed travel equation](../notes/MOTION.md#steady-motion) and equality of all possible read outcomes for a rigid apparatus in uniform wind and at rest. Positions are free. The forward map stretches positions along the wind. |
 | `eight` | [Turning.lean](../PhysicalMemory/Turning.lean) proves the two exact route comparisons for the [eight-operation test](../notes/MOTION.md#the-loop-test) at fixed sites, including a minimum local gap $h\ge0$. |
@@ -155,6 +160,12 @@ every signal arrives. The fixed-table model is described below the table.
 | `wait_loop` | In a complete Riemannian manifold with an [essential loop](../PhysicalMemory/LoopWait.lean) the wait can exceed $cD$ at some scale for every $c<1$. |
 | `wait_flat_bound` | If no wait exceeds the Euclidean cutoff at any positive scale, the complete manifold is simply connected and every sectional curvature is nonpositive. |
 | `wait_negative_bound` | With the hyperbolic cutoff of radius $R>0$, the [same hypothesis](../PhysicalMemory/WaitCurvature.lean) forces simple connectivity and every sectional curvature at most $-1/R^2$. |
+| `local_to_global` | In a proper simply connected geodesic space [local CAT(0) comparison](../PhysicalMemory/LocalCAT.lean) implies global comparison. |
+| `cartan_hadamard` | A complete Riemannian manifold satisfies [CAT(0) comparison](../PhysicalMemory/CartanHadamard.lean) exactly when it is simply connected and all sectional curvatures are nonpositive. |
+| `seventeen_criterion` | On a complete Riemannian manifold of dimension at least two, the [17 operations](../PhysicalMemory/ComparisonTests.lean) are impossible exactly under those two conditions. |
+| `nineteen_nonpositive` | On a complete Riemannian manifold of nonpositive sectional curvature, the 19 operations are impossible exactly when every loop contracts. |
+| `wait_flat_criterion` | On a complete Riemannian manifold the wait stays within $(2-\sqrt2)D$ for every $D>0$ exactly under the two Cartan–Hadamard conditions. |
+| `seventeen_wait` | In dimension at least two on a complete Riemannian manifold, the 17 operations work exactly when the timed 12 operations can beat the Euclidean bound at some scale. |
 
 The curvature tests use read values alone. All parts are at rest, signals always arrive,
 and positions are free except where fixed explicitly. In the wait tests only the two
@@ -170,14 +181,23 @@ controls the error even when the rays approach collinearity. The two local tests
 and the cubic estimate need no completeness. The global hypotheses are collected
 in [IsCompleteRiemannian](../PhysicalMemory/LoopSeventeenComplete.lean).
 
-**Remaining gaps.** The proofs take CAT(0), Alexandrov comparison from below,
-or the stated Ptolemy inequality as metric hypotheses where indicated. Deriving
-these comparisons for arbitrary complete manifolds from the corresponding
-sectional curvature and topology assumptions remains open in this formalization.
-So do the upper half of the small-scale cubic asymptotic, the classification up
-to isometry from failure of both tests, and the classification of all geodesic
-spaces passing the seven-read test. The table covers the two-dimensional
-spherical and hyperbolic models. No minimality search is part of the audit.
+[Cartan–Hadamard](../PhysicalMemory/CartanHadamard.lean) has two parts.
+[Changing charts](../PhysicalMemory/SectionChange.lean) transports the curvature
+bound to the chart of the distance calculation. A [radial estimate](../PhysicalMemory/Geometry/RadialSign.lean)
+then gives [local triangle comparison](../PhysicalMemory/Geometry/LocalHessian.lean).
+For the global step, [straightening](../PhysicalMemory/CATStraighten.lean)
+successive samples of a homotopy proves [uniqueness of shortest paths](../PhysicalMemory/CATUnique.lean).
+[Subdivision](../PhysicalMemory/CATGlobal.lean) extends the midpoint inequality
+to distant vertices. In the reverse direction the wait test recovers both
+simple connectivity and the curvature bound from global comparison.
+
+**Remaining gaps.** The general comparison from below for nonnegative
+curvature and the hyperbolic comparison for a strictly negative upper
+bound are still hypotheses where used. The upper half of the small-scale
+cubic asymptotic and the classification up to isometry from failure of
+both the 17 and the 55 remain open in this formalization. The table covers
+the two-dimensional spherical and hyperbolic models. No minimality search
+is part of the audit.
 
 The positive reconstruction theorem needs at least two threads and two registers and at least three of one kind.
 The indices stay fixed. [Table.lean](../PhysicalMemory/Table.lean) takes arbitrary nonnegative

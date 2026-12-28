@@ -15,7 +15,7 @@ public import PhysicalMemory.NineteenSphere
 public import PhysicalMemory.TwentyNine
 public import PhysicalMemory.TwentyNineWitness
 public import PhysicalMemory.Reconstruction
-public import PhysicalMemory.Ring
+public import PhysicalMemory.RingClassification
 public import PhysicalMemory.RotatingSquare
 public import PhysicalMemory.Steady
 public import PhysicalMemory.OnlyWritesLocal
@@ -39,7 +39,7 @@ public import PhysicalMemory.HyperbolicBend
 public import PhysicalMemory.CircleWait
 public import PhysicalMemory.SphereWait
 public import PhysicalMemory.HyperbolicWait
-public import PhysicalMemory.WaitCurvature
+public import PhysicalMemory.ComparisonTests
 
 /-!
 # Audited statements from the research notes and slides
@@ -103,6 +103,30 @@ theorem tree_circle_plane : Nat.card Ring.program.Op = 12 ∧
     (∀ L : ℝ, ∀ [Fact (0 < L)], ¬ Possible (World.rest (AddCircle L)) Ring.program Ring.values) ∧
     Possible (World.rest (EuclideanSpace ℝ (Fin 2))) Ring.program Ring.values :=
   ⟨Nat.card_fin 12, Ring.four_point, fun L _ => Ring.circle L, Ring.plane⟩
+
+/-- RING. The five positions are distinct in every placement that works.
+Moving x to C still allows the same seven read values. -/
+theorem seven_sites {a b : Fin 3 → X} (h : Ring.Fits a b) :
+    [a 0, a 1, a 2, b 1, b 2].Nodup ∧ Ring.Fits a ![a 2, b 1, b 2] :=
+  ⟨h.five_sites, h.relocate⟩
+
+omit [Nonempty X] in
+theorem tree_four_point (hs : ShortestPaths X) :
+    IsRealTree X ↔ ¬ FourPointGap X 0 :=
+  isRealTree_iff_no_gap hs
+
+omit [Nonempty X] in
+theorem distance_profiles (hs : ShortestPaths X) :
+    TwoProfiles X ↔ IsRealTree X ∨ IsIntrinsicCircle X :=
+  twoProfiles_iff hs
+
+theorem seven_classification (hs : ShortestPaths X) :
+    ¬ Possible (World.rest X) Ring.program Ring.values ↔ IsRealTree X ∨ IsIntrinsicCircle X :=
+  Ring.impossible_iff hs
+
+theorem seven_strict (hs : ShortestPaths X) :
+    Possible (World.rest X) Ring.program Ring.values ↔ StrictProfile X :=
+  Ring.possible_iff_strict hs
 
 end Shape
 
@@ -711,6 +735,38 @@ theorem wait_negative_bound (hX : IsCompleteRiemannian d X) {R : ℝ} (hR : 0 < 
     (hw : ∀ D : ℝ, 0 < D → ¬ FourPoint.Bounded X D (2*D - 4*R*arsinh (sinh (D/(2*R))/√2))) :
     SimplyConnectedSpace X ∧ ∀ p : X, ∀ K, SectionalCurvature d p K → K ≤ -(1/R^2) :=
   FourPoint.negative_cutoff hX hR hw
+
+omit [Nonempty X] in
+/-- Local comparison suffices in a proper simply connected geodesic space. -/
+theorem local_to_global [ProperSpace X] [SimplyConnectedSpace X]
+    (hs : ShortestPaths X) (h : LocalCATZero X) : CATZeroComparison X :=
+  h.global hs
+
+/-- SPACES. Both directions, with no global comparison assumption. -/
+theorem cartan_hadamard (hX : IsCompleteRiemannian d X) :
+    CATZeroComparison X ↔
+      SimplyConnectedSpace X ∧ ∀ p : X, ∀ K, SectionalCurvature d p K → K ≤ 0 :=
+  catZeroComparison_iff hX
+
+theorem seventeen_criterion (hd : 2 ≤ d) (hX : IsCompleteRiemannian d X) :
+    ¬ Possible (World.rest X) Seventeen.program Seventeen.values ↔
+      SimplyConnectedSpace X ∧ ∀ p : X, ∀ K, SectionalCurvature d p K → K ≤ 0 :=
+  Seventeen.impossible_iff hd hX
+
+theorem nineteen_nonpositive (hX : IsCompleteRiemannian d X)
+    (hk : ∀ p : X, ∀ K, SectionalCurvature d p K → K ≤ 0) :
+    ¬ Possible (World.rest X) Nineteen.program Nineteen.values ↔ SimplyConnectedSpace X :=
+  Nineteen.impossible_iff_of_nonpositive hX hk
+
+theorem wait_flat_criterion (hX : IsCompleteRiemannian d X) :
+    (∀ D : ℝ, 0 < D → ¬ FourPoint.Bounded X D ((2-√2)*D)) ↔
+      SimplyConnectedSpace X ∧ ∀ p : X, ∀ K, SectionalCurvature d p K → K ≤ 0 :=
+  FourPoint.flat_cutoff_iff hX
+
+theorem seventeen_wait (hd : 2 ≤ d) (hX : IsCompleteRiemannian d X) :
+    Possible (World.rest X) Seventeen.program Seventeen.values ↔
+      ∃ D : ℝ, 0 < D ∧ FourPoint.Bounded X D ((2-√2)*D) :=
+  Seventeen.iff_wait hd hX
 
 end Curvature
 
