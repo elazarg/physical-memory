@@ -45,7 +45,12 @@ def noteStatements : List Name :=
     `ratio_shared, `ratio_final, `ratio_disjoint, `recover_distances,
     `repeated_echo, `echo_placement, `rational_speed, `recover_speed,
     `all_views, `distinguish_dimensions, `two_sided_views,
-    `subset_obstruction, `thirty_five, `thirty_five_curved]
+    `subset_obstruction, `thirty_five, `thirty_five_curved,
+    `six_spaces, `seventeen_sites, `fifty_five, `bend_comparisons, `bend_schedule, `bend_obstruction, `bend_branch,
+    `curvature_models, `wait_circle, `wait_sphere, `wait_hyperbolic, `wait_ptolemy,
+    `sectional_curvature, `positive_section, `negative_section, `wait_cubic,
+    `seventeen_two_paths, `seventeen_closed, `seventeen_loop,
+    `nineteen_loop, `bend_comparison, `both_impossible, `wait_loop, `wait_flat_bound, `wait_negative_bound]
 
 def badAxioms (n : Name) : CommandElabM (Array Name) := do
   return (← liftCoreM (collectAxioms n)).filter (· ∉ [``propext, ``Classical.choice, ``Quot.sound])

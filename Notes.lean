@@ -31,6 +31,15 @@ public import PhysicalMemory.RationalSpeed
 public import PhysicalMemory.DimensionTestSphere
 public import PhysicalMemory.DimensionTestHyperbolic
 public import PhysicalMemory.Views
+public import PhysicalMemory.ShapeTable
+public import PhysicalMemory.ShortLoop
+public import PhysicalMemory.LoopSeventeenTorus
+public import PhysicalMemory.HingeComparison
+public import PhysicalMemory.HyperbolicBend
+public import PhysicalMemory.CircleWait
+public import PhysicalMemory.SphereWait
+public import PhysicalMemory.HyperbolicWait
+public import PhysicalMemory.WaitCurvature
 
 /-!
 # Audited statements from the research notes and slides
@@ -518,5 +527,191 @@ theorem thirty_five_curved (R : Set.Ioi (0 : ℝ)) :
   ⟨possible_sphere R, not_rest_hyperbolic, not_moving_hyperbolic⟩
 
 end Compact
+
+section Curvature
+
+open Real Filter Topology Metric Manifold Bundle
+open scoped ContDiff
+
+variable [MetricSpace X]
+
+/-- SPACES. The bits stand for the 12-, 19- and 29-operation read outcomes,
+in that order. The hypothesis on X describes a geodesic tree with a branch. -/
+theorem six_spaces (L : ℝ) [Fact (0 < L)] (R : Set.Ioi (0:ℝ)) :
+    ShapeAnswers ℝ false false false ∧
+    (∀ {X : Type} [MetricSpace X] [Nonempty X], ShortestPaths X → (¬ FourPointGap X 0) →
+      ∀ p a b c : X, p ≠ a → p ≠ b → p ≠ c → dist a b = dist p a + dist p b →
+        dist b c = dist p b + dist p c → dist c a = dist p c + dist p a → ShapeAnswers X false false true) ∧
+    ShapeAnswers (AddCircle L) false true false ∧
+    (∀ d : ℕ, 2 ≤ d → ShapeAnswers (EuclideanSpace ℝ (Fin d)) true false false) ∧
+    ShapeAnswers (RoundSphere R) true true false ∧
+    ShapeAnswers UpperHalfPlane true false true :=
+  ⟨ShapeAnswers.line, (by intro X _ _ paths hg p a b c; exact ShapeAnswers.tree paths hg),
+    ShapeAnswers.circle L, fun _ => ShapeAnswers.euclidean, ShapeAnswers.sphere R, ShapeAnswers.hyperbolic⟩
+
+/-- MINIMAL. The four loops suffice even when none of the six sites can change. -/
+theorem seventeen_sites (A B C x y z : X) :
+    (∃ E : Execution Seventeen.program (World.rest X), E.line = ![A,B,C] ∧ E.regLine = ![x,y,z] ∧
+      E.Produces Seventeen.values) ↔
+    dist A x + dist C x + dist C z + dist B z < dist A y + dist B y ∧
+    3 * (dist A x + dist B x) < dist A y + dist B y ∧
+    dist A y + dist C y < dist A z + dist C z ∧
+    dist A y + dist B z + 2 * dist C z < dist A z + dist B y :=
+  Seventeen.at_sites_iff A B C x y z
+
+/-- BEND. Four threads and seven bits, with every read asking for 1. -/
+theorem fifty_five :
+    Nat.card Bend.program.Op = 55 ∧ Nat.card Bend.program.Thread = 4 ∧
+    Nat.card Bend.program.Reg = 7 ∧ (∀ i r v, Bend.program.act i = .write r v → v ≤ 1) ∧
+    ∀ i, Bend.values i = 1 :=
+  ⟨Bend.card_program, Bend.bits.1, Bend.bits.2.1, Bend.bits.2.2, fun _ => rfl⟩
+
+theorem bend_comparisons {E : Execution Bend.program (World.rest X)} (hr : E.Produces Bend.values) :
+    Bend.Conditions (X := X) (E.regLine 0) (E.line 0) (E.line 1) (E.line 2) :=
+  Bend.necessary (X := X) (E := E) hr
+
+theorem bend_schedule {o A B C : X} {t x : ℝ} (h : Bend.Placement o A B C t x) :
+    ∃ E : Execution Bend.program (World.rest X),
+      E.line = ![A,B,C,o] ∧ E.regLine = ![o,A,B,B,C,C,A] ∧ E.Produces Bend.values :=
+  Bend.sufficient h
+
+theorem bend_obstruction (V : Type) [NormedAddCommGroup V] [InnerProductSpace ℝ V] :
+    (Bend.Weighted X → ¬ Possible (World.rest X) Bend.program Bend.values) ∧
+    ¬ Possible (World.rest V) Bend.program Bend.values :=
+  ⟨Bend.not_possible, Bend.not_possible_inner V⟩
+
+theorem bend_branch (paths : ShortestPaths X) {p a b c : X}
+    (ha : p ≠ a) (hb : p ≠ b) (hc : p ≠ c)
+    (hab : dist a b = dist p a + dist p b) (hbc : dist b c = dist p b + dist p c)
+    (hca : dist c a = dist p c + dist p a) :
+    Possible (World.rest X) Bend.program Bend.values :=
+  Bend.branch paths ha hb hc hab hbc hca
+
+/-- RING and SPACES. The two signs give different pairs of answers. -/
+theorem curvature_models (L : ℝ) [Fact (0 < L)] (R : Set.Ioi (0:ℝ)) {a : ℝ} (ha : 1 ≤ a) :
+    (¬ Possible (World.rest (AddCircle L)) Seventeen.program Seventeen.values) ∧
+    (¬ Possible (World.rest (AddCircle L)) Bend.program Bend.values) ∧
+    (¬ Possible (World.rest UpperHalfPlane) Seventeen.program Seventeen.values) ∧
+    Possible (World.rest UpperHalfPlane) Bend.program Bend.values ∧
+    Possible (World.rest (RoundSphere R)) Seventeen.program Seventeen.values ∧
+    (¬ Possible (World.rest (RoundSphere R)) Bend.program Bend.values) ∧
+    Possible (World.rest (FlatTorus a)) Seventeen.program Seventeen.values ∧
+    ¬ Possible (World.rest (FlatTorus a)) Bend.program Bend.values :=
+  ⟨Seventeen.circle L, Bend.not_possible (Bend.weighted_circle L),
+    Seventeen.impossible hyperbolic_quadrilateral, Bend.hyperbolic,
+    Seventeen.possible_sphere R, Bend.not_possible (Bend.weighted_sphere R),
+    Seventeen.possible_torus ha, Bend.not_possible (Bend.weighted_torus a)⟩
+
+section Wait
+
+open FourPoint
+
+variable {D h : ℝ} {R : Set.Ioi (0:ℝ)}
+
+theorem wait_circle {L : ℝ} [Fact (0 < L)] (hD : D ≤ L/2) (hh : 0 ≤ h) :
+    (Bounded (AddCircle L) D h ↔ h < max 0 (2*D-L/2)) ∧
+    ((∃ E : Execution program (World.rest (AddCircle L)), E.issue 2 + h < E.issue 3 ∧
+      E.Produces values) ↔ h < L/2) :=
+  ⟨bounded_circle_iff hD hh, timed_circle_iff hh⟩
+
+theorem wait_sphere (hD : 0 ≤ D) (hh : 0 ≤ h) :
+    (D ≤ π*R → (Bounded (RoundSphere R) D h ↔ h < 2*D - 4*R*arcsin (sin (D/(2*R))/√2))) ∧
+    (π*R ≤ D → (Bounded (RoundSphere R) D h ↔ h < π*R)) :=
+  ⟨fun hπ => bounded_sphere_iff hD hπ hh, fun hπ => bounded_sphere_of_diameter_le hπ hh⟩
+
+theorem wait_hyperbolic (hD : 0 ≤ D) (hh : 0 ≤ h) :
+    (Bounded (HyperbolicPlane R) D h ↔ h < 2*D - 4*R*arsinh (sinh (D/(2*R))/√2)) ∧
+    ((∃ E : Execution program (World.rest (HyperbolicPlane R)), E.issue 2 + h < E.issue 3 ∧
+      E.Produces values) ↔ h < 2*R*log 2) :=
+  ⟨bounded_hyperbolic_scaled_iff hD hh, timed_hyperbolic_scaled_iff hh⟩
+
+theorem wait_ptolemy (hp : SinhPtolemy X) (hx : Extendible X)
+    (hh : 0 ≤ h) (he : Bounded X D h) : h < 2*D - 4*arsinh (sinh (D/2)/√2) :=
+  bounded_lt_of_sinh_ptolemy hp hx hh he
+
+end Wait
+
+variable {d : ℕ} [ChartedSpace (EuclideanSpace ℝ (Fin d)) X]
+  [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)]
+
+section Local
+
+variable [IsManifold (𝓡 d) ∞ X] [IsRiemannianManifold (𝓡 d) X]
+  [IsContMDiffRiemannianBundle (𝓡 d) ∞ (EuclideanSpace ℝ (Fin d)) (fun x : X => TangentSpace (𝓡 d) x)]
+  {p : X} {K ρ : ℝ}
+
+omit [Nonempty X] in
+/-- The curvature used in the tests agrees with the geometry library's
+constant curvature and the coefficient of the local distance expansion. -/
+theorem sectional_curvature (hd : 2 ≤ d) (p : X) :
+    (∃ K, SectionalCurvature d p K) ∧
+    ∀ K, SectionalCurvature d p K →
+      (∀ k, HasConstantCurvature (EuclideanSpace ℝ (Fin d)) X k → K = k) ∧
+      ∃ F : PlaneCoord → X, F 0 = p ∧ NormalDisk F ∧ Section F K :=
+  ⟨SectionalCurvature.exists hd p, fun _ hK => ⟨fun _ => hK.of_constant, hK.normal⟩⟩
+
+/-- Both signs are tested locally. Every thread and register is inside the ball. -/
+theorem positive_section (hK : SectionalCurvature d p K) (h : 0 < K) (hρ : 0 < ρ) :
+    ∃ E : Execution Seventeen.program (World.rest X), E.Produces Seventeen.values ∧
+      (∀ i, E.line i ∈ ball p ρ) ∧ ∀ j, E.regLine j ∈ ball p ρ :=
+  Seventeen.positive hK h hρ
+
+theorem negative_section (hK : SectionalCurvature d p K) (h : K < 0) (hρ : 0 < ρ) :
+    ∃ E : Execution Bend.program (World.rest X), E.Produces Bend.values ∧
+      (∀ i, E.line i ∈ ball p ρ) ∧ ∀ j, E.regLine j ∈ ball p ρ :=
+  Bend.negative hK h hρ
+
+theorem wait_cubic (hK : SectionalCurvature d p K) {k : ℝ} (hk : k < K) :
+    ∀ᶠ t in 𝓝[>] (0:ℝ), FourPoint.Bounded X (2*t) ((2-√2)*(2*t) + √2/48*k*(2*t)^3) :=
+  FourPoint.cubic hK hk
+
+end Local
+
+theorem seventeen_two_paths (hd : 2 ≤ d) (hX : IsCompleteRiemannian d X)
+    {p q : X} (ht : TwoPaths p q) : Possible (World.rest X) Seventeen.program Seventeen.values :=
+  Seventeen.of_two_paths hd hX ht
+
+theorem seventeen_closed (hd : 2 ≤ d) (hX : IsClosedRiemannian d X) :
+    Possible (World.rest X) Seventeen.program Seventeen.values :=
+  Seventeen.closed hd hX
+
+theorem seventeen_loop (hd : 2 ≤ d) (hX : IsCompleteRiemannian d X) (ht : ¬ SimplyConnectedSpace X) :
+    Possible (World.rest X) Seventeen.program Seventeen.values :=
+  Seventeen.of_not_simplyConnected hd hX ht
+
+/-- SPACES. No shortest essential loop is assumed. -/
+theorem nineteen_loop (hX : IsCompleteRiemannian d X) (ht : ¬ SimplyConnectedSpace X) :
+    Possible (World.rest X) Nineteen.program Nineteen.values :=
+  have := hX.complete
+  have := hX.distance
+  Nineteen.of_complete_riemannian (EuclideanSpace ℝ (Fin d)) ht
+
+theorem bend_comparison (hX : IsCompleteRiemannian d X) (hc : CBBZeroComparison X) :
+    ¬ Possible (World.rest X) Bend.program Bend.values :=
+  Bend.not_possible (Bend.weighted_of_cbb hX hc)
+
+theorem both_impossible (hd : 2 ≤ d) (hX : IsCompleteRiemannian d X)
+    (h₁ : ¬ Possible (World.rest X) Seventeen.program Seventeen.values)
+    (h₂ : ¬ Possible (World.rest X) Bend.program Bend.values) :
+    ContractibleSpace X ∧ ∀ p : X, ∀ K, SectionalCurvature d p K → K = 0 :=
+  flat_of_impossible hd hX h₁ h₂
+
+theorem wait_loop (hX : IsCompleteRiemannian d X) (ht : ¬ SimplyConnectedSpace X) {c : ℝ} (hc : c < 1) :
+    ∃ D > 0, ∃ h ≥ 0, c * D < h ∧ FourPoint.Bounded X D h :=
+  have := hX.complete
+  have := hX.distance
+  FourPoint.wait_of_complete_riemannian (EuclideanSpace ℝ (Fin d)) ht hc
+
+theorem wait_flat_bound (hX : IsCompleteRiemannian d X)
+    (hw : ∀ D : ℝ, 0 < D → ¬ FourPoint.Bounded X D ((2-√2)*D)) :
+    SimplyConnectedSpace X ∧ ∀ p : X, ∀ K, SectionalCurvature d p K → K ≤ 0 :=
+  FourPoint.flat_cutoff hX hw
+
+theorem wait_negative_bound (hX : IsCompleteRiemannian d X) {R : ℝ} (hR : 0 < R)
+    (hw : ∀ D : ℝ, 0 < D → ¬ FourPoint.Bounded X D (2*D - 4*R*arsinh (sinh (D/(2*R))/√2))) :
+    SimplyConnectedSpace X ∧ ∀ p : X, ∀ K, SectionalCurvature d p K → K ≤ -(1/R^2) :=
+  FourPoint.negative_cutoff hX hR hw
+
+end Curvature
 
 end Notes

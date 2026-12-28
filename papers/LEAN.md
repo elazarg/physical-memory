@@ -130,16 +130,54 @@ every signal arrives. The fixed-table model is described below the table.
 | `subset_obstruction` | [COMPACT, Theorem 2](../notes/COMPACT.md#dimension-with-35-operations). In positive Euclidean dimension $d$, signals between events cannot realize inclusion of the nonempty proper subsets of $d+2$ elements, even allowing exact arrival. |
 | `thirty_five` | The [35 operations](../PhysicalMemory/DimensionTestProgram.lean) force this order on 14 events. [DimensionTest.lean](../PhysicalMemory/DimensionTest.lean) proves that the read outcome is possible exactly in Euclidean dimensions at least three, at rest or with motion. |
 | `thirty_five_curved` | The outcome works at rest on [every round sphere](../PhysicalMemory/DimensionTestSphere.lean) of positive radius and fails even with motion in the [hyperbolic plane](../PhysicalMemory/DimensionTestHyperbolic.lean). |
+| `six_spaces` | All 18 entries of the [three-program table](../notes/SPACES.md#six-spaces-with-three-yes-or-no-questions) for the real line, geodesic trees with a branch, intrinsic circles, Euclidean spaces of dimension at least two, round two-spheres and the hyperbolic upper half-plane. [ShapeTable.lean](../PhysicalMemory/ShapeTable.lean) uses only read values and allows different placements for the three runs. |
+| `seventeen_sites` | At **fixed** sites the [four strict comparisons](../notes/MINIMAL.md#seventeen-operations-for-positive-curvature) are necessary and sufficient. [SeventeenScheduleGeneral.lean](../PhysicalMemory/SeventeenScheduleGeneral.lean) constructs issue times for all 17 operations. |
+| `fifty_five` | The [bend program](../PhysicalMemory/BendProgram.lean) uses 55 operations on four threads and seven bits. Every read asks for 1. |
+| `bend_comparisons` | For arbitrary sites, [the read values force](../PhysicalMemory/BendNecessary.lean) $3Ao<AB$, $3Bo<2BC$ and $3Co<2CA$, where $o$ is the shared register. |
+| `bend_schedule` | For the radii and side bounds of [BEND](../notes/BEND.md#one-fixed-order), [Bend.lean](../PhysicalMemory/Bend.lean) gives a schedule with the helper at the centre and the link registers at their readers. |
+| `bend_obstruction` | The [weighted inequality](../PhysicalMemory/BendWeighted.lean) rules out the outcome, in particular in every real inner product space. |
+| `bend_branch` | Three arms of arbitrary positive lengths meeting at a [branch point](../PhysicalMemory/HyperbolicBend.lean) in a geodesic space suffice for the 55 operations. |
+| `curvature_models` | In order 17 and 55 the answers are no/no on an [intrinsic circle](../PhysicalMemory/CircleWait.lean), no/yes in the [hyperbolic plane](../PhysicalMemory/HyperbolicComparison.lean), yes/no on a [round two-sphere](../PhysicalMemory/HingeSphere.lean) and yes/no on a [rectangular flat torus](../PhysicalMemory/LoopSeventeenTorus.lean) with sides $1,a$ for $a\ge1$. |
+| `wait_circle` | The sharp cutoff on a [circle](../PhysicalMemory/CircleWait.lean) of length $L$ is $\max(0,2D-L/2)$ for $D\le L/2$ and $L/2$ with no size bound. |
+| `wait_sphere` | The exact [spherical cutoff](../PhysicalMemory/SphereWait.lean) up to the diameter $\pi R$, and saturation at the diameter thereafter. |
+| `wait_hyperbolic` | The exact [hyperbolic cutoff](../PhysicalMemory/HyperbolicWait.lean) with all distances scaled by $R>0$. With no size bound the cutoff is $2R\log 2$. |
+| `wait_ptolemy` | The [hyperbolic upper bound](../PhysicalMemory/HyperbolicWaitBound.lean) for any metric satisfying sinh-Ptolemy and the stated segment extension property. |
+| `sectional_curvature` | In dimension at least two every point has a tangent two-plane. [SectionTests.lean](../PhysicalMemory/SectionTests.lean) checks the curvature convention against the geometry library and the expansion of distance on a normal disk. |
+| `positive_section` | One plane of positive sectional curvature gives [17 operations](../PhysicalMemory/PositiveSection.lean) within **every** ball about its base point, including the registers. |
+| `negative_section` | One plane of negative sectional curvature gives [55 operations](../PhysicalMemory/NegativeSection.lean) within every such ball. |
+| `wait_cubic` | For each section of curvature $K$ and each $k<K$, the [12-operation wait](../PhysicalMemory/WaitCurvature.lean) can exceed $(2-\sqrt2)D+(\sqrt2/48)kD^3$ at every sufficiently small $D>0$. |
+| `seventeen_two_paths` | [Two distinct shortest paths](../PhysicalMemory/LoopSeventeen.lean) between one pair of points suffice in a complete Riemannian manifold of dimension at least two. |
+| `seventeen_closed` | Every nonempty closed Riemannian manifold of dimension at least two permits the 17 operations. |
+| `seventeen_loop` | In the complete case in these dimensions, failure of simple connectivity suffices, even without a shortest essential loop. |
+| `nineteen_loop` | In any dimension, failure of simple connectivity in a complete Riemannian manifold gives [19 operations](../PhysicalMemory/ShortLoop.lean) by approximation to a circle. |
+| `bend_comparison` | [Alexandrov comparison from below](../PhysicalMemory/HingeComparison.lean) with curvature zero rules out the 55 operations in a complete Riemannian manifold. |
+| `both_impossible` | In a complete Riemannian manifold of dimension at least two, failure of both outcomes forces contractibility and zero curvature on every tangent two-plane. |
+| `wait_loop` | In a complete Riemannian manifold with an [essential loop](../PhysicalMemory/LoopWait.lean) the wait can exceed $cD$ at some scale for every $c<1$. |
+| `wait_flat_bound` | If no wait exceeds the Euclidean cutoff at any positive scale, the complete manifold is simply connected and every sectional curvature is nonpositive. |
+| `wait_negative_bound` | With the hyperbolic cutoff of radius $R>0$, the [same hypothesis](../PhysicalMemory/WaitCurvature.lean) forces simple connectivity and every sectional curvature at most $-1/R^2$. |
 
-The three longer geometry programs use only reads for the observation. Their literal operations are in
-[SeventeenProgram.lean](../PhysicalMemory/SeventeenProgram.lean),
-[NineteenProgram.lean](../PhysicalMemory/NineteenProgram.lean) and
-[TwentyNineProgram.lean](../PhysicalMemory/TwentyNineProgram.lean).
-[IntegerSchedule.lean](../PhysicalMemory/IntegerSchedule.lean) turns bounds on travel times and
-integer schedules into executions using the same forwarding rule. The witnesses and exclusions
-leave open parts of the six-space table, the general curvature and closed-manifold criteria
-for the short tests, and the classification of geodesic spaces passing the seven-read test.
-No minimality search is part of this audit.
+The curvature tests use read values alone. All parts are at rest, signals always arrive,
+and positions are free except where fixed explicitly. In the wait tests only the two
+diagonals $AB,Cx$ are bounded by $D$. Success at a threshold $h\ge0$ means that A
+can wait **strictly longer** than $h$ between its reads. The model formulas are in
+[SPACES](../notes/SPACES.md#the-longest-wait-and-curvature).
+
+[SectionalCurvature](../PhysicalMemory/SectionTests.lean) uses $g(R(u,v)v,u)$
+for an orthonormal pair in a chart, with the metric determined by the Riemannian
+bundle. [NormalCurvature.lean](../PhysicalMemory/NormalCurvature.lean) relates this to
+the fourth-order term in squared distance. [NormalExpansion.lean](../PhysicalMemory/NormalExpansion.lean)
+controls the error even when the rays approach collinearity. The two local tests
+and the cubic estimate need no completeness. The global hypotheses are collected
+in [IsCompleteRiemannian](../PhysicalMemory/LoopSeventeenComplete.lean).
+
+**Remaining gaps.** The proofs take CAT(0), Alexandrov comparison from below,
+or the stated Ptolemy inequality as metric hypotheses where indicated. Deriving
+these comparisons for arbitrary complete manifolds from the corresponding
+sectional curvature and topology assumptions remains open in this formalization.
+So do the upper half of the small-scale cubic asymptotic, the classification up
+to isometry from failure of both tests, and the classification of all geodesic
+spaces passing the seven-read test. The table covers the two-dimensional
+spherical and hyperbolic models. No minimality search is part of the audit.
 
 The positive reconstruction theorem needs at least two threads and two registers and at least three of one kind.
 The indices stay fixed. [Table.lean](../PhysicalMemory/Table.lean) takes arbitrary nonnegative
