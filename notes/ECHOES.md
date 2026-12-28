@@ -22,7 +22,8 @@ the three parts says in which order finitely many flashes of $A$ and their echoe
     signal speed. A [14-operation version](SHORT.md#one-program-for-a-route-comparison)
     adds one echo to the 11-operation test for the order of the passes.
     Both use a three-valued cell and a bit. Each extra three operations give the
-    next threshold in $1/3,1/2,3/5,2/3,\ldots$.
+    next threshold in $1/3,1/2,3/5,2/3,\ldots$. The two routes in Theorem 3 give a
+    single program for each rational threshold between zero and one.
 - **Watching through a pass spoils these programs, not the results.** If the parts are
   also watched before the third part has passed, the same 24 operations are possible at
   every speed we tried. [PASSES](PASSES.md) puts a pattern in front that says who is
@@ -244,15 +245,48 @@ For parts not named add the pattern of Proposition 2 and the condition that for 
 flash the relay "to $C$, then to $B$" returns before "to $B$, then to $C$". It holds
 because $PQ(s)=Ks+1<Ks+K=QP(s)$, and it fails with $B$ and $C$ exchanged.
 
-The pattern for $a=2$, $b=1$ needs no addition. Write $\tilde P$ and $\tilde Q$ for the
-answers of the second and third chain to the first. It says
-$\tilde Q\tilde P(s)>\tilde P\tilde P\tilde Q(s)$. If two chains are on one line, then
-$\tilde P$ or $\tilde Q$ is the identity or they are equal, and the condition fails.
-With the first chain on $A$ and the second on $B$ it says $K>2$. With the first on $B$
-and the second on $A$, the answers are $s+1$ and $K(s+1)$ in the clock set by $A$, and
-it says $K>2$ again. In the four other placements the left side is the smaller for all
-$K>1$. For $K>2$ the pattern occurs: its events can be placed in the stated order for
-every flash late enough.
+**One program per threshold.** In fact for every $a>b\ge1$ one order of the events
+on each chain works for all $K>a/b$, with the parts unnamed. The program has
+$4a+6b+10$ operations. For a speed threshold $0<p/q<1$ take $a=q+p$ and $b=q-p$,
+since $K=(1+v)/(1-v)$. The number of operations is an upper bound. For example
+at $1/3$ we can cancel a common factor and use $a=2,b=1$, or use the shorter
+[14 operations](SHORT.md#fourteen-operations-for-the-speed-threshold).
+
+Use chains $X,U,V$ and two routes with the same departure and finish on $X$.
+The fast route takes one round trip via $V$ then $a$ via $U$, with every signal
+arriving before the receiving event. The slow route takes $b$ via $U$ then one
+via $V$, with every signal arriving after the receiving event. Each of the
+$2(a+1)$ early signals costs two operations and each of the $2(b+1)$ late ones
+costs three.
+
+Order the events as follows. On $X$ put the departure, the $b$ slow returns
+from $U$, the fast return from $V$, then the $a$ fast returns from $U$ ending
+at the common finish. On $U$ put the slow reflections before the fast ones.
+On $V$ put the fast reflection first.
+
+For sufficiency put $X,U,V$ on $A,B,C$. Choose the departure $s>1$ so late
+that $s+b<Ks$. With exact relays, the fast route ends at $Ks+a$ and the slow
+one at $K(s+b)$. There is room to make every comparison strict. On the fast
+route put each event $h$ after arrival, and on the slow route up to the last
+reflection put each event $h$ before arrival. For small $h>0$ the order on
+each chain persists and the last slow signal still misses the fast finish.
+
+For necessity let $P,Q$ denote the actual echoes via $U,V$ on the clock of $X$.
+We need $P^a Q(s)<Q P^b(s)$, composing from right to left. Since $P$ is
+increasing and never moves a time earlier, this fails if $QP\le PQ$, in
+particular when any roles coincide. Of the six remaining placements, only
+three have $QP>PQ$.
+
+* With $U$ on one stationary part, $X$ on the other and $V$ moving, $P(t)=t+1$.
+  Either $Q(t)=Kt$ or $Q(t)=K(t+1)$. In both cases the comparison gives $a<Kb$.
+* With $X$ moving, $U$ on $B$ and $V$ on $A$, we have $P(t)=Kt+1$ and $Q(t)=Kt$.
+  Then $P^a Q(s)\ge P^{b+1}(s)=Q P^b(s)+1$, which rules this out too.
+
+[Lean checks the program and speed recovery](../PhysicalMemory/RationalSpeed.lean)
+with the same read rule as the other programs. The [order and signal pairs](../PhysicalMemory/RelayPattern.lean)
+are independent of the speed. The [schedule](../PhysicalMemory/RelaySchedule.lean)
+and the [bound for all placements](../PhysicalMemory/RelayBound.lean) use positive
+clock times after the last pass.
 
 *Part 5.* Take the clock of $A$ with the pass of $B$ at 0 and the pass of $C$ at 1. Then
 $P(s)=K_Bs$ and $Q(s)=1+K_C(s-1)$ for $s>1$. The map $T=PQP^{-1}Q^{-1}$ is the shift by
@@ -432,8 +466,8 @@ flashes supplies information that the order within each flash forgets.
 3. Which sets of four echoes occur for three parts in flat spacetime of a given
    dimension. On a line with $A$ in the middle they are the sets with $G=QP$ and
    $H=PQ$.
-4. The minimum size of the speed test, now at most [14 operations](SHORT.md),
-   and programs for other thresholds whose events have one order at all speeds.
+4. The minimum size of the speed test, now at most [14 operations](SHORT.md) for $1/3$.
+   Part 4 of Theorem 3 gives one fixed program for every rational threshold.
 5. With horizons, Theorem 1 of [TRIPLES.md](TRIPLES.md) gives the echoes on the whole
    line and an interval for each part. What the intervals add was worked out only for
    two parts and for parts at rest.
