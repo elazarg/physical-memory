@@ -1,8 +1,9 @@
 import Paper
 import PaperGeometry
+import Notes
 
 /-!
-Checks `Paper.lean` and `PaperGeometry.lean` against lists of the statements that they must contain. Each must be a
+Checks `Paper.lean`, `PaperGeometry.lean` and `Notes.lean` against lists of the statements that they must contain. Each must be a
 theorem that is declared in the file itself, and must use no axioms besides the three standard ones, so in particular
 no `sorry`. It is an error if a statement is missing or became an axiom, and if one of the files has any other
 declaration, in whatever namespace. Update the lists by hand.
@@ -28,6 +29,12 @@ def geometryStatements : List Name :=
     `thm_criterion, `finite_maps, `lem_waveorder, `prop_magnify, `thm_collapse, `prop_variable,
     `thm_inclusion, `thm_main, `cor_equivalent, `thm_sphere, `thm_sphere_analytic, `lem_regular, `rem_local,
     `curvature_example, `closed_exists, `sphere_closed, `sphere_round]
+
+/-- In the order of `Notes.lean`. -/
+def noteStatements : List Name :=
+  [`nine_writes, `nine_moving, `line_plane, `four_point_reads, `four_point_wait, `seven_reads,
+    `tree_circle_plane, `clock_changes, `steady, `eight, `eight_finals, `rotating_square,
+    `nine_loop, `nine_loop_wait]
 
 def badAxioms (n : Name) : CommandElabM (Array Name) := do
   return (← liftCoreM (collectAxioms n)).filter (· ∉ [``propext, ``Classical.choice, ``Quot.sound])
@@ -73,4 +80,5 @@ def auditLibrary (root : Name) : CommandElabM Unit := do
 
 run_cmd audit `Paper statements
 run_cmd audit `PaperGeometry geometryStatements
+run_cmd audit `Notes noteStatements
 run_cmd auditLibrary `PhysicalMemory

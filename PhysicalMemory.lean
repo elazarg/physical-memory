@@ -6,6 +6,15 @@ public import PhysicalMemory.Pattern
 public import PhysicalMemory.PatternProgram
 public import PhysicalMemory.Trace
 public import PhysicalMemory.Examples
+public import PhysicalMemory.Delays
+public import PhysicalMemory.ClockShift
+public import PhysicalMemory.Steady
+public import PhysicalMemory.NineWrites
+public import PhysicalMemory.FourPoint
+public import PhysicalMemory.Ring
+public import PhysicalMemory.Turning
+public import PhysicalMemory.RotatingSquare
+public import PhysicalMemory.Loop
 public import PhysicalMemory.StoreBuffering
 public import PhysicalMemory.NoBound
 public import PhysicalMemory.AtWriter

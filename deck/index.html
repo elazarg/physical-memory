@@ -98,7 +98,7 @@
 <div><h3>Shape shows</h3><p>Short programs tell a line, a plane and a globe apart. And take any two surfaces of finite size without an edge, such as those of a ball and an egg. Some program tells them apart, unless one is an enlarged copy of the other. The same holds in higher dimensions.</p></div>
 <div><h3>Size and steady motion do not show</h3><p>If all distances and all times double, the same results are possible as before. The same is true if everything moves along together at a steady speed. But if everything turns, that does show.</p></div>
 </div>
-<footer class="src"><span class="known">Known</span><span>The two memory models, and the physics behind the last box.</span><span class="new">Added here</span><span>The rest. The first two boxes and the statement on finite surfaces are proved and checked by the proof checker Lean.</span></footer>
+<footer class="src"><span class="known">Known</span><span>The two memory models, and the physics behind the last box.</span><span class="new">Added here</span><span>The proof checker Lean has checked the first two boxes, the result on closed surfaces and the proofs about motion.</span></footer>
 </section>
 
 <section id="plan" data-part="In short">
@@ -106,7 +106,7 @@
 <h2>How to take it, and what follows</h2>
 <p><b>What it is good for.</b> It explains two memory models by one picture, turns litmus tests into comparisons of distances, and says exactly what communication alone reveals about a space.</p>
 <p><b>What it is not.</b> It studies one cause of weak behavior, the time that news needs. It does not claim that delays in real processors come from distance. Fences and atomic updates are left out. And it is about what is possible, not about what is likely.</p>
-<p><b>How sure it is.</b> The proofs were written with AI assistants, and no person has refereed them. Lean has checked those on memory models, patterns and closed surfaces. Those on spaces at rest and on turning are only on paper.</p>
+<p><b>How sure it is.</b> The proofs were written with AI assistants, and no person has refereed them. Lean has checked the proofs on memory models, patterns and closed surfaces, the nine writes, steady motion and the tests for turning.</p>
 <p>You can stop here. The rest goes over the same ground slowly. Each slide uses only what was explained before it, and most chapters end with a question to check yourself.</p>
 </div>
 <figure class="plain"><ol class="map">
@@ -273,7 +273,7 @@
 <div class="controls"><label>Time <input type="range" id="nine-t" min="0" max="1.9" step=".05" value=".9"></label></div>
 </div>
 <figure id="f-nine"></figure>
-<footer class="src"><span class="new">Added here</span><span>The program. A computer search shows that eight operations are never enough to rule out a line.</span></footer>
+<footer class="src"><span class="new">Added here</span><span>Lean checked that this works in the plane and fails on a line. A search rules out shorter tests.</span></footer>
 </section>
 
 <section id="line" data-part="Shape">
@@ -286,7 +286,7 @@
 <p class="small">A detail: news that runs to the right never reaches places to the left of its start. But there the same thread’s news to the left arrives, and even later.</p>
 </div>
 <figure id="f-line"></figure>
-<footer class="src"><span class="new">Added here</span><span>The argument. It still holds if the threads and cells move along the line.</span></footer>
+<footer class="src"><span class="new">Added here</span><span>The result stays impossible when threads and cells move along the line. Checked in Lean.</span></footer>
 </section>
 
 <section id="surfaces" data-part="Shape" class="stackd">
@@ -382,7 +382,7 @@
 <p class="small">This is all for threads along the wind. In a plane or in space, distances along the wind have to be stretched as well. The same results are possible as at rest.</p>
 </div>
 <figure id="f-steady"></figure>
-<footer class="src"><span class="known">Known</span><span>The physics (Lorentz), and the same shifting argument in distributed computing (Lundelius and Lynch, 1984).</span><span class="new">Added here</span><span>Stating it for all programs on shared cells.</span></footer>
+<footer class="src"><span class="known">Known</span><span>The physics (Lorentz), and the same shifting argument in distributed computing (Lundelius and Lynch, 1984).</span><span class="new">Added here</span><span>The proof for every program when the parts move together. Checked in Lean.</span></footer>
 </section>
 
 <section id="sagnac" data-part="Motion">
@@ -411,12 +411,12 @@
 <p>A sends news both ways round at the start.</p>
 <ul><li><b class="hitc">A → y → x → A.</b> B sees A’s <code class="i">y</code> and answers through <code class="i">x</code>. A sees the answer, so this trip is over before A’s last read.</li>
 <li><b class="missc">A → x → y → A.</b> C already sees B’s second <code class="i">y</code>, but not yet A’s <code class="i">x</code>. And A’s last read still misses that second <code class="i">y</code>. So this trip is not over by then.</li></ul>
-<p><b>The nine also measure.</b> Let every thread wait at least a time <i>h</i> after each operation. Then the result is possible exactly if, for some three places, the two senses differ by more than 4<i>h</i>. So the longest wait that still works is a quarter of the largest difference.</p>
+<p><b>The nine also measure.</b> Let every thread wait at least a time <i>h</i> after each operation. Then the result is possible exactly if, for some three places, the two senses differ by more than 4<i>h</i>. If the largest difference is <i>d</i>, waits below <i>d</i>/4 work. Equality fails.</p>
 <p>No eight operations work in all these spaces. With the order in which all writes land, eight do.</p></dialog></div>
 <div id="lp-out" class="small"></div>
 </div>
 <figure id="f-loop"></figure>
-<footer class="src"><span class="new">Added here</span><span>The program and its proof. No program with seven operations can show this.</span></footer>
+<footer class="src"><span class="new">Added here</span><span>Lean checked both tests and the turning square. A search rules out seven operations.</span></footer>
 </section>
 
 <section id="check-motion" data-part="Motion" class="check">
@@ -543,8 +543,8 @@
 <div class="text">
 <h2>How far to trust it</h2>
 <p><b>Known.</b> What the slides mark as known is in textbooks or published papers.</p>
-<p><b>Checked in Lean.</b> The proof checker Lean has verified that programs see exactly the patterns, that the six rules are enough, the matches with TSO and release–⁠acquire, and the theorem on closed spaces. A person still has to judge whether the formal statements say what the slides say.</p>
-<p><b>Computed.</b> The programs shown here were replayed by a computer. Where a slide says that no shorter program exists, a search went through all of them.</p>
+<p><b>Checked in Lean.</b> Lean checks each proof against a precise statement. A person still has to judge whether that statement says what the slides say.</p>
+<p><b>Computed.</b> A computer replayed the programs. The claims about the shortest possible programs rely on searches.</p>
 <p><b>Only on paper.</b> Most other results, above all in the chapter “Further”. These proofs were written with AI assistants, and no person has refereed them.</p>
 </div>
 <figure class="plain"><table class="grid"><tr><th>Result</th><th>Lean</th><th>Search</th><th>Paper only</th></tr>
@@ -552,8 +552,12 @@
 <tr><td>Six rules</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>TSO and release–⁠acquire</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Shape of closed spaces</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>Nine writes and eight for turning are least</td><td></td><td class="y">yes</td><td></td></tr>
-<tr><td>What the 8, 9, 12, 17, 19 and 29 operations show</td><td></td><td></td><td class="y">yes</td></tr></table></figure>
+<tr><td>Nine writes, line and plane</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>12 operations exclude trees and circles</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>Steady motion together</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>8 and 9 operations for turning</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>Shortest possible programs</td><td></td><td class="y">yes</td><td></td></tr>
+<tr><td>17, 19 and 29 operations</td><td></td><td></td><td class="y">yes</td></tr></table></figure>
 </section>
 
 <section id="further" data-part="Summary">
@@ -694,7 +698,7 @@
 <p><b>Where the nine writes are impossible,</b> four places never break the rule for trees. Then every result of every finite program could also come from a tree.</p></dialog></div>
 </div>
 <figure id="f-four"></figure>
-<footer class="src"><span class="known">Known</span><span>The rule for four places in a tree, and that places which obey it fit into a tree.</span><span class="new">Added here</span><span>The programs, where each fails, and searches for shorter ones. All for spaces with shortest paths, at rest.</span><span class="sur">How surprising?</span><span>That each combination has a test of its own, and that all four are so short.</span></footer>
+<footer class="src"><span class="known">Known</span><span>The rule for four places in a tree, and that places which obey it fit into a tree.</span><span class="new">Added here</span><span>Lean checked both tests for “No tree fits” and why trees and circles fail the last test. The sizes rely on searches.</span><span class="sur">How surprising?</span><span>That each combination has a test of its own, and that all four are so short.</span></footer>
 </section>
 
 <section id="five" data-part="Further" data-chapter="Dimension" data-needs="nine">

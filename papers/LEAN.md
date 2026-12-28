@@ -1,12 +1,13 @@
 # Lean formalization
 
 `Paper.lean` lists the statements of the memory paper that are proved, and `PaperGeometry.lean` those of the geometry
-paper, under their manuscript labels. `Audit.lean` has its own lists of their names. The build fails if one of them is
+paper, under their manuscript labels. [Notes.lean](../Notes.lean) collects statements from the research notes and slides.
+`Audit.lean` has its own lists of their names. The build fails if one of them is
 missing, is not a theorem, or uses an axiom besides `propext`, `Classical.choice` and `Quot.sound`, or if one of the
-two files declares anything else, in whatever namespace. Each statement has to be declared in its file and not in a
+three files declares anything else, in whatever namespace. Each statement has to be declared in its file and not in a
 library module. The axioms of all declarations of the library are checked too, whether or not a statement uses them.
 A successful build shows that the proofs fit the Lean statements. Whether these say what the
-manuscript says is for a reader to judge, starting with the definitions in `World.lean`, `Program.lean` and
+papers and notes say is for a reader to judge, starting with the definitions in `World.lean`, `Program.lean` and
 `Pattern.lean`.
 
 ```sh
@@ -47,6 +48,39 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
   sequence. The two limits of a map at an event are cluster values from the past and from the future.
 - **The geometry paper** enters the memory paper only through its Theorems 1.1 and 1.2, which are proved in
   `Geometry/Main.lean`, and Theorem 1.3 for the remark on the round sphere.
+
+## Coverage of the notes and slides
+
+[Notes.lean](../Notes.lean) uses the same `Program`, `Execution` and read rule as the memory paper.
+See [Examples.lean](../PhysicalMemory/Examples.lean) for `Delays` and [Delays.lean](../PhysicalMemory/Delays.lean)
+for `Final`, `Gap` and the lemmas about competing writes. Every signal arrives. Clocks run over the real line.
+A read can forward an earlier write of its own thread before the signal returns. Otherwise the latest known
+landing determines its value. Final values are taken after all writes have landed, with zero for an unwritten cell.
+The times of two writes to the same cell must differ at landing, even if neither wins.
+
+| Statement | What Lean checks |
+|---|---|
+| `nine_writes` | [Nine writes](../notes/SPACES.md#nine-writes-on-a-tree) with free positions at rest give the specified three final values exactly when one pairing sum of four points is strictly largest. |
+| `nine_moving` | The same criterion holds for independently moving threads and cells in `World.moving`. Freeze the three starts and the winning landings to obtain the necessary inequalities. |
+| `line_plane` | The nine writes fail on a line even with moving parts and work at rest in the Euclidean plane. [NineWrites.lean](../PhysicalMemory/NineWrites.lean) gives the schedule. |
+| `four_point_reads` | [Twelve operations and six reads](../notes/SPACES.md#twelve-operations-for-the-four-point-condition) test the same property at rest using read values alone. |
+| `four_point_wait` | A single wait longer than $h\ge0$ works exactly when the largest sum beats both alternatives by more than $h$. [FourPoint.lean](../PhysicalMemory/FourPoint.lean) also proves the exact conditions at fixed positions. |
+| `seven_reads` | The [other twelve operations](../notes/RING.md#twelve-operations-with-reads-alone) have seven reads. [Ring.lean](../PhysicalMemory/Ring.lean) proves the three inequalities at fixed positions and reduces free placement to five sites. |
+| `tree_circle_plane` | This seven-read outcome violates the tree four-point condition, fails on every positive-circumference circle with arc length distance and works in the Euclidean plane. |
+| `clock_changes` | [ClockShift.lean](../PhysicalMemory/ClockShift.lean) transports every program under a common positive change of time units and local offsets. The mapped execution preserves knowledge, all read values, all landing orders and final values. |
+| `steady` | [Steady.lean](../PhysicalMemory/Steady.lean) verifies the [unit-speed travel equation](../notes/MOTION.md#steady-motion) and equality of all possible read outcomes for a rigid apparatus in uniform wind and at rest. Positions are free. The forward map stretches positions along the wind. |
+| `eight` | [Turning.lean](../PhysicalMemory/Turning.lean) proves the two exact route comparisons for the [eight-operation test](../notes/MOTION.md#the-loop-test) at fixed sites, including a minimum local gap $h\ge0$. |
+| `eight_finals` | The four reads force both final values. Symmetric delays rule out the read outcome at every placement. |
+| `rotating_square` | [RotatingSquare.lean](../PhysicalMemory/RotatingSquare.lean) checks straight signal travel between moving stations on a unit circle. For angles $p-\omega t$ with $\lvert\omega\rvert<1$, the indicated order of the four stations works exactly for $\omega>0$. It also proves the strict one-sixth bound on the gap. |
+| `nine_loop` | [Loop.lean](../PhysicalMemory/Loop.lean) proves that [nine operations](../notes/LOOP.md) with free placement detect a closed trip with unequal times in the two directions. This is equivalent to the impossibility of making all delays symmetric with clock offsets. The five reads force the final values. |
+| `nine_loop_wait` | For the same program, a local gap of at least $h\ge0$ works exactly when some triangle has a difference greater than $4h$. |
+
+Both turning tests use time-independent directed delays with the triangle inequality.
+A zero gap still requires strictly increasing issue times on each thread.
+The four-point condition is the metric criterion used here. The tree representation theorem,
+the classification of all geodesic spaces passing the seven-read test, and the search proofs of
+minimality are outside this audit. The steady-motion statement concerns the parts moving together.
+It does not address independently moving paths in a wind.
 
 ## Coverage of the memory paper
 

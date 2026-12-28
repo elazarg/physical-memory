@@ -15,29 +15,53 @@ of the memory paper: load buffering is impossible in every world.
 
 namespace PhysicalMemory
 
-/-- Bodies at rest in the space `X`. A signal needs the time `dist p q` from `p` to `q`. -/
-noncomputable def World.rest (X : Type) [MetricSpace X] [h : Nonempty X] : World where
+/-- Time-independent signal travel times. Changing local clock origins can
+make an individual delay negative. The relay condition still ensures that
+every round trip has nonnegative duration. -/
+structure Delays (X : Type) where
+  delay : X → X → ℝ
+  self : ∀ p, delay p p = 0
+  triangle : ∀ p q r, delay p r ≤ delay p q + delay q r
+
+variable {X : Type}
+
+instance : CoeFun (Delays X) (fun _ => X → X → ℝ) := ⟨Delays.delay⟩
+
+theorem Delays.round (D : Delays X) (p q : X) : 0 ≤ D p q + D q p :=
+  (D.self p).symm.le.trans (D.triangle p q p)
+
+noncomputable def Delays.metric (X : Type) [MetricSpace X] : Delays X :=
+  ⟨dist, dist_self, dist_triangle⟩
+
+variable [Nonempty X] (D : Delays X)
+
+noncomputable def Delays.world : World where
   Line := X
-  nonempty := h
+  nonempty := inferInstanceAs (Nonempty X)
   clock _ := Set.univ
   clock_isOpen _ := isOpen_univ
   clock_ordConnected _ := Set.ordConnected_univ
   clock_nonempty _ := Set.univ_nonempty
-  arr p q s := ((⟨s + dist p q, trivial⟩ : (Set.univ : Set ℝ)) : WithTop (Set.univ : Set ℝ))
-  arr_self p s := by simp
+  arr p q s := ((⟨s + D p q, trivial⟩ : (Set.univ : Set ℝ)) : WithTop (Set.univ : Set ℝ))
+  arr_self p s := by simp [D.self]
   arr_isArrival p q := by
     have hran : ∀ t : (Set.univ : Set ℝ), ∃ s : (Set.univ : Set ℝ),
-        ((⟨s + dist p q, trivial⟩ : (Set.univ : Set ℝ)) : WithTop (Set.univ : Set ℝ)) = t :=
-      fun t => ⟨⟨(t : ℝ) - dist p q, trivial⟩, by simp⟩
+        ((⟨s + D p q, trivial⟩ : (Set.univ : Set ℝ)) : WithTop (Set.univ : Set ℝ)) = t :=
+      fun t => ⟨⟨(t : ℝ) - D p q, trivial⟩, by simp⟩
     refine ⟨fun _ _ _ _ => WithTop.coe_ne_top, by simp, fun s _ t _ h => ?_, fun _ t _ _ => hran t, ?_⟩
-    · have h' : (s : ℝ) < t := h
-      exact WithTop.coe_lt_coe.2 (show (s : ℝ) + dist p q < t + dist p q by linarith)
+    · exact WithTop.coe_lt_coe.2 (add_lt_add_left (show (s : ℝ) < t from h) (D p q))
     · rw [Set.eq_univ_of_forall (s := {t | ∃ s, _ = _}) hran]
       exact isOpen_univ
   relay p q r s t h := by
-    have h' : (s : ℝ) + dist p q = t := congrArg Subtype.val (WithTop.coe_injective h)
-    refine WithTop.coe_le_coe.2 (show (s : ℝ) + dist p r ≤ t + dist q r from ?_)
-    linarith [dist_triangle p q r]
+    have h' : (s : ℝ) + D p q = t := congrArg Subtype.val (WithTop.coe_injective h)
+    refine WithTop.coe_le_coe.2 (show (s : ℝ) + D p r ≤ t + D q r from ?_)
+    linarith [D.triangle p q r]
+
+/-- Bodies at rest in the space `X`. A signal needs the time `dist p q` from `p` to `q`. -/
+noncomputable def World.rest (X : Type) [MetricSpace X] [Nonempty X] : World :=
+  (Delays.metric X).world
+
+theorem Delays.metric_world [MetricSpace X] : (Delays.metric X).world = World.rest X := rfl
 
 /-- Load buffering: one thread runs `read x; y := 1` and another `read y; x := 1`. The registers `x`
 and `y` are `false` and `true`. -/
