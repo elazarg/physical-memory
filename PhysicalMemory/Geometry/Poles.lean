@@ -1,6 +1,7 @@
 module
 
 public import PhysicalMemory.Geometry.Meet
+public import PhysicalMemory.GeodesicSegment
 
 /-!
 # Two poles
@@ -49,26 +50,6 @@ theorem LocalRay.dist_le {G : ℝ → X} {ρ a b : ℝ} (hG : LocalRay G ρ a b)
         linarith [dist_triangle (G s) (G (t - ρ)) (G t)]
   obtain ⟨i, hi⟩ := exists_nat_ge ((t - s) / ρ)
   exact key i t ht hst (by rwa [div_le_iff₀ hρ] at hi)
-
-theorem IsRay.reverse {G : ℝ → X} {a : ℝ} (hG : IsRay G 0 a) : IsRay (fun t => G (a - t)) 0 a := fun s hs t ht => by
-  rw [hG _ ⟨by linarith [hs.2], by linarith [hs.1]⟩ _ ⟨by linarith [ht.2], by linarith [ht.1]⟩, abs_sub_comm]
-  congr 1; ring
-
-/-- The two shortest paths. -/
-theorem TwoPaths.exists_rays (hS : ShortestPaths X) {x w : X} (h : TwoPaths x w) : ∃ G G' : ℝ → X,
-    IsRay G 0 (dist x w) ∧ IsRay G' 0 (dist x w) ∧ G 0 = x ∧ G' 0 = x ∧ G (dist x w) = w ∧ G' (dist x w) = w ∧
-      ∃ c ∈ Icc 0 (dist x w), G c ≠ G' c := by
-  obtain ⟨z, z', hne, h1, h2, h3⟩ := h
-  have key : ∀ z, dist x z + dist z w = dist x w → ∃ G : ℝ → X, IsRay G 0 (dist x w) ∧ G 0 = x ∧ G (dist x w) = w ∧
-      G (dist x z) = z := fun z hz => by
-    obtain ⟨σ, σ0, σ1, hσ⟩ := hS x z
-    obtain ⟨G, G0, G1, e, hG⟩ := hS.exists_extension hz.symm σ0 σ1 hσ
-    exact ⟨G, hG, G0, G1, (e ⟨dist_nonneg, le_rfl⟩).trans σ1⟩
-  obtain ⟨G, a1, a2, a3, a4⟩ := key z h2
-  obtain ⟨G', b1, b2, b3, b4⟩ := key z' h3
-  refine ⟨G, G', a1, b1, a2, b2, a3, b3, dist x z, ⟨dist_nonneg, by linarith [dist_nonneg (x := z) (y := w)]⟩, ?_⟩
-  rw [a4, h1, b4]
-  exact hne
 
 namespace ConstantSpace
 

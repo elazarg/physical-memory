@@ -1,5 +1,6 @@
 module
 
+public import PhysicalMemory.GeodesicSegment
 public import PhysicalMemory.LoopSeventeenBigon
 public import PhysicalMemory.LoopSeventeenDerivative
 public import PhysicalMemory.LoopSeventeenOpposite
@@ -32,12 +33,8 @@ namespace LoopSeventeen
 
 private theorem through_middle (hS : ShortestPaths X) {p q m : X} (hm : Divides p q (1/2) m) :
     ∃ α : ℝ → X, α 0 = p ∧ α (dist p q) = q ∧ α (dist p q/2) = m ∧ IsRay α 0 (dist p q) := by
-  obtain ⟨γ,h₀,h₁,hγ⟩ := hS p m
-  have h : dist p q = dist p m + dist m q := by rw [hm.1, hm.2]; ring
-  obtain ⟨α,hp,hq,he,hα⟩ := hS.exists_extension h h₀ h₁ hγ
-  refine ⟨α,hp,hq,?_,hα⟩
-  rw [show dist p q / 2 = dist p m by rw [hm.1]; ring]
-  exact (he ⟨dist_nonneg,le_rfl⟩).trans h₁
+  rw [show dist p q / 2 = 1 / 2 * dist p q by ring]
+  exact hS.ray_dividing hm
 
 private theorem distinct (hN : NonBranching X) {α β : ℝ → X} {L a : ℝ}
     (ha : 0 < a) (hb : 2*a < L) (hα : IsRay α 0 L) (hβ : IsRay β 0 L)
