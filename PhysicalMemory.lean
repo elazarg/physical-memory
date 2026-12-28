@@ -23,6 +23,8 @@ public import PhysicalMemory.Subsets
 public import PhysicalMemory.Sphere
 public import PhysicalMemory.Count
 public import PhysicalMemory.Torus
+public import PhysicalMemory.SmallPrograms
+public import PhysicalMemory.Crown
 public import PhysicalMemory.Topology.Parity
 public import PhysicalMemory.Topology.Odd
 public import PhysicalMemory.Topology.Domain
@@ -144,3 +146,6 @@ public import PhysicalMemory.Geometry.ThickMetric
 public import PhysicalMemory.Geometry.SimilaritySmooth
 public import PhysicalMemory.Geometry.Volume
 public import PhysicalMemory.Geometry.Equivalent
+public import PhysicalMemory.Geometry.Point
+public import PhysicalMemory.Geometry.FlatTorus
+public import PhysicalMemory.Geometry.RoundSphere

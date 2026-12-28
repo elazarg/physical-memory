@@ -286,7 +286,7 @@ theorem Strict.precedes (hS : E.Strict) {r : P.Reg} {w i : P.Op} (hw : P.IsWrite
 end Execution
 
 /-- Proposition 4.2, one direction. -/
-theorem possible_of_once {M' : World} (hval : ∀ w r a, P.act w = .write r a → a = 1)
+theorem possible_of_once {M' : World}
     (hwrite : ∀ w w' r, P.IsWrite w r → P.IsWrite w' r → w = w')
     (hread : ∀ i i' r, P.act i = .read r → P.act i' = .read r → i = i')
     (hM' : ¬ M'.OnePlace) (h : Possible M P v) : Possible M' P v := by
@@ -305,11 +305,21 @@ theorem possible_of_once {M' : World} (hval : ∀ w r a, P.act w = .write r a �
       land_ne := fun r w w' h h' hne => absurd (hwrite w w' r h h') hne }
   refine ⟨E', fun i r hi => ?_⟩
   by_cases h0 : v i = 0
-  · have hown : ∀ w, P.IsWrite w r → ¬ P.Before w i := by
+  · -- if `0` is written, every read returns `0`
+    by_cases hz : ∃ w, P.act w = .write r 0
+    · obtain ⟨w, hw⟩ := hz
+      have h3 : ∀ w', P.IsWrite w' r → w' = w := fun w' h => hwrite w' w r h ⟨_, hw⟩
+      rw [h0]
+      by_cases hk : E'.Known r w i
+      · exact Execution.returns_of_unique hw h3 hk
+      by_cases hb : P.Before w i
+      · exact .inl ⟨w, hw, hb, hk, fun w' h _ _ => (h3 w' h).le⟩
+      · exact .inr ⟨fun w' h hb' => absurd (h3 w' h ▸ hb') hb, .inr ⟨rfl, fun w' h => h3 w' h ▸ hk⟩⟩
+    have hown : ∀ w, P.IsWrite w r → ¬ P.Before w i := by
       intro w hw hb
       rcases hE i r hi with ⟨w', hw', -⟩ | ⟨hk, ⟨w', hw', -⟩ | ⟨-, hn⟩⟩
-      · exact absurd ((hval _ _ _ hw').symm.trans h0) one_ne_zero
-      · exact absurd ((hval _ _ _ hw').symm.trans h0) one_ne_zero
+      · exact hz ⟨w', h0 ▸ hw'⟩
+      · exact hz ⟨w', h0 ▸ hw'⟩
       · exact hn w hw (hk w hw hb)
     refine .inr ⟨fun w hw hb => absurd hb (hown w hw), .inr ⟨h0, fun w hw => ?_⟩⟩
     have hr : E'.regLine r = q := ite_eq_right fun ⟨i', h, h'⟩ => h' (hread i i' r hi h ▸ h0)

@@ -44,23 +44,24 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 - **Limits of the finite placements** are taken along an ultrafilter on the finite subsets, in place of a diagonal
   sequence. The two limits of a map at an event are cluster values from the past and from the future.
 - **The geometry paper** enters the memory paper only through its Theorems 1.1 and 1.2, which are proved in
-  `Geometry/Main.lean`.
+  `Geometry/Main.lean`, and Theorem 1.3 for the remark on the round sphere.
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `98bf8fc`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `96a7627`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
+| `eq:crownprog` | program of the introduction | proved as `crown_program`: possible in the plane, and not on a straight line for any motion, positions and timing. `crown_events` is the analysis in Section 3: in every world, the moments $A_k$ and $B_k$ are related as claimed. `crown_order` after Proposition 7.1: in every space with shortest paths the outcome is possible if and only if the order of the six events occurs over it, and this holds for the circle (`Crown.lean`) |
 | `thm:main` | Theorem 1.1 | proved, for inclusion as in the paper. The statement for equality follows by symmetry, also in Proposition 4.3 |
 | `prop:sb` | Proposition 2.2 | proved |
 | `thm:program` | Theorem 3.2 | proved, with the size of the program |
 | `lem:strict`, `lem:trace` | Lemmas 3.3, 3.4 | proved |
 | `cor:bits` | Corollary 4.1 | proved |
-| `prop:oneread` | Proposition 4.2 | proved. The example with five operations after it is not formalized |
+| `prop:oneread` | Proposition 4.2 | proved, and the example with five operations after it (`two_reads`, in `SmallPrograms.lean`) |
 | `prop:atwriter` | Proposition 4.3 | proved, with a program that tests a given pattern |
 | `prop:nobound` | Proposition 4.4 | proved |
-| `prop:lb` | Proposition 6.3 | proved |
+| `prop:lb` | Proposition 6.3 | proved, and the message passing example before it (`message_passing`) |
 | `thm:laws`, `lem:lawshold` | Theorem 5.1, Lemma 5.2 | proved |
 | `lem:nofirst` | Lemma 5.3 | proved from laws II, IV and V. The proof of Theorem 5.1 uses its analogue for the countable history |
 | `cor:union`, `prop:greatest` | Corollary 5.4, Proposition 5.5 | proved, and that outcomes and histories give the same comparison of worlds |
@@ -69,13 +70,17 @@ The printed numbers are those of `overleaf/memory.tex` at revision `98bf8fc`. Th
 | `thm:tso` | Theorem 6.1, half of 1.2 | proved, for every metric space in which some shortest path begins at the point of the registers |
 | `prop:free`, `cor:orders` | Proposition 7.1, Corollary 7.2 | proved, for metric spaces in which any two points are joined by a shortest path |
 | `prop:sphere` | Proposition 7.4 | proved. The order of the subsets is excluded in every dimension |
-| `cor:manifold` | Corollary 1.3 | proved for connected closed Riemannian manifolds of positive dimension, with Theorem 1.1 of the geometry paper |
-| `cor:atwriter`, `cor:incomparable` | Corollaries 7.3, 7.5 | proved, with Theorems 1.1 and 1.2 of the geometry paper. The remark on the round sphere after 7.5 is not formalized |
-| `cor:nobound` | Corollary 7.6 | proved, for the flat tori with sides `1` and `a`. Of infinitely many worlds, two always agree on the programs with at most `n` operations (`Count.lean`) |
+| `cor:manifold` | Corollary 1.3 | proved for connected closed Riemannian manifolds, with Theorem 1.1 of the geometry paper. The case of a point is in `Geometry/Point.lean` |
+| `cor:atwriter`, `cor:incomparable` | Corollaries 7.3, 7.5 | proved, with Theorems 1.1 and 1.2 of the geometry paper. The remark on the round sphere after 7.5 is `round_sphere`, from Theorem 1.3 of the geometry paper |
+| `cor:nobound` | Corollary 7.6 | proved, for the flat tori with sides `1` and `a`. Of infinitely many worlds, two always agree on the programs with at most `n` operations (`Count.lean`). The tori are closed Riemannian manifolds: their charts are local inverses of the covering by the plane, two charts differ by a translation, and so the inner product of the plane is a metric on the torus (`Geometry/FlatTorus.lean`) |
+
+Not formalized are the theorem of Hopf and Rinow, by which Proposition 7.1 and Corollary 7.2 apply to complete manifolds,
+and some remarks between the numbered statements, for example that the orders built by sequential and parallel composition
+violate only law V, and that over a compact space the bodies need not be at rest before some time and after some time.
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `98bf8fc`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `96a7627`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every

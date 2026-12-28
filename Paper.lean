@@ -26,8 +26,16 @@ Every statement below must depend on no axioms besides `propext`, `Classical.cho
 
 namespace Paper
 
-open PhysicalMemory Bundle
+open PhysicalMemory Bundle Metric
 open scoped Manifold
+
+/-- `eq:crownprog`, the program of the introduction with three threads and fifteen operations. All its reads can
+return `1` if threads and registers move in a plane, and not if they move on a straight line. See also `crown_order`.
+-/
+theorem crown_program : Nat.card crownProgram.Op = 15 ∧
+    Possible (World.moving (EuclideanSpace ℝ (Fin 2))) crownProgram (fun _ => 1) ∧
+    ¬ Possible (World.moving ℝ) crownProgram (fun _ => 1) :=
+  ⟨Crown.card_op, Crown.possible_plane, Crown.not_possible_line⟩
 
 /-- `thm:main`, Theorem 1.1. -/
 theorem thm_main (M M' : World) :
@@ -63,6 +71,17 @@ theorem thm_program_size (Q : Pattern) :
   ⟨Pattern.card_op, fun _ _ _ => Pattern.value_eq_one, Pattern.written_once,
     Pattern.read_at_most_twice⟩
 
+/-- Section 3, the analysis of `eq:crownprog`, in every world. If all reads return `1`, then a signal from a moment `A
+k` between the first two writes of the thread `k` reaches `B k` and `B (k + 1)`, and not `B (k - 1)`, where `B k` is
+between the first read and the last write. The operation `Crown.op k n` is number `n` of the thread `k`, counted from
+`0`. -/
+theorem crown_events (M : World) (E : Execution crownProgram M) (hE : E.Produces fun _ => 1)
+    (A B : ∀ k, M.clock (E.line k)) (hA : ∀ k, E.time (Crown.op k 0) < A k ∧ A k < E.time (Crown.op k 1))
+    (hB : ∀ k, E.time (Crown.op k 2) < B k ∧ B k < E.time (Crown.op k 3)) (k : Fin 3) :
+    A k < B k ∧ M.arr (E.line (k - 1)) (E.line k) (A (k - 1)) < B k ∧
+      B k < M.arr (E.line (k + 1)) (E.line k) (A (k + 1)) :=
+  Crown.events hE hA hB k
+
 /-- `lem:strict`, Lemma 3.3. -/
 theorem lem_strict (M : World) (P : Program) (v : P.Op → ℕ) (h : Possible M P v) :
     ∃ E : Execution P M, E.Strict ∧ E.Produces v :=
@@ -80,15 +99,25 @@ theorem cor_bits (M M' : World) (h : ∃ (P : Program) (v : P.Op → ℕ), Possi
       (∀ r, ∃! w, P.IsWrite w r) ∧ ∀ r, {i | P.act i = .read r}.ncard ≤ 2 :=
   let ⟨_, _, h1, h2⟩ := h; exists_bit_program h1 h2
 
-/-- `prop:oneread`, Proposition 4.2. -/
+/-- `prop:oneread`, Proposition 4.2. The written values may be arbitrary. -/
 theorem prop_oneread (M M' : World) (hM : Possible M storeBuffering fun _ => 0)
     (hM' : Possible M' storeBuffering fun _ => 0) (P : Program) (v : P.Op → ℕ)
-    (hval : ∀ w r a, P.act w = .write r a → a = 1)
     (hwrite : ∀ w w' r, P.IsWrite w r → P.IsWrite w' r → w = w')
     (hread : ∀ i i' r, P.act i = .read r → P.act i' = .read r → i = i') :
     Possible M P v ↔ Possible M' P v :=
-  ⟨possible_of_once hval hwrite hread (possible_storeBuffering_iff.1 hM'),
-    possible_of_once hval hwrite hread (possible_storeBuffering_iff.1 hM)⟩
+  ⟨possible_of_once hwrite hread (possible_storeBuffering_iff.1 hM'),
+    possible_of_once hwrite hread (possible_storeBuffering_iff.1 hM)⟩
+
+/-- The example after `prop:oneread`. The program `twoReads` has five operations, and one register is read twice. The
+outcome `1, 0, 1` is possible with two bodies at rest at distance one, and not with two lines without signals between
+them, although both worlds allow store buffering. -/
+theorem two_reads : Nat.card twoReads.Op = 5 ∧
+    Possible (World.rest ({0, 1} : Set ℝ)) storeBuffering (fun _ => 0) ∧
+    Possible (World.isolated Bool) storeBuffering (fun _ => 0) ∧
+    Possible (World.rest ({0, 1} : Set ℝ)) twoReads twoReadsOutcome ∧
+    ¬ Possible (World.isolated Bool) twoReads twoReadsOutcome :=
+  ⟨TwoReads.card_op, possible_storeBuffering TwoReads.not_onePlace_rest,
+    possible_storeBuffering TwoReads.not_onePlace_isolated, TwoReads.possible_rest, TwoReads.not_possible_isolated⟩
 
 /-- `prop:atwriter`, Proposition 4.3, first part: Theorem 1.1 for registers at their writers. -/
 theorem prop_atwriter (M M' : World) :
@@ -171,6 +200,16 @@ theorem thm_ra (P : Program) (hP : P.SingleWriter) (v : P.Op → ℕ) :
         (RAConsistent P v ↔ PossibleAtWriter M P v) :=
   ⟨(raConsistent_iff hP).1, fun M hM => (raConsistent_iff hP).2 M (Set.ext hM)⟩
 
+/-- Section 6, message passing. The operations `2` and `3` are the reads. On a straight line, with everything at rest,
+the first can return `1` and the second `0`. Under TSO and under release-acquire the second returns `1` if the first
+does. -/
+theorem message_passing :
+    (∃ E : Execution messagePassing (World.moving ℝ), (∀ k, ∃ x, E.line k = Body.atRest x) ∧
+      (∀ r, ∃ x, E.regLine r = Body.atRest x) ∧ E.Produces (![1, 1, 1, 0] : Fin 4 → ℕ)) ∧
+    ∀ v : Fin 4 → ℕ, PossibleTSO messagePassing v ∨ RAConsistent messagePassing v → v 2 = 1 → v 3 = 1 :=
+  ⟨MessagePassing.possible_line, fun _ h h2 => h.elim (MessagePassing.eq_one_of_possibleTSO · h2)
+    (MessagePassing.eq_one_of_raConsistent · h2)⟩
+
 /-- `prop:lb`, Proposition 6.3. The operations `0` and `2` are the reads. -/
 theorem prop_lb (M : World) (v : Fin 4 → ℕ) (hx : v 0 = 1) (hy : v 2 = 1) :
     ¬ Possible M loadBuffering v :=
@@ -184,6 +223,17 @@ theorem prop_free {X : Type} [MetricSpace X] [Nonempty X] (hX : ShortestPaths X)
         ∀ e f, Q.Misses e f → ¬ r e f :=
   occurs_moving_iff hX Q
 
+/-- The example after `prop:free`. The reads of the program of the introduction can all return `1` if and only if the
+order `crown` occurs over `X`, which has six elements with `a i < b j` for `i ≠ j`. It occurs over a circle and over a
+plane, and not over a straight line. The circle has the length of the shortest arc as distance. -/
+theorem crown_order :
+    (∀ (X : Type) [MetricSpace X] [Nonempty X], ShortestPaths X →
+      (Possible (World.moving X) crownProgram (fun _ => 1) ↔ OccursOver X crown)) ∧
+    OccursOver (UnitSphere (EuclideanSpace ℝ (Fin 2))) crown ∧ OccursOver (EuclideanSpace ℝ (Fin 2)) crown ∧
+    ¬ OccursOver ℝ crown ∧ Possible (World.moving (UnitSphere (EuclideanSpace ℝ (Fin 2)))) crownProgram (fun _ => 1) :=
+  ⟨fun _ _ _ hX => Crown.possible_iff hX, Crown.occursOver_circle, Crown.occursOver_plane, Crown.not_occursOver_line,
+    Crown.possible_circle⟩
+
 /-- `cor:orders`, Corollary 7.2. -/
 theorem cor_orders {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y] (hX : ShortestPaths X)
     (hY : ShortestPaths Y) :
@@ -192,29 +242,28 @@ theorem cor_orders {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [No
   possible_imp_iff_ordersSubset hX hY
 
 /-- `cor:manifold`, Corollary 1.3. `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of
-dimension `d`. The dimensions `d + 1` and `e + 1` are positive and need not be equal. The geometric part is Theorem 1.1
-of the geometry paper, `thm_main` in `PaperGeometry.lean`. -/
+dimension `d`. The dimensions need not be equal, and may be zero, where the manifold is a point. The geometric part is
+Theorem 1.1 of the geometry paper, `thm_main` in `PaperGeometry.lean`. -/
 theorem cor_manifold {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y]
-    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (e + 1))) Y]
-    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
-    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (e + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
-    (hY : IsClosedRiemannian (e + 1) Y) :
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) X] [ChartedSpace (EuclideanSpace ℝ (Fin e)) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 e) y)] (hX : IsClosedRiemannian d X)
+    (hY : IsClosedRiemannian e Y) :
     (∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving X) P v ↔ Possible (World.moving Y) P v) ↔
       ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y :=
-  possible_iff_iff_similar hX.shortestPaths hY.shortestPaths fun h h' => hX.similar hY fun E _ r _ => ⟨h E r, h' E r⟩
+  possible_iff_iff_similar hX.shortestPaths hY.shortestPaths (hX.similar_of_ordersSubset hY)
 
 /-- `cor:atwriter`, Corollary 7.3. In the last line every register is on the line of its writer. -/
 theorem cor_atwriter {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y]
-    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (e + 1))) Y]
-    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
-    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (e + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
-    (hY : IsClosedRiemannian (e + 1) Y)
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) X] [ChartedSpace (EuclideanSpace ℝ (Fin e)) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 e) y)] (hX : IsClosedRiemannian d X)
+    (hY : IsClosedRiemannian e Y)
     (hXY : ¬ ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y) :
     ∃ (P : Program) (v : P.Op → ℕ), P.SingleWriter ∧ (∀ w r a, P.act w = .write r a → a = 1) ∧
       (∀ r, ∃! w, P.IsWrite w r) ∧ (∀ r, ∃! i, P.act i = .read r) ∧
       ¬ (PossibleAtWriter (World.moving X) P v ↔ PossibleAtWriter (World.moving Y) P v) :=
-  exists_atWriter_of_not_similar hX.shortestPaths hY.shortestPaths
-    (fun h h' => hX.similar hY fun E _ r _ => ⟨h E r, h' E r⟩) hXY
+  exists_atWriter_of_not_similar hX.shortestPaths hY.shortestPaths (hX.similar_of_ordersSubset hY) hXY
 
 /-- `prop:sphere`, Proposition 7.4. The program `spherePlane` has 38 operations. The outcome is possible on the sphere
 of every radius with everything at rest, and it is not possible in the plane. -/
@@ -242,12 +291,29 @@ theorem cor_incomparable {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [
       ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ UnitSphere (EuclideanSpace ℝ (Fin (d + 2))), ∀ x y, dist (f x) (f y) = c * dist x y :=
   similar_or_unitSphere hd hX hY ((cor_orders hX.shortestPaths hY.shortestPaths).1 h)
 
+/-- The remark after `cor:incomparable`, for the sphere of dimension `d + 2`. For some other metric `g` on it all
+outcomes over the round sphere are possible, and more. `metricSpaceOf g` is the distance of `g`. The geometric part is
+Theorem 1.3 of the geometry paper, `thm_sphere_analytic` in `PaperGeometry.lean`. -/
+theorem round_sphere {d : ℕ} :
+    ∃ g : SmoothMetric (d + 2) (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1),
+      haveI := connectedSpace_sphere (d := d + 2) (by omega)
+      letI : MetricSpace (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1) := metricSpaceOf g
+      (∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving (UnitSphere (EuclideanSpace ℝ (Fin (d + 3))))) P v →
+        Possible (World.moving (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1)) P v) ∧
+      ∃ (P : Program) (v : P.Op → ℕ), Possible (World.moving (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1)) P v ∧
+        ¬ Possible (World.moving (UnitSphere (EuclideanSpace ℝ (Fin (d + 3))))) P v :=
+  exists_more_outcomes
+
 /-- `cor:nobound`, Corollary 7.6. `FlatTorus a` is the product of circles of the lengths `1` and `a` with its flat
-metric. -/
+metric. Both tori are closed Riemannian manifolds of dimension two with this distance. -/
 theorem cor_nobound (n : ℕ) : ∃ a b : ℝ, 1 ≤ a ∧ 1 ≤ b ∧
+    (∃ (_ : ChartedSpace (EuclideanSpace ℝ (Fin 2)) (FlatTorus a))
+      (_ : RiemannianBundle (fun x : FlatTorus a => TangentSpace (𝓡 2) x)), IsClosedRiemannian 2 (FlatTorus a)) ∧
+    (∃ (_ : ChartedSpace (EuclideanSpace ℝ (Fin 2)) (FlatTorus b))
+      (_ : RiemannianBundle (fun x : FlatTorus b => TangentSpace (𝓡 2) x)), IsClosedRiemannian 2 (FlatTorus b)) ∧
     (¬ ∃ c : ℝ, 0 < c ∧ ∃ f : FlatTorus a ≃ FlatTorus b, ∀ x y, dist (f x) (f y) = c * dist x y) ∧
     ∀ (P : Program) (v : P.Op → ℕ), Nat.card P.Op ≤ n →
       (Possible (World.moving (FlatTorus a)) P v ↔ Possible (World.moving (FlatTorus b)) P v) :=
-  exists_tori n
+  exists_closed_tori n
 
 end Paper
