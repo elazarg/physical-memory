@@ -545,7 +545,7 @@
 <p><b>Known.</b> What the slides mark as known is in textbooks or published papers.</p>
 <p><b>Checked in Lean.</b> Lean checks each proof against a precise statement. A person still has to judge whether that statement says what the slides say.</p>
 <p><b>Computed.</b> A computer replayed the programs. The claims about the shortest possible programs rely on searches.</p>
-<p><b>Only on paper.</b> Most other results, above all in the chapter “Further”. These proofs were written with AI assistants, and no person has refereed them.</p>
+<p><b>Only on paper.</b> Several results in “Further”, including the general tests for curvature. These proofs were written with AI assistants, and no person has refereed them.</p>
 </div>
 <figure class="plain"><table class="grid"><tr><th>Result</th><th>Lean</th><th>Search</th><th>Paper only</th></tr>
 <tr><td>Programs see patterns</td><td class="y">yes</td><td></td><td></td></tr>
@@ -557,6 +557,7 @@
 <tr><td>17, 19, 29 fail in flat space</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Steady motion together</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>8 and 9 operations for turning</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>Distance ratios and speed tests</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Shortest possible programs</td><td></td><td class="y">yes</td><td></td></tr>
 <tr><td>17 on all closed surfaces</td><td></td><td></td><td class="y">yes</td></tr></table></figure>
 </section>
@@ -618,7 +619,7 @@
 <p class="small"><b>Two of each can hide a ratio.</b> Let writes take one tick. Give one thread round trips of 3 and 4 ticks, the other 4 and 3. Changing both 4s to 5s preserves every possible read and landing order.</p>
 </div>
 <figure id="f-ratios"></figure>
-<footer class="src"><span class="known">Known</span><span>Comparing distances fixes the shape of a space without gaps, up to scale (Le Gouic).</span><span class="new">Added here</span><span>Lean checked recovery for positive round trips. On paper, with at least three threads and three cells, two positive round trips suffice.</span></footer>
+<footer class="src"><span class="known">Known</span><span>Comparing distances fixes the shape of a space without gaps, up to scale (Le Gouic).</span><span class="new">Added here</span><span>Lean checked the ratio tests, recovery and the exception. With three or more of each, two positive round trips suffice.</span></footer>
 </section>
 
 <section id="exact" data-part="Further" data-chapter="Distances" data-needs="size surfaces">
@@ -832,10 +833,10 @@
 <p>The helper’s 1 is the flash. V sends three 2s. U writes 0 between reads, so each 2 it reads is a new one, which landed after that 0: <b class="sho">one more trip to B</b>. The last read says that U’s 1 reached <code class="i">y</code> after V’s 0. So V had finished before the flash could come <b class="lon">by way of B</b>.</p>
 <div class="controls"><label>Speed of C <input type="range" id="sp-v" min=".1" max=".55" step=".01" value=".45"></label></div>
 <p id="sp-out" class="small"></p>
-<p>One trip fewer gives the previous slide’s program. Each further trip costs three operations and tests 1/2, 3/5, 2/3 and so on. Watching must start after C has passed A.</p>
+<p>Three more operations per trip test 1/2, 3/5, 2/3 and so on. Vary both routes to get a program for each fraction. Start watching after C passes A.</p>
 </div>
 <figure id="f-speed"></figure>
-<footer class="src"><span class="known">Known</span><span>Finding speeds from echoes with a clock (Bondi’s k-calculus).</span><span class="new">Added here</span><span>Lean checked the 14 operations and the exact threshold of 1/3 after the pass. The minimum size is open.</span><span class="sur">How surprising?</span><span>Less so once A and B are seen as a clock that ticks with every round trip.</span></footer>
+<footer class="src"><span class="known">Known</span><span>Finding speeds from echoes with a clock (Bondi’s k-calculus).</span><span class="new">Added here</span><span>Lean checked the 14 operations and a test for every fraction after the pass. The minimum size is open.</span><span class="sur">How surprising?</span><span>Less so once A and B are seen as a clock that ticks with every round trip.</span></footer>
 </section>
 
 <section id="echoes" data-part="Further" data-chapter="Moving threads" data-needs="theorem three">
@@ -1101,11 +1102,11 @@
 <p>These are in the project’s notes but not explained in the slides. The small names are the files there.</p>
 <div class="more">
 <div><h3>Distances and dimension</h3><dl>
-<dt>A third dimension with 35 operations</dt><dd>Four people form 14 groups, not counting nobody and everybody. Give each group a ball, so that one lies in another exactly when one group is part of the other. Balls can do this, discs cannot. Areas on a sphere can, unless one adds five operations. <small>COMPACT.md</small></dd>
+<dt>A third dimension with 35 operations</dt><dd>Four people form 14 groups of one, two or three. Can balls fit inside one another exactly as the groups do? Lean checked that 3D space and the sphere work. The flat and hyperbolic planes fail. Five more operations exclude the sphere too, on paper. <small>COMPACT.md</small></dd>
 <dt>Other short tests</dt><dd>With final values, 11 operations rule out lines and circles. If the places are given, ten tell whether they could lie on a line. <small>RING.md, SPACES.md</small></dd>
 <dt>Round waves</dt><dd>If news spread in cubes instead of balls, enough dimensions would allow every result that any space allows. <small>DIMENSION.md</small></dd>
 <dt>No finite list</dt><dd>People stand in a ring, and each two neighbours have a listener who hears only them. That is impossible on a line, but any part of the ring is possible. All higher dimensions have such patterns of every size too. <small>LAWS.md, FLAT.md</small></dd>
-<dt>Writes in every combination</dt><dd>In flat space of dimension d, from 2 up, at most d + 2 writes can be seen in every combination. If we also ask what each write can have heard of, d + 1. <small>GEOMETRY.md</small></dd>
+<dt>Writes in every combination</dt><dd>In flat space of dimension d from 2 up, the limit is d + 2 writes. Ask in both time directions and it is d + 1. Lean checked both bounds. <small>GEOMETRY.md</small></dd>
 </dl></div>
 <div><h3>Curvature and horizons</h3><dl>
 <dt>Exactly three dimensions</dt><dd>Among complete spaces, only flat space with three dimensions forbids the results of 17, 55 and 90 operations and allows those of 11 and 35. <small>SPACES.md</small></dd>
@@ -1150,7 +1151,7 @@
 <div><h3>Memory models</h3><dl>
 <dt>Standard tests, sorted</dt><dd>Some weak results are possible in almost any layout. Some need one route to be shorter than another. Some are impossible, because a relay would have to beat the direct signal. <small>LADDER.md</small></dd>
 <dt>Arbitrary delays</dt><dd>If signals need not take shortest routes, only load buffering and its relatives stay impossible. <small>FORWARD.md</small></dd>
-<dt>Threads that forget</dt><dd>With one read per thread, all results fit on a line. With two, nothing is lost. Final values of writes alone show no motion and nothing beyond the plane. <small>RECALL.md</small></dd>
+<dt>Threads that forget</dt><dd>With one read per thread, all read values fit on a line. If all signals arrive, two reads preserve every distinction, as does one with final values. Final values alone fit in the plane. Lean checked these results. <small>RECALL.md</small></dd>
 <dt>Whose write was it?</dt><dd>If threads only ever write 1, a read does not say which write it saw. Even with all delays given, deciding what is possible is then as hard as mean-payoff games, for which no polynomial algorithm is known. <small>NETWORKS.md</small></dd>
 <dt>A real x86 processor</dt><dd>A result that needs news relayed through other cores was several thousand times rarer than store buffering. One session, so only an indication. <small>LADDER.md</small></dd>
 </dl></div>

@@ -18,6 +18,19 @@ public import PhysicalMemory.Reconstruction
 public import PhysicalMemory.Ring
 public import PhysicalMemory.RotatingSquare
 public import PhysicalMemory.Steady
+public import PhysicalMemory.OnlyWritesLocal
+public import PhysicalMemory.Recall
+public import PhysicalMemory.DistanceRatio
+public import PhysicalMemory.RecoverDistances
+public import PhysicalMemory.OneThread
+public import PhysicalMemory.OneRegister
+public import PhysicalMemory.TableClassification
+public import PhysicalMemory.TwoTableSeparation
+public import PhysicalMemory.Echo
+public import PhysicalMemory.RationalSpeed
+public import PhysicalMemory.DimensionTestSphere
+public import PhysicalMemory.DimensionTestHyperbolic
+public import PhysicalMemory.Views
 
 /-!
 # Audited statements from the research notes and slides
@@ -304,5 +317,206 @@ theorem fourteen {v : ℝ} (hv : 0 < v) (hs : v < 1) :
     Nat.card Speed.three.Op = 14 ∧
     (Possible (Speed.world (Speed.factor_gt hv hs)) Speed.three Speed.answers ↔ 1/3 < v) :=
   ⟨Nat.card_fin 14, Speed.possible_iff hv hs⟩
+
+section SmallTables
+
+open Fixed
+
+variable {I R : Type} [Finite I] [Finite R] {D E : Table I R}
+
+/-- INVERSE. Equivalence in both directions permits zero round trips. -/
+theorem fixed_table_zero (hi : 3 ≤ Nat.card I) (hr : 3 ≤ Nat.card R) :
+    (Includes D E ∧ Includes E D) ↔ Affine D E ∨ ∃ i x, D.Single i x ∧ E.Single i x :=
+  Fixed.classify hi hr
+
+theorem fixed_landings_zero (hi : 3 ≤ Nat.card I) (hr : 3 ≤ Nat.card R) :
+    (Includes D E ∧ Includes E D) ↔ Full D E ∧ Full E D :=
+  classify_full hi hr
+
+theorem symmetric_table_zero (hi : 3 ≤ Nat.card I) (hr : 3 ≤ Nat.card R)
+    (hs : ∀ i x, D.send i x = D.back i x) (ht : ∀ i x, E.send i x = E.back i x) :
+    (Includes D E ∧ Includes E D) ↔
+      ∃ a : ℝ, 0 < a ∧ ∀ i x, E.send i x = a * D.send i x ∧ E.back i x = a * D.back i x :=
+  symmetric_classification hi hr hs ht
+
+theorem single_exception [Nontrivial I] [Nontrivial R] (i : I) (x : R) :
+    ∃ D E : Table I R, D.Single i x ∧ E.Single i x ∧
+      D.send i x = 3 ∧ D.back i x = 2 ∧ E.send i x = 6 ∧ E.back i x = 1 ∧
+      Full D E ∧ Full E D ∧ ¬ Affine D E :=
+  Fixed.single_exception i x
+
+theorem one_thread [Subsingleton I] (D E : Table I R) : Full D E :=
+  Fixed.one_thread D E
+
+theorem one_register [Subsingleton R] (D E : Table I R) : Full D E :=
+  one_register_full D E
+
+/-- TWOBYTWO. Write delays have constant row difference and the round
+trips are p on the diagonal and q off it. The endpoint 2 is included. -/
+theorem two_by_two {A B : Table Bool Bool} {p q r s : ℝ}
+    (ha : Two.Family A p q) (hb : Two.Layout B r s) :
+    ((Includes A B ∧ Includes B A) ↔ r < s ∧ s ≤ 2*r) ∧
+    ((Full A B ∧ Full B A) ↔ r < s ∧ s ≤ 2*r) :=
+  ⟨ha.includes_iff hb, ha.full_iff hb⟩
+
+theorem two_by_two_example :
+    ∃ A B : Table Bool Bool, Two.DirectedDelays A ∧ Two.DirectedDelays B ∧
+      Full A B ∧ Full B A ∧ ¬ Affine A B :=
+  Two.counterexample
+
+open Two.Test in
+theorem mixed_roles (n : ℕ) (A : Table Bool Bool) :
+    (code n).Tagged ∧ ((∃ t, (code n).Valid A t ∧ (code n).Produces A t values) ↔
+      (n + 1 : ℝ) * short A < budget A) :=
+  ⟨tagged n, threshold n A⟩
+
+end SmallTables
+
+section Memory
+
+open Recall
+
+variable {M N : World}
+
+/-- RECALL. The source is arbitrary. Only the final values are retained. -/
+theorem finals_local [MetricSpace X] {d : ℕ} {p : X} {ρ : ℝ} {P : Program} {u : P.Reg → ℕ}
+    (hp : FlatAt d p) (hd : 2 ≤ d) (hρ : 0 < ρ)
+    (E : Execution P M) (hf : ∀ r, E.Final r (u r)) :
+    ∃ F : Execution P (World.rest X), (∀ r, F.Final r (u r)) ∧
+      (∀ i, F.line i ∈ Metric.ball p ρ) ∧ ∀ r, F.regLine r ∈ Metric.ball p ρ :=
+  OnlyWrites.near hp hd hρ E hf
+
+/-- Both worlds deliver every signal. Each program chooses its own placement. -/
+theorem one_read_final (ha : Arrives M) (hb : Arrives N) :
+    (∀ (P : Program) (v : P.Op → ℕ), Possible M P v → Possible N P v) ↔
+    (∀ (P : Program) (v : P.Op → ℕ) (u : P.Reg → ℕ), AtMost P 1 →
+      WithFinal M P v u → WithFinal N P v u) :=
+  all_iff_one_final ha hb
+
+theorem two_per_thread (ha : Arrives M) (hb : Arrives N) :
+    (∀ (P : Program) (v : P.Op → ℕ), Possible M P v → Possible N P v) ↔
+    (∀ (P : Program) (v : P.Op → ℕ), AtMost P 2 → Possible M P v → Possible N P v) :=
+  all_iff_two ha hb
+
+end Memory
+
+section Ratios
+
+variable {p q : ℕ}
+
+open DistanceRatio in
+/-- COMPLETE. The thread sites are inputs. Registers may be anywhere. -/
+theorem ratio_shared (D : Delays X) (A B C : X) (hp : 0 < p) (hq : 0 < q) :
+    Nat.card (program p q true).Op = 4*p + 6*q ∧
+    ((∃ E : Execution (program p q true) D.world, E.line = ![A,B,C] ∧ E.Produces (fun _ => 1)) ↔
+      (p : ℝ)*(D A B + D B A) < (q : ℝ)*(D A C + D C A)) :=
+  ⟨card_reads p q, reads_iff D A B C hp hq⟩
+
+open DistanceRatio in
+theorem ratio_final (D : Delays X) (A B C : X) (hp : 0 < p) (hq : 0 < q) :
+    Nat.card (program p q false).Op = 4*p + 4*q ∧
+    ((∃ E : Execution (program p q false) D.world, E.line = ![A,B,C] ∧
+      E.Produces (fun _ => 1) ∧ (∀ j : Fin q, ∀ k, E.Final (link j k) 1)) ↔
+      (p : ℝ)*(D A B + D B A) < (q : ℝ)*(D A C + D C A)) :=
+  ⟨card_final p q, final_iff D A B C hp hq⟩
+
+open DisjointRatio in
+theorem ratio_disjoint (D : Delays X) (A B C F : X) (hp : 0 < p) (hq : 0 < q) :
+    Nat.card (program p q).Op = 4*p + 6*q + 5 ∧
+    ((∃ E : Execution (program p q) D.world, E.line = ![A,B,C,F] ∧ E.Produces (fun _ => 1)) ↔
+      (p : ℝ)*(D A B + D B A) < (q : ℝ)*(D C F + D F C)) :=
+  ⟨card p q, reads_iff D A B C F hp hq⟩
+
+open DisjointRatio in
+theorem recover_distances {I Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty Y]
+    (f : I → X) (g : I → Y) :
+    (∀ i j k l p q, 0 < p → 0 < q → (Answer f i j k l p q ↔ Answer g i j k l p q)) ↔
+      ∃ c : ℝ, 0 < c ∧ ∀ i j, dist (g i) (g j) = c * dist (f i) (f j) :=
+  recover f g
+
+end Ratios
+
+section SpeedTests
+
+open Speed
+
+/-- SHORT. The cell x takes three values and y is a bit. -/
+theorem repeated_echo {m : ℕ} (hm : 0 < m) {v : ℝ} (hv : 0 < v) (hs : v < 1) :
+    Nat.card (Echo.program m).Op = 3*m + 8 ∧
+    (Possible (world (factor_gt hv hs)) (Echo.program m) Echo.values ↔
+      ((m : ℝ) - 1) / (m + 1) < v) :=
+  ⟨Echo.card_op m, Echo.speed_iff hm hv hs⟩
+
+theorem echo_placement {m : ℕ} (hm : 0 < m) {K : ℝ} (hk : 1 < K) (x u v : Fin 3) :
+    (∃ E : Execution (Echo.program m) (world hk), E.regLine false = x ∧
+      E.line 1 = u ∧ E.line 2 = v ∧ E.Produces Echo.values) ↔
+    x = 0 ∧ u = 1 ∧ v = 2 ∧ (m : ℝ) < K :=
+  Echo.placement_iff hm hk x u v
+
+/-- ECHOES. One program per rational threshold with all positions free. -/
+theorem rational_speed {p q : ℕ} (hp : 0 < p) (hpq : p < q) {v : ℝ} (hv : 0 < v) (hs : v < 1) :
+    Nat.card (Relay.test p q).program.Op = 10*q - 2*p + 10 ∧
+    (Possible (world (factor_gt hv hs)) (Relay.test p q).program (Relay.test p q).intended ↔
+      (p : ℝ) / q < v) :=
+  ⟨Relay.size hpq, Relay.speed_iff hp hpq hv hs⟩
+
+theorem recover_speed {v w : ℝ} (hv : 0 < v) (hs : v < 1) (hw : 0 < w) (ht : w < 1) :
+    (∀ (P : Program) (z : P.Op → ℕ),
+      Possible (world (factor_gt hv hs)) P z ↔ Possible (world (factor_gt hw ht)) P z) ↔ v = w :=
+  Relay.recover hv hs hw ht
+
+end SpeedTests
+
+section Dimension
+
+open Views
+
+/-- GEOMETRY. One reader for each subset, with n single-write registers. -/
+theorem all_views (d n : ℕ) :
+    Nat.card {w : (program n).Op // ∃ r, (program n).IsWrite w r} = n ∧
+    Nat.card (program n).Op = n + 2 ^ n * n ∧
+    (Possible (World.rest (EuclideanSpace ℝ (Fin d))) (program n) (values n) ↔
+      n ≤ if d ≤ 1 then d + 1 else d + 2) ∧
+    (Possible (World.moving (EuclideanSpace ℝ (Fin d))) (program n) (values n) ↔
+      n ≤ if d ≤ 1 then d + 1 else d + 2) :=
+  ⟨write_count n, operation_count n, threshold d n, (moving_iff _ n).trans (threshold d n)⟩
+
+theorem distinguish_dimensions {d e : ℕ} (h : d < e) :
+    let n := capacity d + 1
+    Possible (World.rest (EuclideanSpace ℝ (Fin e))) (program n) (values n) ∧
+      ¬ Possible (World.moving (EuclideanSpace ℝ (Fin d))) (program n) (values n) :=
+  distinguishes h
+
+/-- This is a statement about probes of the same events in both time directions. -/
+theorem two_sided_views (d n : ℕ) :
+    (∃ (t : Fin n → ℝ) (x : Fin n → EuclideanSpace ℝ (Fin d)),
+      Shattered t x ∧ Shattered (fun i => -t i) x) ↔ n ≤ d + 1 :=
+  two_sided_iff d n
+
+end Dimension
+
+section Compact
+
+open DimensionTest
+
+/-- COMPACT. Arrival exactly on the light cone counts as reaching the event. -/
+theorem subset_obstruction {d : ℕ} (hd : 0 < d) :
+    ¬ ∃ e : Middle (d + 2) → ℝ × EuclideanSpace ℝ (Fin d),
+      ∀ S T, Reach (e S) (e T) ↔ S.1 ⊆ T.1 :=
+  not_signal_order hd
+
+theorem thirty_five (d : ℕ) :
+    Nat.card program.Op = 35 ∧
+    (Possible (World.rest (EuclideanSpace ℝ (Fin d))) program values ↔ 3 ≤ d) ∧
+    (Possible (World.moving (EuclideanSpace ℝ (Fin d))) program values ↔ 3 ≤ d) :=
+  ⟨card_program, rest_iff, moving_iff⟩
+
+theorem thirty_five_curved (R : Set.Ioi (0 : ℝ)) :
+    Possible (World.rest (RoundSphere R)) program values ∧
+    ¬ Possible (World.rest UpperHalfPlane) program values ∧
+    ¬ Possible (World.moving UpperHalfPlane) program values :=
+  ⟨possible_sphere R, not_rest_hyperbolic, not_moving_hyperbolic⟩
+
+end Compact
 
 end Notes

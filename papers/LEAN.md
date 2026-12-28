@@ -59,9 +59,10 @@ An unwritten register has final value zero. Two writes cannot land together on t
 Most tests below use [time-independent delays](../PhysicalMemory/Examples.lean) with the triangle
 inequality. Every signal arrives and clocks range over the real line. A gap $h$ is a lower bound on
 the time between operations of one thread. A zero gap still requires strictly increasing issue times.
-See [Delays.lean](../PhysicalMemory/Delays.lean) for `Final`, `Gap` and the read lemmas. The speed test
-uses moving lines and restricted clocks. The replay theorems about memory can start in arbitrary
-worlds. The fixed-table model is described below the table.
+See [Delays.lean](../PhysicalMemory/Delays.lean) for `Final`, `Gap` and the read lemmas. The speed tests
+use moving lines and positive clock times after the last pass. The theorems replaying final
+values alone can start in arbitrary worlds. The equivalences for limited reads assume
+every signal arrives. The fixed-table model is described below the table.
 
 | Statement | What Lean checks |
 |---|---|
@@ -103,6 +104,32 @@ worlds. The fixed-table model is described below the table.
 | `post_pass` | [SpeedLine.lean](../PhysicalMemory/SpeedLine.lean) checks the [echo clocks](../notes/ECHOES.md) against unit-speed signals. Two observers are stationary and a third recedes along the same line. The clocks show positive flash times after the pass. |
 | `three_values` | [SpeedTags.lean](../PhysicalMemory/SpeedTags.lean) proves that replacing the distinct tags on the first cell by three values preserves feasibility in every world. Intervening local writes force three distinct sources. |
 | `fourteen` | [SpeedTest.lean](../PhysicalMemory/SpeedTest.lean) proves the [14-operation test](../notes/SHORT.md#fourteen-operations-for-the-speed-threshold) with just the reads. For $0<v<1$ the outcome is possible exactly when $v>1/3$. The three threads and both cells can each use any of the three lines. |
+| `fixed_table_zero` | [INVERSE, allowing zero delays](../notes/INVERSE.md#allowing-zero-delays). With at least three of each kind, two-way agreement on tagged reads is equivalent to an affine change of clocks or one common delayed connection with both directions positive. [TableClassification.lean](../PhysicalMemory/TableClassification.lean) includes the all-zero table. |
+| `fixed_landings_zero` | Under the same size hypotheses, agreement on tagged reads is equivalent to agreement with arbitrary write values and the full order of landings at every register. |
+| `symmetric_table_zero` | In that size range, equal delays in both directions leave just a common scale, even with zeros. |
+| `single_exception` | [SingleClockExample.lean](../PhysicalMemory/SingleClockExample.lean) changes the sole positive pair from $(3,2)$ to $(6,1)$. On tables with at least two of each kind, the observations agree and no affine change works. |
+| `one_thread` | With at most one thread, [OneThread.lean](../PhysicalMemory/OneThread.lean) replays arbitrary timings on any table. |
+| `one_register` | With at most one register, [OneRegister.lean](../PhysicalMemory/OneRegister.lean) spaces out the operations to preserve reads and landing order on any table. |
+| `two_by_two` | [TWOBYTWO](../notes/TWOBYTWO.md) assumes constant row difference of write delays and round trips $p$ on the diagonal, $q$ off it. The whole interval $1<q/p\le2$ is one equivalence class within this layout, for tagged reads and for full landing orders. [TwoTableSeparation.lean](../PhysicalMemory/TwoTableSeparation.lean) checks both ends. |
+| `two_by_two_example` | [TwoTable.lean](../PhysicalMemory/TwoTable.lean) uses one tick for each write, $p=3$ and $q=4$ or $5$. The two tables have positive links, obey the directed triangle inequalities and agree on all programs. Their round trips have different ratios. |
+| `mixed_roles` | On arbitrary two-by-two tables the [tagged test](../notes/TWOBYTWO.md#what-mixed-roles-can-measure) compares $k=n+1$ round trips with the available delay through the other register, including the write offset. In the layout above this is $kp<q$. |
+| `finals_local` | [OnlyWritesLocal.lean](../PhysicalMemory/OnlyWritesLocal.lean) reproduces any vector of final values in any small ball about a point with a Euclidean tangent of dimension at least two. This includes smooth Riemannian manifolds. No read values are prescribed. |
+| `one_read_final` | [RECALL, Theorem 3](../notes/RECALL.md#statements). If every signal arrives in both worlds, inclusion of all read outcomes is equivalent to inclusion for at most one read per thread with all final values observed. |
+| `two_per_thread` | Under the same hypotheses, two reads per thread with no final observations suffice. [Recall.lean](../PhysicalMemory/Recall.lean) proves both equivalences by testing patterns. The construction does not claim the note’s operation counts. |
+| `ratio_shared` | [COMPLETE, Theorem 2](../notes/COMPLETE.md#statements). For prescribed thread sites $A,B,C$ and free registers, [DistanceRatio.lean](../PhysicalMemory/DistanceRatio.lean) compares $p$ round trips from $A$ to $B$ with $q$ from $A$ to $C$ in $4p+6q$ operations. Every read must return 1. Any positive integers work. |
+| `ratio_final` | Observing the final values of the $2q$ link registers reduces the count to $4p+4q$ for the same comparison. |
+| `ratio_disjoint` | [DisjointRatio.lean](../PhysicalMemory/DisjointRatio.lean) uses $4p+6q+5$ operations for two separate pairs of threads. In all three variants the sites may coincide. Registers at thread sites suffice for a witness. |
+| `recover_distances` | [RecoverDistances.lean](../PhysicalMemory/RecoverDistances.lean) proves that two indexed metric configurations give the same answers on every choice of four sites with repetitions exactly when one scale relates all their distances. |
+| `repeated_echo` | [SHORT](../notes/SHORT.md#fourteen-operations-for-the-speed-threshold). For $m\ge1$, [Echo.lean](../PhysicalMemory/Echo.lean) uses $3m+8$ operations to test $v>(m-1)/(m+1)$ by reads alone, after the last pass. One register takes three values and the other two. |
+| `echo_placement` | Success forces the first register onto the middle line, U onto the other stationary line and V onto the moving line. The helper and the second register are free. |
+| `rational_speed` | [ECHOES, Theorem 3, part 4](../notes/ECHOES.md#proofs). For each $0<p<q$, one program of $10q-2p+10$ operations tests $v>p/q$ on the same three lines. No roles are assigned in advance. [RelaySchedule.lean](../PhysicalMemory/RelaySchedule.lean) fixes the order on each chain independently of speed. |
+| `recover_speed` | For $0<v<1$ the full set of possible read outcomes determines the receding speed. [RationalSpeed.lean](../PhysicalMemory/RationalSpeed.lean) separates any two speeds by a rational threshold between them. |
+| `all_views` | [GEOMETRY](../notes/GEOMETRY.md). One reader for each subset of $n$ writes, $n+2^n n$ operations. At rest and with motion the exact Euclidean limit is one write at a point, two on a line and $d+2$ in dimension $d\ge2$. |
+| `distinguish_dimensions` | [Views.lean](../PhysicalMemory/Views.lean) distinguishes any two Euclidean dimensions with a read outcome possible at rest in the larger and impossible even with motion in the smaller. |
+| `two_sided_views` | For the same events probed from both time directions the exact bound is $d+1$ in every dimension. This statement concerns events directly. |
+| `subset_obstruction` | [COMPACT, Theorem 2](../notes/COMPACT.md#dimension-with-35-operations). In positive Euclidean dimension $d$, signals between events cannot realize inclusion of the nonempty proper subsets of $d+2$ elements, even allowing exact arrival. |
+| `thirty_five` | The [35 operations](../PhysicalMemory/DimensionTestProgram.lean) force this order on 14 events. [DimensionTest.lean](../PhysicalMemory/DimensionTest.lean) proves that the read outcome is possible exactly in Euclidean dimensions at least three, at rest or with motion. |
+| `thirty_five_curved` | The outcome works at rest on [every round sphere](../PhysicalMemory/DimensionTestSphere.lean) of positive radius and fails even with motion in the [hyperbolic plane](../PhysicalMemory/DimensionTestHyperbolic.lean). |
 
 The three longer geometry programs use only reads for the observation. Their literal operations are in
 [SeventeenProgram.lean](../PhysicalMemory/SeventeenProgram.lean),
@@ -114,7 +141,7 @@ leave open parts of the six-space table, the general curvature and closed-manifo
 for the short tests, and the classification of geodesic spaces passing the seven-read test.
 No minimality search is part of this audit.
 
-For fixed tables there are at least two threads and two registers and at least three of one kind.
+The positive reconstruction theorem needs at least two threads and two registers and at least three of one kind.
 The indices stay fixed. [Table.lean](../PhysicalMemory/Table.lean) takes arbitrary nonnegative
 outward and return delays. Only the source needs positive round trips. There is no triangle
 inequality assumption. [FixedProgram.lean](../PhysicalMemory/FixedProgram.lean) uses `ReadsValue`
@@ -123,8 +150,15 @@ nonzero. [TableObserve.lean](../PhysicalMemory/TableObserve.lean) converts obser
 to comparisons, [TableRows.lean](../PhysicalMemory/TableRows.lean) and
 [TableColumns.lean](../PhysicalMemory/TableColumns.lean) recover the ratios, and
 [TableAffine.lean](../PhysicalMemory/TableAffine.lean) transports all executions under the recovered
-clock changes. The $2\times 2$ exception and the extension allowing zero round trips in the source
-are outside this proof.
+clock changes.
+
+For tables with zeros, [TableOverlap.lean](../PhysicalMemory/TableOverlap.lean) uses two
+positive round trips to fix one scale. With at most one active pair, [SparseCompare.lean](../PhysicalMemory/SparseCompare.lean)
+detects each positive direction. When both directions take time, [SingleClock.lean](../PhysicalMemory/SingleClock.lean)
+changes the clock rate during pending writes. The separate two-by-two proof uses
+[finite systems of strict inequalities](../PhysicalMemory/TwoTableProgram.lean) and
+[cycles of tight comparisons](../PhysicalMemory/TwoTableCycle.lean). It classifies the stated
+interval within its layout. Identification for general symmetric two-by-two tables remains open.
 
 ## Coverage of the memory paper
 
