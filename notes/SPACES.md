@@ -235,6 +235,36 @@ for ever, and there is no shortest one. The program runs there too.
 The three equal paths are not an oddity of the proof. In the graph with three equal edges one cannot
 start from a shortest cycle and move $y$ off it. The new edge leads to the opposite point just as fast.
 
+**Why the 17 fail in the remaining case.** The reverse implication
+uses [Cartan–Hadamard comparison](../PhysicalMemory/CartanHadamard.lean).
+Here are the steps in the Lean proof.
+
+* Nonpositive sectional curvature gives a lower bound on the
+  [Hessian of half the squared distance](../PhysicalMemory/Geometry/RadialSign.lean)
+  from a nearby point. Along a unit-speed shortest path, subtracting
+  half the squared time leaves a convex function. This gives
+  [triangle comparison in a small ball](../PhysicalMemory/Geometry/LocalHessian.lean).
+* Simple connectivity lets one shortest path deform into any other
+  with the same endpoints. [Sample the deformation](../PhysicalMemory/CATGrid.lean)
+  by polygons with short edges. Repeatedly replace each interior vertex
+  by the midpoint of its two neighbours, all at once. For nearby polygons
+  the distances between corresponding vertices are bounded at the next
+  step by the averages of the neighbouring distances. With zero at
+  the endpoints [these bounds decay to zero](../PhysicalMemory/CATHeat.lean).
+  Connectedness carries the agreement through the whole family. Both
+  shortest paths were already straight, so their samples must agree.
+  Arbitrarily fine samples give [uniqueness](../PhysicalMemory/CATUnique.lean).
+* Shortest paths from one point to two nearby points now stay close
+  at equal fractions of their lengths. [Bisecting both paths](../PhysicalMemory/CATGlobal.lean)
+  extends the midpoint inequality to a short base with a distant third
+  vertex. Convexity along the base then gives global comparison. The
+  [quadrilateral inequality](../PhysicalMemory/Quadrilateral.lean) follows
+  and forbids the 17.
+
+Thus Lean checks [both directions](../PhysicalMemory/ComparisonTests.lean)
+of part 2. With nonpositive curvature assumed, the 19 alone test whether
+there is a loop that cannot be shrunk, in every dimension.
+
 ## Nine operations for a triangle
 
 ```
@@ -640,7 +670,7 @@ Write $w_k$ for the entry of constant curvature $k$. A pause tests **every** upp
 $w_k(D)$ for all $D$ **exactly when** $M$ is simply connected and all its sectional curvatures are at
 most $k$.
 
-For $k=0$ the [17 operations](MINIMAL.md#seventeen-operations-for-positive-curvature) answer this
+For $k=0$ in dimension at least two the [17 operations](MINIMAL.md#seventeen-operations-for-positive-curvature) answer this
 without a clock. This test has 12 but needs the pause and the number $D$, which has to come
 from elsewhere, for instance from two echoes. At small sizes the wait also gives a value. On a closed
 manifold of dimension two or more whose largest sectional curvature is $K$,
@@ -682,11 +712,13 @@ that direction, with its corners at distance $r=D/2$ from the centre. Its sides 
 more than $w_k(D)$. Now suppose that $M$ is not simply connected. It has [loops that are almost circles](#every-complete-space),
 and quarter turns on them give a wait of almost $D$.
 
-The [formalized direction](../PhysicalMemory/WaitCurvature.lean) starts
-from the bound on waits. It proves simple connectivity and the upper bound
-on every sectional curvature. For the reverse direction the metric
-comparison is a separate hypothesis. The proofs for the four explicit
-models in the table use their own distances directly.
+Lean [derives](../PhysicalMemory/WaitCurvature.lean) simple connectivity
+and the upper bound on every sectional curvature from the bound on waits.
+For $k=0$ it [also proves the converse](../PhysicalMemory/ComparisonTests.lean).
+Thus in dimension at least two the 17 work exactly when the timed test
+can exceed the flat bound at some scale. For $k<0$ the general upper
+estimate still takes a comparison inequality as a hypothesis. The proofs
+for the four explicit models in the table use their own distances directly.
 
 **Small sizes.** The square where the curvature is $K$ gives the lower bound. For small $D$ all four points lie in a
 ball that is CAT($K$), which gives the upper bound. $\square$

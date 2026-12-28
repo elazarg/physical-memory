@@ -5,13 +5,15 @@ public import Mathlib.Analysis.Calculus.FDeriv.Pow
 public import Mathlib.Analysis.ODE.Gronwall
 
 /-!
-# The radial field in constant curvature
+# The radial field and its covariant derivative
 
-Let `f` be a function with `|∇f|² = 2f - kf²`, like `(1 - cos ρ)` for the distance `ρ` from a point of the unit sphere.
-In a metric of constant curvature `k` the second derivative of `f` satisfies a linear equation along the gradient `V` of
-`f`: if `N v = ∇_v V - (1 - kf) v`, then the derivative of `N` along `V` is linear in `N`. So `N` vanishes along a ray
-on which it is at most a multiple of the length of `V`. This is the main step for the law of cosines, in Section 5 of
-`notes/CUTPOINTS.md`.
+Let `V` be the gradient of `f`, with `|V|² = 2f - kf²`. Examples include `f = ρ² / 2` for `k = 0` and `f = 1 - cos ρ`
+for `k = 1`, where `ρ` is the distance from a point. We derive the equation for the covariant derivative of `V`
+along itself, keeping the curvature term explicit.
+
+In constant curvature `k`, the defect `N v = ∇_v V - (1 - kf) v` satisfies a homogeneous linear equation along `V`.
+It vanishes along a ray on which its norm is at most a multiple of the length of `V`. This is the main step for
+the law of cosines in Section 5 of `notes/CUTPOINTS.md`.
 -/
 
 set_option maxSynthPendingDepth 5
@@ -24,13 +26,12 @@ open Set Filter Topology Metric Module
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- `V` is the gradient of `f`, and `|V|² = 2f - kf²`, in a metric of constant curvature `k` on `W`. -/
+/-- `V` is the gradient of `f`, and `|V|² = 2f - kf²`, on `W`. The parameter `k` need not equal the curvature. -/
 structure RadialField (g : E → E →L[ℝ] E →L[ℝ] ℝ) (Γ : E → E →L[ℝ] E →L[ℝ] E) (k : ℝ) (f : E → ℝ) (V : E → E)
     (W : Set E) : Prop where
   isOpen : IsOpen W
   leviCivita : LeviCivita g Γ W
   differentiableAt : ∀ x ∈ W, DifferentiableAt ℝ Γ x
-  curvature : ∀ x ∈ W, ∀ ζ ξ η, curv Γ x ζ ξ η = k • (g x ξ η • ζ - g x ζ η • ξ)
   contDiffOn : ContDiffOn ℝ 2 V W
   gradient : ∀ x ∈ W, HasFDerivAt f (g x (V x)) x
   sq : ∀ x ∈ W, g x (V x) (V x) = 2 * f x - k * f x ^ 2
@@ -107,9 +108,9 @@ theorem hasFDerivAt_cov (hx : x ∈ W) : ∃ T : E →L[ℝ] E →L[ℝ] E, HasF
   abel
 
 /-- The derivative of the covariant derivative of `V` along `V`. -/
-theorem fderiv_cov (hx : x ∈ W) (v : E) : fderiv ℝ (cov Γ V) x (V x) v =
-    (1 - k * f x) • cov Γ V x v - cov Γ V x (cov Γ V x v) - (k * g x (V x) (V x)) • v +
-      cov Γ V x (Γ x (V x) v) - Γ x (V x) (cov Γ V x v) := by
+theorem fderiv_cov_general (hx : x ∈ W) (v : E) : fderiv ℝ (cov Γ V) x (V x) v =
+    (1 - k * f x) • cov Γ V x v - cov Γ V x (cov Γ V x v) - (k * g x (V x) v) • V x +
+      curv Γ x (V x) v (V x) + cov Γ V x (Γ x (V x) v) - Γ x (V x) (cov Γ V x v) := by
   have hL := h.leviCivita
   obtain ⟨T, hT, hT'⟩ := h.hasFDerivAt_cov hx
   have k1 := hT.clm_apply (h.hasFDerivAt hx)
@@ -118,32 +119,59 @@ theorem fderiv_cov (hx : x ∈ W) (v : E) : fderiv ℝ (cov Γ V) x (V x) v =
     filter_upwards [h.isOpen.mem_nhds hx] with y hy using h.cov_self hy)))
   simp only [add_apply, ContinuousLinearMap.comp_apply, ContinuousLinearMap.flip_apply, smul_apply, neg_apply,
     ContinuousLinearMap.smulRight_apply, hT'] at k3
-  have k4 := h.curvature x hx (V x) v (V x)
-  simp only [curv] at k4
-  have k5 : fderiv ℝ (fderiv ℝ V) x (V x) v = fderiv ℝ (fderiv ℝ V) x v (V x) :=
+  have k4 : fderiv ℝ (fderiv ℝ V) x (V x) v = fderiv ℝ (fderiv ℝ V) x v (V x) :=
     second_derivative_symmetric_of_eventually (by
       filter_upwards [h.isOpen.mem_nhds hx] with y hy using h.hasFDerivAt hy) (h.hasFDerivAt' hx) _ _
-  have k6 := h.cov_self hx
-  have k7 : fderiv ℝ V x v = cov Γ V x v - Γ x v (V x) := by rw [cov_apply]; abel
-  have k8 : fderiv ℝ V x (V x) = (1 - k * f x) • V x - Γ x (V x) (V x) := by rw [← k6, cov_apply]; abel
-  rw [hT.fderiv, hT', k5, k8]
-  rw [k7] at k3
+  have k5 := h.cov_self hx
+  have k6 : fderiv ℝ V x v = cov Γ V x v - Γ x v (V x) := by rw [cov_apply]; abel
+  have k7 : fderiv ℝ V x (V x) = (1 - k * f x) • V x - Γ x (V x) (V x) := by rw [← k5, cov_apply]; abel
+  rw [hT.fderiv, hT', k4, k7]
+  rw [k6] at k3
   rw [hL.torsion x hx (V x) v]
-  rw [hL.symm x hx v (V x)] at k4
-  simp only [map_sub, map_smul, smul_eq_mul] at k3 k4 ⊢
-  linear_combination (norm := module) k3 + k4
+  simp only [curv, map_sub, map_smul, smul_eq_mul] at k3 ⊢
+  linear_combination (norm := module) k3
+
+/-- In constant curvature the curvature and gradient terms combine. -/
+theorem fderiv_cov (hx : x ∈ W)
+    (hk : ∀ ζ ξ η, curv Γ x ζ ξ η = k • (g x ξ η • ζ - g x ζ η • ξ)) (v : E) : fderiv ℝ (cov Γ V) x (V x) v =
+    (1 - k * f x) • cov Γ V x v - cov Γ V x (cov Γ V x v) - (k * g x (V x) (V x)) • v +
+      cov Γ V x (Γ x (V x) v) - Γ x (V x) (cov Γ V x v) := by
+  rw [h.fderiv_cov_general hx, hk, h.leviCivita.symm x hx v (V x)]
+  module
 
 /-- The defect of the law of cosines. -/
 noncomputable def defect (Γ : E → E →L[ℝ] E →L[ℝ] E) (k : ℝ) (f : E → ℝ) (V : E → E) (x : E) : E →L[ℝ] E :=
   cov Γ V x - (1 - k * f x) • ContinuousLinearMap.id ℝ E
 
-theorem hasFDerivAt_defect (hx : x ∈ W) : ∃ T : E →L[ℝ] E →L[ℝ] E, HasFDerivAt (defect Γ k f V) T x ∧
+theorem differentiableAt_defect (hx : x ∈ W) : DifferentiableAt ℝ (defect Γ k f V) x := by
+  obtain ⟨T, hT, -⟩ := h.hasFDerivAt_cov hx
+  have hs := (((h.gradient x hx).const_mul k).const_sub 1).smul_const (ContinuousLinearMap.id ℝ E)
+  exact (hT.sub hs).differentiableAt
+
+omit h in
+/-- At `k = 0` the defect is the Hessian of `f` minus the identity.
+Its derivative along the gradient has a curvature term, with no assumption on its sign. -/
+theorem fderiv_defect_zero (h₀ : RadialField g Γ 0 f V W) (hx : x ∈ W) (v : E) :
+    fderiv ℝ (defect Γ 0 f V) x (V x) v =
+      -defect Γ 0 f V x v - defect Γ 0 f V x (defect Γ 0 f V x v) + curv Γ x (V x) v (V x) +
+      defect Γ 0 f V x (Γ x (V x) v) - Γ x (V x) (defect Γ 0 f V x v) := by
+  obtain ⟨T, hT, -⟩ := h₀.hasFDerivAt_cov hx
+  have hd : HasFDerivAt (defect Γ 0 f V) T x := by
+    rw [show defect Γ 0 f V = fun y => cov Γ V y - ContinuousLinearMap.id ℝ E by funext y; simp [defect]]
+    exact hT.sub_const _
+  rw [hd.fderiv, ← hT.fderiv, h₀.fderiv_cov_general hx]
+  simp only [defect, zero_mul, sub_zero, one_smul, zero_smul, sub_apply, ContinuousLinearMap.id_apply, map_sub]
+  module
+
+theorem hasFDerivAt_defect (hx : x ∈ W)
+    (hk : ∀ ζ ξ η, curv Γ x ζ ξ η = k • (g x ξ η • ζ - g x ζ η • ξ)) :
+    ∃ T : E →L[ℝ] E →L[ℝ] E, HasFDerivAt (defect Γ k f V) T x ∧
     T (V x) = -(cov Γ V x ∘L defect Γ k f V x) + defect Γ k f V x ∘L Γ x (V x) - Γ x (V x) ∘L defect Γ k f V x := by
   obtain ⟨T, hT, -⟩ := h.hasFDerivAt_cov hx
   have k1 := (((h.gradient x hx).const_mul k).const_sub 1).smul_const (ContinuousLinearMap.id ℝ E)
   refine ⟨_, hT.sub k1, ?_⟩
   ext v
-  have k2 := h.fderiv_cov hx v
+  have k2 := h.fderiv_cov hx hk v
   rw [hT.fderiv] at k2
   simp only [defect, add_apply, sub_apply, neg_apply, smul_apply, ContinuousLinearMap.comp_apply,
     ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.id_apply, map_sub, map_smul, k2, smul_eq_mul]
@@ -151,7 +179,9 @@ theorem hasFDerivAt_defect (hx : x ∈ W) : ∃ T : E →L[ℝ] E →L[ℝ] E, H
 
 /-- Along a ray from the centre of `f` the defect satisfies a linear equation, so it vanishes. `S` is the length of
 `V` on the ray. -/
-theorem defect_eq_zero {c c' : ℝ → E} {S : ℝ → ℝ} {ℓ M : ℝ} (hc : ∀ t ∈ Ioc 0 ℓ, HasDerivAt c (c' t) t)
+theorem defect_eq_zero
+    (hk : ∀ x ∈ W, ∀ ζ ξ η, curv Γ x ζ ξ η = k • (g x ξ η • ζ - g x ζ η • ξ))
+    {c c' : ℝ → E} {S : ℝ → ℝ} {ℓ M : ℝ} (hc : ∀ t ∈ Ioc 0 ℓ, HasDerivAt c (c' t) t)
     (hm : ∀ t ∈ Ioc 0 ℓ, c t ∈ W) (hV : ∀ t ∈ Ioc 0 ℓ, V (c t) = S t • c' t)
     (hS : ∀ t ∈ Ioc 0 ℓ, HasDerivAt S (1 - k * f (c t)) t) (hS0 : Tendsto S (𝓝[>] 0) (𝓝 0))
     (hS1 : ∀ t ∈ Ioc 0 ℓ, S t ≠ 0) (hM0 : 0 ≤ M)
@@ -161,7 +191,7 @@ theorem defect_eq_zero {c c' : ℝ → E} {S : ℝ → ℝ} {ℓ M : ℝ} (hc : 
   set A := fun t => S t • N t with hA
   -- the equation
   have key : ∀ t ∈ Ioc 0 ℓ, ∃ A', HasDerivAt A A' t ∧ ‖A'‖ ≤ 3 * M * ‖A t‖ := fun t ht => by
-    obtain ⟨T, hT, hT'⟩ := h.hasFDerivAt_defect (hm t ht)
+    obtain ⟨T, hT, hT'⟩ := h.hasFDerivAt_defect (hm t ht) (hk _ (hm t ht))
     have k1 := hT.comp_hasDerivAt t (hc t ht)
     have k2 : S t • T (c' t) = -(cov Γ V (c t) ∘L N t) + S t • (N t ∘L Γ (c t) (c' t) - Γ (c t) (c' t) ∘L N t) := by
       rw [← map_smul, ← hV t ht, hT', hV t ht]
@@ -217,18 +247,18 @@ theorem defect_eq_zero {c c' : ℝ → E} {S : ℝ → ℝ} {ℓ M : ℝ} (hc : 
   exact (smul_eq_zero.1 k3).resolve_left (hS1 t ht)
 
 /-- The same with bounds only close to the beginning of the ray. -/
-theorem defect_eq_zero_of_eventually {c c' : ℝ → E} {S : ℝ → ℝ} {ℓ M : ℝ} (hc : ∀ t ∈ Ioc 0 ℓ, HasDerivAt c (c' t) t)
+theorem defect_eq_zero_of_eventually
+    (hk : ∀ x ∈ W, ∀ ζ ξ η, curv Γ x ζ ξ η = k • (g x ξ η • ζ - g x ζ η • ξ))
+    {c c' : ℝ → E} {S : ℝ → ℝ} {ℓ M : ℝ} (hc : ∀ t ∈ Ioc 0 ℓ, HasDerivAt c (c' t) t)
     (hm : ∀ t ∈ Ioc 0 ℓ, c t ∈ W) (hV : ∀ t ∈ Ioc 0 ℓ, V (c t) = S t • c' t)
     (hS : ∀ t ∈ Ioc 0 ℓ, HasDerivAt S (1 - k * f (c t)) t) (hS0 : Tendsto S (𝓝[>] 0) (𝓝 0))
     (hS1 : ∀ t ∈ Ioc 0 ℓ, S t ≠ 0) (hc' : ContinuousOn c' (Ioc 0 ℓ))
     (hM : ∀ᶠ t in 𝓝[>] (0 : ℝ), ‖defect Γ k f V (c t)‖ ≤ M * |S t| ∧ ‖Γ (c t) (c' t)‖ ≤ M) {t : ℝ}
     (ht : t ∈ Ioc 0 ℓ) : defect Γ k f V (c t) = 0 := by
-  have hcc : ContinuousOn c (Ioc 0 ℓ) := fun t ht => (hc t ht).continuousAt.continuousWithinAt
   have hSc : ContinuousOn S (Ioc 0 ℓ) := fun t ht => (hS t ht).continuousAt.continuousWithinAt
   have k1 : ContinuousOn (fun t => ‖defect Γ k f V (c t)‖ / |S t|) (Ioc 0 ℓ) := by
     refine ContinuousOn.div (ContinuousOn.norm fun t ht => ?_) hSc.abs fun t ht => abs_ne_zero.2 (hS1 t ht)
-    obtain ⟨T, hT, -⟩ := h.hasFDerivAt_defect (hm t ht)
-    exact (hT.continuousAt.comp (hc t ht).continuousAt).continuousWithinAt
+    exact ((h.differentiableAt_defect (hm t ht)).continuousAt.comp (hc t ht).continuousAt).continuousWithinAt
   have k2 : ContinuousOn (fun t => ‖Γ (c t) (c' t)‖) (Ioc 0 ℓ) := by
     refine (ContinuousOn.clm_apply (fun t ht => ?_) hc').norm
     exact ((h.differentiableAt _ (hm t ht)).continuousAt.comp (hc t ht).continuousAt).continuousWithinAt
@@ -238,7 +268,7 @@ theorem defect_eq_zero_of_eventually {c c' : ℝ → E} {S : ℝ → ℝ} {ℓ M
   obtain ⟨M₂, h2⟩ := (isCompact_Icc.bddAbove_image (k2.mono hsub))
   have b1 : M ≤ max (max M 0) (max M₁ M₂) := (le_max_left _ _).trans (le_max_left _ _)
   have b0 : 0 ≤ max (max M 0) (max M₁ M₂) := (le_max_right _ _).trans (le_max_left _ _)
-  refine h.defect_eq_zero hc hm hV hS hS0 hS1 b0 (fun s hs => ?_) (fun s hs => ?_) ht
+  refine h.defect_eq_zero hk hc hm hV hS hS0 hS1 b0 (fun s hs => ?_) (fun s hs => ?_) ht
   · rcases le_or_gt s ε with k | k
     · exact (hε' ⟨hs.1, k⟩).1.trans (mul_le_mul_of_nonneg_right b1 (abs_nonneg _))
     · have := h1 (mem_image_of_mem _ (show s ∈ Icc ε ℓ from ⟨k.le, hs.2⟩))
@@ -249,22 +279,28 @@ theorem defect_eq_zero_of_eventually {c c' : ℝ → E} {S : ℝ → ℝ} {ℓ M
     · have := h2 (mem_image_of_mem _ (show s ∈ Icc ε ℓ from ⟨k.le, hs.2⟩))
       exact this.trans ((le_max_right _ _).trans (le_max_right _ _))
 
+/-- The second derivative along a geodesic is the Hessian evaluated on its velocity. -/
+theorem hasDerivAt_geodesic_general {γ γ' : ℝ → E} {t : ℝ} (hx : γ t ∈ W)
+    (h1 : HasDerivAt γ (γ' t) t) (h2 : HasDerivAt γ' (-Γ (γ t) (γ' t) (γ' t)) t) :
+    HasDerivAt (fun s => f (γ s)) (g (γ t) (V (γ t)) (γ' t)) t ∧
+      HasDerivAt (fun s => g (γ s) (V (γ s)) (γ' s)) (g (γ t) (cov Γ V (γ t) (γ' t)) (γ' t)) t := by
+  have hL := h.leviCivita
+  refine ⟨(h.gradient _ hx).comp_hasDerivAt t h1, ?_⟩
+  have k1 := (((hL.metric _ hx).comp_hasDerivAt t h1).clm_apply ((h.hasFDerivAt hx).comp_hasDerivAt t h1)).clm_apply h2
+  refine k1.congr_deriv ?_
+  simp [cov_apply, hL.compatible _ hx]
+  ring
+
 /-- Where the defect vanishes, `f` satisfies `f'' = 1 - kf` along geodesics. -/
 theorem hasDerivAt_geodesic {γ γ' : ℝ → E} {t : ℝ} (hx : γ t ∈ W) (h0 : defect Γ k f V (γ t) = 0)
     (h1 : HasDerivAt γ (γ' t) t) (h2 : HasDerivAt γ' (-Γ (γ t) (γ' t) (γ' t)) t) :
     HasDerivAt (fun s => f (γ s)) (g (γ t) (V (γ t)) (γ' t)) t ∧
       HasDerivAt (fun s => g (γ s) (V (γ s)) (γ' s)) ((1 - k * f (γ t)) * g (γ t) (γ' t) (γ' t)) t := by
-  have hL := h.leviCivita
-  refine ⟨(h.gradient _ hx).comp_hasDerivAt t h1, ?_⟩
-  have k1 := (((hL.metric _ hx).comp_hasDerivAt t h1).clm_apply ((h.hasFDerivAt hx).comp_hasDerivAt t h1)).clm_apply h2
-  refine k1.congr_deriv ?_
   have k2 : cov Γ V (γ t) (γ' t) = (1 - k * f (γ t)) • γ' t := by
     have := congrArg (fun T : E →L[ℝ] E => T (γ' t)) h0
     simpa [defect, sub_eq_zero] using this
-  rw [cov_apply] at k2
-  have k3 : fderiv ℝ V (γ t) (γ' t) = (1 - k * f (γ t)) • γ' t - Γ (γ t) (γ' t) (V (γ t)) := by rw [← k2]; abel
-  simp [k3, hL.compatible _ hx]
-  ring
+  obtain ⟨h₁, h₂⟩ := h.hasDerivAt_geodesic_general hx h1 h2
+  exact ⟨h₁, by simpa only [k2, map_smul, smul_apply, smul_eq_mul] using h₂⟩
 
 end RadialField
 

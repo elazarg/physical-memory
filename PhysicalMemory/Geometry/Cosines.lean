@@ -202,16 +202,15 @@ theorem isOpen_domain (a : E) : IsOpen (C.domain a) :=
 
 variable [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
 
-/-- In constant curvature the distance from a point gives a radial field. -/
+/-- The distance from a point gives a radial field for every choice of model curvature `k`. -/
 theorem radialField (hg : IsForm q C.g) {a : E} (ha : a ∈ ball (extChartAt 𝓘(ℝ, E) q q) C.R)
-    {U : Set E} (hU : IsOpen U) (hk : ∀ x ∈ U, CurvatureAt C.g x k) :
+    {U : Set E} (hU : IsOpen U) :
     RadialField C.g (christoffel C.g) k (fun x => vs k (C.chartDist a x)) (C.field k a) (C.domain a ∩ U) := by
   have hL := C.leviCivita hg
   have hb : ∀ x ∈ C.domain a ∩ U, x ∈ ball (extChartAt 𝓘(ℝ, E) q q) C.R := fun x hx => hx.1.2.1
   refine ⟨(C.isOpen_domain a).inter hU, ⟨fun x hx => hL.symm x (hb x hx), fun x hx => hL.pos x (hb x hx),
     fun x hx => hL.torsion x (hb x hx), fun x hx => hL.metric x (hb x hx), fun x hx => hL.compatible x (hb x hx)⟩,
-    fun x hx => C.differentiableAt_christoffel hg (hb x hx), fun x hx => hk x hx.2, fun x hx => ?_, fun x hx => ?_,
-    fun x hx => ?_⟩
+    fun x hx => C.differentiableAt_christoffel hg (hb x hx), fun x hx => ?_, fun x hx => ?_, fun x hx => ?_⟩
   · have h0 := C.chartDist_pos ha hx.1
     have k1 : ContDiffAt ℝ 2 (fun y => C.chartDist a y ^ 2) x :=
       ((C.segments.contDiffOn_sq_dist C.metric C.contDiffOn).contDiffAt
@@ -410,12 +409,22 @@ theorem eventually_defect_le {w : X} (hw : w ∈ ball q C.r)
   · rw [norm_one, mul_one] at k2
     exact k2.trans (le_max_right _ _)
 
-/-- The law of cosines close to a point. -/
-theorem exists_defect_zero (hg : IsForm q C.g) {U : Set E} (hU : IsOpen U) (hqU : C.coord q ∈ U)
-    (hk : ∀ x ∈ U, CurvatureAt C.g x k) :
+/-- Transfer a radial estimate to all distinct pairs of points in a small ball.
+The bounds near the start of each ray come from smoothness of the pull map. -/
+theorem exists_defect_of_radial (hg : IsForm q C.g) {U : Set E} (hU : IsOpen U) (hqU : C.coord q ∈ U)
+    (P : E → (E →L[ℝ] E) → Prop)
+    (estimate : ∀ {f : E → ℝ} {V : E → E} {W : Set E}, RadialField C.g (christoffel C.g) k f V W →
+      W ⊆ U → ∀ {c c' : ℝ → E} {ℓ M : ℝ},
+        (∀ t ∈ Ioc 0 ℓ, HasDerivAt c (c' t) t) →
+        (∀ t ∈ Ioc 0 ℓ, c t ∈ W) → (∀ t ∈ Ioc 0 ℓ, V (c t) = sn k t • c' t) →
+        (∀ t ∈ Ioc 0 ℓ, HasDerivAt (sn k) (1 - k * f (c t)) t) → Tendsto (sn k) (𝓝[>] 0) (𝓝 0) →
+        (∀ t ∈ Ioc 0 ℓ, sn k t ≠ 0) → ContinuousOn c' (Ioc 0 ℓ) →
+        (∀ᶠ t in 𝓝[>] (0 : ℝ), ‖RadialField.defect (christoffel C.g) k f V (c t)‖ ≤ M * |sn k t| ∧
+          ‖christoffel C.g (c t) (c' t)‖ ≤ M) → ∀ {t : ℝ}, t ∈ Ioc 0 ℓ →
+        P (c t) (RadialField.defect (christoffel C.g) k f V (c t))) :
     ∃ r > 0, r ≤ C.r ∧ ∀ w ∈ ball q r, ∀ x ∈ ball q r, w ≠ x → C.coord x ∈ C.domain (C.coord w) ∩ U ∧
-      RadialField.defect (christoffel C.g) k (fun x => vs k (C.chartDist (C.coord w) x)) (C.field k (C.coord w))
-        (C.coord x) = 0 := by
+      P (C.coord x) (RadialField.defect (christoffel C.g) k (fun x => vs k (C.chartDist (C.coord w) x))
+        (C.field k (C.coord w)) (C.coord x)) := by
   obtain ⟨r₁, h1, h1', hthrough⟩ := C.exists_through
   obtain ⟨r₂, h2, hpull⟩ := C.exists_fderiv_pull
   have h3 : 0 < Real.pi / (2 * (√k + 1)) := by have := Real.sqrt_nonneg k; have := Real.pi_pos; positivity
@@ -451,10 +460,10 @@ theorem exists_defect_zero (hg : IsForm q C.g) {U : Set E} (hU : IsOpen U) (hqU 
       rw [mem_ball]; linarith [ht.2, dist_triangle_right w x q]
   have hcd : ∀ t ∈ Ioc 0 d, C.chartDist (C.coord w) (C.coord (σ t)) = t := fun t ht => by
     rw [chartDist, C.symm_coord hwr, C.symm_coord (a2 t (Ioo_subset_Icc_self (mem t ht))), hdist t ht]
-  have hF := C.radialField hg hx0 hU hk
+  have hF := C.radialField (k := k) hg hx0 hU
   obtain ⟨M, hM⟩ := C.eventually_defect_le (k := k) hwr (hpull w hw2) hg a1 a2 (by linarith) (by linarith) a3
   have md : d ∈ Ioc 0 d := ⟨hd0, le_rfl⟩
-  have key := hF.defect_eq_zero_of_eventually (c := fun t => C.coord (σ t)) (c' := C.velocity σ) (S := sn k) (ℓ := d)
+  have key := estimate hF (fun _ hx => hx.2) (c := fun t => C.coord (σ t)) (c' := C.velocity σ) (ℓ := d)
     (M := M) (fun t ht => C.hasDerivAt_ray a1 a2 (mem t ht)) hdom (fun t ht => by
       have := C.pull_ray a1 a2 (by linarith) ht.1 (mem t ht).2
       rw [a3] at this
@@ -476,6 +485,16 @@ theorem exists_defect_zero (hg : IsForm q C.g) {U : Set E} (hU : IsOpen U) (hqU 
   have hdd := hdom d md
   simp only [a4] at key hdd
   exact ⟨hdd, key⟩
+
+/-- The law of cosines close to a point. -/
+theorem exists_defect_zero (hg : IsForm q C.g) {U : Set E} (hU : IsOpen U) (hqU : C.coord q ∈ U)
+    (hk : ∀ x ∈ U, CurvatureAt C.g x k) :
+    ∃ r > 0, r ≤ C.r ∧ ∀ w ∈ ball q r, ∀ x ∈ ball q r, w ≠ x → C.coord x ∈ C.domain (C.coord w) ∩ U ∧
+      RadialField.defect (christoffel C.g) k (fun x => vs k (C.chartDist (C.coord w) x)) (C.field k (C.coord w))
+        (C.coord x) = 0 := by
+  refine C.exists_defect_of_radial (k := k) hg hU hqU (fun _ N => N = 0) ?_
+  intro f V W hF hsub c c' ℓ M hc hm hV hS hS0 hS1 hc' hM t ht
+  exact hF.defect_eq_zero_of_eventually (fun x hx => hk x (hsub hx)) hc hm hV hS hS0 hS1 hc' hM ht
 
 /-- Statement (L) of the notes, close to `q`. -/
 theorem exists_lawful (hg : IsForm q C.g) (hk : ∀ᶠ x in 𝓝 (C.coord q), CurvatureAt C.g x k) :
@@ -500,7 +519,7 @@ theorem exists_lawful (hg : IsForm q C.g) (hk : ∀ᶠ x in 𝓝 (C.coord q), Cu
   push Not at hin
   have hwr := ball_subset_ball h1 hw
   have hmr : ∀ t ∈ Icc a b, γ t ∈ ball q C.r := fun t ht => ball_subset_ball h1 (hm t ht)
-  have hF := C.radialField hg (a := C.coord w) (C.near w hwr).2 hU hkU
+  have hF := C.radialField (k := k) hg (a := C.coord w) (C.near w hwr).2 hU
   have hcont : ContinuousOn (fun t => vs k (dist w (γ t))) (Icc a b) :=
     (contDiff_vs.continuous.comp (continuous_const.dist continuous_id)).comp_continuousOn hγ.continuousOn
   refine Lawful.closure hab hcont ?_
