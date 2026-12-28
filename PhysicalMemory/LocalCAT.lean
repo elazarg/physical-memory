@@ -29,14 +29,22 @@ def LocalCATZero (X : Type) [MetricSpace X] : Prop :=
 theorem CATOn.mono {U V : Set X} (h : CATOn U) (hV : V ⊆ U) : CATOn V :=
   fun a ha b hb u hu => h a (hV ha) b (hV hb) u (hV hu)
 
-theorem LocalCATZero.uniform [ProperSpace X] (h : LocalCATZero X) (p : X) (R : ℝ) :
-    ∃ r > 0, ∀ x ∈ closedBall p R, CATOn (ball x r) := by
+/-- One comparison radius works throughout a compact set. The only
+property of the comparison used here is stability under restriction. -/
+theorem uniform_comparison_radius {P : Set X → Prop} {K : Set X} (hK : IsCompact K)
+    (mono : ∀ {U V}, P U → V ⊆ U → P V)
+    (h : ∀ x : X, ∃ r > 0, P (ball x r)) :
+    ∃ r > 0, ∀ x ∈ K, P (ball x r) := by
   choose r hr hcmp using h
-  obtain ⟨δ, hδ, hcov⟩ := lebesgue_number_lemma_of_metric (isCompact_closedBall p R)
+  obtain ⟨δ, hδ, hcov⟩ := lebesgue_number_lemma_of_metric hK
     (fun q => isOpen_ball (x := q) (ε := r q))
     fun q _ => Set.mem_iUnion.2 ⟨q, mem_ball_self (hr q)⟩
   refine ⟨δ, hδ, fun x hx => ?_⟩
   obtain ⟨q,hq⟩ := hcov x hx
-  exact (hcmp q).mono hq
+  exact mono (hcmp q) hq
+
+theorem LocalCATZero.uniform [ProperSpace X] (h : LocalCATZero X) (p : X) (R : ℝ) :
+    ∃ r > 0, ∀ x ∈ closedBall p R, CATOn (ball x r) :=
+  uniform_comparison_radius (isCompact_closedBall p R) CATOn.mono h
 
 end PhysicalMemory
