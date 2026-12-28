@@ -19,7 +19,7 @@ from pathlib import Path
 
 import z3
 
-from ladder_check import simulate
+from ladder_check import simulate, simulate_intervals
 
 # ---------------------------------------------------------------- the tests
 
@@ -276,13 +276,15 @@ def minus(a):
     return tuple(-x for x in a) if isinstance(a, tuple) else -a
 
 
-def replay(threads, t, d, orders=None):
+def replay(threads, t, d, orders=None, *, error=0):
     """Simulate the registers with these issue times. Do all reads return their values?"""
     ops = operations(threads)
     names = list(ops)
     ev = [(ops[a][0], ops[a][2], ops[a][3]) for a in names]
     land = [t[a] + (1 if kind == 'W' else -1)*d[chr(65+i) + r] for a, (i, kind, r) in zip(names, ev)]
-    result = simulate(ev, [t[a] for a in names], land)
+    times = [t[a] for a in names]
+    result = (simulate_intervals(ev, times, [(m-error, m+error) for m in land])
+              if error else simulate(ev, times, land))
     assert result is not None
     seen, order = result
     ok = all((0 if w is None else ops[names[w]][4]) == ops[names[r]][4] for r, w in seen.items())
@@ -400,25 +402,73 @@ def loop_costs(threads, orders):
             for left, right in cycles([])}
 
 
-def nothing_wasted(threads, orders, loops):
-    """Without any one operation the landing orders no longer force all the loops. A read of a
-    deleted write reads the version before it."""
-    def forced(threads, orders):
-        costs = loop_costs(threads, orders)
-        return all(tuple(tuple(sorted(side.split())) for side in text.split('<')) in costs for text in loops)
+# Each name is a separate deletion. Coordinates of A, B, C, (D), x, y, z in the plane.
+DELETION_SITES = {
+    15: [
+        ('A1 A2 C3 C4 D1 D2', [(0, 1), (1, 2), (1, 2), (0, 0), (2, 2), (0, 0), (1, 2)]),
+        ('A3 A4 B1 B3', [(1, 4), (3, 1), (3, 2), (0, 2), (3, 1), (1, 3), (4, 2)]),
+        ('B2 C1 C2', [(0, 9), (14, 0), (10, 2), (3, 14), (6, 14), (2, 13), (10, 2)]),
+        ('D3 D4', [(1, 4), (0, 0), (0, 3), (5, 3), (0, 0), (2, 4), (0, 3)]),
+    ],
+    16: [
+        ('A1 A2 A4 A5 B2 B3 B4 B5', [(0, 1), (5, 5), (3, 0), (1, 0), (3, 0), (0, 2)]),
+        ('B1 C1 C2 C3 C4', [(7, 0), (7, 6), (0, 10), (3, 1), (0, 10), (8, 3)]),
+        ('C5 C6', [(1, 2), (0, 0), (2, 2), (2, 2), (0, 0), (0, 1)]),
+        ('A3', [(2, 3), (1, 4), (4, 2), (3, 2), (4, 2), (1, 4)]),
+    ],
+    17: [
+        ('A1 A2 A4 B2 B3 B4 B6', [(4, 3), (1, 4), (1, 1), (4, 3), (3, 0), (0, 2)]),
+        ('A6 B1 B5 C4 C5', [(2, 1), (2, 2), (1, 0), (2, 1), (0, 0), (1, 2)]),
+        ('A5 C1 C2', [(1, 1), (1, 0), (0, 1), (1, 1), (2, 2), (0, 1)]),
+        ('A3', [(2, 4), (3, 1), (2, 2), (2, 2), (0, 5), (3, 0)]),
+        ('C3', [(6, 0), (6, 2), (0, 7), (6, 2), (3, 0), (0, 8)]),
+    ],
+    19: [
+        ('A2 A6 A7 B1 B2 C2 C3 C5', [(0, 3), (3, 4), (3, 0), (1, 1), (0, 5), (3, 0)]),
+        ('A3 A4 A5 C1', [(3, 0), (0, 4), (3, 5), (4, 4), (0, 3), (0, 5)]),
+        ('A1 B4 C4', [(1, 0), (3, 2), (2, 5), (0, 1), (2, 0), (3, 3)]),
+        ('B5 B6 C6', [(1, 0), (1, 17), (9, 9), (2, 0), (0, 11), (1, 18)]),
+        ('B3', [(1, 0), (0, 1), (0, 1), (1, 0), (0, 0), (0, 1)]),
+    ],
+}
 
-    assert forced(threads, orders)
-    for i, row in enumerate(threads):
-        for k, (kind, reg, value) in enumerate(row):
+
+def deletion_replays(program):
+    """Delete one operation from the numbered execution and replay the projection in the plane."""
+    threads = parse(program)
+    ops, orders = operations(threads), numbered(threads)
+    size = len(ops)
+    # The projection argument for further deletions uses that every original hit is external.
+    for row in threads:
+        assert all(('W', x, v) not in row for kind, x, v in row if kind == 'R')
+    covered = set()
+    for names, points in DELETION_SITES[size]:
+        assert len(points) == len(threads)+3
+        # One unit is 10,000 ticks. Each effective time differs by less than a tick.
+        d = table(points, lambda p, q: isqrt(10**8 * sum((x-y)**2 for x, y in zip(p, q))))
+        for name in names.split():
+            assert name not in covered
+            covered.add(name)
+            i, k, kind, reg, value = ops[name]
             rest, left = [list(r) for r in threads], dict(orders)
             del rest[i][k]
             if kind == 'W':
                 before = (0, *orders[reg])[orders[reg].index(value)]
                 rest = [[(a, r, before if (a, r, v) == ('R', reg, value) else v) for a, r, v in t] for t in rest]
                 left[reg] = tuple(v for v in orders[reg] if v != value)
-            if forced(rest, left):
-                return False
-    return True
+            if size == 19 and name in ('B5', 'B6'):
+                # Reads alone allow a different order. Check final values separately below.
+                left['z'] = (1, 2, 4, 3)
+            times = schedule(rest, left, d, 3)
+            assert times is not None and replay(rest, times, d, left, error=1), (size, name)
+    assert covered == set(ops)
+    if size == 19:
+        for omit in ({4}, {5}, {4, 5}):
+            rest = [list(row) for row in threads]
+            rest[1] = [op for k, op in enumerate(rest[1]) if k not in omit]
+            allowed = [o for o in landing_orders(rest) if all(o[x][-1] == orders[x][-1] for x in orders)]
+            assert orders in allowed
+            check_loops(rest, RING_LOOPS, allowed)
 
 
 def off_ring(program, points, reg, count):
@@ -900,7 +950,7 @@ def main():
     orders = landing_orders(threads)
     assert sum(map(len, threads)) == 17 and len(orders) == 1
     check_loops(threads, CURVATURE_LOOPS, orders)
-    assert short_proof() and small_patch() and nothing_wasted(threads, orders[0], CURVATURE_LOOPS)
+    assert short_proof() and small_patch()
     assert ring_bound(CURVATURE_LOOPS, [(0,), (2,), (3,), (0, 2), (1, 2), (1, 2, 3)]) == 1920
     off_ring(CURVATURE, [0, 2, 5, 0, 6, 4], 'y', (75, 3))
     d = table(SPHERE, sphere_distance)
@@ -927,6 +977,9 @@ def main():
     assert min(d.values()) >= 1 and replay(threads, schedule(threads, given, d, F(1, 20)), d, given)
     print('16 operations with landing orders: identity and replay on a ring of twelve: ok')
     fifteen()
+    for program in (FIFTEEN, ORDERED, CURVATURE, RING):
+        deletion_replays(program)
+    print('15, 16, 17 and 19 operations: exact planar replays of all 67 single deletions')
     triangle_test()
     print('9 operations with final values or 11 with reads: possible exactly on a strict triangle')
     branch_test()

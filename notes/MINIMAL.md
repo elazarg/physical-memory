@@ -119,8 +119,9 @@ CAT(0). $\square$
 The same figure on a larger scale gives the round sphere and, through its table of distances, a
 finite network that no Euclidean space of any dimension can imitate.
 
-**No operation is wasted.** Remove any one of the 17, and the values no longer force all four
-loops. This remains so if the landing orders are observed. A different program could still be shorter.
+**No operation is wasted.** After [deleting any nonempty set of operations](#what-deletions-can-do)
+from this execution, even the remaining landing orders and read values are possible in the plane.
+A different program could still be shorter.
 
 ## Nineteen operations for a closed loop
 
@@ -284,6 +285,51 @@ one only needs a quadratic check where the right side is nonnegative.
 [FIFTEEN](FIFTEEN.md) rules out all three together in the plane. It uses
 the projection at B directly and reduces the remaining check to three
 parameters by bounding the contributions of A, C and D separately.
+
+## What deletions can do
+
+**Theorem.** Start with the particular numbered executions of the 15, 16,
+17 and 19 above. Delete any nonempty set of operations. Keep the order of
+the surviving writes at each register. If a read loses its source, give
+it the last surviving version before that source, or zero if none remains.
+This is the outcome obtained by erasing operations from the given run,
+since each original read sees an external write or the initial value.
+
+* For the **15, 16 and 17**, a placement at rest in the Euclidean plane
+  reproduces the projected read values **and the complete landing orders**.
+* For the **19**, the plane always reproduces the projected **read values**.
+  It also reproduces the complete orders unless the only operations
+  deleted are one or both of B5 and B6, the final two reads on B.
+  In those three cases even prescribing the original last values
+  still excludes the plane.
+
+This tests the given executions. It leaves open other choices of
+operations, values and orders at smaller sizes.
+
+**One deletion.** The [checker](../checks/minimal_check.py) gives 18
+integer planar placements covering all 67 single deletions. For each it
+rounds distances down in units of $1/10{,}000$, finds issue times and
+verifies that every compared pair of effective times differs by more than
+two ticks. Each rounding error is less than a tick, so the replay is exact.
+For the 19 without B5 or without B6 the replay changes the order on $z$
+from $1,2,3,4$ to $1,2,4,3$. If the original last values are required,
+the checker verifies all nine loops of Theorem 2 in every remaining order,
+even with both reads gone. The same contradiction applies.
+
+**Several deletions.** If a write is to be removed, first remove one
+that lands earliest among those to be removed at its register. Take the
+planar replay for this single deletion. Any read using forwarding in that
+replay must be a read whose source just changed, because all original hits
+were external. Its new source is the predecessor of the deleted write,
+which will survive by the choice of the first deletion. Erase the other
+operations without retiming. Each forwarded read still has its pending
+write. A read with no pending writes cannot acquire any by erasure, so it
+sees precisely the last surviving version in its view.
+
+If only reads are being removed, start with any one whose replay keeps
+the landing orders and then drop the others. In the exceptional case
+where both B5 and B6 are removed, use the replay without B5 and drop B6.
+This proves all the assertions.
 
 ## The least apparatus
 

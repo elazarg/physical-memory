@@ -279,6 +279,16 @@ def simulate(ev, t, m):
     return rf, mo
 
 
+def simulate_intervals(ev, t, bounds):
+    """Replay using closed effective-time intervals when all comparisons are strict."""
+    assert len(ev) == len(t) == len(bounds) and all(lo <= hi for lo, hi in bounds)
+    for i, j in combinations(range(len(ev)), 2):
+        if ev[i][2] == ev[j][2] and 'W' in (ev[i][1], ev[j][1]):
+            a, b = sorted((bounds[i], bounds[j]))
+            assert a[1] < b[0], (ev[i], ev[j], a, b)
+    return simulate(ev, t, [lo for lo, _ in bounds])
+
+
 def solve(ev, rf, mo, mode, given=None, check=True, given_omega=None):
     """Is the execution realizable with fixed delays of the given kind?  (LP via z3.)
     modes: aniso (rho, omega free), quasi (aniso + triangle inequality for directed delays),

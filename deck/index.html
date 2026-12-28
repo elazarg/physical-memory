@@ -1079,6 +1079,10 @@
 <tr><th>Hyperbolic</th><td class="num y" data-reads="11" data-last="9">11</td><td class="num y" data-reads="12" data-last="9">12</td><td class="num y" data-reads="12" data-last="11">12</td><td class="num" data-reads="14 to 29" data-last="14 to 23">14 to 29</td><td class="num" data-reads="14 to 29" data-last="14 to 23">14 to 29</td><td class="num" data-reads="14 to 29" data-last="14 to 23">14 to 29</td><td class="none">—</td></tr>
 </table>
 <div class="controls" id="le-s"><label><input type="radio" name="le" id="le-reads" checked>We see what the reads return</label><label><input type="radio" name="le" id="le-last">We also see the final value of every cell</label>
+<button data-dlg>Deleting a step</button><dialog><form method="dialog"><h3>Does deleting a step give a shorter test?</h3><button>Close</button></form>
+<p>Take the results of the 15, 16, 17 and 19 operations in MINIMAL.md. Erase one or more steps. If a read loses the write it saw, it now sees the preceding write that remains, or zero.</p>
+<p>For the 15, 16 and 17 the plane can reproduce every such shorter result, even the order in which writes landed. For the 19 it can always reproduce the reads. If all we erase is one or both of B’s last two reads, the plane has to change the last value of a cell.</p>
+<p>We checked all 67 ways to erase one step using 18 placements in the plane. Deleting more steps follows from the rule for pending writes. A different program could still be shorter.</p></dialog>
 <button data-dlg>Sizes for motion</button><dialog><form method="dialog"><h3>Sizes for motion</h3><button>Close</button></form>
 <table class="grid left"><tr><th>What the result shows</th><th>Reads</th><th>With final values</th><th></th></tr>
 <tr><th>Something moves</th><td>8</td><td>8</td><td>least</td></tr>

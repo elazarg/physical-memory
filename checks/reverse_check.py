@@ -4,7 +4,7 @@ from itertools import combinations
 from math import acos, isqrt, sqrt
 
 from compact_check import SPACE, SPHERE
-from ladder_check import simulate
+from ladder_check import simulate_intervals, tc
 
 PAIRS = list(combinations(range(4), 2))
 
@@ -112,6 +112,75 @@ def mixed(sphere=False, extra=False, final=False):
     return threads, registers, {'z': 1} if final else {}
 
 
+def subset_paths(ev, values, final):
+    """Check the proof from the operations and observations alone, without a placement."""
+    n = len(ev)
+    # Nodes i and n+i are issue and landing. Edges below are forced in every run.
+    edges = [1 << i for i in range(2*n)]
+    writes = {x: [i for i, (_, k, y) in enumerate(ev) if k == 'W' and x == y]
+              for _, _, x in ev}
+
+    def before(i, j):
+        return i < j and ev[i][0] == ev[j][0]
+
+    def one(x):
+        w, = [i for i in writes[x] if values[i]]
+        return w
+
+    for i, (_, kind, x) in enumerate(ev):
+        if i and before(i-1, i):
+            edges[i-1] |= 1 << i
+        if kind == 'W':
+            edges[i] |= 1 << (n+i)
+            if final.get(x) == 1 and not values[i]:
+                edges[n+i] |= 1 << (n+one(x))
+        elif values[i]:
+            source = one(x)
+            assert ev[source][0] != ev[i][0]
+            edges[n+source] |= 1 << i
+            # A pending zero would be forwarded. A visible zero must precede the one.
+            for w in writes[x]:
+                if before(w, i):
+                    assert not values[w]
+                    edges[n+w] |= 1 << (n+source)
+        else:
+            assert all(values[w] and ev[w][0] != ev[i][0] for w in writes[x])
+    reach = tc(edges)
+
+    def path(i, j):
+        return bool(reach[i] & (1 << j))
+
+    def misses(x):
+        return [i for i, (_, k, y) in enumerate(ev) if k == 'R' and y == x and not values[i]]
+
+    # Each missing signal follows from a missed landing or from first arrival.
+    atoms, tops = [], []
+    for k in range(4):
+        x = f'x{k}'
+        w = one(x)
+        if misses(x):
+            top, = misses(x)
+            atom = n+w
+        else:
+            z = one(f'z{k}' if f'z{k}' in writes else 'z')
+            assert before(z, w)
+            atom, top = w, n+z
+        assert not path(atom, top)
+        atoms.append(atom)
+        tops.append(top)
+    # Find a pair event between the two atoms and the two complementary tops.
+    for ij in PAIRS:
+        assert any(all(path(atoms[k], q) if k in ij else path(q, tops[k]) for k in range(4))
+                   for q in range(2*n)), ij
+    if 'w' in writes:
+        # Each atom is strictly after some w issue, and each top leads to a miss.
+        assert len(writes['w']) == 2
+        for atom in atoms:
+            assert any(before(w, w+1) and path(w+1, atom) for w in writes['w'] if w+1 < n)
+        for top in tops:
+            assert any(path(top, r) for r in misses('w'))
+
+
 def replay(program, sphere):
     threads, registers, final = program
     ev, t, values, bounds = [], [], [], []
@@ -125,12 +194,8 @@ def replay(program, sphere):
             values.append(bit)
             lo, hi = delay(site, registers[reg], sphere)
             bounds.append((time+lo, time+hi) if kind == 'W' else (time-hi, time-lo))
-    # Every comparison used by simulate has the same answer throughout the intervals.
-    for i, j in combinations(range(len(ev)), 2):
-        if ev[i][2] == ev[j][2] and 'W' in (ev[i][1], ev[j][1]):
-            a, b = sorted((bounds[i], bounds[j]))
-            assert a[1] < b[0], (ev[i], ev[j], a, b)
-    rf, mo = simulate(ev, t, [lo for lo, _ in bounds])
+    subset_paths(ev, values, final)
+    rf, mo = simulate_intervals(ev, t, bounds)
     for r, w in rf.items():
         assert values[r] == (0 if w is None else values[w]), (ev[r], w)
     assert all(values[mo[x][-1]] == bit for x, bit in final.items())

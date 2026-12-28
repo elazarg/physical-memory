@@ -112,6 +112,10 @@ would put their signal order in the Euclidean plane, a contradiction.
 
 Run `./check.sh reverse`. The [checker](../checks/reverse_check.py) gives
 integer positions in 3-space and integer directions on the unit sphere.
+Independently of the coordinates, it builds the forced signal paths from the
+program and observed values. It checks the four missing signals, finds an
+event for each of the six pairs between the right singletons and triples,
+and checks both sides of the extra landing argument for the 39 and 37.
 The 29 reuse sites of the 35 in reverse, exchanging the roles of singletons
 and triples and complementing the pairs. The 34 use a separate placement.
 For the 39 and 37 the merged writer sits at $x_2$ and changes its issue times
