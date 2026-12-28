@@ -2,6 +2,7 @@ module
 
 public import PhysicalMemory.DimensionTestThree
 public import PhysicalMemory.Sphere
+public import PhysicalMemory.Geometry.Events
 
 /-!
 # Thirty-five operations force the order of the fourteen subsets
@@ -48,6 +49,14 @@ theorem Possible.moving_of_rest {P : Program} {v : P.Op → ℕ}
   intro u w _ _ _ _ hu
   exact (land r u).le.trans (hu.trans (land r w).ge)
 
+/-- A later operation on the same body has time to receive a signal
+from the earlier one, even if the body moves. -/
+theorem Execution.reachEarly_of_before {P : Program} (E : Execution P (World.moving X))
+    {i j : P.Op} (h : P.Before i j) : ReachEarly (E.opAt i) (E.opAt j) := by
+  unfold Execution.opAt
+  rw [h.1]
+  exact Body.reachEarly_at _ (E.time_lt i j h)
+
 namespace DimensionTest
 
 /-! The labels are singletons, pairs in register order, then triples
@@ -93,26 +102,20 @@ variable (E : Execution program (World.moving X))
 private noncomputable def event (i : Fin 14) : ℝ × X :=
   if i < 4 then E.landAt (cell i) (writer (cell i)) else E.opAt (op i)
 
-private theorem before (i j : Fin 35) (h : program.Before i j) :
-    ReachEarly (E.opAt i) (E.opAt j) := by
-  unfold Execution.opAt
-  rw [h.1]
-  exact Body.reachEarly_at _ (E.time_lt i j h)
-
 private theorem reaches (hE : E.Produces values) (i j : Fin 14) (h : adjacent i j) :
     ReachEarly (event E i) (event E j) := by
   obtain ⟨hj,h⟩ := edges i j h
   simp only [event, ite_eq_right (not_lt.mpr hj)]
   rcases h with ⟨hi,hij⟩ | ⟨hi,k,hk,hv,hn,hb⟩
   · rw [ite_eq_right (not_lt.mpr hi)]
-    exact before E _ _ hij
+    exact E.reachEarly_of_before hij
   · have hr := hE k _ hk
     rw [hv] at hr
     obtain ⟨w,hw,hwk⟩ := hr.exists_write one_ne_zero
     rw [unique _ w ⟨_,hw⟩] at hwk
     rw [hi] at hn
     have reach := Execution.known_iff_reach.mp (hwk.resolve_left hn)
-    refine Reach.trans_early ?_ (before E _ _ hb)
+    refine Reach.trans_early ?_ (E.reachEarly_of_before hb)
     split
     · exact reach
     · rw [hi]
@@ -129,11 +132,18 @@ private theorem misses_triple (hE : E.Produces values) (l : Fin 4) :
   rw [hv] at miss
   exact one_ne_zero ((E.existsUnique_returns _ _).unique hit miss)
 
-/-- The four misses exclude every signal in a direction inconsistent
-with inclusion. This requires no restriction on the motion of any part. -/
-theorem occursOver_of_possible (h : Possible (World.moving X) program values) :
-    OccursOver X fun S T : Middle 4 => S.1 ⊂ T.1 := by
-  obtain ⟨E, hE⟩ := h
+/-- The reads of zero marking the four triples in the original program. -/
+def tripleEnds : Finset (Fin 35) := {9,15,21,34}
+
+/-- Each subset event lies between a singleton write and the last
+read of a triple. These bounds let us add operations before the
+singletons and after each triple. -/
+theorem subset_events (hE : E.Produces values) :
+    ∃ e : Middle 4 → ℝ × X,
+      (∀ S, ∃ i j : Fin 35, i < 4 ∧ j ∈ tripleEnds ∧
+        Reach (E.opAt i) (e S) ∧ Reach (e S) (E.opAt j)) ∧
+      (∀ S T, S.1 ⊂ T.1 → ReachEarly (e S) (e T)) ∧
+      ∀ S T, Reach (e S) (e T) ↔ S.1 ⊆ T.1 := by
   have lt (i j) (h : label i ⊂ label j) : ReachEarly (event E i) (event E j) := by
     rcases paths i j h with h | ⟨k,h,h'⟩
     · exact reaches E hE i j h
@@ -154,17 +164,30 @@ theorem occursOver_of_possible (h : Possible (World.moving X) program values) :
       intro m hm
       simpa using (show m ≠ l from fun he => hj (he ▸ hm))
   choose k hk using fun S : Middle 4 => complete S.1 S.2
-  refine ⟨fun S => (event E (k S)).1, fun S => (event E (k S)).2,
-    fun S T h => lt _ _ (by rwa [hk, hk]), ?_⟩
+  refine ⟨fun S => event E (k S), ?_, fun S T h => lt _ _ (by rwa [hk, hk]), ?_⟩
+  · have bounds : ∀ m, ∃ i j, i < 4 ∧ 4 ≤ j ∧ writer (cell i) < 4 ∧
+        op j ∈ tripleEnds ∧ label i ⊆ label m ∧ label m ⊆ label j := by decide +kernel
+    intro S
+    obtain ⟨i,j,hi,hj,hw,hr,hl,hu⟩ := bounds (k S)
+    refine ⟨_, _, hw, hr, Reach.trans ?_ (le _ _ hl), ?_⟩
+    · rw [event, ite_eq_left hi]
+      exact E.reach_landAt _ _
+    · simpa only [event, ite_eq_right (not_lt.mpr hj)] using le _ _ hu
+  · intro S T
+    rw [← hk S, ← hk T]
+    exact ⟨fun h => of_not_not fun hn => no _ _ hn h, le _ _⟩
+
+/-- The four misses exclude every signal in a direction inconsistent
+with inclusion. This requires no restriction on the motion of any part. -/
+theorem occursOver_of_possible (h : Possible (World.moving X) program values) :
+    OccursOver X fun S T : Middle 4 => S.1 ⊂ T.1 := by
+  obtain ⟨E, hE⟩ := h
+  obtain ⟨e, _, early, h⟩ := subset_events E hE
+  refine ⟨fun S => (e S).1, fun S => (e S).2, early, ?_⟩
   intro S T hne h₁ h₂
-  have hs := not_le.mp (no (k S) (k T) (by
-    rw [hk,hk]
-    exact fun hs => h₁ (hs.ssubset_of_ne (fun he => hne (Subtype.ext he)))))
-  have ht := not_le.mp (no (k T) (k S) (by
-    rw [hk,hk]
-    exact fun ht => h₂ (ht.ssubset_of_ne (fun he => hne (Subtype.ext he.symm)))))
-  rw [dist_comm] at ht
-  exact abs_lt.mpr ⟨by linarith, hs⟩
+  exact spacelike_iff.mpr
+    ⟨fun hs => h₁ (((h S T).mp hs).ssubset_of_ne (fun he => hne (Subtype.ext he))),
+     fun ht => h₂ (((h T S).mp ht).ssubset_of_ne (fun he => hne (Subtype.ext he.symm)))⟩
 
 theorem not_moving_plane :
     ¬ Possible (World.moving (EuclideanSpace ℝ (Fin 2))) program values :=

@@ -17,25 +17,28 @@ tick leaves all the required comparisons intact.
 
 namespace PhysicalMemory.DimensionTest
 
-private abbrev Point := Fin 3 → ℤ
+/-! Integer data shared with the forty-operation test. -/
+namespace Space
 
-private def threads : Fin 11 → Point :=
+abbrev Point := Fin 3 → ℤ
+
+def threads : Fin 11 → Point :=
   ![![26,95,34], ![0,0,0], ![-60,20,-35], ![0,0,0], ![16,10,-10],
     ![-5,-4,-13], ![-10,3,5], ![1,2,9], ![-1,11,1], ![2,-11,-1], ![100,-11,39]]
 
-private def cells : Fin 10 → Point :=
+def cells : Fin 10 → Point :=
   ![![14,36,27], ![13,-27,-47], ![-28,8,-13], ![-26,-20,17], ![17,9,-8],
     ![-2,-2,-12], ![-7,1,-1], ![1,2,9], ![-1,11,1], ![2,-11,-1]]
 
-private def square (p q : Point) : ℕ :=
+def square (p q : Point) : ℕ :=
   ((p 0 - q 0)^2 + (p 1 - q 1)^2 + (p 2 - q 2)^2).toNat
 
-private def ticks (p q : Point) : ℕ := Nat.sqrt (16 * square p q)
+def ticks (p q : Point) : ℕ := Nat.sqrt (16 * square p q)
 
-private noncomputable def place (p : Point) : EuclideanSpace ℝ (Fin 3) :=
+noncomputable def place (p : Point) : EuclideanSpace ℝ (Fin 3) :=
   !₂[p 0, p 1, p 2]
 
-private theorem bounds (p q : Point) :
+theorem bounds (p q : Point) :
     (ticks p q : ℝ) * (1/4) ≤ dist (place p) (place q) ∧
     dist (place p) (place q) ≤ ((ticks p q + 1 : ℕ) : ℝ) * (1/4) := by
   have sq : dist (place p) (place q) = Real.sqrt (square p q) := by
@@ -51,12 +54,16 @@ private theorem bounds (p q : Point) :
   rw [sq]
   exact ⟨Real.le_sqrt_of_sq_le (by linarith), Real.sqrt_le_iff.2 ⟨by positivity, by linarith⟩⟩
 
-private def lower (i : Fin 11) (r : Fin 10) := ticks (threads i) (cells r)
-private def upper (i : Fin 11) (r : Fin 10) := lower i r + 1
-
-private def times : Fin 35 → ℕ :=
+def times : Fin 35 → ℕ :=
   ![14,0,135,132, 440,441,442,507,509,510, 404,405,406,491,492,493,
     403,404,405,476,477,478, 421,424,425, 415,422,423, 424,425,426, 843,845,852,853]
+
+end Space
+
+open Space
+
+private def lower (i : Fin 11) (r : Fin 10) := ticks (threads i) (cells r)
+private def upper (i : Fin 11) (r : Fin 10) := lower i r + 1
 
 set_option synthInstance.maxSize 4096 in
 set_option maxHeartbeats 3000000 in
@@ -73,17 +80,7 @@ theorem possible_three : Possible (World.rest (EuclideanSpace ℝ (Fin 3))) prog
 /-- Use the first m coordinate vectors in dimension n. -/
 theorem euclidean_embedding {m n : ℕ} (h : m ≤ n) :
     ∃ f : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n), Isometry f := by
-  let a := EuclideanSpace.basisFun (Fin m) ℝ
-  let b := EuclideanSpace.basisFun (Fin n) ℝ
-  let f := a.toBasis.constr ℝ (b ∘ Fin.castLE h)
-  have h₁ : Orthonormal ℝ a.toBasis := a.orthonormal
-  have h₂ : Orthonormal ℝ (f ∘ a.toBasis) := by
-    have eq : f ∘ a.toBasis = b ∘ Fin.castLE h := by
-      ext i : 1
-      exact a.toBasis.constr_basis ℝ _ _
-    rw [eq]
-    exact b.orthonormal.comp _ (Fin.castLE_injective h)
-  exact ⟨_, (f.isometryOfOrthonormal h₁ h₂).isometry⟩
+  exact ⟨_, (LinearIsometry.piLpExtendByZero 2 ℝ ℝ (Fin.castLEEmb h)).isometry⟩
 
 /-- Increasing the ambient Euclidean dimension preserves every stationary outcome. -/
 theorem possible_of_le {m n : ℕ} (h : m ≤ n) {P : Program} {v : P.Op → ℕ}

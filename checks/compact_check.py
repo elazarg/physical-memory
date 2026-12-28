@@ -531,11 +531,15 @@ def beyond_the_sphere():
     _, rest = four_subsets()
     threads, _ = lattice(4, rest)
     registers = [(i,) for i in range(1, 5)] + [s for c in rest for s in c if len(s) == 2]
-    new = witnessed(threads, 4, (2, 1, 4, 3))
-    def position(p):                             # the writer at the centre and w far away
-        return ((0, 0, 0) if p == 0 else SPACE[p+3]) if isinstance(p, int) else \
-            (1000, 0, 0) if p == 'w' else SPACE[11+registers.index(p)]
-    assert rest_schedule(new, position, dist, .1) == 40
+    # The order printed in COMPACT and certified in Lean, then the earlier
+    # placement with Z at the origin. Solve afresh for the issue times.
+    for order, z, w in (((1, 2, 3, 4), (20, -20, 0), (300, 0, 0)),
+                        ((2, 1, 4, 3), (0, 0, 0), (1000, 0, 0))):
+        new = witnessed(threads, 4, order)
+        sites = dict(enumerate([z] + SPACE[4:11]))
+        sites.update(zip(registers, SPACE[11:], strict=True))
+        sites['w'] = w
+        assert rest_schedule(new, sites.__getitem__, dist, .1) == 40
 
     # Four dimensions: the 90 operations at rest, with the times and places of five_fixed.
     place, when = five_places()

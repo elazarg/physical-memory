@@ -54,6 +54,7 @@ public import PhysicalMemory.SpeedTags
 public import PhysicalMemory.SpeedNecessary
 public import PhysicalMemory.SpeedWitness
 public import PhysicalMemory.SpeedTest
+public import PhysicalMemory.LocalSchedule
 public import PhysicalMemory.OnlyWritesLocal
 public import PhysicalMemory.RecallFinal
 public import PhysicalMemory.RecallProgram
@@ -114,6 +115,12 @@ public import PhysicalMemory.DimensionTestThree
 public import PhysicalMemory.DimensionTest
 public import PhysicalMemory.DimensionTestSphere
 public import PhysicalMemory.DimensionTestHyperbolic
+public import PhysicalMemory.SpherePatchScalar
+public import PhysicalMemory.SpherePatch
+public import PhysicalMemory.DimensionFortyProgram
+public import PhysicalMemory.DimensionFortySpace
+public import PhysicalMemory.DimensionFortyEvents
+public import PhysicalMemory.DimensionForty
 public import PhysicalMemory.ViewsBasic
 public import PhysicalMemory.ViewsLine
 public import PhysicalMemory.ViewsSimplex
