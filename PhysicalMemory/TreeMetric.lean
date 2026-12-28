@@ -345,8 +345,7 @@ theorem replay [Nonempty X] (h : ¬ NineWrites.PossibleFinal X)
   let F := Execution.ofTimes (P := P) T.delays a b E.issue E.time_lt (by
     intro r i j hi hj hne he
     rw [land, land] at he
-    apply E.land_ne _ _ _ hi hj hne ⟨E.landing r i, trivial⟩ rfl
-    exact congrArg (fun t : ℝ => ((⟨t,trivial⟩ : (univ : Set ℝ)) : WithTop (univ : Set ℝ))) he.symm)
+    exact E.landing_ne hi hj hne he)
   have land' (r : P.Reg) (i : P.Op) : F.landing r i = E.landing r i := land r i
   have order (r : P.Reg) (u w : P.Op) : E.land r u ≤ E.land r w ↔ F.land r u ≤ F.land r w := by
     rw [E.land_le, F.land_le, land', land']
@@ -355,19 +354,7 @@ theorem replay [Nonempty X] (h : ¬ NineWrites.PossibleFinal X)
     change E.landing r w + dist (f (b r)) (f (a (P.thread i))) ≤ E.issue i ↔
       E.landing r w + T.distance (b r) (a (P.thread i)) ≤ E.issue i
     rw [hd]
-  refine ⟨T,F,fun i => rfl,?_,known,order,?_,?_⟩
-  · rintro (i|i) (j|j) <;> exact (hd _ _).symm
-  · intro v
-    constructor
-    · exact fun hr i r hi => Execution.returns_congr (fun w _ => known r w i)
-        (fun u w _ _ _ _ => (order r u w).1) (hr i r hi)
-    · exact fun hr i r hi => Execution.returns_congr (fun w _ => (known r w i).symm)
-        (fun u w _ _ _ _ => (order r u w).2) (hr i r hi)
-  · intro r v
-    constructor
-    · rintro (⟨w, hw, _, hm⟩ | h₀)
-      exacts [.inl ⟨w, hw, F.lands _ _, fun j hj => (order r j w).1 (hm j hj)⟩, .inr h₀]
-    · rintro (⟨w, hw, _, hm⟩ | h₀)
-      exacts [.inl ⟨w, hw, E.lands _ _, fun j hj => (order r j w).2 (hm j hj)⟩, .inr h₀]
+  refine ⟨T, F, fun i => rfl, ?_, E.agrees_of_known_order F known order⟩
+  rintro (i|i) (j|j) <;> exact (hd _ _).symm
 
 end PhysicalMemory.TreeMetric
