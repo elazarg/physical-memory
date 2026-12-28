@@ -125,9 +125,10 @@ Three kinds of result below need the programs even to be stated.
    [MOTION.md](MOTION.md), [DIAMOND.md](DIAMOND.md).
 
 7. **The inverse problem.** With fixed positive delays and at least two threads and three
-   locations, or three and two, the full executions of all programs determine the delays up to
-   scale and clock offsets. With at least three threads, read values that
-   identify the source writes suffice. [INVERSE.md](INVERSE.md).
+   locations, or three and two, read values that identify the source
+   writes [determine the delays](INVERSE.md) up to scale and clock offsets.
+   With [two of each](TWOBYTWO.md), a whole interval of ratios can
+   remain hidden even if the order of landings is known.
 
 8. **For parts at rest the outcomes are a complete record of shape, and of nothing else.**
    Two spaces of signal delays allow the same outcomes exactly when they contain the same

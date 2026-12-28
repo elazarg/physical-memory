@@ -243,11 +243,11 @@ run : Places → Times → Program → Result
 <p>So for every fraction p/q there is a program that asks whether C is more than p/q times as far as B. It has 4p + 6q operations.</p>
 <p>With all fractions you can close in on the exact ratio from both sides, like a binary search. More precision costs longer programs.</p>
 <div class="controls"><label>True ratio <input type="range" id="ra-r" min="1.05" max="3" step=".005" value="1.415"></label></div>
-<p>This is how the possible results of <b>all</b> programs pin down all delays between threads and cells. Two things stay open for good: the overall scale, and the clock setting of each thread and cell.</p>
-<p class="small">This needs fixed positive delays and three threads with two cells, or two threads with three. With only two threads, one must also know in which order the writes landed.</p>
+<p>Give each write a different value. With two threads and three cells or vice versa, all possible reads pin down fixed positive delays up to scale and clock settings.</p>
+<p class="small"><b>Two of each can hide a ratio.</b> Let writes take one tick. Give one thread round trips of 3 and 4 ticks, the other 4 and 3. Changing both 4s to 5s preserves every possible read and landing order.</p>
 </div>
 <figure id="f-ratios"></figure>
-<footer class="src"><span class="known">Known</span><span>Comparing distances fixes the shape of a space without gaps, up to scale (Le Gouic).</span><span class="new">Added here</span><span>Recovery for finitely many points. Its proof uses related programs, not exactly this one.</span></footer>
+<footer class="src"><span class="known">Known</span><span>Comparing distances fixes the shape of a space without gaps, up to scale (Le Gouic).</span><span class="new">Added here</span><span>With at least three threads and three cells, delays may also be zero, if two round trips are positive.</span></footer>
 </section>
 
 <section id="exact" data-part="Distances">
@@ -819,7 +819,7 @@ run : Places → Times → Program → Result
 <table class="grid left">
 <tr><th></th><th>Known before</th><th>Added here</th></tr>
 <tr><th>Memory models</th><td>TSO, release-acquire, litmus tests; the loose analogy with relativity</td><td>exact matches between models and placements; moving parts matter from eight operations on</td></tr>
-<tr><th>Distances</th><td>comparing distances fixes the shape of a space without gaps, up to scale</td><td>counting <i>n</i> places takes about <i>n</i>²/2 operations; ten say which of two things is farther; longer programs find any ratio. If parts are at rest, finite programs see the finite patterns of delays, up to scale and clock settings, and no more</td></tr>
+<tr><th>Distances</th><td>comparing distances fixes the shape of a space without gaps, up to scale</td><td>about <i>n</i>²/2 operations count <i>n</i> places. At rest programs see delay patterns up to scale and clock settings. Reads recover a fixed positive table from 2 × 3 or 3 × 2 up. 2 × 2 can hide a ratio</td></tr>
 <tr><th>Dimension</th><td>light cones, two clocks on a line, planar maps</td><td>the shortest tests that fail only on lines (9 operations), on trees (9), on lines and circles (11), and on trees and circles (12); with reads only 11, 12, 12, 12; 17 rule out flat space of any dimension; 35 show a third dimension</td></tr>
 <tr><th>Curvature</th><td>distance inequalities, curved delay maps, a finite test for curved spacetime</td><td>one fixed program for each sign of the curvature of space, 17 operations for positive and 55 for negative; both impossible only in flat, endless space and on a circle; three programs tell six kinds of space apart; one timed pause tests any limit on it from zero down; if parts move, 43 events in a small region show tides</td></tr>
 <tr><th>Motion</th><td>Lorentz transformation, Sagnac effect, speeds from echoes with a clock, round trips that commute</td><td>eight operations show rotation, and nine find any loop that is faster one way; 11 show parts passing each other, which two parts never show; 14 test a speed; how much evidence motion needs</td></tr>

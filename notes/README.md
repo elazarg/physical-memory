@@ -129,7 +129,7 @@ covered, and what is still open.
 | Can a closed space admit strictly more outcomes than another of the same dimension? | [EQUATOR](EQUATOR.md) | Every finite experiment on the round sphere fits around a single great circle. In every dimension at least two, every closed connected smooth manifold admits a metric with strictly more outcomes |
 | Which complete spaces give the Minkowski outcomes with free motion? | [STATIC](STATIC.md) | For ordinary time over a connected complete Riemannian manifold in two or more spatial dimensions, exactly Euclidean space and simply connected hyperbolic space |
 | How hard is it to decide what is possible? | [HARDNESS](HARDNESS.md) | Program outcomes are NP-complete on a line and complete for the existential theory of the reals in the plane and beyond, both at rest and with free motion |
-| What does a fixed table reveal? | [INVERSE](INVERSE.md) | Positive round trips and at least $2\times3$ or $3\times2$. Read tags alone suffice with three threads |
+| What does a fixed table reveal? | [INVERSE](INVERSE.md), [TWOBYTWO](TWOBYTWO.md) | With positive round trips, tagged reads recover delays up to scale and clock offsets from $2\times3$ or $3\times2$ on. With three of each, two positive round trips anywhere suffice. At $2\times2$ even full executions can hide a whole interval of ratios |
 | How many operations count places? | [PLACES](PLACES.md) | Three different places take 7 operations and four take 10. One test for $n$ places in every space takes between $n(n+1)/2-2$ and $n(n+1)/2$, since each pair of equidistant places needs an operation of its own. For $n$ points in a row $3n-2$ are enough |
 | How many operations compare two distances? | [COMPLETE](COMPLETE.md#the-price-of-a-comparison) | With three given positions and freely placed registers, testing $q AC>p AB$ for coprime positive $p,q$ takes exactly $4(p+q)$ operations with last values. For $p=q=1$ it takes exactly [ten with reads alone](PLACES.md#is-c-farther-from-a-than-b-is) |
 | How much timing slack is there? | [NETWORKS](NETWORKS.md) | Cycle ratios for a specified execution. Ambiguous sources can give mean-payoff games. With free placement the [cutoff for a single wait](SPACES.md#one-local-wait-measures-four-point-hyperbolicity) measures twice the four-point hyperbolicity |
@@ -164,8 +164,8 @@ The [Lean example](NETWORKS.md#the-correspondence) covers a graph
 lemma. The whole development has no formal verification.
 
 The outstanding questions include whether [Share events](SHARE.md#in-motion-share-two-events)
-and a few fixed orders suffice with the six laws and Regroup in two or more spatial dimensions, the positive $2\times2$ fixed
-table in [INVERSE](INVERSE.md#where-the-converse-breaks), which orders
+and a few fixed orders suffice with the six laws and Regroup in two or more spatial dimensions, which
+[two-by-two tables](TWOBYTWO.md) can be told apart, which orders
 on three chains fit in flat spacetime in [TRIPLES](TRIPLES.md#not-settled),
 and free flight in space, where no body is between two others, in
 [PASSES](PASSES.md#not-settled). Bodies in free flight on a line are

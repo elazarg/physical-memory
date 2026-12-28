@@ -12,7 +12,7 @@ def square(i, j, x, y):
     return [i, x, j, y]
 
 
-def realize(walk, role, shift):
+def realize(walk, role, shift, *, small_gaps=False):
     """Return an actual history witnessing the negative closed walk, or None."""
     edges = list(zip(walk, walk[1:] + walk[:1]))
     cells = [(a, b) if isinstance(a, int) else (b, a) for a, b in edges]
@@ -32,12 +32,15 @@ def realize(walk, role, shift):
             ev.append((writer, 'W', x))
     # A distinct small perturbation for each operation avoids incidental ties.
     gap = F(-sum(delta), n)
+    if small_gaps:
+        gap = min(gap, F(1, 8*n))
     times = []
     now = F(0)
     for e, d in enumerate(delta):
         times.append(now if e % 2 == 0 else now + d)
         now += d + gap
-    assert now == 0
+    # Any leftover slack belongs to the final thread join.
+    assert now == 0 or (small_gaps and now < 0)
     for e in markers:
         i, _, x = ev[markers[e]]
         times.append(times[e] + delta[e] + gap/2 - shift[i, x])
@@ -135,6 +138,92 @@ def comparisons():
           'marker writes', markers, 'read-only observations of landing order', recovered)
 
 
+def detours(sparse=False):
+    """Only the earlier writer in each x pair reads the later tag."""
+    r, s = square(0, 1, 'x', 'y'), square(0, 1, 'z', 'y')
+    def reverse(walk):
+        return [walk[0], *walk[:0:-1]]
+    seen = [0, 0]
+    for a, b, n, k in product((1, 7), (2, 12), (2, 3), (-2, 0, 1, 4)):
+        # y can be entirely instantaneous. Both z and x have positive width.
+        y = 0 if sparse else 1
+        shift = {(0, 'x'): a, (1, 'x'): b, (0, 'y'): -y, (1, 'y'): y,
+                 (0, 'z'): 2, (1, 'z'): -1}
+        role = {c: 'R' if c in ((0, 'y'), (1, 'z')) else 'W' for c in shift}
+        rho = (12, 7)
+        low, high = -rho[0]-b, a+rho[1]
+        step = 3+2*y
+        weight = n*(a-b+2*y) - step*k
+        m = 0
+        while low+2*y + step*m <= high-low:
+            m += 1
+        tail = k+n*m
+        walk = (r + s*m)*n + (reverse(s) if tail >= 0 else s)*abs(tail)
+        for rev in (False, True):
+            result = realize(reverse(walk) if rev else walk, role, shift, small_gaps=True)
+            assert bool(result) == ((-weight if rev else weight) < 0)
+            if not result:
+                continue
+            ev, t, rf, mo = result
+            points = [v + shift[i, x] for v, (i, _, x) in zip(t, ev)]
+            reads = {}
+            for u in range(0, len(ev), 2):
+                i, _, x = ev[u]
+                if x != 'x':
+                    continue
+                assert i == int(rev)
+                reads[len(ev)] = u+1
+                view = points[u+1] + F(1, 4)
+                while view + rho[i] in t:
+                    view = (view + points[u+1])/2
+                assert t[u] < view + rho[i]
+                ev.append((i, 'R', x))
+                t.append(view + rho[i])
+                points.append(view)
+            assert len(reads) == n
+            assert simulate(ev, t, points) == (rf | reads, mo)
+            seen[rev] += n
+    assert all(seen)
+    print('Landing comparisons certified by the earlier writer', seen, 'zero column', sparse)
+
+
+def sparse_tables():
+    """Check the overlap argument for all 3-by-3 supports, including isolated cells."""
+    cells = list(product(range(3), repeat=2))
+    def boxes(m, n):
+        return [set(product(rows, cols)) for rows in combinations(range(3), m)
+                for cols in combinations(range(3), n)]
+    rectangles = boxes(2, 2)
+    for bits in product((False, True), repeat=len(cells)):
+        active = {c for c, used in zip(cells, bits) if used}
+        if len(active) < 2:
+            continue
+        measured = []
+        for m, n, axis in [(2, 3, 1), (3, 2, 0)]:
+            for box in boxes(m, n):
+                if len({c[axis] for c in box & active}) >= 2:
+                    measured.append(box)
+        for pair in combinations(active, 2):
+            assert any(set(pair) <= box for box in measured)
+        known = [r for r in rectangles if any(r <= box for box in measured)]
+        for r in rectangles:
+            if r & active and r not in known:
+                assert len(r & active) == 1
+                assert any(r & active == other & active for other in known)
+
+    # With at most one active cell, the two directions of message passing
+    # distinguish its position and which of its delays are nonzero.
+    signatures = set()
+    for (a, x), (w, r) in product(cells, product((0, 1), repeat=2)):
+        def delay(i, j, z):
+            return (w*(i == a) + r*(j == a)) if z == x else 0
+        signatures.add(tuple(delay(i, j, y) > delay(i, j, z)
+                             for i, j, y, z in product(range(3), repeat=4)
+                             if i != j and y != z))
+    assert len(signatures) == 28
+    print('All 3-by-3 active sets and', len(signatures), 'message-passing signatures')
+
+
 def retime():
     rng = Random(523)
     for _ in range(500):
@@ -165,4 +254,7 @@ def retime():
 
 if __name__ == '__main__':
     comparisons()
+    detours()
+    detours(sparse=True)
+    sparse_tables()
     retime()

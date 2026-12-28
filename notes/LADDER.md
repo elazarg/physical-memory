@@ -162,9 +162,10 @@ ordered pair of labs.
   outcomes determine $D$ up to scale and thread offsets.
 * [INVERSE](INVERSE.md) proves the shared-register theorem for
   positive round trips, at least two threads and two locations, and
-  at least three of one kind. It uses full executions. With three or
-  more threads, tagged read values suffice. Some zero-delay tables
-  are indistinguishable even under the stronger observation.
+  at least three of one kind. Tagged read values suffice. With
+  [two of each](TWOBYTWO.md), even full executions can hide a ratio.
+  With three or more of each, [two positive round trips](INVERSE.md#allowing-zero-delays)
+  anywhere suffice, and one can fail.
 * *Checked.* Those changes of the table preserve every verdict (300 executions).
 
 ## Entanglement
@@ -223,7 +224,7 @@ See [the missing denominators](LIMITS.md#what-the-relay-benchmark-measures).
 
 [FORWARD](FORWARD.md) settles 1 with motion and proves the sharp
 threshold in 2. For 3 see the hypotheses and observation requirements
-of [INVERSE](INVERSE.md). The positive $2\times2$ case remains open.
+of [INVERSE](INVERSE.md) and the [positive two-by-two counterexample](TWOBYTWO.md).
 [LIMITS](LIMITS.md) explains the extra assumptions needed for 4 and 5.
 See [DIMENSION](DIMENSION.md) for the shape of space.
 

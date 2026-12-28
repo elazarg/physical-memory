@@ -431,8 +431,9 @@ have the same outcomes, those of the whole plane.
 
 ## Relation to the other notes
 
-- [INVERSE.md](INVERSE.md) fixes one apparatus, observes landing orders, and decides the
-  sign of every closed walk between threads and locations. Its walk lemma is the model for
+- [INVERSE.md](INVERSE.md) fixes one apparatus. Its walk lemma uses landing orders
+  to decide the sign of every closed walk with fixed roles and a writer at each location.
+  The reconstruction also works with tagged reads alone. The walk lemma is the model for
   the construction here. New here: threads are placed freely in a space, bits may be
   anywhere, each thread-to-thread step uses a fresh bit, and there is a converse.
 - The curvature programs are systems of comparisons, one of them with a bit in the place
