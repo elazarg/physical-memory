@@ -15,12 +15,11 @@ open Lean Elab Command
 
 /-- In the order of `Paper.lean`. -/
 def statements : List Name :=
-  [`crown_program, `thm_main, `read_value, `without_rest, `prop_sb, `thm_program, `thm_program_size, `crown_events,
+  [`crown_program, `cor_manifold, `cor_incomparable, `round_sphere, `thm_main, `read_value, `without_rest, `prop_sb, `thm_program, `thm_program_size, `crown_events,
     `lem_strict, `lem_trace, `cor_bits, `prop_oneread, `two_reads, `prop_atwriter, `prop_atwriter_program,
     `prop_nobound, `hist_subset, `thm_laws, `lem_nofirst, `cor_union, `prop_greatest, `prop_independent,
     `series_parallel, `thm_tso, `thm_ra, `message_passing, `prop_lb, `prop_free, `crown_order, `cor_orders,
-    `complete_manifold, `cor_manifold, `cor_atwriter, `prop_sphere, `subsets_euclidean, `cor_incomparable,
-    `round_sphere, `cor_nobound]
+    `complete_manifold, `cor_atwriter, `cor_atwriter_inclusion, `prop_sphere, `subsets_euclidean, `cor_nobound]
 
 /-- In the order of `PaperGeometry.lean`. -/
 def geometryStatements : List Name :=

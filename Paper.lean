@@ -37,7 +37,45 @@ theorem crown_program : Nat.card crownProgram.Op = 15 ∧
     ¬ Possible (World.moving ℝ) crownProgram (fun _ => 1) :=
   ⟨Crown.card_op, Crown.possible_plane, Crown.not_possible_line⟩
 
-/-- `thm:main`, Theorem 1.1. -/
+/-- `cor:manifold`, Theorem 1.2. `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of
+dimension `d`. The dimensions need not be equal, and may be zero, where the manifold is a point. The geometric part is
+Theorem 1.1 of the geometry paper, `thm_main` in `PaperGeometry.lean`. -/
+theorem cor_manifold {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) X] [ChartedSpace (EuclideanSpace ℝ (Fin e)) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 e) y)] (hX : IsClosedRiemannian d X)
+    (hY : IsClosedRiemannian e Y) :
+    (∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving X) P v ↔ Possible (World.moving Y) P v) ↔
+      ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y :=
+  possible_iff_iff_similar hX.shortestPaths hY.shortestPaths (hX.similar_of_ordersSubset hY)
+
+/-- `cor:incomparable`, Theorem 1.3. The dimension of the paper is `d + 1`. `UnitSphere V` is the set of the unit
+vectors of `V`, with the angle between two vectors as their distance. The geometric part is Theorem 1.2 of the geometry
+paper, `thm_inclusion` in `PaperGeometry.lean`. -/
+theorem cor_incomparable {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (d + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
+    (hY : IsClosedRiemannian (d + 1) Y)
+    (h : ∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving X) P v → Possible (World.moving Y) P v) :
+    (∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y) ∨
+      ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ UnitSphere (EuclideanSpace ℝ (Fin (d + 2))), ∀ x y, dist (f x) (f y) = c * dist x y :=
+  similar_or_unitSphere hd hX hY ((possible_imp_iff_ordersSubset hX.shortestPaths hY.shortestPaths).1 h)
+
+/-- The remark after `cor:incomparable`, for the sphere of dimension `d + 2`. For some other metric `g` on it all
+outcomes over the round sphere are possible, and more. `metricSpaceOf g` is the distance of `g`. The geometric part is
+Theorem 1.3 of the geometry paper, `thm_sphere_analytic` in `PaperGeometry.lean`. -/
+theorem round_sphere {d : ℕ} :
+    ∃ g : SmoothMetric (d + 2) (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1),
+      haveI := connectedSpace_sphere (d := d + 2) (by omega)
+      letI : MetricSpace (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1) := metricSpaceOf g
+      (∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving (UnitSphere (EuclideanSpace ℝ (Fin (d + 3))))) P v →
+        Possible (World.moving (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1)) P v) ∧
+      ∃ (P : Program) (v : P.Op → ℕ), Possible (World.moving (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1)) P v ∧
+        ¬ Possible (World.moving (UnitSphere (EuclideanSpace ℝ (Fin (d + 3))))) P v :=
+  exists_more_outcomes
+
+/-- `thm:main`, Theorem 1.4. -/
 theorem thm_main (M M' : World) :
     (∀ (P : Program) (v : P.Op → ℕ), Possible M P v → Possible M' P v) ↔
       ∀ Q : Pattern, Occurs Q M → Occurs Q M' :=
@@ -134,7 +172,7 @@ theorem two_reads : Nat.card twoReads.Op = 5 ∧
   ⟨TwoReads.card_op, possible_storeBuffering TwoReads.not_onePlace_rest,
     possible_storeBuffering TwoReads.not_onePlace_isolated, TwoReads.possible_rest, TwoReads.not_possible_isolated⟩
 
-/-- `prop:atwriter`, Proposition 4.3, first part: Theorem 1.1 for registers at their writers. -/
+/-- `prop:atwriter`, Proposition 4.3, first part: Theorem 1.4 for registers at their writers. -/
 theorem prop_atwriter (M M' : World) :
     (∀ (P : Program) (v : P.Op → ℕ), P.SingleWriter → PossibleAtWriter M P v → PossibleAtWriter M' P v) ↔
       ∀ Q : Pattern, Occurs Q M → Occurs Q M' :=
@@ -211,7 +249,7 @@ theorem series_parallel :
     h a trivial b trivial c trivial d trivial h1 h2 h3 h4 h5 h6 h7 h8 h9,
     fun h a _ b _ c _ d _ h1 h2 h3 h4 h5 h6 h7 h8 h9 => h ⟨a, b, c, d, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩⟩
 
-/-- `thm:tso`, Theorem 6.1, and the first part of `thm:models`, Theorem 1.2. The machine is defined in
+/-- `thm:tso`, Theorem 6.1, and the first part of `thm:models`, Theorem 1.1. The machine is defined in
 `Machine.lean`. In place of a manifold we allow any metric space in which some shortest path `γ` of positive
 length begins at the point where the registers rest. -/
 theorem thm_tso (P : Program) (v : P.Op → ℕ) :
@@ -222,7 +260,7 @@ theorem thm_tso (P : Program) (v : P.Op → ℕ) :
           (∀ r, E.regLine r = Body.atRest (γ 0)) ∧ E.Produces v) :=
   possibleTSO_iff P v
 
-/-- `thm:ra`, Theorem 6.2, and the second part of `thm:models`, Theorem 1.2. The second statement is for the
+/-- `thm:ra`, Theorem 6.2, and the second part of `thm:models`, Theorem 1.1. The second statement is for the
 world of `prop_greatest`. -/
 theorem thm_ra (P : Program) (hP : P.SingleWriter) (v : P.Op → ℕ) :
     (RAConsistent P v ↔ ∃ M : World, PossibleAtWriter M P v) ∧
@@ -278,18 +316,6 @@ theorem complete_manifold {d : ℕ} {X : Type} [MetricSpace X] [ChartedSpace (Eu
     ProperSpace X ∧ ShortestPaths X :=
   ⟨properSpace_of_complete (EuclideanSpace ℝ (Fin d)), shortestPaths_of_complete (EuclideanSpace ℝ (Fin d))⟩
 
-/-- `cor:manifold`, Corollary 1.3. `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of
-dimension `d`. The dimensions need not be equal, and may be zero, where the manifold is a point. The geometric part is
-Theorem 1.1 of the geometry paper, `thm_main` in `PaperGeometry.lean`. -/
-theorem cor_manifold {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y]
-    [ChartedSpace (EuclideanSpace ℝ (Fin d)) X] [ChartedSpace (EuclideanSpace ℝ (Fin e)) Y]
-    [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)]
-    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 e) y)] (hX : IsClosedRiemannian d X)
-    (hY : IsClosedRiemannian e Y) :
-    (∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving X) P v ↔ Possible (World.moving Y) P v) ↔
-      ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y :=
-  possible_iff_iff_similar hX.shortestPaths hY.shortestPaths (hX.similar_of_ordersSubset hY)
-
 /-- `cor:atwriter`, Corollary 7.3. In the last line every register is on the line of its writer. -/
 theorem cor_atwriter {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y]
     [ChartedSpace (EuclideanSpace ℝ (Fin d)) X] [ChartedSpace (EuclideanSpace ℝ (Fin e)) Y]
@@ -301,6 +327,21 @@ theorem cor_atwriter {d e : ℕ} {X Y : Type} [MetricSpace X] [MetricSpace Y] [N
       (∀ r, ∃! w, P.IsWrite w r) ∧ (∀ r, ∃! i, P.act i = .read r) ∧
       ¬ (PossibleAtWriter (World.moving X) P v ↔ PossibleAtWriter (World.moving Y) P v) :=
   exists_atWriter_of_not_similar hX.shortestPaths hY.shortestPaths (hX.similar_of_ordersSubset hY) hXY
+
+/-- `cor:atwriter`, the last sentence. The dimension of the paper is `d + 1`. -/
+theorem cor_atwriter_inclusion {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X]
+    [Nonempty Y] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
+    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (d + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
+    (hY : IsClosedRiemannian (d + 1) Y)
+    (hXY : ¬ ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y)
+    (hS : ¬ ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ UnitSphere (EuclideanSpace ℝ (Fin (d + 2))),
+      ∀ x y, dist (f x) (f y) = c * dist x y) :
+    ∃ (P : Program) (v : P.Op → ℕ), P.SingleWriter ∧ (∀ w r a, P.act w = .write r a → a = 1) ∧
+      (∀ r, ∃! w, P.IsWrite w r) ∧ (∀ r, ∃! i, P.act i = .read r) ∧
+      PossibleAtWriter (World.moving X) P v ∧ ¬ PossibleAtWriter (World.moving Y) P v :=
+  exists_atWriter_of_not_ordersSubset hX.shortestPaths hY.shortestPaths
+    fun h => (similar_or_unitSphere hd hX hY h).elim hXY hS
 
 /-- `prop:sphere`, Proposition 7.4. The program `spherePlane` has 38 operations. The outcome is possible on the sphere
 of every radius with everything at rest, and it is not possible in the plane. -/
@@ -315,33 +356,7 @@ theorem subsets_euclidean {d : ℕ} (hd : 0 < d) : ¬ OccursOver (EuclideanSpace
     fun S T : {S : Finset (Fin (d + 2)) // S.Nonempty ∧ S ≠ Finset.univ} => S.1 ⊂ T.1 :=
   not_occursOver_euclidean hd
 
-/-- `cor:incomparable`, Corollary 7.5. The dimension of the paper is `d + 1`. `UnitSphere V` is the set of the unit
-vectors of `V`, with the angle between two vectors as their distance. The geometric part is Theorem 1.2 of the geometry
-paper, `thm_inclusion` in `PaperGeometry.lean`. -/
-theorem cor_incomparable {d : ℕ} (hd : 1 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [Nonempty Y]
-    [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) Y]
-    [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
-    [RiemannianBundle (fun y : Y => TangentSpace (𝓡 (d + 1)) y)] (hX : IsClosedRiemannian (d + 1) X)
-    (hY : IsClosedRiemannian (d + 1) Y)
-    (h : ∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving X) P v → Possible (World.moving Y) P v) :
-    (∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ Y, ∀ x y, dist (f x) (f y) = c * dist x y) ∨
-      ∃ c : ℝ, 0 < c ∧ ∃ f : X ≃ UnitSphere (EuclideanSpace ℝ (Fin (d + 2))), ∀ x y, dist (f x) (f y) = c * dist x y :=
-  similar_or_unitSphere hd hX hY ((cor_orders hX.shortestPaths hY.shortestPaths).1 h)
-
-/-- The remark after `cor:incomparable`, for the sphere of dimension `d + 2`. For some other metric `g` on it all
-outcomes over the round sphere are possible, and more. `metricSpaceOf g` is the distance of `g`. The geometric part is
-Theorem 1.3 of the geometry paper, `thm_sphere_analytic` in `PaperGeometry.lean`. -/
-theorem round_sphere {d : ℕ} :
-    ∃ g : SmoothMetric (d + 2) (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1),
-      haveI := connectedSpace_sphere (d := d + 2) (by omega)
-      letI : MetricSpace (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1) := metricSpaceOf g
-      (∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving (UnitSphere (EuclideanSpace ℝ (Fin (d + 3))))) P v →
-        Possible (World.moving (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1)) P v) ∧
-      ∃ (P : Program) (v : P.Op → ℕ), Possible (World.moving (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1)) P v ∧
-        ¬ Possible (World.moving (UnitSphere (EuclideanSpace ℝ (Fin (d + 3))))) P v :=
-  exists_more_outcomes
-
-/-- `cor:nobound`, Corollary 7.6. `FlatTorus a` is the product of circles of the lengths `1` and `a` with its flat
+/-- `cor:nobound`, Corollary 7.5. `FlatTorus a` is the product of circles of the lengths `1` and `a` with its flat
 metric. Both tori are closed Riemannian manifolds of dimension two with this distance. -/
 theorem cor_nobound (n : ℕ) : ∃ a b : ℝ, 1 ≤ a ∧ 1 ≤ b ∧
     (∃ (_ : ChartedSpace (EuclideanSpace ℝ (Fin 2)) (FlatTorus a))

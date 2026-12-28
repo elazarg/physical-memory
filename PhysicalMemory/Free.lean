@@ -281,4 +281,17 @@ theorem exists_atWriter_of_not_similar (hX : ShortestPaths X) (hY : ShortestPath
     Pattern.written_once_atWriter, Pattern.read_once_atWriter, ?_⟩
   rwa [Pattern.possibleAtWriter_iff_occurs, Pattern.possibleAtWriter_iff_occurs]
 
+/-- Corollary 7.3, the last sentence: a program for one direction. -/
+theorem exists_atWriter_of_not_ordersSubset (hX : ShortestPaths X) (hY : ShortestPaths Y)
+    (h : ¬ OrdersSubset X Y) :
+    ∃ (P : Program) (v : P.Op → ℕ), P.SingleWriter ∧ (∀ w r a, P.act w = .write r a → a = 1) ∧
+      (∀ r, ∃! w, P.IsWrite w r) ∧ (∀ r, ∃! i, P.act i = .read r) ∧
+      PossibleAtWriter (World.moving X) P v ∧ ¬ PossibleAtWriter (World.moving Y) P v := by
+  rw [← occurs_imp_iff_ordersSubset hX hY] at h
+  push Not at h
+  obtain ⟨Q, h1, h2⟩ := h
+  exact ⟨Q.programAtWriter, Q.intendedAtWriter, Pattern.singleWriter, fun _ _ _ => Pattern.value_eq_one_atWriter,
+    Pattern.written_once_atWriter, Pattern.read_once_atWriter, Pattern.possibleAtWriter_iff_occurs.2 h1,
+    fun h' => h2 (Pattern.possibleAtWriter_iff_occurs.1 h')⟩
+
 end PhysicalMemory

@@ -6,7 +6,7 @@ public import PhysicalMemory.Geometry.ThickMetric
 /-!
 # Outcomes over the round sphere
 
-The remark after Corollary 7.5 of the memory paper: some other metric on the sphere allows all outcomes that are
+The remark after Theorem 1.3 of the memory paper: some other metric on the sphere allows all outcomes that are
 possible over the round sphere, and more.
 -/
 

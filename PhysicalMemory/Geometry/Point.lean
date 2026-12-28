@@ -6,7 +6,7 @@ public import PhysicalMemory.Geometry.Main
 # Manifolds of dimension zero
 
 A connected closed manifold of dimension zero is a point. Two events that are not comparable occur over every other
-space and not over a point. With this Corollaries 1.3 and 7.3 of the memory paper hold in all dimensions.
+space and not over a point. With this Theorem 1.2 and Corollary 7.3 of the memory paper hold in all dimensions.
 -/
 
 @[expose] public section

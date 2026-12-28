@@ -264,12 +264,12 @@ interval within its layout. Identification for general symmetric two-by-two tabl
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `a2710a6`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `a628999`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
 | `eq:crownprog` | program of the introduction | proved as `crown_program`: possible in the plane, and not on a straight line for any motion, positions and timing. `crown_events` is the analysis in Section 3: in every world, the moments $A_k$ and $B_k$ are related as claimed. `crown_order` after Proposition 7.1: in every space with shortest paths the outcome is possible if and only if the order of the six events occurs over it, and this holds for the circle (`Crown.lean`) |
-| `thm:main` | Theorem 1.1 | proved, for inclusion as in the paper. The statement for equality follows by symmetry, also in Proposition 4.3 |
+| `thm:main` | Theorem 1.4 | proved, for inclusion as in the paper. The statement for equality follows by symmetry, also in Proposition 4.3 |
 | none | Section 2, on `W(X)` | `without_rest`: the same outcomes are possible if bodies need not rest at the beginning and at the end, all signals arrive if the space is compact, and a uniformly accelerated body is not reached by late signals (`Curves.lean`) |
 | `prop:sb` | Proposition 2.2 | proved |
 | `thm:program` | Theorem 3.2 | proved, with the size of the program |
@@ -283,13 +283,14 @@ The printed numbers are those of `overleaf/memory.tex` at revision `a2710a6`. Th
 | `lem:nofirst` | Lemma 5.3 | proved from laws II, IV and V. The proof of Theorem 5.1 uses its analogue for the countable history |
 | `cor:union`, `prop:greatest` | Corollary 5.4, Proposition 5.5 | proved, and that outcomes and histories give the same comparison of worlds |
 | `prop:independent` | Proposition 5.6 | proved, in `Independent.lean`. `series_parallel` is the statement in its proof that the orders built by sequential and parallel composition are those without N, and violate only law V (`SeriesParallel.lean`) |
-| `thm:ra` | Theorem 6.2, half of 1.2 | proved |
-| `thm:tso` | Theorem 6.1, half of 1.2 | proved, for every metric space in which some shortest path begins at the point of the registers |
+| `thm:ra` | Theorem 6.2, half of 1.1 | proved |
+| `thm:tso` | Theorem 6.1, half of 1.1 | proved, for every metric space in which some shortest path begins at the point of the registers |
 | `prop:free`, `cor:orders` | Proposition 7.1, Corollary 7.2 | proved, for metric spaces in which any two points are joined by a shortest path. `complete_manifold`: complete connected Riemannian manifolds are such spaces |
 | `prop:sphere` | Proposition 7.4 | proved. The order of the subsets is excluded in every dimension |
-| `cor:manifold` | Corollary 1.3 | proved for connected closed Riemannian manifolds, with Theorem 1.1 of the geometry paper. The case of a point is in `Geometry/Point.lean` |
-| `cor:atwriter`, `cor:incomparable` | Corollaries 7.3, 7.5 | proved, with Theorems 1.1 and 1.2 of the geometry paper. The remark on the round sphere after 7.5 is `round_sphere`, from Theorem 1.3 of the geometry paper |
-| `cor:nobound` | Corollary 7.6 | proved, for the flat tori with sides `1` and `a`. Of infinitely many worlds, two always agree on the programs with at most `n` operations (`Count.lean`). The tori are closed Riemannian manifolds: their charts are local inverses of the covering by the plane, two charts differ by a translation, and so the inner product of the plane is a metric on the torus (`Geometry/FlatTorus.lean`) |
+| `cor:manifold` | Theorem 1.2 | proved for connected closed Riemannian manifolds, with Theorem 1.1 of the geometry paper. The case of a point is in `Geometry/Point.lean` |
+| `cor:incomparable` | Theorem 1.3 | proved, with Theorem 1.2 of the geometry paper. The remark on the round sphere after it is `round_sphere`, from Theorem 1.3 of the geometry paper. That there are no three closed manifolds in a row is only in the paper |
+| `cor:atwriter` | Corollary 7.3 | proved, with Theorems 1.1 and 1.2 of the geometry paper. The last sentence is `cor_atwriter_inclusion` |
+| `cor:nobound` | Corollary 7.5 | proved, for the flat tori with sides `1` and `a`. Of infinitely many worlds, two always agree on the programs with at most `n` operations (`Count.lean`). The tori are closed Riemannian manifolds: their charts are local inverses of the covering by the plane, two charts differ by a translation, and so the inner product of the plane is a metric on the torus (`Geometry/FlatTorus.lean`) |
 
 Remarks between the numbered statements are formalized only where the table says so.
 

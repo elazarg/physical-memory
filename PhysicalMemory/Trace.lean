@@ -8,7 +8,7 @@ public import Mathlib.SetTheory.Cardinal.Order
 /-!
 # Every outcome comes from a pattern
 
-Lemmas 3.3 and 3.4 and Theorem 1.1 of the memory paper: two worlds allow the same outcomes if and only if
+Lemmas 3.3 and 3.4 and Theorem 1.4 of the memory paper: two worlds allow the same outcomes if and only if
 the same patterns occur in them.
 -/
 
@@ -346,7 +346,7 @@ theorem exists_pattern {v : P.Op → ℕ} (h : Possible M P v) :
     have hmem : a ∈ T1 ∪ T2 ∪ T3 := .inl (.inl ha)
     exact ((r1 w a hmem hw h4).trans (m1 w' a hmem hw' h5)).le
 
-/-- Theorem 1.1: every outcome possible in `M` is possible in `M'` if and only
+/-- Theorem 1.4: every outcome possible in `M` is possible in `M'` if and only
 if every pattern that occurs in `M` occurs in `M'`. -/
 theorem possible_imp_iff_occurs_imp {M M' : World} :
     (∀ (P : Program) (v : P.Op → ℕ), Possible M P v → Possible M' P v) ↔

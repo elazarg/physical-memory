@@ -8,7 +8,7 @@ public import Mathlib.Analysis.Normed.Group.AddCircle
 /-!
 # No bound on the programs for closed manifolds
 
-Corollary 7.6 of the memory paper. The flat tori of width `1` and height `a ≥ 1` have different shapes. To see
+Corollary 7.5 of the memory paper. The flat tori of width `1` and height `a ≥ 1` have different shapes. To see
 this from the distances alone, we use the least distance of two points with more than one midpoint, which is
 `1 / 2`, and the diameter.
 -/
@@ -166,7 +166,7 @@ theorem eq_of_similar (ha : 1 ≤ a) (hb : 1 ≤ b) (h : Similar (FlatTorus a) (
 
 end FlatTorus
 
-/-- Corollary 7.6. -/
+/-- Corollary 7.5. -/
 theorem exists_tori (n : ℕ) : ∃ a b : ℝ, 1 ≤ a ∧ 1 ≤ b ∧ ¬ Similar (FlatTorus a) (FlatTorus b) ∧
     ∀ (P : Program) (v : P.Op → ℕ), Nat.card P.Op ≤ n →
       (Possible (World.moving (FlatTorus a)) P v ↔ Possible (World.moving (FlatTorus b)) P v) := by

@@ -12,7 +12,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.Tangent
 Let `p` be a homomorphism from `ℝ^d` onto a normed group `X` that preserves the norm of small vectors, and such that
 every element of `X` is the image of a vector with the same norm. The local inverses of `p` are charts of `X`. Two of
 them differ by a translation, so the inner product of `ℝ^d` is a Riemannian metric on `X`, and the distance of `X` is
-its distance. This applies to the flat tori of Corollary 7.6 of the memory paper.
+its distance. This applies to the flat tori of Corollary 7.5 of the memory paper.
 -/
 
 set_option maxSynthPendingDepth 3
@@ -302,7 +302,7 @@ theorem exists_isClosedRiemannian (ha : 1 ≤ a) : ∃ (_ : ChartedSpace (Euclid
 
 end FlatTorus
 
-/-- Corollary 7.6. -/
+/-- Corollary 7.5. -/
 theorem exists_closed_tori (n : ℕ) : ∃ a b : ℝ, 1 ≤ a ∧ 1 ≤ b ∧
     (∃ (_ : ChartedSpace (EuclideanSpace ℝ (Fin 2)) (FlatTorus a))
       (_ : RiemannianBundle (fun x : FlatTorus a => TangentSpace (𝓡 2) x)), IsClosedRiemannian 2 (FlatTorus a)) ∧

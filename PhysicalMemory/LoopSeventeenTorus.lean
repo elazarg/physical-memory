@@ -89,7 +89,7 @@ theorem possible_rectangular {L a : ℝ} (hL : 0 < L) (ha : 0 < a) :
   exact possible_circle_product hL 0 (t : AddCircle a) (ht.trans_eq h.symm)
     (h.trans_lt ((min_le_right (a/2) (L/64)).trans_lt (by linarith)))
 
-/-- The rectangular flat tori of Corollary 7.6. -/
+/-- The rectangular flat tori of Corollary 7.5. -/
 theorem possible_torus {a : ℝ} (ha : 1 ≤ a) :
     Possible (World.rest (FlatTorus a)) program values :=
   possible_rectangular one_pos (one_pos.trans_le ha)

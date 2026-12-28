@@ -7,7 +7,7 @@ public import Mathlib.Data.Fintype.Sort
 /-!
 # Programs of bounded size do not separate infinitely many worlds
 
-Used for Corollary 7.6 of the memory paper. What matters about a program and an outcome is which operations are
+Used for Corollary 7.5 of the memory paper. What matters about a program and an outcome is which operations are
 writes, which have the same thread or the same register, their order, and which writes have the value of which
 reads. For programs with at most `n` operations there are finitely many possibilities.
 -/

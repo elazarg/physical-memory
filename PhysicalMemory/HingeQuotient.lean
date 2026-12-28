@@ -66,7 +66,7 @@ theorem weighted_circle (L : ℝ) : Weighted (AddCircle L) :=
 theorem weighted_cylinder (L : ℝ) : Weighted (WithLp 2 (AddCircle L × ℝ)) :=
   (weighted_circle L).prod (weighted_inner ℝ)
 
-/-- The rectangular flat tori of Corollary 7.6. -/
+/-- The rectangular flat tori of Corollary 7.5. -/
 theorem weighted_torus (a : ℝ) : Weighted (FlatTorus a) :=
   (weighted_circle 1).prod (weighted_circle a)
 
