@@ -148,6 +148,21 @@ theorem differentiableAt_defect (hx : x ∈ W) : DifferentiableAt ℝ (defect Γ
   have hs := (((h.gradient x hx).const_mul k).const_sub 1).smul_const (ContinuousLinearMap.id ℝ E)
   exact (hT.sub hs).differentiableAt
 
+/-- The radial Riccati equation. The curvature term is the difference between
+the actual curvature and that of the model with curvature `k`. -/
+theorem fderiv_defect (hx : x ∈ W) (v : E) :
+    fderiv ℝ (defect Γ k f V) x (V x) v =
+      curv Γ x (V x) v (V x) + k • (g x (V x) (V x) • v - g x (V x) v • V x) -
+      (defect Γ k f V x (defect Γ k f V x v) + (1 - k * f x) • defect Γ k f V x v) +
+      defect Γ k f V x (Γ x (V x) v) - Γ x (V x) (defect Γ k f V x v) := by
+  obtain ⟨T, hT, -⟩ := h.hasFDerivAt_cov hx
+  have hs := (((h.gradient x hx).const_mul k).const_sub 1).smul_const (ContinuousLinearMap.id ℝ E)
+  have hd : HasFDerivAt (defect Γ k f V) _ x := hT.sub hs
+  rw [hd.fderiv, ← hT.fderiv]
+  simp only [defect, sub_apply, neg_apply, smul_apply, ContinuousLinearMap.smulRight_apply,
+    ContinuousLinearMap.id_apply, map_sub, map_smul, h.fderiv_cov_general hx, smul_eq_mul]
+  module
+
 omit h in
 /-- At `k = 0` the defect is the Hessian of `f` minus the identity.
 Its derivative along the gradient has a curvature term, with no assumption on its sign. -/
@@ -155,26 +170,19 @@ theorem fderiv_defect_zero (h₀ : RadialField g Γ 0 f V W) (hx : x ∈ W) (v :
     fderiv ℝ (defect Γ 0 f V) x (V x) v =
       -defect Γ 0 f V x v - defect Γ 0 f V x (defect Γ 0 f V x v) + curv Γ x (V x) v (V x) +
       defect Γ 0 f V x (Γ x (V x) v) - Γ x (V x) (defect Γ 0 f V x v) := by
-  obtain ⟨T, hT, -⟩ := h₀.hasFDerivAt_cov hx
-  have hd : HasFDerivAt (defect Γ 0 f V) T x := by
-    rw [show defect Γ 0 f V = fun y => cov Γ V y - ContinuousLinearMap.id ℝ E by funext y; simp [defect]]
-    exact hT.sub_const _
-  rw [hd.fderiv, ← hT.fderiv, h₀.fderiv_cov_general hx]
-  simp only [defect, zero_mul, sub_zero, one_smul, zero_smul, sub_apply, ContinuousLinearMap.id_apply, map_sub]
-  module
+  rw [h₀.fderiv_defect hx]
+  simp only [zero_mul, sub_zero, one_smul, zero_smul]
+  abel
 
 theorem hasFDerivAt_defect (hx : x ∈ W)
     (hk : ∀ ζ ξ η, curv Γ x ζ ξ η = k • (g x ξ η • ζ - g x ζ η • ξ)) :
     ∃ T : E →L[ℝ] E →L[ℝ] E, HasFDerivAt (defect Γ k f V) T x ∧
     T (V x) = -(cov Γ V x ∘L defect Γ k f V x) + defect Γ k f V x ∘L Γ x (V x) - Γ x (V x) ∘L defect Γ k f V x := by
-  obtain ⟨T, hT, -⟩ := h.hasFDerivAt_cov hx
-  have k1 := (((h.gradient x hx).const_mul k).const_sub 1).smul_const (ContinuousLinearMap.id ℝ E)
-  refine ⟨_, hT.sub k1, ?_⟩
+  refine ⟨_, (h.differentiableAt_defect hx).hasFDerivAt, ?_⟩
   ext v
-  have k2 := h.fderiv_cov hx hk v
-  rw [hT.fderiv] at k2
+  rw [h.fderiv_defect hx, hk, h.leviCivita.symm x hx v (V x)]
   simp only [defect, add_apply, sub_apply, neg_apply, smul_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.smulRight_apply, ContinuousLinearMap.id_apply, map_sub, map_smul, k2, smul_eq_mul]
+    ContinuousLinearMap.id_apply, map_sub, map_smul]
   module
 
 /-- Along a ray from the centre of `f` the defect satisfies a linear equation, so it vanishes. `S` is the length of
