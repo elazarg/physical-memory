@@ -63,6 +63,12 @@ Write $Ax$ for the distance from $A$ to $x$, and `A1` for the first operation of
 | `A5 A6 C1 C2` | $Ay+Cy<Az+Cz$ |
 | `A5 A6 C4 C5 B5 B6` | $Ay+Bz+2Cz<Az+By$ |
 
+These four inequalities also **suffice at the given sites**. The
+[explicit issue times](../PhysicalMemory/SeventeenScheduleGeneral.lean) work with a
+small positive slack. The [proof](../PhysicalMemory/SeventeenScheduleReads.lean)
+checks the read values for the literal program, including both reads of zero.
+No landing order needs to be prescribed.
+
 **Lemma 1 (known).** Any four points $a,b,c,e$ of a CAT(0) space satisfy
 $ac^2+be^2\le ae^2+bc^2+2\,ab\cdot ce$. In Euclidean space this is
 $ac^2+be^2-ae^2-bc^2=2\,\vec{ab}\cdot\vec{ec}$.

@@ -332,7 +332,7 @@
 <p>But both factors are positive, by 1 and 2. The inequality in 4 also holds in every space without positive curvature and without loops.</p></dialog></div>
 </div>
 <figure id="f-positive"></figure>
-<footer class="src"><span class="known">Known</span><span>The inequality between four points that the proof uses (Reshetnyak; Berg and Nikolaev).</span><span class="new">Added here</span><span>Lean checked that no flat space works and every round globe does.</span></footer>
+<footer class="src"><span class="known">Known</span><span>The inequality between four points that the proof uses (Reshetnyak; Berg and Nikolaev).</span><span class="new">Added here</span><span>Lean checked all four comparisons, failure in Euclidean space and success wherever a patch curves positively.</span></footer>
 </section>
 
 <section id="shapes" data-part="Shape">
@@ -347,7 +347,7 @@
 <th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><circle class="th" cx="36" cy="20" r="16"/><path class="ax" style="stroke:var(--ink)" d="M20 20Q36 28 52 20M36 4Q28 20 36 36"/></svg>Sphere<small>a globe</small></th>
 <th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><path class="th" d="M10 10Q36 26 62 6Q54 20 60 34Q36 16 14 38Q18 24 10 10Z"/></svg>Hyperbolic<small>negative curvature everywhere</small></th></tr>
 <tr><th>12 operations <small>needs more than a tree or a circle</small></th><td>no</td><td>no</td><td>no</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td></tr>
-<tr><th>19 operations <small>needs a loop without shortcuts, such as the equator</small></th><td>no</td><td>no</td><td class="y">yes</td><td>no</td><td class="y">yes</td><td>no</td></tr>
+<tr><th>19 operations <small>a loop without shortcuts, such as the equator, suffices</small></th><td>no</td><td>no</td><td class="y">yes</td><td>no</td><td class="y">yes</td><td>no</td></tr>
 <tr><th>29 operations <small>needs a branch, or negative curvature over large distances</small></th><td>no</td><td class="y">yes</td><td>no</td><td>no</td><td>no</td><td class="y">yes</td></tr>
 </table>
 <p>No two columns are the same, so the three answers identify the space among these six. <b>Hyperbolic</b> space has the same negative curvature everywhere. Like a tree, it has more and more room outwards.</p>
@@ -359,7 +359,7 @@
 <h3>29 operations for a branch or strong negative curvature</h3><div id="sh-prog" class="listing"></div>
 <p>With a, b, c for the distances of A, B, C from o, the result forces AB + BC &gt; 3a + c, AB + BC &gt; 3c − a and AC &gt; 2b. No flat space allows all three. On three branches put A, B, C at distances 3, 4, 6 from the branching point.</p></dialog></div>
 </div>
-<footer class="src"><span class="known">Known</span><span>That a tree is an extreme case of negative curvature.</span><span class="new">Added here</span><span>Lean checked 19 on a circle and globe, 29 on a branch and the hyperbolic plane, and both failures in flat space.</span></footer>
+<footer class="src"><span class="known">Known</span><span>That a tree is an extreme case of negative curvature.</span><span class="new">Added here</span><span>Lean checked all 18 answers for the line, branching trees, circles, the plane, round globes and the hyperbolic plane.</span></footer>
 </section>
 
 <section id="check-shape" data-part="Shape" class="check">
@@ -545,7 +545,7 @@
 <p><b>Known.</b> What the slides mark as known is in textbooks or published papers.</p>
 <p><b>Checked in Lean.</b> Lean checks each proof against a precise statement. A person still has to judge whether that statement says what the slides say.</p>
 <p><b>Computed.</b> A computer replayed the programs. The claims about the shortest possible programs rely on searches.</p>
-<p><b>Only on paper.</b> Several results in “Further”, including the general tests for curvature. These proofs were written with AI assistants, and no person has refereed them.</p>
+<p><b>Only on paper.</b> Some steps in “Further”, including how local curvature bounds control distances across a whole space. These proofs were written with AI assistants, and no person has refereed them.</p>
 </div>
 <figure class="plain"><table class="grid"><tr><th>Result</th><th>Lean</th><th>Search</th><th>Paper only</th></tr>
 <tr><td>Programs see patterns</td><td class="y">yes</td><td></td><td></td></tr>
@@ -554,12 +554,14 @@
 <tr><td>Shape of closed spaces</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Nine writes, line and plane</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>12 operations exclude trees and circles</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>17, 19, 29 fail in flat space</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>17, 19, 29, 55 fail in Euclidean space</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Steady motion together</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>8 and 9 operations for turning</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Distance ratios and speed tests</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Shortest possible programs</td><td></td><td class="y">yes</td><td></td></tr>
-<tr><td>17 on all closed surfaces</td><td></td><td></td><td class="y">yes</td></tr></table></figure>
+<tr><td>17 on all closed surfaces</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>Local curvature tests</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>General curvature criteria</td><td></td><td></td><td class="y">yes</td></tr></table></figure>
 </section>
 
 <section id="further" data-part="Summary">
@@ -742,7 +744,7 @@
 <h3>Why flat space never works</h3><p>Add up the squares of the three demands with weights 4, 4 and 16. They say</p><p class="formula">4·AB² + 4·BC² + 16·CA² &nbsp;&gt;&nbsp; 9·(4·oA² + oB² + 4·oC²)</p><p>In flat space the right side minus the left is the square of the length of 4A + B + 4C, taken as arrows from o. So it cannot be negative. With positive curvature the sides are shorter still.</p></dialog>
 </div>
 <figure id="f-negative"></figure>
-<footer class="src"><span class="known">Known</span><span>That curvature lengthens or shortens the side opposite a given angle.</span><span class="new">Added here</span><span>The program, for every smooth complete space at rest. It succeeds exactly if some small piece curves negatively.</span><span class="sur">How surprising?</span><span>That a line is the place to start. On the line itself, curvature does not show at all.</span></footer>
+<footer class="src"><span class="known">Known</span><span>That curvature lengthens or shortens the side opposite a given angle.</span><span class="new">Added here</span><span>Lean checked success wherever curvature is negative, and failure on globes, flat tori and Euclidean spaces.</span><span class="sur">How surprising?</span><span>That a line is the place to start. On the line itself, curvature does not show at all.</span></footer>
 </section>
 
 <section id="closed" data-part="Further" data-chapter="Curvature" data-needs="positive negative closedshape">
@@ -753,7 +755,7 @@
 <p><b>If not,</b> it has a loop that cannot be shrunk to a point, as around a doughnut. Put the parts along a shortest one. Two of the four comparisons are now ties, both with A–y–B on the slow side. Move <code class="i">y</code> off the loop, and A–y–B gets slower. The other two have room to spare.</p>
 <div class="controls"><label>Distance of y from the loop <input type="range" id="cd-h" min="0" max="1.5" step=".05" value=".9"></label></div>
 <p id="cd-out" class="small"></p>
-<p>Endless spaces with such a loop work too. So in two or more dimensions the 17 are impossible only where there is no such loop and no positive curvature.</p>
+<p>In any smooth, complete space of dimension two or more, two shortest paths between the same points suffice. A loop that cannot shrink guarantees such a pair.</p>
 <button data-dlg>Why this always works</button><dialog><form method="dialog"><h3>Why this always works</h3><button>Close</button></form>
 <ol>
 <li><b>There is a loop.</b> In a space without positive curvature and without such loops, shortest paths run on for ever and never meet again. So it is endless (Cartan and Hadamard).</li>
@@ -774,7 +776,7 @@
 <tr><th>55 operations</th><td>no</td><td class="y">yes</td><td>no</td><td>no</td><td class="y">yes</td></tr>
 </table>
 <p>Among all smooth spaces without edges or gaps, both are impossible only in flat, endless space and on a circle. No experiment can show this: it never proves a result impossible.</p></div>
-<footer class="src"><span class="known">Known</span><span>That a closed space without positive curvature must have such a loop (Cartan and Hadamard).</span><span class="new">Added here</span><span>The theorem about the 17 operations, for closed spaces and for all smooth, complete ones.</span><span class="sur">How surprising?</span><span>That two fixed programs single out flat space, with nothing assumed about its overall shape.</span></footer>
+<footer class="src"><span class="known">Known</span><span>That a closed space without positive curvature must have such a loop (Cartan and Hadamard).</span><span class="new">Added here</span><span>Lean checked both the closed case and the result about two shortest paths.</span><span class="sur">How surprising?</span><span>That two fixed programs single out flat space, with nothing assumed about its overall shape.</span></footer>
 </section>
 
 <section id="wait" data-part="Further" data-chapter="Curvature" data-needs="four closed">
@@ -787,14 +789,14 @@
 <p>Choose any curvature k that is zero or negative. In a smooth, complete space A never waits longer than the curve for k allows, whatever D is, <b>exactly when</b> the space curves at most k everywhere and every loop in it can be shrunk to a point. The curves shown are for k = 0 and for k = −1, with the radius of curvature as unit.</p>
 <p><b>If it curves more somewhere,</b> put the four places at the corners of a small square there. Its sides are shorter than they should be, so A can wait longer.</p>
 <p><b>If some loop cannot be shrunk,</b> put them at quarter turns around an almost shortest one. Then A can wait for almost D, more than flat space allows.</p>
-<p><b>Otherwise</b> Ptolemy’s inequality for four places holds in the form for curvature k, and it gives exactly the curve. The best arrangement is a square with diagonals D:</p>
+<p><b>Otherwise</b> Ptolemy’s inequality for four places holds in the form for curvature k, and it gives exactly the curve. In the flat and hyperbolic planes and on the globe, a square with diagonals D gives the cutoff. A can wait for any shorter time. Up to the diameter the cutoffs are</p>
 <p class="formula">flat: (2 − √2) · D<br>hyperbolic: 2D − 4 arsinh(sinh(D/2) / √2)<br>sphere: 2D − 4 arcsin(sin(D/2) / √2)<br>circle: 2D − half the circumference, or 0 if that is negative</p>
-<p>D itself has to come from elsewhere, for instance from two echoes.</p></dialog></div>
+<p>The argument from curvature to the distance bound in a general space is still on paper. D itself has to come from elsewhere, for instance from two echoes.</p></dialog></div>
 <p id="wa-out" class="small"></p>
 <p>In flat space a larger arrangement always allows a longer wait. In hyperbolic space the wait stays below 1.39 times the radius of curvature, however large the arrangement.</p>
 </div>
 <figure id="f-wait"></figure>
-<footer class="src"><span class="known">Known</span><span>The curves, used to judge networks whose distances are known (Jonckheere and others; Quraishi).</span><span class="new">Added here</span><span>Lean checked the exact wait in the plane. The full test for curvature is on paper.</span><span class="sur">How surprising?</span><span>That one pause of one thread is enough. But the size D has to be known.</span></footer>
+<footer class="src"><span class="known">Known</span><span>The curves, used to judge networks whose distances are known (Jonckheere and others; Quraishi).</span><span class="new">Added here</span><span>Lean checked all four curves and how an upper bound on the wait limits curvature.</span><span class="sur">How surprising?</span><span>That one pause of one thread is enough. But the size D has to be known.</span></footer>
 </section>
 
 <section id="moving" data-part="Further" data-chapter="Moving threads" data-needs="owner mp">

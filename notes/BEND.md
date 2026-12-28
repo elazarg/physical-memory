@@ -105,6 +105,26 @@ The price of the shorter program is precision. In physical units the
 side excesses here are of order $t^7$, compared with $t^3$ for the
 [171-operation example](ACCELERATION.md#one-fixed-program-detects-a-negative-sectional-curvature).
 
+**A way to control the remainder.** The [local Lean proof](../PhysicalMemory/NegativeSection.lean)
+uses $x=t^4$ and replaces the small angles by $2\arctan(t^2/2)$ and
+$2\arctan(t^2/4)$, with the last ray reversed. This makes both unit
+directions rational functions of $t$. Ordinary fourth-order control of
+the error in squared distance would be too coarse on these almost
+collinear points. In normal coordinates on the chosen tangent plane,
+write the points as $P=(a,am)$ and $Q=(b,bm+h)$. Then near the origin
+
+$$
+d(\exp P,\exp Q)^2-|P-Q|^2 = a^2 h^2 c(m,b,a,h),
+\qquad c(0)=-K/3.
+$$
+
+The factor $a^2 h^2$ is the square of the determinant. The difference
+and its first derivatives vanish on both $a=0$ and $h=0$, where the
+points lie on one diameter. [Dividing twice in each variable](../PhysicalMemory/NormalExpansion.lean)
+leaves a function continuous at zero. The [geodesic equation](../PhysicalMemory/NormalCurvature.lean)
+identifies its value there with the curvature coefficient. This also
+controls the nearly collinear placements for the [17 operations](MINIMAL.md#seventeen-operations-for-positive-curvature).
+
 ## One fixed order
 
 All times below serve only to witness the displayed program.
@@ -117,7 +137,7 @@ $0<e\le x/10000$ so small that $100e<\delta_i<1/10$ for every side.
   $v+r_i+5e$. The three helper writes for $k=0$ are a **single**
   write. The other six are separate. Even the nearly coincident
   centres at times near 4 and 8 are separated by $x/3+10e$ and
-  $x/3-10e$ in absolute value, leaving room for all the operations.
+  $2x/3+10e$ in absolute value, leaving room for all the operations.
 * For $h=0,\ldots,2q-1$ the local and remote threads alternate,
   starting with $i$ local. Put $L=3r_i/q$ and
   $u=5r_i+30e-h(L+90e)$. The local zero is issued at $u$, the

@@ -81,6 +81,12 @@ at least two. The tree has a branch.
 | [29 operations](ORDERS.md#hyperbolic-space-with-29-or-23-operations) | no | yes | no | no | no | yes |
 | **Answers** | **000** | **001** | **010** | **100** | **110** | **101** |
 
+[Lean checks all 18 entries](../PhysicalMemory/ShapeTable.lean) for the line,
+any geodesic tree with a branch, every intrinsic circle of positive length,
+all Euclidean spaces of dimension at least two, every round two-sphere of positive radius and the
+hyperbolic upper half-plane. The test for a tree uses the four-point
+condition and three arms of arbitrary positive lengths.
+
 **Three questions are minimal.** Two binary questions give at most four answers,
 even if the second depends on the first. These three cost 60 operations in total.
 With [last values](ORDERS.md#the-last-values-are-enough) the same table costs 51, using 12, 16 and 23. Those totals
@@ -197,7 +203,33 @@ least $4-8\varepsilon$.
   about $\sqrt{d^2+h^2}$. Every other path stays longer than $4+2h$. So all three distances grow by a
   fixed amount and by at most $h$, and for small $\varepsilon$ all loop sums are strict. $\square$
 
-A cusp shows why "almost shortest" is needed. In a hyperbolic cusp the loops get shorter
+**A second proof for the 17.** The [Lean proof](../PhysicalMemory/LoopSeventeen.lean)
+gives a stronger sufficient condition in dimension at least two. A single pair
+of points with two distinct shortest paths suffices, whatever the curvature.
+
+* First suppose that two distinct midpoints of such paths are closer than the
+  length of the paths. Put two sites on the first path and move the common
+  endpoint slightly back along the second. The two detours through the sites
+  have the same strictly positive derivative. This gives room in three of the
+  [four inequalities](MINIMAL.md#seventeen-operations-for-positive-curvature).
+  The strict distance bound on the midpoints supplies the fourth.
+  See [the placement](../PhysicalMemory/LoopSeventeenBigon.lean) and
+  [the first variation](../PhysicalMemory/LoopSeventeenDerivative.lean).
+* Otherwise distinct midpoints are a full path length apart. Fix the start
+  and take the [first distance](../PhysicalMemory/LoopSeventeenCut.lean)
+  with two shortest paths. In units making this distance four, place $B$ at
+  the start, $A=x$ and $z$ at the two midpoints, and $C$ halfway from $z$
+  to the end. Move $y$ from the end to a nearby point at the same distance
+  from $B$. Such points exist in dimension at least two. Now $By$ stays
+  four and $Ay$ increases since the extension through $A$ is unique.
+  This [suffices](../PhysicalMemory/LoopSeventeenOpposite.lean).
+
+Every closed manifold here has a pair with two shortest paths. In a complete
+manifold with unique shortest paths, moving each point along its path to a
+fixed base point [contracts the space](../PhysicalMemory/LoopSeventeenSimply.lean).
+Thus an essential loop also suffices, with no shortest-loop assumption.
+
+A cusp shows why "almost shortest" is needed in the first proof. In a hyperbolic cusp the loops get shorter
 for ever, and there is no shortest one. The program runs there too.
 
 The three equal paths are not an oddity of the proof. In the graph with three equal edges one cannot
@@ -649,6 +681,12 @@ note that $w_k(D)\le(2-\sqrt2)D$. Suppose first that some sectional curvature $K
 that direction, with its corners at distance $r=D/2$ from the centre. Its sides satisfy $s^2=2r^2-\frac13Kr^4+O(r^5)$, so it allows
 more than $w_k(D)$. Now suppose that $M$ is not simply connected. It has [loops that are almost circles](#every-complete-space),
 and quarter turns on them give a wait of almost $D$.
+
+The [formalized direction](../PhysicalMemory/WaitCurvature.lean) starts
+from the bound on waits. It proves simple connectivity and the upper bound
+on every sectional curvature. For the reverse direction the metric
+comparison is a separate hypothesis. The proofs for the four explicit
+models in the table use their own distances directly.
 
 **Small sizes.** The square where the curvature is $K$ gives the lower bound. For small $D$ all four points lie in a
 ball that is CAT($K$), which gives the upper bound. $\square$

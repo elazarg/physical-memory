@@ -483,8 +483,25 @@ for a write-only program excluding a circle with specified landing orders.
 ## The 17 need only one point off the circle
 
 **Bare circle.** The outcome of the [17 operations](MINIMAL.md#seventeen-operations-for-positive-curvature)
-is impossible.
-Here is a finite certificate covering arbitrary real positions. Fix one
+is impossible. There is a direct [proof in Lean](../PhysicalMemory/CircleWait.lean).
+Use the [four loop inequalities](MINIMAL.md#seventeen-operations-for-positive-curvature)
+in their displayed order. In any metric space they imply that $ACy$ is a strict
+triangle with smaller perimeter than $Azy$.
+
+* From the second, $3AB<Ay+By\le 2Ay+AB$, so $AB<Ay$.
+  From the fourth, $Ay+Bz+2Cz<Az+By\le 2AB+Bz+Ay$, so $Cz<AB$.
+* The first gives $AC+Cz+Bz<Ay+By$. Use $By\le Bz+Cz+Cy$ to get $AC<Ay+Cy$.
+  The third gives $Cy<Az+Cz-Ay\le AC+2Cz-Ay<AC+Ay$.
+  In the fourth, use $Az\le AC+Cz$ and $By\le Bz+Cz+Cy$ to get $Ay<AC+Cy$.
+* Add the first and third and use $By\le Bz+zy$ to get $AC+Cy<Az+zy$.
+
+On a circle every strict triangle has perimeter equal to the circumference.
+Indeed, if one of the three arcs between consecutive vertices is at least
+half a turn, the vertices lie on the other half and the triangle is degenerate.
+Otherwise the three distances are the three arc lengths. No triangle has
+larger perimeter, since each distance is at most its arc length.
+
+**Independent finite check.** Here is a certificate covering arbitrary real positions. Fix one
 part at zero on a unit circle. In a half-turn, the other $n-1$ parts
 each occur once, either in person or as their antipode. Choose which and
 in what order, up to reflection. This gives $2^{n-1}(n-1)!/2$ cases.
