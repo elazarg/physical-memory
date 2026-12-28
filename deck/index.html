@@ -545,7 +545,7 @@
 <p><b>Known.</b> What the slides mark as known is in textbooks or published papers.</p>
 <p><b>Checked in Lean.</b> Lean checks each proof against a precise statement. A person still has to judge whether that statement says what the slides say.</p>
 <p><b>Computed.</b> A computer replayed the programs. The claims about the shortest possible programs rely on searches.</p>
-<p><b>Only on paper.</b> In “Further”, the 17 and the 55 together single out flat, endless space and circles. Parts of that proof are still on paper. AI assistants helped write the proofs. No person has refereed them.</p>
+<p><b>Only on paper.</b> Some proofs in “Further” are still on paper, including one direction of the general wait test for negative curvature. AI assistants helped write the proofs. No person has refereed them.</p>
 </div>
 <figure class="plain"><table class="grid"><tr><th>Result</th><th>Lean</th><th>Search</th><th>Paper only</th></tr>
 <tr><td>Programs see patterns</td><td class="y">yes</td><td></td><td></td></tr>
@@ -553,15 +553,16 @@
 <tr><td>TSO and release–⁠acquire</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Shape of closed spaces</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Nine writes, line and plane</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>Seven reads, trees and circles</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>Trees and circles in 7 reads</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>17, 19, 29, 55 fail in Euclidean space</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Steady motion together</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>8 and 9 operations for turning</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Distance ratios and speeds</td><td class="y">yes</td><td></td><td></td></tr>
 <tr><td>Shortest possible programs</td><td></td><td class="y">yes</td><td></td></tr>
-<tr><td>When the 17 work in dimension ≥ 2</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>Local curvature tests</td><td class="y">yes</td><td></td><td></td></tr>
-<tr><td>When 17 and 55 both fail</td><td></td><td></td><td class="y">yes</td></tr></table></figure>
+<tr><td>The 17 in dimension ≥ 2</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>When the 55 work</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>When 17 and 55 both fail</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>General wait test for k &lt; 0</td><td class="y">part</td><td></td><td class="y">part</td></tr></table></figure>
 </section>
 
 <section id="further" data-part="Summary">
@@ -739,12 +740,12 @@
 <p>With <code class="i">o</code> on a straight line at 0, A at 1, B at 4 and C at −2, all three are ties. In flat space no arrangement makes all three hold. Where space curves negatively, turn the three a little out of line. The sides come out longer than in flat space, and all three hold.</p>
 <div class="controls"><label>Curvature <input type="range" id="ne-k" min="-.25" max=".15" step=".01" value="-.2"></label><label>Out of line <input type="range" id="ne-s" min="0" max=".6" step=".02" value=".4"></label></div>
 <p id="ne-out" class="small"></p>
-<p>As three separate tests this would take 66 operations. Merged it is <b>one program of 55</b>. The slighter the curvature, the smaller the turn, and the more exact the timing has to be.</p>
+<p>The three tests take 66 operations separately. Merged into <b>one program of 55</b>, they work in a smooth, complete space exactly when it curves negatively somewhere.</p>
 <button data-dlg>The 55 operations, and why flat space never works</button><dialog><form method="dialog"><h3>The 55 operations</h3><button>Close</button></form><div id="ne-prog" class="listing"></div>
-<h3>Why flat space never works</h3><p>Add up the squares of the three demands with weights 4, 4 and 16. They say</p><p class="formula">4·AB² + 4·BC² + 16·CA² &nbsp;&gt;&nbsp; 9·(4·oA² + oB² + 4·oC²)</p><p>In flat space the right side minus the left is the square of the length of 4A + B + 4C, taken as arrows from o. So it cannot be negative. With positive curvature the sides are shorter still.</p></dialog>
+<h3>Why flat space never works</h3><p>Add up the squares of the three demands with weights 4, 4 and 16. They say</p><p class="formula">4·AB² + 4·BC² + 16·CA² &nbsp;&gt;&nbsp; 9·(4·oA² + oB² + 4·oC²)</p><p>In flat space the right side minus the left is the square of the length of 4A + B + 4C, taken as arrows from o. So it cannot be negative. If the space never curves negatively, we can draw three arrows of the same lengths in flat space with all three sides at least as long. The same bound follows.</p></dialog>
 </div>
 <figure id="f-negative"></figure>
-<footer class="src"><span class="known">Known</span><span>That curvature lengthens or shortens the side opposite a given angle.</span><span class="new">Added here</span><span>Lean checked success wherever curvature is negative, and failure on globes, flat tori and Euclidean spaces.</span><span class="sur">How surprising?</span><span>That a line is the place to start. On the line itself, curvature does not show at all.</span></footer>
+<footer class="src"><span class="known">Known</span><span>That curvature lengthens or shortens the side opposite a given angle.</span><span class="new">Added here</span><span>Lean checked both directions, including success in every small patch around a negative bend.</span><span class="sur">How surprising?</span><span>That a line is the place to start. On the line itself, curvature does not show at all.</span></footer>
 </section>
 
 <section id="closed" data-part="Further" data-chapter="Curvature" data-needs="positive negative closedshape">
@@ -776,7 +777,7 @@
 <tr><th>55 operations</th><td>no</td><td class="y">yes</td><td>no</td><td>no</td><td class="y">yes</td></tr>
 </table>
 <p>Among all smooth spaces without edges or gaps, both are impossible only in flat, endless space and on a circle. No experiment can show this: it never proves a result impossible.</p></div>
-<footer class="src"><span class="known">Known</span><span>That a closed space without positive curvature must have such a loop (Cartan and Hadamard).</span><span class="new">Added here</span><span>Lean checked the exact condition for the 17, including the case of two shortest paths.</span><span class="sur">How surprising?</span><span>That two fixed programs single out flat space, with nothing assumed about its overall shape.</span></footer>
+<footer class="src"><span class="known">Known</span><span>That a closed space without positive curvature must have such a loop (Cartan and Hadamard).</span><span class="new">Added here</span><span>Lean checked when the 17 work and which spaces rule out both the 17 and the 55.</span><span class="sur">How surprising?</span><span>That two fixed programs single out flat space, with nothing assumed about its overall shape.</span></footer>
 </section>
 
 <section id="wait" data-part="Further" data-chapter="Curvature" data-needs="four closed">
@@ -791,7 +792,7 @@
 <p><b>If some loop cannot be shrunk,</b> put them at quarter turns around an almost shortest one. Then A can wait for almost D, more than flat space allows.</p>
 <p><b>Otherwise</b> Ptolemy’s inequality for four places holds in the form for curvature k, and it gives exactly the curve. In the flat and hyperbolic planes and on the globe, a square with diagonals D gives the cutoff. A can wait for any shorter time. Up to the diameter the cutoffs are</p>
 <p class="formula">flat: (2 − √2) · D<br>hyperbolic: 2D − 4 arsinh(sinh(D/2) / √2)<br>sphere: 2D − 4 arcsin(sin(D/2) / √2)<br>circle: 2D − half the circumference, or 0 if that is negative</p>
-<p>The argument from curvature to the distance bound in a general space is still on paper. D itself has to come from elsewhere, for instance from two echoes.</p></dialog></div>
+<p>For k &lt; 0 the proof from curvature to the wait bound in a general space is still on paper. D itself has to come from elsewhere, for instance from two echoes.</p></dialog></div>
 <p id="wa-out" class="small"></p>
 <p>In flat space a larger arrangement always allows a longer wait. In hyperbolic space the wait stays below 1.39 times the radius of curvature, however large the arrangement.</p>
 </div>

@@ -39,7 +39,7 @@ public import PhysicalMemory.HyperbolicBend
 public import PhysicalMemory.CircleWait
 public import PhysicalMemory.SphereWait
 public import PhysicalMemory.HyperbolicWait
-public import PhysicalMemory.ComparisonTests
+public import PhysicalMemory.FlatClassification
 
 /-!
 # Audited statements from the research notes and slides
@@ -767,6 +767,55 @@ theorem seventeen_wait (hd : 2 ≤ d) (hX : IsCompleteRiemannian d X) :
     Possible (World.rest X) Seventeen.program Seventeen.values ↔
       ∃ D : ℝ, 0 < D ∧ FourPoint.Bounded X D ((2-√2)*D) :=
   Seventeen.iff_wait hd hX
+
+omit [Nonempty X] in
+/-- Local comparison from below needs no assumption about loops. -/
+theorem local_to_global_below [ProperSpace X] (hs : ShortestPaths X)
+    (h : LocalCBBZero X) : CBBZeroComparison X :=
+  h.global hs
+
+theorem toponogov_zero (hX : IsCompleteRiemannian d X) :
+    CBBZeroComparison X ↔ ∀ p : X, ∀ K, SectionalCurvature d p K → 0 ≤ K :=
+  cbbZeroComparison_iff hX
+
+theorem bend_weighted_criterion (hX : IsCompleteRiemannian d X) :
+    Bend.Weighted X ↔ ∀ p : X, ∀ K, SectionalCurvature d p K → 0 ≤ K :=
+  Bend.weighted_iff hX
+
+/-- BEND. Free positions at rest, read values alone, in every dimension. -/
+theorem bend_criterion (hX : IsCompleteRiemannian d X) :
+    Possible (World.rest X) Bend.program Bend.values ↔
+      ∃ p : X, ∃ K, SectionalCurvature d p K ∧ K < 0 :=
+  Bend.possible_iff_negative hX
+
+theorem twenty_nine_nonnegative (hX : IsCompleteRiemannian d X)
+    (hk : ∀ p : X, ∀ K, SectionalCurvature d p K → 0 ≤ K) :
+    ¬ Possible (World.rest X) TwentyNine.program TwentyNine.values :=
+  TwentyNine.impossible_of_nonnegative hX hk
+
+theorem both_flat_criterion (hd : 2 ≤ d) (hX : IsCompleteRiemannian d X) :
+    ((¬ Possible (World.rest X) Seventeen.program Seventeen.values) ∧
+      ¬ Possible (World.rest X) Bend.program Bend.values) ↔
+      SimplyConnectedSpace X ∧ ∀ p : X, ∀ K, SectionalCurvature d p K → K = 0 :=
+  both_impossible_iff_flat hd hX
+
+omit [Nonempty X] in
+theorem flat_euclidean (hX : IsCompleteRiemannian d X) (ht : SimplyConnectedSpace X)
+    (hk : ∀ p : X, ∀ K, SectionalCurvature d p K → K = 0) :
+    Nonempty (X ≃ᵢ EuclideanSpace ℝ (Fin d)) :=
+  hX.euclidean_of_flat ht hk
+
+omit [Nonempty X] in
+theorem profiles_in_dimension_one [ChartedSpace (EuclideanSpace ℝ (Fin 1)) X]
+    (hs : ShortestPaths X) : TwoProfiles X :=
+  twoProfiles_of_dimension_one hs
+
+/-- SPACES. Each negative answer quantifies over its own placements and schedules. -/
+theorem both_impossible_classification (hX : IsCompleteRiemannian d X) :
+    ((¬ Possible (World.rest X) Seventeen.program Seventeen.values) ∧
+      ¬ Possible (World.rest X) Bend.program Bend.values) ↔
+      Nonempty (X ≃ᵢ EuclideanSpace ℝ (Fin d)) ∨ (d = 1 ∧ IsIntrinsicCircle X) :=
+  both_impossible_iff hX
 
 end Curvature
 

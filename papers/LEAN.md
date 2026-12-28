@@ -166,6 +166,15 @@ every signal arrives. The fixed-table model is described below the table.
 | `nineteen_nonpositive` | On a complete Riemannian manifold of nonpositive sectional curvature, the 19 operations are impossible exactly when every loop contracts. |
 | `wait_flat_criterion` | On a complete Riemannian manifold the wait stays within $(2-\sqrt2)D$ for every $D>0$ exactly under the two Cartan–Hadamard conditions. |
 | `seventeen_wait` | In dimension at least two on a complete Riemannian manifold, the 17 operations work exactly when the timed 12 operations can beat the Euclidean bound at some scale. |
+| `local_to_global_below` | In a proper geodesic space, [local triangle comparison from below](../PhysicalMemory/LocalCBB.lean) at curvature zero implies [global comparison](../PhysicalMemory/CBBGlobal.lean), including at points with several shortest paths. |
+| `toponogov_zero` | On a complete Riemannian manifold this [comparison](../PhysicalMemory/Toponogov.lean) is equivalent to nonnegative sectional curvature. There is no assumption on the fundamental group. |
+| `bend_weighted_criterion` | The single [weighted inequality](../PhysicalMemory/BendProgram.lean) with weights $4,1,4$ for all quadruples characterizes nonnegative sectional curvature among complete Riemannian manifolds. |
+| `bend_criterion` | On a complete Riemannian manifold the [55 operations](../notes/BEND.md) work exactly when some tangent two-plane has negative sectional curvature. [Both directions](../PhysicalMemory/BendCriterion.lean) use read values alone. |
+| `twenty_nine_nonnegative` | The 29 operations fail on every complete Riemannian manifold of nonnegative sectional curvature by the [same hinge comparison](../PhysicalMemory/HingeComparison.lean). |
+| `both_flat_criterion` | On a complete Riemannian manifold of dimension at least two, the 17 and 55 both fail exactly when the manifold is simply connected and every sectional curvature is zero. |
+| `flat_euclidean` | A complete simply connected flat manifold of dimension $d$ is [isometric to Euclidean $d$-space](../PhysicalMemory/FlatComparison.lean). |
+| `profiles_in_dimension_one` | On a geodesic [one-dimensional manifold](../PhysicalMemory/OneDimProfiles.lean) every distance profile is one of the two endpoint bounds. |
+| `both_impossible_classification` | In every dimension the 17 and 55 both fail [exactly on Euclidean spaces and intrinsic circles](../PhysicalMemory/FlatClassification.lean) among complete Riemannian manifolds. The circle case requires dimension one. |
 
 The curvature tests use read values alone. All parts are at rest, signals always arrive,
 and positions are free except where fixed explicitly. In the wait tests only the two
@@ -191,13 +200,18 @@ successive samples of a homotopy proves [uniqueness of shortest paths](../Physic
 to distant vertices. In the reverse direction the wait test recovers both
 simple connectivity and the curvature bound from global comparison.
 
-**Remaining gaps.** The general comparison from below for nonnegative
-curvature and the hyperbolic comparison for a strictly negative upper
-bound are still hypotheses where used. The upper half of the small-scale
-cubic asymptotic and the classification up to isometry from failure of
-both the 17 and the 55 remain open in this formalization. The table covers
-the two-dimensional spherical and hyperbolic models. No minimality search
-is part of the audit.
+For [Toponogov comparison](../PhysicalMemory/Toponogov.lean) at curvature
+zero, the radial calculation works with the opposite sign. The global
+step [cuts the longer arm of a hinge](../PhysicalMemory/CBBSubdivision.lean)
+until local comparison applies. The [tangent space model](../PhysicalMemory/TangentModel.lean)
+compares all points at once. With both curvature bounds it preserves
+distances exactly and [fills the target space](../PhysicalMemory/FlatOnto.lean).
+
+**Remaining gaps.** For a strictly negative curvature bound the general
+upper estimate on waits still assumes a metric comparison inequality.
+The upper half of the small-scale cubic asymptotic remains open in this
+formalization. The table covers the two-dimensional spherical and hyperbolic
+models. No minimality search is part of the audit.
 
 The positive reconstruction theorem needs at least two threads and two registers and at least three of one kind.
 The indices stay fixed. [Table.lean](../PhysicalMemory/Table.lean) takes arbitrary nonnegative

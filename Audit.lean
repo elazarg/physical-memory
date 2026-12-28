@@ -53,7 +53,10 @@ def noteStatements : List Name :=
     `seventeen_two_paths, `seventeen_closed, `seventeen_loop,
     `nineteen_loop, `bend_comparison, `both_impossible, `wait_loop, `wait_flat_bound, `wait_negative_bound,
     `local_to_global, `cartan_hadamard, `seventeen_criterion, `nineteen_nonpositive,
-    `wait_flat_criterion, `seventeen_wait]
+    `wait_flat_criterion, `seventeen_wait,
+    `local_to_global_below, `toponogov_zero, `bend_weighted_criterion, `bend_criterion,
+    `twenty_nine_nonnegative, `both_flat_criterion, `flat_euclidean, `profiles_in_dimension_one,
+    `both_impossible_classification]
 
 def badAxioms (n : Name) : CommandElabM (Array Name) := do
   return (← liftCoreM (collectAxioms n)).filter (· ∉ [``propext, ``Classical.choice, ``Quot.sound])

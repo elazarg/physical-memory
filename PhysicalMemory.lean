@@ -372,3 +372,16 @@ public import PhysicalMemory.Geometry.RadialSign
 public import PhysicalMemory.Geometry.LocalHessian
 public import PhysicalMemory.CartanHadamard
 public import PhysicalMemory.ComparisonTests
+public import PhysicalMemory.LocalCBB
+public import PhysicalMemory.CBBArm
+public import PhysicalMemory.CBBHinge
+public import PhysicalMemory.CBBJoin
+public import PhysicalMemory.CBBSubdivision
+public import PhysicalMemory.CBBGlobal
+public import PhysicalMemory.Toponogov
+public import PhysicalMemory.BendCriterion
+public import PhysicalMemory.TangentModel
+public import PhysicalMemory.FlatOnto
+public import PhysicalMemory.FlatComparison
+public import PhysicalMemory.OneDimProfiles
+public import PhysicalMemory.FlatClassification
