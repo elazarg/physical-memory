@@ -164,7 +164,8 @@ The two theorems of the papers are proved in Lean: the correspondence
 of outcomes and patterns with the six laws, and the recovery of a closed
 manifold from its finite orders. [The coverage list](../papers/LEAN.md)
 gives each statement. The other results in these notes are not formalized,
-except for the [graph lemma](NETWORKS.md#the-correspondence).
+except for the [graph lemma](NETWORKS.md#the-correspondence) and the
+[theorem on other spacetimes](ALL-EVENTS.md#6-other-spacetimes).
 
 The outstanding questions include whether [Share events](SHARE.md#in-motion-share-two-events)
 and a few fixed orders suffice with the six laws and Regroup in two or more spatial dimensions, which

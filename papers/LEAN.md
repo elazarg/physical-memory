@@ -50,7 +50,7 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `7bf07bc`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `80f1fbb`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
@@ -81,13 +81,13 @@ Remarks between the numbered statements are formalized only where the table says
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `7bf07bc`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `80f1fbb`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
 compact connected smooth manifold has a Riemannian metric, by a partition of unity, and with the distance of any such
 metric it satisfies `IsClosedRiemannian` (`closed_exists`). The spheres are examples (`sphere_closed`), but their usual round
-metric is not constructed there. Statements that use less are for metric spaces. Apart from Theorem 5.2, for which see
+metric is not constructed there. Statements that use less are for metric spaces. Apart from Theorem 5.2 and Lemma A.1, for which see
 [below](#the-theorems-of-hawking-king-mccarthy-and-malament), the proofs use four properties of closed Riemannian
 manifolds, which are proved in `Geometry/Riemannian.lean`:
 
@@ -123,7 +123,7 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `lem:slab` | Lemma 8.5 | replaced by a simpler region, a product of an interval and a ball (`Geometry/Slab.lean`) |
 | `lem:minimal` | Lemma 8.6 | proved in `Geometry/Minimal.lean`. The pair of events around the images has the least distance, where the paper takes a nearly minimal one |
 | `lem:notconstant`, `lem:notray` | Lemmas 8.8, 8.9 | proved in `Geometry/Constant.lean` and `Geometry/Strict.lean` under the assumptions listed in `Magnified.Setting`, see below. `exists_setting` proves that these assumptions hold in the proof of Proposition 8.2 |
-| `prop:magnify` | Proposition 8.2 | proved as `prop_magnify`, except that the map is conformal. This is not needed: Theorem 8.1 uses only the order. The map is defined on all events between two samples. It is continuous and injective, its image is open (`Geometry/OpenImage.lean`), and it preserves and reflects the strict order |
+| `prop:magnify` | Proposition 8.2 | `prop_magnify` includes conformality in equal dimensions. The map onto its open image and its inverse are $C^2$ for the limit model. The metric is the diagonal Hessian of $-S$ divided by two. See [below](#the-theorems-of-hawking-king-mccarthy-and-malament) for the smooth case |
 | `thm:collapse` | Theorem 8.1 | proved as `thm_collapse`, for samples as in `prop_magnify`. The proof does not use the Weyl and Cotton tensors or the theorem of Hawking, King, McCarthy and Malament ([argument](../notes/CURVATURE.md)): the symmetries of the plane wave come from its order, the map to it is twice differentiable, and the symmetries give conformal fields on the region that force constant curvature. The curvature is computed in charts (`HasConstantCurvatureOn`); `curvature_example` checks the definition |
 | `prop:variable`, `lem:margins` | Proposition 9.1, Lemma 9.2 | proved as `prop_variable`. This is Theorem 1.2 for a source of variable curvature. The proof in `Geometry/Spread.lean` is simpler than the one in the paper, see below. Lemma 9.2 has no separate statement |
 | `thm:inclusion` | Theorem 1.2 | proved as `thm_inclusion`. The round sphere is `UnitSphere`, the unit vectors with their angles as distances. This is the distance of the metric of the sphere as a submanifold (`sphere_round`). For constant curvature the proof is that of [Section 5 of the notes](../notes/CUTPOINTS.md#5-a-metric-proof-of-the-rest), see below |
@@ -133,6 +133,8 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `thm:main` of the geometry paper | Theorem 1.1 | proved as `thm_main`. In dimension one the paper uses that a closed manifold of dimension one is a circle, and Lean proves directly that the spaces are similar (`Geometry/Circle.lean`) |
 | `cor:equivalent` | Corollary 1.4 | proved as `cor_equivalent`, all four statements, see [below](#conformal-isometries-and-random-events) |
 | `thm:sphere` | Theorem 1.3, Section 11 | proved. The first part is `thm_sphere`: on every closed manifold there is a metric of variable curvature with the strict inclusion. The second is `thm_sphere_analytic`, for the metrics $(1+a\lvert q\rvert^4)^2h$ on the sphere, see [below](#the-exceptional-metrics) |
+| `lem:regular` | Lemma A.1 | proved as `lem_regular`. The given order isomorphism of products is a smooth conformal isometry preserving the future timelike cone |
+| `rem:local` | Remark after Lemma A.1 | proved as `rem_local` using the diamond basis and local squared intervals of the remark. See [below](#the-theorems-of-hawking-king-mccarthy-and-malament) |
 
 Section 7 needs the square of the distance to be more than twice differentiable. In a metric of class
 $C^{n+1}$ this function is of class $C^{n+1}$ near the diagonal (`Segments.contDiffOn_sq_dist_of`), and `exists_chart_segments`
@@ -364,35 +366,46 @@ $1+a|q|^4$. The paper compares volumes to show that the curvature is not constan
 
 ## The theorems of Hawking, King, McCarthy and Malament
 
-No Lean proof was found. No proof here depends on them: Theorems 5.2 and 8.1, where the paper cites them, are proved in Lean
-by other arguments. A proof would be a contribution to a library for general spacetimes.
+[HKMM.hkmm](../PhysicalMemory/Geometry/HKMM/Manifold.lean) takes a bijection preserving strict chronology in
+both directions. In equal spacetime dimensions at least three it proves smoothness of that bijection and
+its inverse, and equality of the two metric squares up to a positive factor at each point. The hypotheses
+on each space are `DiamondBasis` (chronological diamonds form a basis) and `HasIntervals`. The latter
+requires a smooth symmetric signed squared interval near each diagonal point, zero on the diagonal,
+negative exactly for events chronologically related in either direction, with diagonal Hessian twice
+the Lorentzian metric. `WorldFunction.of_curves` checks the Hessian on one curve per initial velocity.
 
-The geometry paper uses one statement: an isomorphism of the chronological orders of two strongly causal spacetimes of
-the same dimension at least three is a smooth conformal isometry. It is applied to maps
-between products $\mathbb R\times X$, and to maps from the events between two given ones in such a product to a plane wave.
+The proof differs from [the argument in the notes](../notes/ALL-EVENTS.md#6-other-spacetimes) in its
+choice of clocks. In a small chart, a curve cut out by independent light cones can take the place of
+a light ray. Its intersections are determined by chronology. `HKMM/Generic.lean` proves that an open
+patch of a punctured cone cannot have all its normals in a hyperplane in dimension at least three.
+`HKMM/Regular.lean` uses these normals to choose matching clocks, and `Separated.lean` proves the
+functional equation argument at every finite order. The neighborhoods may shrink with the order.
 
-Theorem 5.2 is proved without this statement, by [an argument for products](../notes/ALL-EVENTS.md). Close to a point,
-shortest paths have coordinates by their ends, and the square of the distance is twice continuously differentiable
-(`Geometry/Distance.lean`). In coordinates from short light rays every isomorphism of the orders is then twice
-continuously differentiable (`OrderMap.contMDiff`). The velocity fields of families of isomorphisms form a space of finite
-dimension (`Geometry/Finite.lean`), and a limit of such fields with the least mean time component does not depend on the
-time (`Geometry/Minimum.lean`). Isomorphisms close to this limit give the distances up to one factor
-(`Geometry/Similar.lean`).
-In Lean the isomorphisms are of class $C^2$, in the paper they are smooth. The first part of the argument, that an order
-isomorphism is differentiable and conformal, is local and holds for strongly causal spacetimes
-([section 6](../notes/ALL-EVENTS.md#6-other-spacetimes)).
+For products, [hkmm_product](../PhysicalMemory/Geometry/HKMM/Product.lean) proves the hypotheses from the
+closed Riemannian assumptions using $d^2-\Delta t^2$. It also proves preservation of time orientation,
+including on a round sphere. The proofs of Theorems 5.2 and 8.1 still use their independent $C^2$
+arguments. Theorem 5.2 uses the finite-dimensional space of fields and least mean of
+[Sections 3–5](../notes/ALL-EVENTS.md). Theorem 8.1 works with the limit wave order.
 
-- **Base.** `pseudo-riemannian` (above). It has cone structures after Minguzzi, the relations $I$ and $J$, the causal
-  ladder with limit curves and global hyperbolicity, the algebra of null cones, conformal change of the metric and the
-  exponential map. Its list of open work does not mention these theorems.
+For the open map in Proposition 8.2, [Magnified.conformal](../PhysicalMemory/Geometry/HKMM/Magnify.lean)
+derives symmetry of $S$ from the finite-scale identities and proves conformality for the actual limit in
+equal dimensions. The form coefficients in the construction are $C^2$. The differential and its inverse
+come from `WaveRegular.lean`. [WaveMap.hkmm](../PhysicalMemory/Geometry/HKMM/Wave.lean) proves smoothness
+in both directions and conformality for symmetric waves with coefficients smooth at the diagonal.
+The formalization uses the interval metric and does not identify it with a separately constructed
+plane-wave tensor in Brinkmann coordinates.
+
+The [upstream check](../upstream/README.md) proves the general spacetime theorem directly from
+`pseudo-riemannian`'s smooth Lorentzian metric, time orientation and strong causality. It also proves
+smoothness of the factor multiplying the bilinear metric and preservation of the future timecone.
+Run `./upstream/check.sh` separately. It uses the local toolchain on a compatibility copy of the
+pinned source. This is the target of [issue 78](https://github.com/or4nge19/pseudo-riemannian/issues/78).
+
 - **Destination.** [Physlib](https://github.com/leanprover-community/physlib) (formerly PhysLean, Apache-2.0, on the same
   Lean version as this repository). It has special relativity and Minkowski causality so far. The author of
   `pseudo-riemannian` is submitting that library in ten parts. The first is
   [pull request 2404](https://github.com/leanprover-community/physlib/pull/2404), open on 27 December 2026.
 - **Second choice.** [hilbert6](https://github.com/hilbert6/hilbert6) (Apache-2.0, 4.37.1) has four-dimensional spacetimes
   with their Alexandrov topology. Our theorems need every dimension.
-- **Asked** in [issue 78](https://github.com/or4nge19/pseudo-riemannian/issues/78) of `pseudo-riemannian` whether
-  somebody works on this. General facts, such as
-  invariance of domain, belong in Mathlib.
 - **Policy.** Physlib accepts work made with AI tools if a person vouches for every definition, statement and proof step,
   checks the references personally, and conducts the communication with the reviewers.

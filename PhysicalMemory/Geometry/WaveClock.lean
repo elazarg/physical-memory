@@ -17,19 +17,6 @@ namespace PhysicalMemory
 
 open Set Filter Topology Metric Manifold Module
 
-/-- A proper space of covectors vanishes on a vector. -/
-theorem exists_annihilated {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
-    {p : Submodule ℝ (W →L[ℝ] ℝ)} (hp : p ≠ ⊤) : ∃ w : W, w ≠ 0 ∧ ∀ a ∈ p, a w = 0 := by
-  let L := (LinearMap.toContinuousLinearMap (𝕜 := ℝ) (E := W) (F' := ℝ)).symm
-  have h1 := Subspace.finrank_add_finrank_dualCoannihilator_eq (p.map L.toLinearMap)
-  have h2 : finrank ℝ (p.map L.toLinearMap) < finrank ℝ W := by
-    rw [LinearEquiv.finrank_map_eq L p, ← Subspace.dual_finrank_eq (K := ℝ) (V := W), ← L.finrank_eq]
-    exact Submodule.finrank_lt hp
-  have h3 : (p.map L.toLinearMap).dualCoannihilator ≠ ⊥ := fun h => by
-    rw [h, finrank_bot, add_zero] at h1; exact h2.ne h1
-  obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h3
-  exact ⟨w, hw0, fun a ha => (Submodule.mem_dualCoannihilator _).1 hw (L a) (Submodule.mem_map_of_mem ha)⟩
-
 theorem eq_zero_of_polynomial {a b : ℝ} (h : ∀ᶠ t : ℝ in 𝓝 0, t * a + t ^ 2 * b = 0) : a = 0 ∧ b = 0 := by
   obtain ⟨ε, hε, h⟩ := Metric.eventually_nhds_iff.1 h
   have h1 := h (y := ε / 2) (by rw [Real.dist_eq, sub_zero, abs_of_pos (by positivity)]; linarith)

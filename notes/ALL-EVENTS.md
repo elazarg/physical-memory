@@ -334,9 +334,21 @@ $C^{k+1}$. $\square$
 The plane wave needs no normal neighborhoods. There the function
 $S(P,P')=(u'-u)(v'-v)-m_{v,v'}[\zeta,\zeta']$ of the geometry paper, Section 7, takes
 the place of $-\sigma$. It is smooth, also at $v=v'$, and vanishes at lightlike pairs.
-This is the way to do Section 8 in Lean without the general theorem. The proposition is not
-proved in Lean, where §2 is done for products and up to $C^2$. There $d^2$ is
-$C^{n+1}$ near the diagonal for every $n$, but in a neighborhood that may depend on $n$.
+[WaveMap.hkmm](../PhysicalMemory/Geometry/HKMM/Wave.lean) applies this observation
+to smooth symmetric wave intervals. For the limit with only two derivatives in
+the formalization of Section 8, [Magnified.conformal](../PhysicalMemory/Geometry/HKMM/Magnify.lean)
+uses the separate $C^2$ regularity proof and the same metric comparison.
+
+[HKMM.hkmm](../PhysicalMemory/Geometry/HKMM/Manifold.lean) proves the proposition
+using the diamond basis and local signed intervals above.
+[The upstream version](../upstream/README.md) derives these hypotheses for
+smooth strongly causal Lorentzian manifolds. The Lean clocks use
+curves cut out by $n-1$ auxiliary light cones. This lets the order determine the
+curves without addressing the parametrization of null geodesics.
+[hkmm_product](../PhysicalMemory/Geometry/HKMM/Product.lean) supplies the interval
+from $d^2-\Delta t^2$ and also proves preservation of time orientation. The
+smoothness argument works one finite order at a time, since the neighborhood
+on which $d^2$ is $C^{k+1}$ may depend on $k$.
 
 ## Lean entry points
 

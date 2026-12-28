@@ -54,17 +54,7 @@ theorem generic_covector {g : E →L[ℝ] E →L[ℝ] ℝ} (hsymm : ∀ v w, g v
   have hc : Continuous fun v : UnitVector g => covector g v.1 := by unfold covector; fun_prop
   refine ⟨((Submodule.isClosed_of_finiteDimensional p).preimage hc).isOpen_compl, ?_⟩
   -- a vector on which `p` vanishes
-  obtain ⟨⟨τ, ξ⟩, hw0, hw⟩ : ∃ w : ℝ × E, w ≠ 0 ∧ ∀ a ∈ p, a w = 0 := by
-    let L := (LinearMap.toContinuousLinearMap (𝕜 := ℝ) (E := ℝ × E) (F' := ℝ)).symm
-    have h1 := Subspace.finrank_add_finrank_dualCoannihilator_eq (p.map L.toLinearMap)
-    have h2 : finrank ℝ (p.map L.toLinearMap) < finrank ℝ (ℝ × E) := by
-      rw [LinearEquiv.finrank_map_eq L p, ← Subspace.dual_finrank_eq (K := ℝ) (V := ℝ × E), ← L.finrank_eq]
-      exact Submodule.finrank_lt hp
-    have h3 : (p.map L.toLinearMap).dualCoannihilator ≠ ⊥ := fun h => by
-      rw [h, finrank_bot, add_zero] at h1
-      exact h2.ne h1
-    obtain ⟨w, hw, hw0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot h3
-    exact ⟨w, hw0, fun a ha => (Submodule.mem_dualCoannihilator _).1 hw _ (Submodule.mem_map_of_mem ha)⟩
+  obtain ⟨⟨τ, ξ⟩, hw0, hw⟩ := exists_annihilated hp
   intro v
   by_contra hv
   rw [mem_closure_iff_frequently, not_frequently] at hv

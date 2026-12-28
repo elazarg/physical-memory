@@ -8,7 +8,7 @@ public import PhysicalMemory.Geometry.Separated
 # Maps that respect enough functions
 
 A map between spaces of dimension `n` that transforms each of `n + 1` functions in general position by a function of
-one variable is twice continuously differentiable.
+one variable has the same finite order of differentiability as the functions.
 -/
 
 @[expose] public section
@@ -16,6 +16,7 @@ one variable is twice continuously differentiable.
 namespace PhysicalMemory
 
 open Set Filter Topology Module
+open scoped ContDiff
 
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [FiniteDimensional ℝ W]
 
@@ -36,12 +37,14 @@ theorem eq_zero_of_linearIndepOn {ι : Type*} {a : ι → W →L[ℝ] ℝ} {s : 
   | smul c x _ hx => rw [smul_apply, hx, smul_zero]
 
 /-- The first `n` functions are coordinates, and the last one depends on each of them. -/
-theorem exists_coordinates {n : ℕ} (hn : finrank ℝ W = n) {U : Fin (n + 1) → W → ℝ} {z₀ : W}
-    (hU : ∀ i, ContDiffAt ℝ 2 (U i) z₀)
+theorem exists_coordinates_of_independent {n k : ℕ} (hk : 2 ≤ k) (hn : finrank ℝ W = n)
+    {U : Fin (n + 1) → W → ℝ} {z₀ : W}
+    (hU : ∀ i, ContDiffAt ℝ k (U i) z₀)
     (hli : ∀ s : Finset (Fin (n + 1)), s.card ≤ n → LinearIndepOn ℝ (fun i => fderiv ℝ (U i) z₀) (s : Set _)) :
     ∃ e : OpenPartialHomeomorph W (Fin n → ℝ), z₀ ∈ e.source ∧ (∀ z, e z = fun j => U j.castSucc z) ∧
-      ContDiffAt ℝ 2 e z₀ ∧ ContDiffAt ℝ 2 e.symm (e z₀) ∧ ContDiffAt ℝ 2 (U (Fin.last n) ∘ e.symm) (e z₀) ∧
+      ContDiffAt ℝ k e z₀ ∧ ContDiffAt ℝ k e.symm (e z₀) ∧ ContDiffAt ℝ k (U (Fin.last n) ∘ e.symm) (e z₀) ∧
       ∀ j, fderiv ℝ (U (Fin.last n) ∘ e.symm) (e z₀) (Pi.single j 1) ≠ 0 := by
+  have hk0 : (k : ℕ∞ω) ≠ 0 := by exact_mod_cast (by omega : k ≠ 0)
   classical
   have : CompleteSpace W := FiniteDimensional.completeSpace ℝ W
   let D : W →L[ℝ] (Fin n → ℝ) := .pi fun j => fderiv ℝ (U j.castSucc) z₀
@@ -52,19 +55,19 @@ theorem exists_coordinates {n : ℕ} (hn : finrank ℝ W = n) {U : Fin (n + 1) �
     exact congrFun hw j
   let L : W ≃L[ℝ] (Fin n → ℝ) :=
     (LinearEquiv.ofInjectiveOfFinrankEq D.toLinearMap hinj (by simp [hn])).toContinuousLinearEquiv
-  have hf : ContDiffAt ℝ 2 (fun z j => U (Fin.castSucc j) z) z₀ := contDiffAt_pi.2 fun j => hU _
+  have hf : ContDiffAt ℝ k (fun z j => U (Fin.castSucc j) z) z₀ := contDiffAt_pi.2 fun j => hU _
   have hL : HasFDerivAt (fun z j => U (Fin.castSucc j) z) (L : W →L[ℝ] (Fin n → ℝ)) z₀ :=
-    hasFDerivAt_pi.2 fun j => ((hU _).differentiableAt two_ne_zero).hasFDerivAt
-  let e := hf.toOpenPartialHomeomorph _ hL two_ne_zero
+    hasFDerivAt_pi.2 fun j => ((hU _).differentiableAt hk0).hasFDerivAt
+  let e := hf.toOpenPartialHomeomorph _ hL hk0
   have he : ∀ z, e z = fun j => U j.castSucc z := fun z => rfl
-  have hz : z₀ ∈ e.source := hf.mem_toOpenPartialHomeomorph_source hL two_ne_zero
-  have hs : ContDiffAt ℝ 2 e.symm (e z₀) := hf.to_localInverse hL two_ne_zero
+  have hz : z₀ ∈ e.source := hf.mem_toOpenPartialHomeomorph_source hL hk0
+  have hs : ContDiffAt ℝ k e.symm (e z₀) := hf.to_localInverse hL hk0
   have hs0 : e.symm (e z₀) = z₀ := e.left_inv hz
-  have hH : ContDiffAt ℝ 2 (U (Fin.last n) ∘ e.symm) (e z₀) := ContDiffAt.comp _ (by rw [hs0]; exact hU _) hs
+  have hH : ContDiffAt ℝ k (U (Fin.last n) ∘ e.symm) (e z₀) := ContDiffAt.comp _ (by rw [hs0]; exact hU _) hs
   refine ⟨e, hz, he, hf, hs, hH, fun j hj => ?_⟩
   have h1 : HasFDerivAt (U (Fin.last n)) ((fderiv ℝ (U (Fin.last n) ∘ e.symm) (e z₀)).comp
       (L : W →L[ℝ] (Fin n → ℝ))) z₀ := by
-    refine (HasFDerivAt.comp z₀ (hH.differentiableAt two_ne_zero).hasFDerivAt hL).congr_of_eventuallyEq ?_
+    refine (HasFDerivAt.comp z₀ (hH.differentiableAt hk0).hasFDerivAt hL).congr_of_eventuallyEq ?_
     filter_upwards [e.open_source.mem_nhds hz] with z hz'
     exact (congrArg _ (e.left_inv hz')).symm
   have h2 : L.symm (Pi.single j 1) = 0 := by
@@ -82,17 +85,28 @@ theorem exists_coordinates {n : ℕ} (hn : finrank ℝ W = n) {U : Fin (n + 1) �
   have h3 := congrFun ((L.symm.map_eq_zero_iff).1 h2) j
   simp at h3
 
-theorem contDiffAt_of_clocks {W' : Type*} [NormedAddCommGroup W'] [NormedSpace ℝ W'] [FiniteDimensional ℝ W'] {n : ℕ}
+/-- The twice differentiable case used for infinitesimal symmetries. -/
+theorem exists_coordinates {n : ℕ} (hn : finrank ℝ W = n) {U : Fin (n + 1) → W → ℝ} {z₀ : W}
+    (hU : ∀ i, ContDiffAt ℝ 2 (U i) z₀)
+    (hli : ∀ s : Finset (Fin (n + 1)), s.card ≤ n → LinearIndepOn ℝ (fun i => fderiv ℝ (U i) z₀) (s : Set _)) :
+    ∃ e : OpenPartialHomeomorph W (Fin n → ℝ), z₀ ∈ e.source ∧ (∀ z, e z = fun j => U j.castSucc z) ∧
+      ContDiffAt ℝ 2 e z₀ ∧ ContDiffAt ℝ 2 e.symm (e z₀) ∧ ContDiffAt ℝ 2 (U (Fin.last n) ∘ e.symm) (e z₀) ∧
+      ∀ j, fderiv ℝ (U (Fin.last n) ∘ e.symm) (e z₀) (Pi.single j 1) ≠ 0 :=
+  exists_coordinates_of_independent (k := 2) le_rfl hn hU hli
+
+/-- Matching clocks can use either orientation of the parameter on each curve. -/
+theorem contDiffAt_of_clocks_of_monotone_or_antitone {k : ℕ} (hk : 2 ≤ k)
+    {W' : Type*} [NormedAddCommGroup W'] [NormedSpace ℝ W'] [FiniteDimensional ℝ W'] {n : ℕ}
     (hn2 : 2 ≤ n) (hn : finrank ℝ W = n) (hn' : finrank ℝ W' = n) {U : Fin (n + 1) → W → ℝ}
     {U' : Fin (n + 1) → W' → ℝ} {Ψ : W → W'} {z₀ : W} {θ : Fin (n + 1) → ℝ → ℝ}
-    (hU : ∀ i, ContDiffAt ℝ 2 (U i) z₀) (hU' : ∀ i, ContDiffAt ℝ 2 (U' i) (Ψ z₀))
+    (hU : ∀ i, ContDiffAt ℝ k (U i) z₀) (hU' : ∀ i, ContDiffAt ℝ k (U' i) (Ψ z₀))
     (hli : ∀ s : Finset (Fin (n + 1)), s.card ≤ n → LinearIndepOn ℝ (fun i => fderiv ℝ (U i) z₀) (s : Set _))
     (hli' : ∀ s : Finset (Fin (n + 1)), s.card ≤ n → LinearIndepOn ℝ (fun i => fderiv ℝ (U' i) (Ψ z₀)) (s : Set _))
     (hΨ : ContinuousAt Ψ z₀)
-    (hθ : ∀ i, ∃ V ∈ 𝓝 (U i z₀), MonotoneOn (θ i) V ∧ ContinuousOn (θ i) V)
-    (heq : ∀ i, ∀ᶠ z in 𝓝 z₀, U' i (Ψ z) = θ i (U i z)) : ContDiffAt ℝ 2 Ψ z₀ := by
-  obtain ⟨e, hz, he, he1, he2, hH, hH'⟩ := exists_coordinates hn hU hli
-  obtain ⟨e', hz', he', -, he2', hG, hG'⟩ := exists_coordinates hn' hU' hli'
+    (hθ : ∀ i, ∃ V ∈ 𝓝 (U i z₀), (MonotoneOn (θ i) V ∨ AntitoneOn (θ i) V) ∧ ContinuousOn (θ i) V)
+    (heq : ∀ i, ∀ᶠ z in 𝓝 z₀, U' i (Ψ z) = θ i (U i z)) : ContDiffAt ℝ k Ψ z₀ := by
+  obtain ⟨e, hz, he, he1, he2, hH, hH'⟩ := exists_coordinates_of_independent hk hn hU hli
+  obtain ⟨e', hz', he', -, he2', hG, hG'⟩ := exists_coordinates_of_independent hk hn' hU' hli'
   have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn2
   let φ (j : Fin n) := θ j.castSucc
   have hφ0 : (fun j => φ j (e z₀ j)) = e' (Ψ z₀) := by
@@ -104,10 +118,10 @@ theorem contDiffAt_of_clocks {W' : Type*} [NormedAddCommGroup W'] [NormedSpace �
       (eventually_all.2 heq))
   have hφe : ∀ z, (∀ i, U' i (Ψ z) = θ i (U i z)) → (fun j => φ j (e z j)) = e' (Ψ z) := fun z h => by
     rw [he, he']; exact funext fun j => (h _).symm
-  have key : ∀ j, ContDiffAt ℝ 2 (φ j) (e z₀ j) := by
+  have key : ∀ j, ContDiffAt ℝ k (φ j) (e z₀ j) := by
     have h0 : (U (Fin.last n) ∘ e.symm) (e z₀) = U (Fin.last n) z₀ := congrArg _ hs0
     obtain ⟨V, hV, hV', -⟩ := hθ (Fin.last n)
-    refine contDiffAt_separated (H := U (Fin.last n) ∘ e.symm) (G := U' (Fin.last n) ∘ e'.symm)
+    refine contDiffAt_separated hk (H := U (Fin.last n) ∘ e.symm) (G := U' (Fin.last n) ∘ e'.symm)
       (ψ := θ (Fin.last n)) (U := V) hH (by rw [hφ0]; exact hG) hH' (by rw [hφ0]; exact hG') (by rw [h0]; exact hV)
       hV' ?_ fun j => ?_
     · have h1 : Tendsto e.symm (𝓝 (e z₀)) (𝓝 z₀) := by
@@ -120,13 +134,27 @@ theorem contDiffAt_of_clocks {W' : Type*} [NormedAddCommGroup W'] [NormedSpace �
     · obtain ⟨V, hV, -, hV'⟩ := hθ j.castSucc
       have h1 : V ∈ 𝓝 (e z₀ j) := by rw [he]; exact hV
       filter_upwards [eventually_mem_nhds_iff.2 h1] with x hx using hV'.continuousAt hx
-  have h1 : ContDiffAt ℝ 2 (fun (r : Fin n → ℝ) (j : Fin n) => φ j (r j)) (e z₀) :=
-    contDiffAt_pi.2 fun j => (key j).comp (e z₀) (by fun_prop : ContDiffAt ℝ 2 (fun r : Fin n → ℝ => r j) (e z₀))
-  have h2 : ContDiffAt ℝ 2 (fun z => e'.symm (fun j => φ j (e z j))) z₀ :=
+  have h1 : ContDiffAt ℝ k (fun (r : Fin n → ℝ) (j : Fin n) => φ j (r j)) (e z₀) :=
+    contDiffAt_pi.2 fun j => (key j).comp (e z₀) (by fun_prop : ContDiffAt ℝ k (fun r : Fin n → ℝ => r j) (e z₀))
+  have h2 : ContDiffAt ℝ k (fun z => e'.symm (fun j => φ j (e z j))) z₀ :=
     ContDiffAt.comp (g := e'.symm) z₀ (by rw [hφ0]; exact he2')
       (ContDiffAt.comp (g := fun (r : Fin n → ℝ) (j : Fin n) => φ j (r j)) z₀ h1 he1)
   refine h2.congr_of_eventuallyEq ?_
   filter_upwards [hall] with z ⟨_, h3, h4⟩
   rw [hφe z h4, e'.left_inv h3]
+
+theorem contDiffAt_of_clocks {W' : Type*} [NormedAddCommGroup W'] [NormedSpace ℝ W'] [FiniteDimensional ℝ W'] {n : ℕ}
+    (hn2 : 2 ≤ n) (hn : finrank ℝ W = n) (hn' : finrank ℝ W' = n) {U : Fin (n + 1) → W → ℝ}
+    {U' : Fin (n + 1) → W' → ℝ} {Ψ : W → W'} {z₀ : W} {θ : Fin (n + 1) → ℝ → ℝ}
+    (hU : ∀ i, ContDiffAt ℝ 2 (U i) z₀) (hU' : ∀ i, ContDiffAt ℝ 2 (U' i) (Ψ z₀))
+    (hli : ∀ s : Finset (Fin (n + 1)), s.card ≤ n → LinearIndepOn ℝ (fun i => fderiv ℝ (U i) z₀) (s : Set _))
+    (hli' : ∀ s : Finset (Fin (n + 1)), s.card ≤ n → LinearIndepOn ℝ (fun i => fderiv ℝ (U' i) (Ψ z₀)) (s : Set _))
+    (hΨ : ContinuousAt Ψ z₀)
+    (hθ : ∀ i, ∃ V ∈ 𝓝 (U i z₀), MonotoneOn (θ i) V ∧ ContinuousOn (θ i) V)
+    (heq : ∀ i, ∀ᶠ z in 𝓝 z₀, U' i (Ψ z) = θ i (U i z)) : ContDiffAt ℝ 2 Ψ z₀ := by
+  refine contDiffAt_of_clocks_of_monotone_or_antitone (k := 2) le_rfl hn2 hn hn' hU hU' hli hli' hΨ ?_ heq
+  intro i
+  obtain ⟨V, hV, hm, hc⟩ := hθ i
+  exact ⟨V, hV, .inl hm, hc⟩
 
 end PhysicalMemory

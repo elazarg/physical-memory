@@ -172,14 +172,14 @@ theorem lem_waveorder {d : ℕ} {X : Type} [MetricSpace X] [ChartedSpace (Euclid
           ((∃ᶠ n in atTop, Causal (χ n (a n)) (χ n (b n))) → 𝒞.le P Q) :=
   hX.exists_limit_order
 
-/-- `prop:magnify`, Proposition 8.2, without the statement that the map `Ψ` is conformal. The samples are the events
-in `S`, and no two of them are lightlike related. The maps `φ n` preserve each strict comparison of samples from some
-`n` on. The margins of the images of `p` and `q` tend to zero along a subsequence. Then there are two samples `a` and
-`b` strictly between `p` and `q` such that the set `O` of all events between them is not empty and has a continuous
-injective map `Ψ` to the points of a limit order as in `lem_waveorder`, which preserves and reflects the strict order.
-If the dimensions agree, its image is open. For every sample in `O` the coordinates of its images converge to its
-value under `Ψ`. The function `χ n` assigns events to coordinates, and the last two lines say that `m` is the limit of
-the orders of these events.
+/-- `prop:magnify`, Proposition 8.2. The samples are the events in `S`, and no two of them are lightlike related. The
+maps `φ n` preserve each strict comparison of samples from some `n` on. The margins of the images of `p` and `q` tend to
+zero along a subsequence. Then there are two samples `a` and `b` strictly between `p` and `q` such that the set `O` of
+all events between them is not empty and has a continuous injective map `Ψ` to the points of a limit order as in
+`lem_waveorder`, which preserves and reflects the strict order. If the dimensions agree, its image is open, and `Ψ` is a
+conformal diffeomorphism of class `C^2` onto it, for the metric recovered from the separation function. For every sample
+in `O` the coordinates of its images converge to its value under `Ψ`. The function `χ n` assigns events to coordinates,
+and the last two lines say that `m` is the limit of the orders of these events.
 
 There are differences from the paper. The limits are taken along a given ultrafilter `l` and not along a
 subsequence, and `S` need not be countable. The dimension of `W` may be different from that of `X`. -/
@@ -198,6 +198,9 @@ theorem prop_magnify {d d' : ℕ} (hd : 2 ≤ d') {W X : Type} [MetricSpace W] [
       ∃ (m : WaveForm (EuclideanSpace ℝ (Fin d))) (Ψ : ℝ × W → m.Point)
         (χ : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d) → ℝ × X),
         ContinuousOn Ψ O ∧ InjOn Ψ O ∧ (d' = d + 1 → IsOpen (Ψ '' O)) ∧
+        (d' = d + 1 →
+          haveI : Nonempty W := ⟨p.2⟩
+          WaveMap.ConformalOn (EuclideanSpace ℝ (Fin d')) m O (fun a => (Ψ a).1) 2) ∧
         (∀ a ∈ O, ∀ b ∈ O, Before a b ↔ (Ψ a).1.2.1 < (Ψ b).1.2.1 ∧ 0 < m.sep (Ψ a) (Ψ b)) ∧
         (∀ e ∈ S, e ∈ O → ∃ a : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d), Tendsto a l (𝓝 (Ψ e).1) ∧
           ∀ᶠ n in (l : Filter ℕ), χ n (a n) = φ (ψ n) e) ∧
@@ -208,10 +211,18 @@ theorem prop_magnify {d d' : ℕ} (hd : 2 ≤ d') {W X : Type} [MetricSpace W] [
     exists_embedding hd hW hX hS hrel ⟨hb, hs⟩ hp hq hpq hm hl
   obtain ⟨a₀, ha, b₀, hb₀, i1, i2, i3, i4⟩ := exists_between_subset hS h1 h2
   refine ⟨a₀, ha, b₀, hb₀, (h4 _ i1).1, (h4 _ i1).2, (h4 _ i2).1, (h4 _ i2).2, _, rfl, i3, ψ, hψ, N.wave, Ψ,
-    fun n P => delay (-τ n) (N.event n P), k1.mono i4, k2.mono i4, ?_, fun x hx y hy => k3 x (i4 hx) y (i4 hy),
+    fun n P => delay (-τ n) (N.event n P), k1.mono i4, k2.mono i4, ?_, ?_, fun x hx y hy => k3 x (i4 hx) y (i4 hy),
     fun e he heO => ?_, fun P Q a b ha hb => ⟨fun k => ?_, fun k => ?_⟩⟩
   · rintro rfl
     exact N.wave.isOpen_image (isOpen_between a₀ b₀) (k1.mono i4) (k2.mono i4)
+  · intro he
+    have := hW.manifold
+    have := hW.distance
+    have := hW.smooth
+    have := hW.compact
+    have : Nonempty W := ⟨p.2⟩
+    exact N.conformal hX.shortestPaths (isOpen_between a₀ b₀) (k1.mono i4) (k2.mono i4)
+      (fun x hx y hy => k3 x (i4 hx) y (i4 hy)) (by simpa using hd) (by simpa using he)
   · obtain ⟨a, a1, a2⟩ := k4 e he (i4 heO)
     exact ⟨a, a1, a2.mono fun n k => (congrArg (delay (-τ n)) k).trans delay_neg_delay⟩
   · exact (N.eventually_before hl ha hb P.2 Q.2 k).mono fun n k => before_delay.2 k
@@ -336,6 +347,44 @@ theorem thm_sphere_analytic {d : ℕ} :
           OccursOver (sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1) r →
             OccursOver (UnitSphere (EuclideanSpace ℝ (Fin (d + 3)))) r :=
   exists_analytic_ordersSubset
+
+/-- `lem:regular`, Lemma A.1. The given order isomorphism is smooth and conformal,
+and its differential preserves the future timelike cone. -/
+theorem lem_regular {d : ℕ} (h2 : 2 ≤ d) {X Y : Type} [MetricSpace X] [MetricSpace Y]
+    [ChartedSpace (EuclideanSpace ℝ (Fin d)) X] [ChartedSpace (EuclideanSpace ℝ (Fin d)) Y]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)] [RiemannianBundle (fun y : Y => TangentSpace (𝓡 d) y)]
+    (hX : IsClosedRiemannian d X) (hY : IsClosedRiemannian d Y)
+    (Φ : ℝ × X ≃ ℝ × Y) (h : ∀ p q, Before p q ↔ Before (Φ p) (Φ q)) :
+    IsConformalIsometry (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)) ∞ Φ ∧
+      ∀ (p : ℝ × X) (v : ℝ × EuclideanSpace ℝ (Fin d)), speed p.2 v.2 < v.1 →
+        let w := differential (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)) Φ p v
+        speed (Φ p).2 w.2 < w.1 := by
+  have := hX.manifold
+  have := hX.distance
+  have := hX.smooth
+  have := hX.compact
+  have := hY.manifold
+  have := hY.distance
+  have := hY.smooth
+  have := hY.compact
+  exact hkmm_product (by simpa using h2) rfl Φ h
+
+/-- `rem:local`. Strong causality in the diamond basis formulation, with the
+local signed squared intervals of the remark. The factor scales the metric. -/
+theorem rem_local {M N : Type*} [TopologicalSpace M] [TopologicalSpace N]
+    {W W' : Type} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedAddCommGroup W'] [NormedSpace ℝ W']
+    [FiniteDimensional ℝ W] [FiniteDimensional ℝ W']
+    {H H' : Type*} [TopologicalSpace H] [TopologicalSpace H']
+    {I : ModelWithCorners ℝ W H} {J : ModelWithCorners ℝ W' H'}
+    [I.Boundaryless] [J.Boundaryless] [ChartedSpace H M] [ChartedSpace H' N]
+    {R : M → M → Prop} {S : N → N → Prop} {Q : M → W → ℝ} {P : N → W' → ℝ}
+    (A : HKMM.HasIntervals I R Q) (B : HKMM.HasIntervals J S P)
+    (r : HKMM.DiamondBasis R) (s : HKMM.DiamondBasis S)
+    (hn : 3 ≤ Module.finrank ℝ W) (he : Module.finrank ℝ W' = Module.finrank ℝ W)
+    (f : M ≃ N) (h : ∀ x y, R x y ↔ S (f x) (f y)) :
+    ContMDiff I J ∞ f ∧ ContMDiff J I ∞ f.symm ∧
+    ∃ Ω : M → ℝ, (∀ x, 0 < Ω x) ∧ ∀ x v, P (f x) (mfderiv I J f x v) = Ω x * Q x v :=
+  HKMM.hkmm A B r s hn he f h
 
 /-- A check of the definition of the curvature: the metric `(1 - (k / 2) |x|²) ⟨v, w⟩` has the curvature `k` at the
 origin. For `k = 1` it agrees up to second order with the unit sphere in stereographic coordinates. -/
