@@ -50,7 +50,7 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `05a9f22`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `7bf07bc`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
@@ -81,7 +81,7 @@ Remarks between the numbered statements are formalized only where the table says
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `05a9f22`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `7bf07bc`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
@@ -123,7 +123,7 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `lem:slab` | Lemma 8.5 | replaced by a simpler region, a product of an interval and a ball (`Geometry/Slab.lean`) |
 | `lem:minimal` | Lemma 8.6 | proved in `Geometry/Minimal.lean`. The pair of events around the images has the least distance, where the paper takes a nearly minimal one |
 | `lem:notconstant`, `lem:notray` | Lemmas 8.8, 8.9 | proved in `Geometry/Constant.lean` and `Geometry/Strict.lean` under the assumptions listed in `Magnified.Setting`, see below. `exists_setting` proves that these assumptions hold in the proof of Proposition 8.2 |
-| `prop:magnify` | Proposition 8.2 | proved as `prop_magnify`, except that the map is conformal. This is not needed: Theorem 8.1 uses only the order. The map is continuous, injective, and preserves and reflects the strict order. That its image is open is not stated |
+| `prop:magnify` | Proposition 8.2 | proved as `prop_magnify`, except that the map is conformal. This is not needed: Theorem 8.1 uses only the order. The map is defined on all events between two samples. It is continuous and injective, its image is open (`Geometry/OpenImage.lean`), and it preserves and reflects the strict order |
 | `thm:collapse` | Theorem 8.1 | proved as `thm_collapse`, for samples as in `prop_magnify`. The proof does not use the Weyl and Cotton tensors or the theorem of Hawking, King, McCarthy and Malament ([argument](../notes/CURVATURE.md)): the symmetries of the plane wave come from its order, the map to it is twice differentiable, and the symmetries give conformal fields on the region that force constant curvature. The curvature is computed in charts (`HasConstantCurvatureOn`); `curvature_example` checks the definition |
 | `prop:variable`, `lem:margins` | Proposition 9.1, Lemma 9.2 | proved as `prop_variable`. This is Theorem 1.2 for a source of variable curvature. The proof in `Geometry/Spread.lean` is simpler than the one in the paper, see below. Lemma 9.2 has no separate statement |
 | `thm:inclusion` | Theorem 1.2 | proved as `thm_inclusion`. The round sphere is `UnitSphere`, the unit vectors with their angles as distances. This is the distance of the metric of the sphere as a submanifold (`sphere_round`). For constant curvature the proof is that of [Section 5 of the notes](../notes/CUTPOINTS.md#5-a-metric-proof-of-the-rest), see below |

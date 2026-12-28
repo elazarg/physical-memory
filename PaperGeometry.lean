@@ -172,17 +172,17 @@ theorem lem_waveorder {d : ℕ} {X : Type} [MetricSpace X] [ChartedSpace (Euclid
           ((∃ᶠ n in atTop, Causal (χ n (a n)) (χ n (b n))) → 𝒞.le P Q) :=
   hX.exists_limit_order
 
-/-- `prop:magnify`, Proposition 8.2, without the statement that the map `Ψ` is conformal. The samples are the events in
-`S`, and no two of them are lightlike related. The maps `φ n` preserve each strict comparison of samples from some `n`
-on. The margins of the images of `p` and `q` tend to zero along a subsequence. Then there is a region `O` between `p`
-and `q` with a continuous injective map `Ψ` to the points of a limit order as in `lem_waveorder`, which preserves and
-reflects the strict order. For every sample in `O` the coordinates of its images converge to its value under `Ψ`. The
-function `χ n` assigns events to coordinates, and the last two lines say that `m` is the limit of the orders of these
-events.
+/-- `prop:magnify`, Proposition 8.2, without the statement that the map `Ψ` is conformal. The samples are the events
+in `S`, and no two of them are lightlike related. The maps `φ n` preserve each strict comparison of samples from some
+`n` on. The margins of the images of `p` and `q` tend to zero along a subsequence. Then there are two samples `a` and
+`b` strictly between `p` and `q` such that the set `O` of all events between them is not empty and has a continuous
+injective map `Ψ` to the points of a limit order as in `lem_waveorder`, which preserves and reflects the strict order.
+If the dimensions agree, its image is open. For every sample in `O` the coordinates of its images converge to its
+value under `Ψ`. The function `χ n` assigns events to coordinates, and the last two lines say that `m` is the limit of
+the orders of these events.
 
-There are differences from the paper. The region is not the set of all events between two samples, and it is not shown
-that the image of `Ψ` is open. The limits are taken along a given ultrafilter `l` and not along a subsequence, and `S`
-need not be countable. The dimension of `W` may be different from that of `X`. -/
+There are differences from the paper. The limits are taken along a given ultrafilter `l` and not along a
+subsequence, and `S` need not be countable. The dimension of `W` may be different from that of `X`. -/
 theorem prop_magnify {d d' : ℕ} (hd : 2 ≤ d') {W X : Type} [MetricSpace W] [MetricSpace X]
     [ChartedSpace (EuclideanSpace ℝ (Fin d')) W] [ChartedSpace (EuclideanSpace ℝ (Fin (d + 1))) X]
     [RiemannianBundle (fun x : W => TangentSpace (𝓡 d') x)] [RiemannianBundle (fun x : X => TangentSpace (𝓡 (d + 1)) x)]
@@ -193,10 +193,11 @@ theorem prop_magnify {d d' : ℕ} (hd : 2 ≤ d') {W X : Type} [MetricSpace W] [
     {p q : ℝ × W} (hp : p ∈ S) (hq : q ∈ S) (hpq : Before p q)
     (hm : ∀ ε > 0, ∃ᶠ n in atTop, (φ n q).1 - (φ n p).1 - dist (φ n p).2 (φ n q).2 < ε)
     {l : Ultrafilter ℕ} (hl : (l : Filter ℕ) ≤ atTop) :
-    ∃ O : Set (ℝ × W), IsOpen O ∧ O.Nonempty ∧ IsPreconnected O ∧ (∀ e ∈ O, Before p e ∧ Before e q) ∧
-      ∃ ψ : ℕ → ℕ, StrictMono ψ ∧ ∃ (m : WaveForm (EuclideanSpace ℝ (Fin d))) (Ψ : ℝ × W → m.Point)
+    ∃ a ∈ S, ∃ b ∈ S, Before p a ∧ Before a q ∧ Before p b ∧ Before b q ∧ ∃ O : Set (ℝ × W),
+      O = {e | Before a e ∧ Before e b} ∧ O.Nonempty ∧ ∃ ψ : ℕ → ℕ, StrictMono ψ ∧
+      ∃ (m : WaveForm (EuclideanSpace ℝ (Fin d))) (Ψ : ℝ × W → m.Point)
         (χ : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d) → ℝ × X),
-        ContinuousOn Ψ O ∧ InjOn Ψ O ∧
+        ContinuousOn Ψ O ∧ InjOn Ψ O ∧ (d' = d + 1 → IsOpen (Ψ '' O)) ∧
         (∀ a ∈ O, ∀ b ∈ O, Before a b ↔ (Ψ a).1.2.1 < (Ψ b).1.2.1 ∧ 0 < m.sep (Ψ a) (Ψ b)) ∧
         (∀ e ∈ S, e ∈ O → ∃ a : ℕ → ℝ × ℝ × EuclideanSpace ℝ (Fin d), Tendsto a l (𝓝 (Ψ e).1) ∧
           ∀ᶠ n in (l : Filter ℕ), χ n (a n) = φ (ψ n) e) ∧
@@ -205,9 +206,13 @@ theorem prop_magnify {d d' : ℕ} (hd : 2 ≤ d') {W X : Type} [MetricSpace W] [
           ((∀ᶠ n in (l : Filter ℕ), Causal (χ n (a n)) (χ n (b n))) → m.Le P Q) := by
   obtain ⟨O, h1, h2, h3, h4, ψ, hψ, o, C, A, v₀, ρ, K, N, τ, Ψ, k1, k2, k3, k4⟩ :=
     exists_embedding hd hW hX hS hrel ⟨hb, hs⟩ hp hq hpq hm hl
-  refine ⟨O, h1, h2, h3, h4, ψ, hψ, N.wave, Ψ, fun n P => delay (-τ n) (N.event n P), k1, k2, k3, fun e he heO => ?_,
-    fun P Q a b ha hb => ⟨fun k => ?_, fun k => ?_⟩⟩
-  · obtain ⟨a, a1, a2⟩ := k4 e he heO
+  obtain ⟨a₀, ha, b₀, hb₀, i1, i2, i3, i4⟩ := exists_between_subset hS h1 h2
+  refine ⟨a₀, ha, b₀, hb₀, (h4 _ i1).1, (h4 _ i1).2, (h4 _ i2).1, (h4 _ i2).2, _, rfl, i3, ψ, hψ, N.wave, Ψ,
+    fun n P => delay (-τ n) (N.event n P), k1.mono i4, k2.mono i4, ?_, fun x hx y hy => k3 x (i4 hx) y (i4 hy),
+    fun e he heO => ?_, fun P Q a b ha hb => ⟨fun k => ?_, fun k => ?_⟩⟩
+  · rintro rfl
+    exact N.wave.isOpen_image (isOpen_between a₀ b₀) (k1.mono i4) (k2.mono i4)
+  · obtain ⟨a, a1, a2⟩ := k4 e he (i4 heO)
     exact ⟨a, a1, a2.mono fun n k => (congrArg (delay (-τ n)) k).trans delay_neg_delay⟩
   · exact (N.eventually_before hl ha hb P.2 Q.2 k).mono fun n k => before_delay.2 k
   · exact N.le_of_causal hl ha hb P.2 Q.2 (k.mono fun n k => causal_delay.1 k)

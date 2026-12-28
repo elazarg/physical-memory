@@ -151,3 +151,4 @@ public import PhysicalMemory.Geometry.Equivalent
 public import PhysicalMemory.Geometry.Point
 public import PhysicalMemory.Geometry.FlatTorus
 public import PhysicalMemory.Geometry.RoundSphere
+public import PhysicalMemory.Geometry.OpenImage
