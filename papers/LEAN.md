@@ -38,9 +38,11 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 - **TSO** (Theorem 6.1). Between the machine and the worlds there is a third description, `Schedule`, that gives every
   operation a time and every write a time at which it is moved to the memory (`Machine.lean`). A thread has to be at given
   distances from the registers only when it writes, so its motion is a Lipschitz extension (`Moving.lean`).
-- **Spaces** (Section 7) are metric spaces, with a hypothesis on shortest paths where it is needed. Closed
-  Riemannian manifolds satisfy it (`IsClosedRiemannian.shortestPaths`). For complete connected manifolds this is the
-  theorem of Hopf and Rinow, which is not formalized. The round sphere has angles as distances, and the plane is the Euclidean space of Mathlib.
+- **Spaces** (Section 7) are metric spaces, with a hypothesis on shortest paths where it is needed. Complete
+  connected Riemannian manifolds satisfy it (`shortestPaths_of_complete`). This is the metric part of the theorem of
+  Hopf and Rinow, that closed balls are compact, proved in `Geometry/Length.lean` for all complete and locally compact
+  spaces in which the distance is the infimum of the lengths of paths. That geodesics can be extended for ever is not
+  needed and not formalized. The round sphere has angles as distances, and the plane is the Euclidean space of Mathlib.
 - **Limits of the finite placements** are taken along an ultrafilter on the finite subsets, in place of a diagonal
   sequence. The two limits of a map at an event are cluster values from the past and from the future.
 - **The geometry paper** enters the memory paper only through its Theorems 1.1 and 1.2, which are proved in
@@ -48,12 +50,13 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `96a7627`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `90fcb55`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
 | `eq:crownprog` | program of the introduction | proved as `crown_program`: possible in the plane, and not on a straight line for any motion, positions and timing. `crown_events` is the analysis in Section 3: in every world, the moments $A_k$ and $B_k$ are related as claimed. `crown_order` after Proposition 7.1: in every space with shortest paths the outcome is possible if and only if the order of the six events occurs over it, and this holds for the circle (`Crown.lean`) |
 | `thm:main` | Theorem 1.1 | proved, for inclusion as in the paper. The statement for equality follows by symmetry, also in Proposition 4.3 |
+| none | Section 2, on `W(X)` | `without_rest`: the same outcomes are possible if bodies need not rest at the beginning and at the end, all signals arrive if the space is compact, and a uniformly accelerated body is not reached by late signals (`Curves.lean`) |
 | `prop:sb` | Proposition 2.2 | proved |
 | `thm:program` | Theorem 3.2 | proved, with the size of the program |
 | `lem:strict`, `lem:trace` | Lemmas 3.3, 3.4 | proved |
@@ -65,22 +68,20 @@ The printed numbers are those of `overleaf/memory.tex` at revision `96a7627`. Th
 | `thm:laws`, `lem:lawshold` | Theorem 5.1, Lemma 5.2 | proved |
 | `lem:nofirst` | Lemma 5.3 | proved from laws II, IV and V. The proof of Theorem 5.1 uses its analogue for the countable history |
 | `cor:union`, `prop:greatest` | Corollary 5.4, Proposition 5.5 | proved, and that outcomes and histories give the same comparison of worlds |
-| `prop:independent` | Proposition 5.6 | proved, in `Independent.lean` |
+| `prop:independent` | Proposition 5.6 | proved, in `Independent.lean`. `series_parallel` is the statement in its proof that the orders built by sequential and parallel composition are those without N, and violate only law V (`SeriesParallel.lean`) |
 | `thm:ra` | Theorem 6.2, half of 1.2 | proved |
 | `thm:tso` | Theorem 6.1, half of 1.2 | proved, for every metric space in which some shortest path begins at the point of the registers |
-| `prop:free`, `cor:orders` | Proposition 7.1, Corollary 7.2 | proved, for metric spaces in which any two points are joined by a shortest path |
+| `prop:free`, `cor:orders` | Proposition 7.1, Corollary 7.2 | proved, for metric spaces in which any two points are joined by a shortest path. `complete_manifold`: complete connected Riemannian manifolds are such spaces |
 | `prop:sphere` | Proposition 7.4 | proved. The order of the subsets is excluded in every dimension |
 | `cor:manifold` | Corollary 1.3 | proved for connected closed Riemannian manifolds, with Theorem 1.1 of the geometry paper. The case of a point is in `Geometry/Point.lean` |
 | `cor:atwriter`, `cor:incomparable` | Corollaries 7.3, 7.5 | proved, with Theorems 1.1 and 1.2 of the geometry paper. The remark on the round sphere after 7.5 is `round_sphere`, from Theorem 1.3 of the geometry paper |
 | `cor:nobound` | Corollary 7.6 | proved, for the flat tori with sides `1` and `a`. Of infinitely many worlds, two always agree on the programs with at most `n` operations (`Count.lean`). The tori are closed Riemannian manifolds: their charts are local inverses of the covering by the plane, two charts differ by a translation, and so the inner product of the plane is a metric on the torus (`Geometry/FlatTorus.lean`) |
 
-Not formalized are the theorem of Hopf and Rinow, by which Proposition 7.1 and Corollary 7.2 apply to complete manifolds,
-and some remarks between the numbered statements, for example that the orders built by sequential and parallel composition
-violate only law V, and that over a compact space the bodies need not be at rest before some time and after some time.
+Remarks between the numbered statements are formalized only where the table says so.
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `96a7627`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `90fcb55`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
@@ -302,7 +303,7 @@ sectional curvature or Weyl tensor, no invariance of domain, and nothing on Lore
 | Causal relations, strong causality, limit curves, null cones, exponential map, conformal metrics, Weyl tensor | [pseudo-riemannian](https://github.com/or4nge19/pseudo-riemannian) | Apache-2.0, 4.36.0 |
 | Invariance of domain (proved here in the meantime) | [scottish-book-ulam](https://github.com/mateuszrajzermath-dot/scottish-book-ulam-164-165-lean), a few small files, a local version for the ball | Apache-2.0, 4.37.0-rc2 |
 | | [formal-papers](https://github.com/google-deepmind/formal-papers), `PaperLib/Topology/BorsukUlam`, injective continuous maps of a Euclidean space are open | Apache-2.0, 4.37.0 |
-| Shortest geodesics (Hopf–Rinow; proved here for closed manifolds) | [differential-geometry](https://github.com/qinz1yang/differential-geometry) | Apache-2.0, 4.36.0 |
+| Shortest geodesics (Hopf–Rinow; shortest paths in complete manifolds are proved here) | [differential-geometry](https://github.com/qinz1yang/differential-geometry) | Apache-2.0, 4.36.0 |
 | Orders of balls | [formal-papers](https://github.com/google-deepmind/formal-papers), `PaperLib/Order/Dimension/Containment`, definitions | Apache-2.0, 4.37.0 |
 
 `formal-papers` and the other large collections are over 1 GB, so copy the few files that are needed with their notices,

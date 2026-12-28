@@ -8,9 +8,9 @@ public import PhysicalMemory.Geometry.Paths
 /-!
 # Riemannian manifolds
 
-A closed Riemannian manifold has shortest paths. They do not branch, points close to each other are joined by only one
-of them, and close to a point the distances are almost those of a Euclidean space. Riemannian manifolds are those of
-Mathlib: the distance is the infimum of the lengths of continuously differentiable paths.
+A complete Riemannian manifold has shortest paths. On a closed one they do not branch, points close to each other are
+joined by only one of them, and close to a point the distances are almost those of a Euclidean space. Riemannian
+manifolds are those of Mathlib: the distance is the infimum of the lengths of continuously differentiable paths.
 -/
 
 set_option maxSynthPendingDepth 3
@@ -59,6 +59,22 @@ theorem almostShortestPaths (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E
 theorem shortestPaths_of_riemannian (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] {X : Type} [MetricSpace X]
     [ChartedSpace E X] [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)] [IsRiemannianManifold 𝓘(ℝ, E) X]
     [CompactSpace X] : ShortestPaths X :=
+  (almostShortestPaths E).shortestPaths
+
+/-- The theorem of Hopf and Rinow, without geodesics: in a complete Riemannian manifold of finite dimension closed
+balls are compact, and any two points are joined by a shortest path. The manifold is connected, since distances are
+finite. -/
+theorem properSpace_of_complete (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {X : Type}
+    [MetricSpace X] [ChartedSpace E X] [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
+    [IsRiemannianManifold 𝓘(ℝ, E) X] [CompleteSpace X] : ProperSpace X := by
+  have : ProperSpace E := FiniteDimensional.proper ℝ E
+  have : LocallyCompactSpace X := ChartedSpace.locallyCompactSpace E X
+  exact (almostShortestPaths E).properSpace
+
+theorem shortestPaths_of_complete (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {X : Type} [MetricSpace X] [ChartedSpace E X] [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)]
+    [IsRiemannianManifold 𝓘(ℝ, E) X] [CompleteSpace X] : ShortestPaths X :=
+  have := properSpace_of_complete E (X := X)
   (almostShortestPaths E).shortestPaths
 
 variable [IsManifold 𝓘(ℝ, E) ∞ X]

@@ -3,20 +3,21 @@ module
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Order.Filter.Ultrafilter.Basic
 public import Mathlib.Topology.MetricSpace.ProperSpace
+public import Mathlib.Topology.MetricSpace.Thickening
 public import Mathlib.Topology.Order.IntermediateValue
 public import PhysicalMemory.Free
 
 /-!
 # Shortest paths as limits of almost shortest paths
 
-A compact space in which the distance is the infimum of the lengths of paths has shortest paths.
+A complete and locally compact space in which the distance is the infimum of the lengths of paths has shortest paths.
 -/
 
 @[expose] public section
 
 namespace PhysicalMemory
 
-open Set Filter Topology
+open Set Filter Topology Metric
 
 variable {X : Type} [MetricSpace X]
 
@@ -74,23 +75,92 @@ theorem AlmostShortestPaths.exists_almost (h : AlmostShortestPaths X) (x y : X) 
     simp only [Function.comp_apply]; linarith
   · exact (hΛ _ (hτ s hs).1 _ (hτ t ht).1 (hmono s hs t ht hst)).trans (by linarith [hl s hs, hr t ht])
 
-theorem AlmostShortestPaths.shortestPaths [CompactSpace X] (h : AlmostShortestPaths X) : ShortestPaths X := by
+/-- A point beyond the ball of radius `r` around `x` is almost as close to this ball as its distance from `x` allows. -/
+theorem AlmostShortestPaths.exists_near (h : AlmostShortestPaths X) {x y : X} {r δ : ℝ} (hr : 0 ≤ r) (hδ : 0 < δ)
+    (hy : dist x y ≤ r + δ) : ∃ z, dist x z ≤ r ∧ dist z y ≤ 2 * δ := by
+  rcases hr.eq_or_lt with rfl | hr
+  · exact ⟨x, (dist_self x).le, by linarith⟩
+  by_cases hyr : dist x y ≤ r
+  · exact ⟨y, hyr, by rw [dist_self]; linarith⟩
+  have hε : 0 < min r (δ / 3) := lt_min hr (by linarith)
+  have h1 := min_le_left r (δ / 3)
+  have h2 := min_le_right r (δ / 3)
+  obtain ⟨σ, h0, hσ, H⟩ := h.exists_almost x y hε
+  have m0 : (0 : ℝ) ∈ Icc 0 (dist x y) := ⟨le_rfl, dist_nonneg⟩
+  have m1 : dist x y ∈ Icc 0 (dist x y) := ⟨dist_nonneg, le_rfl⟩
+  have m : r - min r (δ / 3) ∈ Icc 0 (dist x y) := ⟨by linarith, by linarith [not_le.1 hyr]⟩
+  refine ⟨σ (r - min r (δ / 3)), ?_, ?_⟩
+  · have := (H 0 m0 _ m m.1).2
+    rw [h0] at this; linarith
+  · have h3 := (H _ m _ m1 m.2).2
+    have h4 := dist_triangle (σ (r - min r (δ / 3))) (σ (dist x y)) y
+    linarith
+
+/-- The theorem of Hopf and Rinow for metric spaces: if the space is complete and locally compact, closed balls are
+compact. The set of radii of compact balls around a point is closed, because a ball is totally bounded if the smaller
+ones are, and it is open, because a compact set has a compact neighborhood. -/
+theorem AlmostShortestPaths.properSpace [CompleteSpace X] [LocallyCompactSpace X] (h : AlmostShortestPaths X) :
+    ProperSpace X := by
+  rcases isEmpty_or_nonempty X with hX | ⟨⟨x⟩⟩
+  · exact ⟨fun x => hX.elim x⟩
+  let R : Set ℝ := {r | 0 ≤ r ∧ IsCompact (closedBall x r)}
+  have hdown : ∀ r ∈ R, ∀ s, s ≤ r → IsCompact (closedBall x s) := fun r hr s hs =>
+    hr.2.of_isClosed_subset isClosed_closedBall (closedBall_subset_closedBall hs)
+  have h0 : (0 : ℝ) ∈ R := ⟨le_rfl, by rw [closedBall_zero]; exact isCompact_singleton⟩
+  have key : ∀ r, 0 ≤ r → IsCompact (closedBall x r) := by
+    by_contra! hn
+    obtain ⟨b, hb0, hb⟩ := hn
+    have hbd : BddAbove R := ⟨b, fun r hr => not_lt.1 fun h => hb (hdown r hr b h.le)⟩
+    have hs0 : 0 ≤ sSup R := le_csSup hbd h0
+    have hc : IsCompact (closedBall x (sSup R)) := by
+      refine isCompact_iff_totallyBounded_isComplete.2 ⟨Metric.totallyBounded_iff.2 fun ε hε => ?_,
+        isClosed_closedBall.isComplete⟩
+      obtain ⟨r, hr, hr'⟩ := exists_lt_of_lt_csSup ⟨0, h0⟩ (show sSup R - ε / 4 < sSup R by linarith)
+      obtain ⟨t, ht, ht'⟩ := Metric.totallyBounded_iff.1 hr.2.totallyBounded (ε / 2) (half_pos hε)
+      refine ⟨t, ht, fun y hy => ?_⟩
+      rw [mem_closedBall'] at hy
+      obtain ⟨z, hz, hzy⟩ := h.exists_near hr.1 (show 0 < ε / 4 by linarith) (show dist x y ≤ r + ε / 4 by linarith)
+      obtain ⟨w, hw, hw'⟩ := mem_iUnion₂.1 (ht' (mem_closedBall'.2 hz))
+      refine mem_iUnion₂.2 ⟨w, hw, ?_⟩
+      rw [mem_ball] at hw' ⊢
+      have := dist_triangle y z w
+      rw [dist_comm y z] at this; linarith
+    obtain ⟨δ, hδ, hc'⟩ := hc.exists_isCompact_cthickening
+    have h1 : sSup R + δ / 2 ∈ R := by
+      refine ⟨by linarith, hc'.of_isClosed_subset isClosed_closedBall fun y hy => ?_⟩
+      obtain ⟨z, hz, hzy⟩ := h.exists_near hs0 (half_pos hδ) (mem_closedBall'.1 hy)
+      refine mem_cthickening_of_dist_le y z δ _ (mem_closedBall'.2 hz) ?_
+      rw [dist_comm]; linarith
+    linarith [le_csSup hbd h1]
+  exact .of_seq_closedBall (x := x) (l := atTop) (r := id) tendsto_id ((eventually_ge_atTop 0).mono key)
+
+/-- If closed balls are compact, almost shortest paths have a limit. -/
+theorem AlmostShortestPaths.shortestPaths [ProperSpace X] (h : AlmostShortestPaths X) : ShortestPaths X := by
   intro x y
+  have : Nonempty X := ⟨x⟩
   choose σ h0 h1 hσ using fun n : ℕ => h.exists_almost x y (show 0 < 1 / ((n : ℝ) + 1) by positivity)
   let F : Ultrafilter ℕ := hyperfilter ℕ
   have hF : (F : Filter ℕ) ≤ atTop := by rw [← Nat.cofinite_eq_atTop]; exact hyperfilter_le_cofinite
-  have hlim : ∀ s, ∃ p, Tendsto (fun n => σ n s) F (𝓝 p) := fun s => by
-    obtain ⟨p, -, hp⟩ := isCompact_univ.ultrafilter_le_nhds (F.map fun n => σ n s) (by simp)
+  have m0 : (0 : ℝ) ∈ Icc 0 (dist x y) := ⟨le_rfl, dist_nonneg⟩
+  have m1 : dist x y ∈ Icc 0 (dist x y) := ⟨dist_nonneg, le_rfl⟩
+  have hlim : ∀ s, s ∈ Icc 0 (dist x y) → ∃ p, Tendsto (fun n => σ n s) F (𝓝 p) := fun s hs => by
+    have h2 : ∀ n, σ n s ∈ closedBall x (s + 1) := fun n => by
+      have h3 := (hσ n 0 m0 s hs hs.1).2
+      have h4 : 1 / ((n : ℝ) + 1) ≤ 1 := (div_le_one (by positivity)).2 (by linarith [n.cast_nonneg (α := ℝ)])
+      rw [h0] at h3
+      rw [mem_closedBall']; linarith
+    obtain ⟨p, -, hp⟩ := (isCompact_closedBall x (s + 1)).ultrafilter_le_nhds (F.map fun n => σ n s)
+      (le_principal_iff.2 (mem_map.2 (univ_mem' h2)))
     exact ⟨p, hp⟩
-  choose p hp using hlim
+  choose! p hp using hlim
   have hε : Tendsto (fun n : ℕ => 1 / ((n : ℝ) + 1)) F (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat.mono_left hF
   have key : ∀ s ∈ Icc 0 (dist x y), ∀ t ∈ Icc 0 (dist x y), s ≤ t → dist (p s) (p t) = t - s := by
     intro s hs t ht hst
-    have h2 := (hp s).dist (hp t)
+    have h2 := (hp s hs).dist (hp t ht)
     refine le_antisymm ?_ (ge_of_tendsto' h2 fun n => (hσ n s hs t ht hst).1)
     simpa using le_of_tendsto_of_tendsto' h2 (hε.const_add (t - s)) fun n => (hσ n s hs t ht hst).2
-  refine ⟨p, tendsto_nhds_unique (hp 0) (by simp [h0]), ?_, fun s hs t ht => ?_⟩
-  · exact dist_le_zero.1 (le_of_tendsto_of_tendsto' ((hp (dist x y)).dist tendsto_const_nhds) hε h1)
+  refine ⟨p, tendsto_nhds_unique (hp 0 m0) (by simp [h0]), ?_, fun s hs t ht => ?_⟩
+  · exact dist_le_zero.1 (le_of_tendsto_of_tendsto' ((hp _ m1).dist tendsto_const_nhds) hε h1)
   · rcases le_total s t with h | h
     · rw [key s hs t ht h, abs_of_nonneg (sub_nonneg.2 h)]
     · rw [dist_comm, key t ht s hs h, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 h)]

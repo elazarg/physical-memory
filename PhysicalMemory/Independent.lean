@@ -251,9 +251,11 @@ theorem History.NFree.of_blowUp {H L : History} (hH : H.NFree) (π : L.Event →
     ((h1 _ _ nab).not.1 hab) ((h1 _ _ nab.symm).not.1 hba) ((h1 _ _ nad).not.1 had)
     ((h1 _ _ nad.symm).not.1 hda) ((h1 _ _ ncd).not.1 hcd) ((h1 _ _ ncd.symm).not.1 hdc)
 
-theorem independent_interpolation : ∃ 𝓗 : Set History, 𝓗.Nonempty ∧ LawOrder 𝓗 ∧ LawRestriction 𝓗 ∧
-    LawJointEmbedding 𝓗 ∧ LawDuplication 𝓗 ∧ LawUnboundedness 𝓗 ∧ ¬ LawInterpolation 𝓗 := by
-  let 𝓗 : Set History := {H | H ∈ Posets ∧ H.NFree}
+/-- The partial orders without N obey all laws except law V. -/
+theorem nFree_laws : let 𝓗 : Set History := {H | H ∈ Posets ∧ H.NFree}
+    𝓗.Nonempty ∧ LawOrder 𝓗 ∧ LawRestriction 𝓗 ∧ LawJointEmbedding 𝓗 ∧ LawDuplication 𝓗 ∧ LawUnboundedness 𝓗 ∧
+      ¬ LawInterpolation 𝓗 := by
+  intro 𝓗
   -- two chains `0 < 1` and `2 < 3`, where `0` and `1` are before `3`
   let H₀ : History := .ofTable 4 ![0, 0, 1, 1] ![![false, true, false, true], ![false, false, false, true],
     ![false, false, false, true], ![false, false, false, false]] (by decide) (by decide) (by decide)
@@ -271,7 +273,7 @@ theorem independent_interpolation : ∃ 𝓗 : Set History, 𝓗.Nonempty ∧ La
         Bool.eq_false_iff.2 h4, Bool.eq_false_iff.2 h5, Bool.eq_false_iff.2 h6, Bool.eq_false_iff.2 h7,
         Bool.eq_false_iff.2 h8, Bool.eq_false_iff.2 h9] at h
       exact absurd h (by decide)
-  refine ⟨𝓗, ⟨H₀, hH₀⟩, fun H hH => hH.1, ?_, fun H hH K hK => ?_, ⟨fun H hH e => ?_, fun H hH c => ?_⟩,
+  refine ⟨⟨H₀, hH₀⟩, fun H hH => hH.1, ?_, fun H hH K hK => ?_, ⟨fun H hH e => ?_, fun H hH c => ?_⟩,
     fun H hH f c hc => ?_, fun h => ?_⟩
   · rintro H ⟨hH, hN⟩ K ⟨g⟩
     refine ⟨Posets.lawRestriction H hH K ⟨g⟩, fun a b c d => ?_⟩
@@ -356,6 +358,10 @@ theorem independent_interpolation : ∃ 𝓗 : Set History, 𝓗.Nonempty ∧ La
 /-! ### Law VI: a line whose whole history lies in the past of an event -/
 
 open Classical in
+
+theorem independent_interpolation : ∃ 𝓗 : Set History, 𝓗.Nonempty ∧ LawOrder 𝓗 ∧ LawRestriction 𝓗 ∧
+    LawJointEmbedding 𝓗 ∧ LawDuplication 𝓗 ∧ LawUnboundedness 𝓗 ∧ ¬ LawInterpolation 𝓗 := ⟨_, nFree_laws⟩
+
 /-- All signals to the line `1` arrive when they are sent, and no others. -/
 noncomputable def funnelArr (p q : Fin 3) (s : (univ : Set ℝ)) : WithTop (univ : Set ℝ) :=
   if p = q ∨ q = 1 then s else ⊤

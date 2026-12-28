@@ -48,6 +48,21 @@ theorem read_value (M : World) (P : Program) (E : Execution P M) (r : P.Reg) (i 
     ∃! v, E.Returns r i v :=
   E.existsUnique_returns r i
 
+/-- Section 2, on the worlds `W(X)`. `World.curves X` consists of all curves in `X` slower than signals, which need not
+rest before some time and after some time. This does not change which outcomes are possible, and if `X` is compact, all
+signals arrive. In general they do not: a body on a line with uniform acceleration is not reached by the signals that a
+body at rest sends from a certain moment on. -/
+theorem without_rest :
+    (∀ (X : Type) [MetricSpace X] [Nonempty X] (P : Program) (v : P.Op → ℕ),
+      Possible (World.curves X) P v ↔ Possible (World.moving X) P v) ∧
+    (∀ (X : Type) [MetricSpace X] [Nonempty X] [CompactSpace X] (c c' : Curve X) (s : (Set.univ : Set ℝ)),
+      (World.curves X).arr c c' s ≠ ⊤) ∧
+    ∃ c c' : Curve ℝ, (∀ t, c.pos t = 0) ∧ (∀ t, c'.pos t = √(1 + t ^ 2)) ∧
+      ∀ s : (Set.univ : Set ℝ), (World.curves ℝ).arr c c' s = ⊤ ↔ 0 ≤ (s : ℝ) :=
+  ⟨fun _ _ _ => possible_curves_iff, fun _ _ _ _ => Curve.arrive_ne_top,
+    ⟨fun _ => 0, fun s t h => by rw [dist_self]; exact abs_pos.2 (sub_ne_zero.2 h.symm)⟩, accelerated, fun _ => rfl,
+    fun _ => rfl, arrive_accelerated _ fun _ => rfl⟩
+
 /-- `prop:sb`, Proposition 2.2. `M.OnePlace` says that `arr q p ∘ arr p q` is the identity for all `p` and `q`. -/
 theorem prop_sb (M : World) :
     (∀ (P : Program) (v : P.Op → ℕ), SeqConsistent P v → Possible M P v) ∧
@@ -181,6 +196,21 @@ theorem prop_independent (i : Fin 6) : ∃ 𝓗 : Set History, 𝓗.Nonempty ∧
       LawUnboundedness 𝓗] j ↔ j ≠ i :=
   exists_obeys_iff_ne i
 
+/-- The set in the proof of `prop:independent` that violates law V. A finite partial order is built from single
+elements by sequential and parallel composition if and only if it does not contain the order N, and the histories of
+this kind obey all laws except law V. -/
+theorem series_parallel :
+    (∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], Composed r Set.univ ↔
+      ¬ ∃ a b c d, r a c ∧ r b c ∧ r b d ∧ ¬ r a b ∧ ¬ r b a ∧ ¬ r a d ∧ ¬ r d a ∧ ¬ r c d ∧ ¬ r d c) ∧
+    let 𝓗 : Set History := {H | (∀ e f g, H.lt e f → H.lt f g → H.lt e g) ∧ Composed H.lt Set.univ}
+    𝓗.Nonempty ∧ LawOrder 𝓗 ∧ LawRestriction 𝓗 ∧ LawJointEmbedding 𝓗 ∧ LawDuplication 𝓗 ∧ LawUnboundedness 𝓗 ∧
+      ¬ LawInterpolation 𝓗 := by
+  refine ⟨fun E _ r _ => (composed_iff_nFreeOn irrefl (fun _ _ _ => _root_.trans) Set.finite_univ).trans ?_,
+    composed_laws⟩
+  exact ⟨fun h ⟨a, b, c, d, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ =>
+    h a trivial b trivial c trivial d trivial h1 h2 h3 h4 h5 h6 h7 h8 h9,
+    fun h a _ b _ c _ d _ h1 h2 h3 h4 h5 h6 h7 h8 h9 => h ⟨a, b, c, d, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩⟩
+
 /-- `thm:tso`, Theorem 6.1, and the first part of `thm:models`, Theorem 1.2. The machine is defined in
 `Machine.lean`. In place of a manifold we allow any metric space in which some shortest path `γ` of positive
 length begins at the point where the registers rest. -/
@@ -240,6 +270,13 @@ theorem cor_orders {X Y : Type} [MetricSpace X] [MetricSpace Y] [Nonempty X] [No
     (∀ (P : Program) (v : P.Op → ℕ), Possible (World.moving X) P v → Possible (World.moving Y) P v) ↔
       ∀ (E : Type) [Finite E] (r : E → E → Prop) [IsStrictOrder E r], OccursOver X r → OccursOver Y r :=
   possible_imp_iff_ordersSubset hX hY
+
+/-- `prop:free` and `cor:orders` apply to complete Riemannian manifolds, by the theorem of Hopf and Rinow. The manifold
+is connected, since distances are finite. -/
+theorem complete_manifold {d : ℕ} {X : Type} [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin d)) X]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)] [IsRiemannianManifold (𝓡 d) X] [CompleteSpace X] :
+    ProperSpace X ∧ ShortestPaths X :=
+  ⟨properSpace_of_complete (EuclideanSpace ℝ (Fin d)), shortestPaths_of_complete (EuclideanSpace ℝ (Fin d))⟩
 
 /-- `cor:manifold`, Corollary 1.3. `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of
 dimension `d`. The dimensions need not be equal, and may be zero, where the manifold is a point. The geometric part is
