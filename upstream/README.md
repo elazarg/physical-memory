@@ -3,6 +3,8 @@
 [HKMM.lean](HKMM.lean) implements the strongly causal case of
 [issue 78](https://github.com/or4nge19/pseudo-riemannian/issues/78).
 The entry points are in `PseudoRiemannian.TimeOrientation`.
+It is proposed there as [pull request 79](https://github.com/or4nge19/pseudo-riemannian/pull/79),
+with the modules of the proof copied and renamed.
 
 - `hkmm` takes two smooth, time-oriented Lorentzian manifolds without
   boundary, both strongly causal, of equal finite dimension at least three.
@@ -35,8 +37,8 @@ cone lemmas and adjusts three proofs for changed simplification rules.
 Some of the snapshot's exterior algebra definitions now exist in Mathlib.
 The temporary copy of `IndexForm` therefore includes just the regularity
 proofs needed by `CausalDisplacement`, with their original source notice.
-The script leaves both checkouts and their dependency pins intact. A
-native build against the upstream toolchain remains to be tested.
+The script leaves both checkouts and their dependency pins intact. The
+native build on Lean 4.36 is done by the CI of the pull request.
 
 ## Proof and dependencies
 

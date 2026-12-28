@@ -50,7 +50,7 @@ The toolchain is Lean 4.37.1 with Mathlib v4.37.1, and Mathlib is the only direc
 
 ## Coverage of the memory paper
 
-The printed numbers are those of `overleaf/memory.tex` at revision `80f1fbb`. The labels do not change with the numbering.
+The printed numbers are those of `overleaf/memory.tex` at revision `a96dd15`. The labels do not change with the numbering.
 
 | Label | Printed | Status |
 |---|---|---|
@@ -81,7 +81,7 @@ Remarks between the numbered statements are formalized only where the table says
 
 ## Coverage of the geometry paper
 
-The printed numbers are those of `overleaf/geometry.tex` at revision `80f1fbb`.
+The printed numbers are those of `overleaf/geometry.tex` at revision `a96dd15`.
 
 `IsClosedRiemannian d X` says that `X` is a connected closed Riemannian manifold of dimension `d`, in terms of Mathlib's
 `IsManifold`, `RiemannianBundle` and `IsRiemannianManifold`. The definition is not empty (`Geometry/Existence.lean`): every
@@ -191,10 +191,10 @@ $y_n$ does not converge. It is a linear function $f\ne0$ that is not positive on
 at $P$. If $a_n$ and $b_n$ converge to $P$, $a_n$ is before $y_n$ and $b_n$ is not, then
 $f(a_n-b_n)\ge-\varepsilon\lVert a_n-b_n\rVert$ for every $\varepsilon>0$ and large $n$. If $f(w)>0$, the points
 $P+\tau w$ are in $J$ for small $\tau>0$, and if $f(w)<0$ they are not (`IsPastDirection`). As in the paper,
-$S_n(\cdot,y_n)$ is divided by $L_n=1+|U_n|+|V_n|$ if $y_n$ is unbounded. The proof does not distinguish $\nu>0$ and
-$\nu=0$, and it uses no second derivatives: the derivative is a continuous function of bounded quantities
-(`RayChart.grad`), which converge along the ultrafilter. The limit is not zero because the region is small compared to
-the derivatives of $M$.
+$S_n(\cdot,y_n)$ is divided by $L_n=1+|U_n|+|V_n|$ if $y_n$ is unbounded, and the derivative is a continuous function of
+bounded quantities (`RayChart.grad`), which converge along the ultrafilter. The limit is not zero because the region is
+small compared to the derivatives of $M$. The paper had estimates of second derivatives here, and now uses this argument.
+It shows in addition that the limit depends only on $v$, which gives the half-spaces.
 
 The proof of Lemma 8.7 uses $H_n$ only to compare the images of two samples, divided by their greatest distance. For this the
 inequality is enough: if $(a_n-b_n)/\varepsilon_n\to w$, then $f(w)\ge0$ (`Magnified.nonneg_of_rescaled`).
@@ -264,7 +264,8 @@ over $N$ that are spacelike to $z$ and later than some other samples with value 
 the extension of $f$ to all events over $N$, the invariance of domain, or the density of the places with constant curvature.
 
 For a source of constant curvature the last part of the proof is about $X$ alone. It uses no Jacobi fields, no covering by the sphere
-and no second derivative of a long distance:
+and no second derivative of a long distance. The paper covers $X$ by a space form, and uses the law of cosines for a triangle
+with a right angle there, once the two paths are known to be shorter than $\pi/2$ if $k=1$. The steps in Lean are:
 
 - `exists_lawOfCosines` (`Geometry/Cosines.lean`): in small balls the distance from a point to a moving point of a ray satisfies the law of cosines. This is the
   only place where the curvature is used. The equation of the Hessian along the rays from the point is in `Geometry/Radial.lean`.
@@ -399,7 +400,8 @@ The [upstream check](../upstream/README.md) proves the general spacetime theorem
 `pseudo-riemannian`'s smooth Lorentzian metric, time orientation and strong causality. It also proves
 smoothness of the factor multiplying the bilinear metric and preservation of the future timecone.
 Run `./upstream/check.sh` separately. It uses the local toolchain on a compatibility copy of the
-pinned source. This is the target of [issue 78](https://github.com/or4nge19/pseudo-riemannian/issues/78).
+pinned source. This is the target of [issue 78](https://github.com/or4nge19/pseudo-riemannian/issues/78), and is proposed
+in [pull request 79](https://github.com/or4nge19/pseudo-riemannian/pull/79).
 
 - **Destination.** [Physlib](https://github.com/leanprover-community/physlib) (formerly PhysLean, Apache-2.0, on the same
   Lean version as this repository). It has special relativity and Minkowski causality so far. The author of
