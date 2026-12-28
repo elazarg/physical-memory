@@ -265,6 +265,34 @@ Thus Lean checks [both directions](../PhysicalMemory/ComparisonTests.lean)
 of part 2. With nonpositive curvature assumed, the 19 alone test whether
 there is a loop that cannot be shrunk, in every dimension.
 
+**From the two exclusions to an isometry.** In dimension at least two
+the 17 force simple connectivity and nonpositive curvature when they
+fail. Failure of the 55 forces nonnegative curvature by [BEND](BEND.md).
+So both triangle comparisons hold. Shortening any two shortest paths
+from a point by the same factor $t$ now multiplies the distance between
+their endpoints by exactly $t$.
+
+Freeze the metric in one chart at the common starting point. After the
+shortening its error in squared distance for any fixed pair is $O(t^3)$.
+Rescale by $1/t$ and let $t$ tend to zero. The [Lean proof](../PhysicalMemory/TangentModel.lean)
+takes all the limits along the same ultrafilter. Each rescaled point
+stays bounded in a finite-dimensional space and every pair keeps its
+original distance in the limit. This gives an isometric embedding into
+Euclidean space of the same dimension. Its image is closed by completeness
+and [open by invariance of domain](../PhysicalMemory/FlatOnto.lean),
+so it is the whole space.
+
+In dimension one, the interior of a shortest segment is open. A shortest
+path from outside to a point of the segment therefore passes through an
+endpoint. Distance to an outside point follows the upper bound in
+[RING](RING.md#a-distance-along-a-segment-has-only-two-possible-shapes),
+and distance to a point on the segment follows the lower bound. These
+[two profiles](../PhysicalMemory/OneDimProfiles.lean) force a real tree
+or an intrinsic circle. On a tree the shortest paths are unique, so the
+space is contractible and the same flat argument applies. Dimension zero
+gives a point. This completes the [classification in Lean](../PhysicalMemory/FlatClassification.lean)
+in all dimensions.
+
 ## Nine operations for a triangle
 
 ```
