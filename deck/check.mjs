@@ -2,6 +2,7 @@
 //   node deck/check.mjs                  every slide at five window sizes and in two themes
 //   node deck/check.mjs --list           number, id and title of each slide (needs no browser)
 //   node deck/check.mjs --shot tides [--skin night] [--size 1280x640] [--out file.png]
+//   node deck/check.mjs --shot nine,line,all --out folder   several slides at once, or all of them
 import {spawn} from 'node:child_process';
 import {existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {homedir, tmpdir} from 'node:os';
@@ -13,8 +14,8 @@ const opt = (name, other) => args.includes(name) ? args[args.indexOf(name) + 1] 
 const html = readFileSync(join(here, 'index.html'), 'utf8'), problems = [];
 
 // --- without a browser
-const slides = [...html.matchAll(/<section id="([^"]+)"[^>]*? data-part="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)]
-  .map(([, id, part, body], i) => ({n: i + 1, id, part, body, title: /<h[12][^>]*>([\s\S]*?)<\/h[12]>/.exec(body)?.[1].replace(/<[^>]*>/g, '')}));
+const slides = [...html.matchAll(/(<section id="([^"]+)"[^>]*? data-part="([^"]+)"[^>]*>)([\s\S]*?)<\/section>/g)]
+  .map(([, tag, id, part, body], i) => ({n: i + 1, id, tag, part, body, title: /<h[12][^>]*>([\s\S]*?)<\/h[12]>/.exec(body)?.[1].replace(/<[^>]*>/g, '')}));
 if (args.includes('--list')) {
   for (const s of slides) console.log(String(s.n).padStart(2), s.part.padEnd(14), s.id.padEnd(12), s.title);
   process.exit();
@@ -23,6 +24,17 @@ if (slides.length !== html.split('<section ').length - 1) problems.push('a secti
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]), twice = ids.filter((x, i) => ids.indexOf(x) !== i);
 if (twice.length) problems.push('ids used twice: ' + twice.join(' '));
 for (const [, id] of html.matchAll(/class="to" href="#([^"]+)"/g)) if (!slides.some(s => s.id === id)) problems.push('link to a missing slide: ' + id);
+
+// The order: the talk comes first, explains every word (dfn) before it is used, and points only backwards.
+// The overview "In short" may use words that the later parts explain in full.
+const at = id => slides.findIndex(s => s.id === id), further = s => ['Further', 'Reference'].includes(s.part);
+const talk = slides.filter(s => !further(s)), words = s => s.body.replace(/<svg[\s\S]*?<\/svg>|<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+slides.forEach((s, i) => {
+  if (further(s) !== i >= talk.length) problems.push('a slide of the talk after the further slides: ' + s.id);
+  for (const id of (/data-needs="([^"]*)"/.exec(s.tag)?.[1] ?? '').split(' ').filter(Boolean)) if (at(id) < 0 || at(id) >= i) problems.push(`${s.id} builds on ${id}, which does not come earlier`);
+  for (const [, w] of s.body.matchAll(/<dfn>([^<]*)<\/dfn>/g)) for (const t of slides.slice(0, i)) if ((t.part !== 'In short' || s.part === t.part) && RegExp(`\\b${w}`, 'i').test(words(t))) problems.push(`"${w}" is explained on ${s.id} and used before, on ${t.id}`);
+  if (!further(s) && s.part !== 'Summary') for (const [, id] of s.body.matchAll(/class="to" href="#([^"]+)"/g)) if (at(id) >= i) problems.push(`${s.id} points ahead to ${id}`);
+});
 
 // --- with a browser: set CHROME, or install Playwright's headless shell
 function chrome() {
@@ -60,11 +72,12 @@ async function open(width, height, skin) { // a tab showing the deck
 }
 
 if (args.includes('--shot')) {
-  const id = opt('--shot'), [w, h] = opt('--size', '1440x800').split('x').map(Number), out = resolve(opt('--out', join(tmpdir(), `deck-${id}.png`)));
-  if (!slides.some(s => s.id === id)) { console.error('No slide ' + id + '. See --list.'); quit(2); }
+  const ids = opt('--shot') === 'all' ? slides.map(s => s.id) : opt('--shot').split(','), [w, h] = opt('--size', '1440x800').split('x').map(Number);
+  const out = resolve(opt('--out', ids.length > 1 ? tmpdir() : join(tmpdir(), `deck-${ids[0]}.png`))), wrong = ids.filter(id => at(id) < 0);
+  if (wrong.length) { console.error('No slide ' + wrong.join(' ') + '. See --list.'); quit(2); }
   else { const t = await open(w, h, opt('--skin'));
-    await t.run(`go(slides.findIndex(s => s.id === '${id}'))`); await new Promise(ok => setTimeout(ok, 300));
-    writeFileSync(out, Buffer.from((await t.send('Page.captureScreenshot', {format: 'png'})).data, 'base64')); console.log(out);
+    for (const id of ids) { await t.run(`go(${at(id)})`); await new Promise(ok => setTimeout(ok, 200)); const file = ids.length > 1 ? join(out, String(at(id) + 1).padStart(2, '0') + '-' + id + '.png') : out;
+      writeFileSync(file, Buffer.from((await t.send('Page.captureScreenshot', {format: 'png'})).data, 'base64')); console.log(file); }
     for (const e of t.errors) console.log(e); quit(t.errors.length ? 1 : 0); }
 } else {
   // Move every slider and press the buttons of a slide, then measure it.
@@ -86,7 +99,7 @@ if (args.includes('--shot')) {
   const work = async () => { for (let j; (j = jobs.shift());) { const [skin, [w, h]] = j, t = await open(w, h, skin), where = `${skin || 'paper'} ${w}x${h}`;
     for (const s of slides) for (const p of await t.run(`(${measure})(${s.n - 1})`) ?? ['not measured']) problems.push(`${where} slide ${s.n} ${s.id}: ${p}`);
     for (const e of t.errors) problems.push(`${where}: ${e}`); t.close(); } };
-  await Promise.all([work(), work()]);
+  await Promise.all([work(), work(), work(), work()]);
   for (const p of problems) console.log(p);
   console.log(`${slides.length} slides, ${problems.length ? problems.length + ' problems' : 'no problems'}`);
   quit(problems.length ? 1 : 0);

@@ -16,198 +16,564 @@
 <body>
 <main>
 
-<section id="start" data-part="Programs">
-<div>
+<!-- The talk. Every slide uses only what earlier slides explain. New words are marked with dfn where they are explained. -->
+
+<section id="start" data-part="In short">
+<div class="text">
 <h1>Programs in space</h1>
-<p>A <em>memory model</em> says which results a concurrent program can have on a <em>processor</em>.<br>We ask the same about a <em>space</em>, with threads and memory cells at different places.</p>
+<p>A <dfn>memory model</dfn> says which results a concurrent program can have on a processor.</p>
+<p>We ask the same about a space: which results can occur if threads and memory cells are at different places, and news between them takes time?</p>
+<p>And in the other direction: what can programs find out about the space they run in?</p>
+<p class="small">The first seven slides are the short version. The rest explains it step by step.</p>
+</div>
+<figure id="f-start"></figure>
+</section>
+
+<section id="program" data-part="In short">
+<div class="text">
+<h2>Two threads, two cells</h2>
+<div class="prog"><div><h4>Thread A</h4><code>x ← 1</code><code>y → r1</code></div><div><h4>Thread B</h4><code>y ← 1</code><code>x → r2</code></div></div>
+<p>Two threads share the memory cells <code class="i">x</code> and <code class="i">y</code>, which hold 0 at the start. <code class="i">x ← 1</code> writes 1 into <code class="i">x</code>, and <code class="i">y → r1</code> reads <code class="i">y</code> into r1.</p>
+<p>If the operations take turns in any order, at least one thread reads 1. The table lists all six orders.</p>
+<p>On real processors <b>both can read 0</b>. The usual explanation is a buffer: each processor keeps its own writes to itself for a moment, and reads in the meantime.</p>
+</div>
+<figure class="plain"><table class="grid"><tr><th>first</th><th>then</th><th>then</th><th>last</th><th>r1, r2</th></tr>
+<tr><td><code class="i">x ← 1</code></td><td><code class="i">y → r1</code></td><td><code class="i">y ← 1</code></td><td><code class="i">x → r2</code></td><td>0, 1</td></tr>
+<tr><td><code class="i">x ← 1</code></td><td><code class="i">y ← 1</code></td><td><code class="i">y → r1</code></td><td><code class="i">x → r2</code></td><td>1, 1</td></tr>
+<tr><td><code class="i">x ← 1</code></td><td><code class="i">y ← 1</code></td><td><code class="i">x → r2</code></td><td><code class="i">y → r1</code></td><td>1, 1</td></tr>
+<tr><td><code class="i">y ← 1</code></td><td><code class="i">x ← 1</code></td><td><code class="i">y → r1</code></td><td><code class="i">x → r2</code></td><td>1, 1</td></tr>
+<tr><td><code class="i">y ← 1</code></td><td><code class="i">x ← 1</code></td><td><code class="i">x → r2</code></td><td><code class="i">y → r1</code></td><td>1, 1</td></tr>
+<tr><td><code class="i">y ← 1</code></td><td><code class="i">x → r2</code></td><td><code class="i">x ← 1</code></td><td><code class="i">y → r1</code></td><td>1, 0</td></tr></table></figure>
+<footer class="src"><span class="known">Known</span><span>The program is called “store buffering”. Results with turns only are “sequentially consistent” (Lamport, 1979).</span></footer>
+</section>
+
+<section id="distance" data-part="In short">
+<div class="text">
+<h2>Distance explains it too</h2>
+<p>Put the threads far apart. Cell <code class="i">x</code> is beside A, and cell <code class="i">y</code> is beside B.</p>
+<p>A write is news, and news takes time to travel. <b>A read does not wait and does not ask.</b> It returns the newest value of which news has already arrived.</p>
+<p>Each thread writes, and soon after reads the cell of the other. The news from there is still on its way, so both read 0.</p>
+<div class="controls"><label>Time <input type="range" id="di-t" min="0" max="1.4" step=".02" value=".5"></label></div>
+<p id="di-out" class="verdict"></p>
+<p>The news on its way takes the place of the buffer.</p>
+</div>
+<figure id="f-distance"></figure>
+<footer class="src"><span class="known">Known</span><span>Lipton and Sandberg used this in 1988 to show that a sequentially consistent memory must be slow.</span></footer>
+</section>
+
+<section id="question" data-part="In short">
+<div class="text">
+<h2>The approach: a space in place of a processor</h2>
+<p>Choose a space, for example a line, a plane or the surface of a globe. All news travels in it at the same speed.</p>
+<p>We may put threads and cells anywhere and let operations happen at any time. A result is <dfn>possible</dfn> in the space if some choice produces it.</p>
+<p>So a space says which results are possible, just like a memory model. The programs know neither clocks nor positions.</p>
+<p>Two questions follow. Which known memory models do we get? And do two spaces allow different results, so that programs can <b>tell them apart</b>?</p>
+</div>
+<figure class="plain"><table class="grid left"><tr><th></th><th>Usually</th><th>Here</th></tr>
+<tr><th>Fixed</th><td>a processor</td><td>a space</td></tr>
+<tr><th>Free</th><td>how operations and buffers take turns</td><td>where threads and cells are, and when they act</td></tr>
+<tr><th>Result</th><td>the values read, and those in memory at the end</td><td>the values read, and those in the cells at the end</td></tr>
+<tr><th>Question</th><td>is it possible?</td><td>is it possible?</td></tr></table></figure>
+<footer class="src"><span class="new">Added here</span><span>Describing a space by the possible results of finite programs. Our searches found this nowhere earlier.</span></footer>
+</section>
+
+<section id="apart" data-part="In short" class="demo">
+<div>
+<h2>An example: possible in a plane, impossible on a line</h2>
+<p>Each thread writes its own cell first, and then the others. A cell keeps the write that arrives last. Can all three threads win in their own cell? Whoever sees that result knows that the space is not a line.</p>
 </div>
 <div class="trio">
-<div><div class="prog three"><div><h4>Thread 1</h4><code>x ← 1</code><code>y ← 1</code><code>z ← 1</code></div><div><h4>Thread 2</h4><code>y ← 2</code><code>z ← 2</code><code>x ← 2</code></div><div><h4>Thread 3</h4><code>z ← 3</code><code>x ← 3</code><code>y ← 3</code></div></div><p>Final values <code class="i">x = 1</code>, <code class="i">y = 2</code>, <code class="i">z = 3</code></p></div>
-<div><div class="pane"></div><p>Anywhere on a line: <b>impossible</b></p></div>
-<div><div class="pane"></div><p>In a plane: <b>possible</b></p></div>
+<div><div class="prog three"><div><h4>Thread 1</h4><code>x ← 1</code><code>y ← 1</code><code>z ← 1</code></div><div><h4>Thread 2</h4><code>y ← 2</code><code>z ← 2</code><code>x ← 2</code></div><div><h4>Thread 3</h4><code>z ← 3</code><code>x ← 3</code><code>y ← 3</code></div></div><p>At the end <code class="i">x = 1</code>, <code class="i">y = 2</code>, <code class="i">z = 3</code></p></div>
+<div><div class="pane"></div><p>On a line: <b>impossible</b>, here and for all other placements</p></div>
+<div><div class="pane"></div><p>In a plane: <b>possible</b>, with each cell far from its own thread</p></div>
 </div>
+<footer class="src"><span class="new">Added here</span><span>The program, and the proof that on a line only two threads can win.</span></footer>
 </section>
 
-<section id="about" data-part="Programs">
+<section id="results" data-part="In short" class="stackd">
+<h2 class="wide">What comes out</h2>
+<div class="wide cols two cards">
+<div><h3>Programs see who had heard from whom</h3><p>Take a few moments in the lives of the threads, and note which of them had news of which others. This is a finite happens-before order. Which results are possible depends only on which of these orders can occur, and every such order has a program that tests it.</p></div>
+<div><h3>Two memory models are rules for placing cells</h3><p>If all cells must be at one place, the possible results, taking all spaces together, are exactly those of TSO, the model of x86. If every cell has one writer and stays beside it, they are exactly those of release–⁠acquire. With cells anywhere, more is possible than in either.</p></div>
+<div><h3>Shape shows</h3><p>Short programs tell a line, a plane and a globe apart. And take any two surfaces of finite size without an edge, such as those of a ball and an egg. Some program tells them apart, unless one is an enlarged copy of the other. The same holds in higher dimensions.</p></div>
+<div><h3>Size and steady motion do not show</h3><p>If all distances and all times double, the same results are possible as before. The same is true if everything moves along together at a steady speed. But if everything turns, that does show.</p></div>
+</div>
+<footer class="src"><span class="known">Known</span><span>The two memory models, and the physics behind the last box.</span><span class="new">Added here</span><span>The rest. The first two boxes and the statement on finite surfaces are proved and checked by the proof checker Lean.</span></footer>
+</section>
+
+<section id="plan" data-part="In short">
 <div class="text">
-<h2>The idea, and the plan of these slides</h2>
-<p>Put threads and memory cells at different places. Reads and writes travel between them no faster than some maximal speed. Nobody has a clock. All you see is the values the reads return.</p>
-<p>A program here is only a list of writes and reads. A write sends a signal, and a read asks what has arrived. So what a space allows can also be said with events and signals alone (<a class="to" href="#events">slide 35</a>).</p>
-<p>Some results are possible in one kind of space and impossible in another. The next slide gives the findings in brief. The slides say at the bottom what was known and what is new.</p>
-<ol class="map">
-<li><b>Programs</b> What a program and a result are</li>
-<li><b>Memory models</b> x86 and release-acquire as places</li>
-<li><b>Distances</b> Counting places, comparing, ratios</li>
-<li><b>Dimension</b> Light cones, lines, trees, planes</li>
-<li><b>Curvature</b> Rockets, stars, and which space allows what</li>
-<li><b>Motion</b> Moving together, turning, passing</li>
-<li><b>Limits</b> Motion, horizons, size, and what all spaces share</li>
+<h2>How to take it, and what follows</h2>
+<p><b>What it is good for.</b> It explains two memory models by one picture, turns litmus tests into comparisons of distances, and says exactly what communication alone reveals about a space.</p>
+<p><b>What it is not.</b> It studies one cause of weak behavior, the time that news needs. It does not claim that delays in real processors come from distance. Fences and atomic updates are left out. And it is about what is possible, not about what is likely.</p>
+<p><b>How sure it is.</b> The proofs were written with AI assistants, and no person has refereed them. Lean has checked the central ones.</p>
+<p>You can stop here. The rest goes over the same ground slowly. Each slide uses only what was explained before it, and most chapters end with a question to check yourself.</p>
+</div>
+<figure class="plain"><ol class="map">
+<li><b>Programs</b> How a program runs in space</li>
+<li><b>Memory models</b> Where the cells are</li>
+<li><b>Shape</b> Lines, planes and globes</li>
+<li><b>Motion</b> What shows if everything moves</li>
+<li><b>Patterns</b> What programs see, exactly</li>
+<li><b>Closed spaces</b> Results determine the shape</li>
 <li><b>Summary</b> What is new, and how far to trust it</li>
-<li><b>Reference</b> Sizes, more results, a dictionary</li>
+<li><b>Further</b> More results, for browsing</li>
 </ol>
-<p class="small">The slide number below lists all slides. <b>Aa</b> sets the theme.</p>
-</div>
-<figure id="f-about"></figure>
-</section>
-
-<section id="results" data-part="Programs">
-<div class="wide">
-<h2>The results in brief</h2>
-<p>A program only notices which news arrived before what. That says a lot about the shape of space. It says nothing about its size, unless the program is infinite.</p>
-<div class="brief">
-<div><h3>A result can show that…</h3><ul class="pics">
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><circle class="tc" cx="14" cy="24" r="4.5"/><circle class="tc" cx="58" cy="24" r="4.5"/><path class="sig" d="M20 24H52"/></svg><div><b>Things are apart, and which is farther</b><p>Four operations show two places. Ten compare two distances.</p></div></li>
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><path class="th" d="M4 40H68"/><circle class="tc" cx="16" cy="40" r="4.5"/><circle class="tc" cx="36" cy="40" r="4.5"/><circle class="tc" cx="56" cy="40" r="4.5"/><circle class="tc" cx="36" cy="8" r="4.5"/><path class="sig" d="M36 8L16 40M36 8L56 40"/></svg><div><b>Space is more than a line</b><p>Nine operations, if three places form a triangle. Twelve rule out trees and circles too, 35 the plane.</p></div></li>
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><path class="sig" d="M8 40Q12 8 36 8Q60 8 64 40"/><path class="lg" d="M8 40Q36 48 64 40"/><circle class="tc" cx="8" cy="40" r="4.5"/><circle class="tc" cx="64" cy="40" r="4.5"/><circle class="tc" cx="36" cy="8" r="4.5"/></svg><div><b>Signal delays make a curved map</b><p>Like a globe or a saddle. 17 and 55 operations.</p></div></li>
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><path class="sig" d="M52 15A18 18 0 1 0 54 28"/><path style="fill:var(--sig)" d="M46 9L57 10L52 20Z"/><circle class="tc" cx="36" cy="24" r="4.5"/></svg><div><b>We are turning</b><p>News gets around a loop faster one way. Eight operations.</p></div></li>
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><circle class="tc" cx="22" cy="12" r="4.5"/><circle class="tc" cx="22" cy="36" r="4.5"/><circle class="tc" cx="40" cy="24" r="4.5"/><path class="sig" d="M46 24H62"/><path style="fill:var(--sig)" d="M58 18L68 24L58 30Z"/></svg><div><b>Something passes us, and how fast</b><p>It takes three parts. Eleven operations show a pass, 14 test a speed.</p></div></li>
-</ul></div>
-<div><h3>No finite program can show…</h3><ul class="pics">
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><path class="sig" d="M8 15H58"/><path style="fill:var(--sig)" d="M55 9L66 15L55 21Z"/><path class="lg" d="M8 34H32"/><path style="fill:var(--long)" d="M29 28L40 34L29 40Z"/><circle class="tc" cx="8" cy="15" r="4"/><circle class="tc" cx="8" cy="34" r="4"/></svg><div><b>That signal speed is constant</b><p>A delay mixes distance with speed.</p></div></li>
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><path class="ax" d="M6 34L24 14H66L48 34Z"/><circle class="tc" cx="36" cy="24" r="4.5"/></svg><div><b>That space is flat, or that we are at rest</b><p>A result can rule these out, not confirm them.</p></div></li>
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><circle class="tc" cx="14" cy="24" r="4.5"/><circle class="tc" cx="34" cy="24" r="4.5"/><path class="sig" d="M42 24H64"/><path style="fill:var(--sig)" d="M60 18L70 24L60 30Z"/></svg><div><b>Steady motion of everything together</b><p>The results are those of standing still.</p></div></li>
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><circle class="tc" cx="10" cy="24" r="4.5"/><path class="lg" style="stroke-dasharray:5 5" d="M16 24H48"/><path class="th" d="M56 6V42"/></svg><div><b>That a signal will never arrive</b><p>Perhaps we did not wait long enough.</p></div></li>
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><path class="ax" d="M4 44L16 24L28 44Z"/><path class="th" d="M30 44L50 6L70 44Z"/></svg><div><b>Size</b><p>Shrink distances and times together: nothing changes.</p></div></li>
-</ul></div>
-<div><h3>Memory models as arrangements</h3><ul class="pics">
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><path class="sig" d="M10 10L30 21M62 10L42 21M36 44V32"/><rect class="cell" x="25" y="20" width="10" height="10" rx="1.5"/><rect class="cell" x="37" y="20" width="10" height="10" rx="1.5"/><circle class="tc" cx="10" cy="9" r="4.5"/><circle class="tc" cx="62" cy="9" r="4.5"/><circle class="tc" cx="36" cy="43" r="4.5"/></svg><div><b>x86 (TSO)</b><p>All cells at one shared place.</p></div></li>
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><path class="sig" d="M20 12H50M17 18L30 36M55 18L42 36"/><circle class="tc" cx="8" cy="12" r="4.5"/><rect class="cell" x="14" y="7" width="10" height="10" rx="1.5"/><circle class="tc" cx="64" cy="12" r="4.5"/><rect class="cell" x="48" y="7" width="10" height="10" rx="1.5"/><circle class="tc" cx="30" cy="40" r="4.5"/><rect class="cell" x="36" y="35" width="10" height="10" rx="1.5"/></svg><div><b>Release-acquire</b><p>Each cell beside its only writer.</p></div></li>
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><path class="sig" d="M10 12L56 9M10 12L20 40M56 9L64 38M20 40L64 38"/><circle class="tc" cx="10" cy="12" r="4.5"/><rect class="cell" x="51" y="4" width="10" height="10" rx="1.5"/><rect class="cell" x="15" y="35" width="10" height="10" rx="1.5"/><circle class="tc" cx="64" cy="38" r="4.5"/></svg><div><b>A weaker model</b><p>Cells anywhere. Even one thread’s writes can appear reversed.</p></div></li>
-<li><svg class="ic" viewBox="0 0 72 48" aria-hidden="true"><path class="ax" d="M14 12H58V38H14Z"/><path class="lg" d="M26 15L46 35M46 15L26 35"/></svg><div><b>Load buffering: nowhere</b><p>No arrangement lets each thread read what the other writes afterwards.</p></div></li>
-</ul></div>
-</div>
-</div>
-<footer>The physics behind these is old. The programs, and the exact statements about what programs can see, are what these notes add.</footer>
+<p class="small">The slide number below opens a list of all slides. <b>Aa</b> sets the theme. The lines at the bottom of a slide say what was known and what this project adds.</p></figure>
 </section>
 
 <section id="setting" data-part="Programs">
 <div class="text">
-<h2>Threads and memory cells are things at places</h2>
-<p>A <b>write</b> sends a signal from the thread to the cell. The cell changes when the signal gets there.</p>
-<p>A <b>read</b> returns the newest value whose news has had time to come back from the cell to the thread. It never waits, so far away it returns old news.</p>
-<p>Threads and cells that stay together form a <b>part</b>. Parts can be at rest or move.</p>
-<p>One extra rule, as on real processors: a thread always sees its own writes, even while they are still travelling.</p>
-<p>The signal could be light, sound in air, or a message on a chip. The only thing that matters is that nothing in the system is faster.</p>
+<h2>The rules: news travels, and nothing waits</h2>
+<p>A <b>write</b> sends a signal from the thread to the cell. When the signal gets there, we say that the write <dfn>lands</dfn>, and the cell changes. It keeps the value that landed last.</p>
+<p>A cell sends out news of its value all the time. A <b>read</b> takes the news that is just arriving at the thread. So a cell far away looks as it was a moment ago.</p>
+<p>One extra rule, as on real processors: a thread sees <b>its own write</b> at once, even before it lands. Once news of the landing has come back, it reads like everyone else.</p>
+<p>All signals have the same speed. We measure distance by the time that a signal takes. Threads and cells can rest or move, always slower than signals.</p>
 </div>
 <figure id="f-setting"></figure>
-<footer class="src"><span class="known">Known</span><span>Delayed visibility is why real processors have weak memory models.</span></footer>
 </section>
 
-<section id="program" data-part="Programs">
+<section id="signal" data-part="Programs">
 <div class="text">
-<h2>A program is a short list of reads and writes per thread</h2>
-<p>No loops, no branches, no arithmetic. All cells start at 0. Here <code class="i">x ← 1</code> writes 1 to <code class="i">x</code>, and <code class="i">y → r1</code> reads <code class="i">y</code> into <code class="i">r1</code>:</p>
-<div class="prog"><div><h4>Thread A</h4><code>x ← 1</code><code>y → r1</code></div><div><h4>Thread B</h4><code>y ← 1</code><code>x → r2</code></div></div>
-<table class="kv">
-<tr><th>The program fixes</th><td>the operations, and their order inside each thread</td></tr>
-<tr><th>The world fixes</th><td>what the space is like, what may move, and when watching begins and ends</td></tr>
-<tr><th>Free to choose</th><td>where the threads and cells are, and when each operation happens</td></tr>
-<tr><th>We observe</th><td>only the values, here <code class="i">r1</code> and <code class="i">r2</code></td></tr>
-</table>
+<h2>Drawing time upwards</h2>
+<p>To see what a read returns, we draw a picture with <b>place</b> from left to right and <b>time</b> upwards.</p>
+<ul><li>Something at rest is a vertical line.</li><li>A signal is a slanted line. All signals have the same slope.</li></ul>
+<p>Thread A writes <code class="i">x ← 1</code>. The write lands when its line meets that of the cell, and from then on <code class="i">x</code> holds 1.</p>
+<p>Thread B reads <code class="i">x</code>. The dashed line is the news that arrives at B at that moment. Follow it down to the cell. If it left after the landing, B reads 1, otherwise 0.</p>
+<div class="controls"><label>When B reads <input type="range" id="si-t" min="1" max="11" step=".25" value="5.5"></label></div>
+<p id="si-out" class="verdict"></p>
 </div>
-<figure class="plain">
-<pre>Op      = Write Cell Value | Read Cell
-Program = Thread → List Op
-Result  = the value returned by each read
-
-run : Places → Times → Program → Result
-
-<b>possible</b> World P r  ⇔
-    ∃ places in World, ∃ times.
-        run places times P = r</pre>
-<figcaption>A “test” is a program together with one result, such as <code class="i">r1 = 0, r2 = 0</code>. It asks whether that result is possible, so a test is an existential statement. Times must respect each thread’s order, and the threads never learn them.</figcaption>
-</figure>
-<footer class="src"><span class="known">Known</span><span>These are called litmus tests. This one is “store buffering”.</span></footer>
+<figure id="f-signal"></figure>
+<footer class="src"><span class="known">Known</span><span>Physicists call this a spacetime diagram. In distributed systems it is a message diagram.</span></footer>
 </section>
 
 <section id="sb" data-part="Programs">
 <div class="text">
-<h2>Running it: a picture of space and time</h2>
-<p>Left to right is <b>place</b>. Upwards is <b>time</b>. Something at rest is a vertical line. A signal at full speed is a slanted line, always at the same slope.</p>
-<p>Cell <code class="i">x</code> sits with A, and <code class="i">y</code> with B. Each thread writes, waits a little, and reads the other’s cell. If the news is still on the way, the read returns 0.</p>
-<div class="controls">
-<label>Distance <input type="range" id="sb-d" min="0" max="6" step=".1" value="4"></label>
-<label>Wait before reading <input type="range" id="sb-w" min=".3" max="7" step=".1" value="2"></label>
-<label>B starts later by <input type="range" id="sb-s" min="0" max="5" step=".1" value="1"></label>
-</div>
+<h2>The first program in this picture</h2>
+<div class="prog"><div><h4>Thread A, with x</h4><code>x ← 1</code><code>y → r1</code></div><div><h4>Thread B, with y</h4><code>y ← 1</code><code>x → r2</code></div></div>
+<p>Each thread writes the cell beside it, waits a little, and reads the other cell. Again, a read gives 1 if its dashed line left the cell after the write.</p>
+<div class="controls"><label>Distance <input type="range" id="sb-d" min="0" max="7" step=".5" value="4"></label><label>Wait before reading <input type="range" id="sb-w" min=".5" max="10" step=".5" value="2.5"></label><label>B starts later by <input type="range" id="sb-s" min="0" max="5" step=".5" value=".5"></label></div>
 <div id="sb-out" class="outcomes"></div>
-<p>Try to get <b>0, 0</b>. If all operations took turns in a single order this could not happen, because whoever reads last would see the other’s write. It needs distance.</p>
+<p>Move the sliders to get each of the four results. At distance 0 one of them is out of reach.</p>
 </div>
 <figure id="f-sb"></figure>
-<footer class="src"><span class="known">Known</span><span>Physicists call this a spacetime diagram. Distributed systems use it as a message diagram.</span></footer>
 </section>
 
 <section id="evidence" data-part="Programs">
 <div class="text">
 <h2>What a result proves</h2>
-<p>If you <b>see</b> a result, then you live in a world where it is possible. Seeing 0, 0 in the last program proves that not everything is at one point.</p>
-<p>If you <b>don’t</b> see it, you learn nothing. Perhaps the timing was never right.</p>
-<p>So each world has a set of possible results, over all programs. Two worlds with the same set cannot be told apart by any program. This is may-testing equivalence: programs are the tests, spaces are what is tested, and all we ask is whether a result is possible.</p>
-<p>The rest of the slides are of two kinds:</p>
-<ul>
-<li><b>Separation:</b> here is a program and a result possible in this world and not in that one.</li>
-<li><b>Equivalence:</b> no program will ever tell these two apart.</li>
-</ul>
+<p>If all threads and cells are always at one place, news arrives at once. Then the operations take turns, and 0, 0 is impossible. If they are apart, all four results are possible.</p>
+<p>So <b>seeing 0, 0 proves that not everything is at one place</b>.</p>
+<p>Seeing another result proves nothing, and neither does waiting for 0, 0 in vain. Perhaps the timing was never right.</p>
+<p>A program together with one of its results is called a <dfn>test</dfn>. From now on we write both together: <code class="i">y → 0</code> means “read <code class="i">y</code> and get 0”. The question is always whether the test is possible.</p>
+<div class="prog"><div><h4>Thread A</h4><code>x ← 1</code><code>y → 0</code></div><div><h4>Thread B</h4><code>y ← 1</code><code>x → 0</code></div></div>
 </div>
-<figure id="f-evidence"></figure>
-<footer class="src"><span class="new">Added here</span><span>Describing a space by the possible results of finite programs, as far as our searches show.</span></footer>
+<figure class="plain"><table class="grid"><tr><th>r1, r2</th><th>all at one place</th><th>apart</th></tr>
+<tr><td>0, 0</td><td>no</td><td class="y">possible</td></tr>
+<tr><td>0, 1</td><td class="y">possible</td><td class="y">possible</td></tr>
+<tr><td>1, 0</td><td class="y">possible</td><td class="y">possible</td></tr>
+<tr><td>1, 1</td><td class="y">possible</td><td class="y">possible</td></tr></table></figure>
+<footer class="src"><span class="known">Known</span><span>Such tests are called litmus tests. Comparing systems by what is possible is may-testing.</span></footer>
+</section>
+
+<section id="check-programs" data-part="Programs" class="check">
+<div class="text">
+<h2>Before going on: programs</h2>
+<ul><li>A write takes effect when its signal reaches the cell.</li><li>A read sees the cell as it was when the news left it.</li><li>Seeing a result proves that it is possible here. Not seeing it proves nothing.</li></ul>
+</div>
+<div class="quiz"><p>You run the program of <a class="to" href="#sb">slide</a> a thousand times and never see 0, 0. What do you know?</p>
+<button>The threads are at the same place.</button><button>The threads are close together.</button><button data-ok>Nothing for certain.</button>
+<p class="why">For 0, 0 both threads have to act at nearly the same time. Perhaps they never did. The closer they are, the shorter the moment in which it can happen. But it is possible at every distance except zero.</p></div>
 </section>
 
 <section id="mp" data-part="Memory models">
 <div class="text">
-<h2>A test is a question about distances</h2>
+<h2>News can overtake news</h2>
 <div class="prog"><div><h4>Thread A</h4><code>x ← 1</code><code>y ← 1</code></div><div><h4>Thread B</h4><code>y → 1</code><code>x → 0</code></div></div>
-<p class="small">From here on, <code class="i">y → 1</code> means “read y and get 1”, so the program and the result are written together.</p>
-<p>B sees the second write but not the first. For that, the news about <code class="i">y</code> must overtake the news about <code class="i">x</code>. News travels from A to the cell and then to B, so the condition is</p>
-<p class="formula">A → y → B &nbsp;is shorter than&nbsp; A → x → B</p>
-<p>That is, <code class="i">y</code> is inside the ellipse through <code class="i">x</code> around A and B. Drag things around.</p>
+<p>B sees A’s second write and still misses the first. How can that be?</p>
+<p>News of a write goes from A to the cell, and from there to B. The news of <code class="i">y</code> started later and arrived earlier. So its way was shorter:</p>
+<p class="formula">A → y → B  is shorter than  A → x → B</p>
+<p>If that holds, the test is possible with the right timing. Otherwise it is impossible, as long as nothing moves. Drag the threads and cells.</p>
 <div class="controls"><button data-mp="far">x far away</button><button data-mp="owner">both cells at A</button><button data-mp="one">both cells at one place</button></div>
 </div>
 <figure id="f-mp"></figure>
-<footer class="src"><span class="known">Known</span><span>The test, “message passing”.</span><span class="new">Added here</span><span>Reading each such test as an inequality between path lengths.</span></footer>
+<footer class="src"><span class="known">Known</span><span>The test is called “message passing”.</span><span class="new">Added here</span><span>Reading such tests as comparisons of path lengths.</span></footer>
 </section>
 
-<section id="models" data-part="Memory models" class="stackd">
-<div class="wide"><h2>Familiar memory models are answers to “where are the cells?”</h2></div>
-<p class="wide small key">Circles are threads, squares are cells, arrows are news.</p>
-<div class="wide cols four">
-<div><div class="pane"></div><h3>All at one point</h3><p><b>Sequential consistency.</b> Nothing travels, so operations simply take turns.</p></div>
-<div><div class="pane"></div><h3>One shared place</h3><p><b>x86 (TSO).</b> A write on its way to the shared place is an entry in the store buffer.</p></div>
-<div><div class="pane"></div><h3>Each cell with its only writer</h3><p><b>Release-acquire.</b> If you have heard from me, you can also have heard all I had heard. A direct signal is never later than one passed on through me.</p></div>
-<div><div class="pane"></div><h3>Cells anywhere</h3><p><b>A weaker model</b> without a usual name. Even the order of one thread’s writes can appear reversed.</p></div>
+<section id="shared" data-part="Memory models">
+<div class="text">
+<h2>All cells at one place: a store buffer</h2>
+<p>Now put <b>all cells at one place</b>, away from the threads. All writes of a thread go the same way, so they land in the order in which they were made. No write of a thread overtakes another.</p>
+<p>An x86 processor keeps its writes in a queue, the <b>store buffer</b>, before they reach the memory. A write on its way through space is an entry in that queue.</p>
+<p>There is one difference. In space a read sees the memory as it was a moment ago. But all cells are equally far, so they are equally old, and without a clock no program notices.</p>
+<div class="controls"><label>Time <input type="range" id="bu-t" min="0" max="4.4" step=".05" value="1.5"></label></div>
+<p>The possible results are exactly those of <dfn>TSO</dfn>, the model of x86. If the threads can move, a line is enough to get them all.</p>
 </div>
-<footer class="src"><span class="known">Known</span><span>The models.</span><span class="new">Added here</span><span>The exact matches, for reads and writes, with threads free to move below signal speed.</span><span class="sur">How surprising?</span><span>Not very, once a store buffer is read as travel time. Exactness in both directions needed proof.</span></footer>
+<figure id="f-shared"></figure>
+<footer class="src"><span class="known">Known</span><span>The model of x86 with its buffers (Sewell and others, 2010).</span><span class="new">Added here</span><span>The exact match, for programs of reads and writes, with threads free to move.</span></footer>
+</section>
+
+<section id="owner" data-part="Memory models">
+<div class="text">
+<h2>Each cell beside its writer: release–⁠acquire</h2>
+<p>Next, let every cell have <b>only one writer, and stay beside it</b>. Then reading a cell is hearing from its writer.</p>
+<div class="prog three"><div><h4>Thread A, with x</h4><code>x ← 1</code></div><div><h4>Thread B, with y</h4><code>x → 1</code><code>y ← 1</code></div><div><h4>Thread C</h4><code>y → 1</code><code>x → 0</code></div></div>
+<p>B has heard from A, and C has heard from B. Can C still miss what A did? No, C would read 1. News that goes straight from A to C is never slower than news that goes by way of B.</p>
+<p>So <b>if you hear from me, you know all that I knew</b>. This is the promise of <dfn>release–⁠acquire</dfn>, the model behind message passing in C and C++.</p>
+<p>Taking all spaces together, the possible results are exactly those of release–⁠acquire.</p>
+</div>
+<figure id="f-owner"></figure>
+<footer class="src"><span class="known">Known</span><span>The model.</span><span class="new">Added here</span><span>The exact match, for reads and writes with one writer for each cell, and with threads free to move.</span></footer>
 </section>
 
 <section id="allowed" data-part="Memory models">
 <div class="wide">
-<h2>Which results are possible in which arrangement</h2>
+<h2>The more freedom for the cells, the more is possible</h2>
 <table class="grid models">
-<tr><th></th><th>All at one point<small>sequential consistency</small></th><th>One shared place<small>x86 (TSO)</small></th><th>With its only writer<small>release-acquire</small></th><th>Cells anywhere</th></tr>
-<tr><th>Both threads miss each other’s write <small>store buffering</small></th><td>no</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td></tr>
-<tr><th>Two readers see two writes in opposite orders <small>independent reads of independent writes</small></th><td>no</td><td>no</td><td class="y">yes</td><td class="y">yes</td></tr>
-<tr><th>Second write seen, first one missed <small>message passing</small></th><td>no</td><td>no</td><td>no</td><td class="y">yes</td></tr>
-<tr><th>Each thread reads what the other writes afterwards <small>load buffering</small></th><td>no</td><td>no</td><td>no</td><td>no</td></tr>
+<tr><th></th><th><div class="pane"></div>All at one place<small>taking turns</small></th><th><div class="pane"></div>All cells together<small>x86 (TSO)</small></th><th><div class="pane"></div>Beside the only writer<small>release–⁠acquire</small></th><th><div class="pane"></div>Cells anywhere</th></tr>
+<tr><th>Both miss each other’s write<code>x ← 1; y → 0 ‖ y ← 1; x → 0</code></th><td>no</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td></tr>
+<tr><th>Two readers see two writes in opposite orders<code>x ← 1 ‖ y ← 1 ‖ x → 1; y → 0 ‖ y → 1; x → 0</code></th><td>no</td><td>no</td><td class="y">yes</td><td class="y">yes</td></tr>
+<tr><th>One write overtakes another<code>x ← 1; y ← 1 ‖ y → 1; x → 0</code></th><td>no</td><td>no</td><td>no</td><td class="y">yes</td></tr>
+<tr><th>Each reads what the other writes afterwards<code>x → 1; y ← 1 ‖ y → 1; x ← 1</code></th><td>no</td><td>no</td><td>no</td><td>no</td></tr>
 </table>
-<p>Each step to the right gives the cells more freedom and allows more results. The last row stays impossible everywhere, because news would have to arrive before it was sent.</p>
+<p>“Yes” means possible in some space. The bars ‖ separate threads. In the second row each reader is close to one of the writers. The last row is impossible in every space, since news would have to arrive before it was sent.</p>
 </div>
-<footer class="src"><span class="known">Known</span><span>The tests, and which of the named models allow them.</span></footer>
+<footer class="src"><span class="known">Known</span><span>The tests, in this order: store buffering, independent reads of independent writes, message passing, load buffering.</span></footer>
 </section>
 
-<section id="moving" data-part="Memory models">
+<section id="check-models" data-part="Memory models" class="check">
 <div class="text">
-<h2>Parts that move allow more</h2>
-<div class="prog"><div><h4>Thread A</h4><code>x ← 1</code><code>y ← 1</code><code>y ← 2</code><code>x ← 2</code></div><div><h4>Thread B</h4><code>y → 1</code><code>x → 0</code><code>x → 2</code><code>y → 1</code></div></div>
-<p>In the first half the news of <code class="i">y</code> overtakes, so the route through <code class="i">y</code> is shorter. In the second half it is the route through <code class="i">x</code>. If nothing moves, both cannot be true. If the threads walk from one cell to the other in between, they can.</p>
-<div class="controls"><label>Threads in the first half <input type="range" id="mv-a" min="0" max="10" step=".5" value="9"></label><label>Threads in the second half <input type="range" id="mv-b" min="0" max="10" step=".5" value="1"></label></div>
-<p id="mv-out" class="small"></p>
-<p>This is why the match with release-acquire needs threads that can move. With fixed threads it fails, and twelve operations show it.</p>
+<h2>Before going on: memory models</h2>
+<ul><li>A test can say that one way for news is shorter than another.</li><li>All cells at one place gives TSO.</li><li>Each cell beside its only writer gives release–⁠acquire.</li></ul>
 </div>
-<figure id="f-moving"></figure>
-<footer class="src"><span class="new">Added here</span><span>The boundary: up to seven operations motion never matters, at eight it can.</span><span class="sur">How surprising?</span><span>Not very. That nothing smaller works took a proof and a computer search.</span></footer>
+<div class="quiz"><p>Cell <code class="i">x</code> is beside A and cell <code class="i">y</code> is beside B. Nothing moves. A writes <code class="i">x ← 1</code> and then <code class="i">y ← 1</code>. Can B read <code class="i">y → 1</code> and then <code class="i">x → 0</code>?</p>
+<button>Yes, y is closer to B.</button><button data-ok>No.</button>
+<p class="why">Compare the ways. A → x → B and A → y → B are both as long as the way from A to B. Neither is shorter, and <code class="i">x</code> was written first, so its news is first everywhere on that way.</p></div>
 </section>
 
-<section id="places" data-part="Distances">
+<section id="size" data-part="Shape">
+<div class="text">
+<h2>No program sees the size</h2>
+<p>We now ask what programs can tell about the space itself. First, something they cannot.</p>
+<p>Shrink all distances by some factor, and all times by the same factor. Every signal still arrives before or after the same operations. So every read returns the same value.</p>
+<div class="controls"><label>Size <input type="range" id="sz-s" min=".1" max="1" step=".05" value="1"></label></div>
+<p>What is left when size is taken away is <dfn>shape</dfn>. A small globe and a large one have the same shape. A globe and a plane do not.</p>
+<p><b>In this chapter nothing moves.</b> All threads and cells are at rest.</p>
+</div>
+<figure id="f-size"></figure>
+</section>
+
+<section id="nine" data-part="Shape">
+<div class="text">
+<h2>Three writes that each arrive last</h2>
+<div class="prog three"><div><h4>Thread 1</h4><code>x ← 1</code><code>y ← 1</code><code>z ← 1</code></div><div><h4>Thread 2</h4><code>y ← 2</code><code>z ← 2</code><code>x ← 2</code></div><div><h4>Thread 3</h4><code>z ← 3</code><code>x ← 3</code><code>y ← 3</code></div></div>
+<p>This is the example from the beginning. When all writes have landed, we want to find <code class="i">x = 1</code>, <code class="i">y = 2</code>, <code class="i">z = 3</code>.</p>
+<p>A cell keeps the write that lands last. So thread 1 wrote <code class="i">x</code> <b>first</b>, and yet its write must land there <b>after</b> those of the other two. The same goes for thread 2 and <code class="i">y</code>, and for thread 3 and <code class="i">z</code>.</p>
+<p>In a plane this is easy. Put the threads at the corners of a triangle, and each cell far from its own thread.</p>
+<div class="controls"><label>Time <input type="range" id="nine-t" min="0" max="1.9" step=".05" value=".9"></label></div>
+</div>
+<figure id="f-nine"></figure>
+<footer class="src"><span class="new">Added here</span><span>The program. A computer search shows that eight operations are never enough to rule out a line.</span></footer>
+</section>
+
+<section id="line" data-part="Shape">
+<div class="text">
+<h2>Why this cannot happen on a line</h2>
+<p>Let each thread send news of its start. Thread 1 writes <code class="i">x</code> right at its start, and the others write it later. So if its write is last at <code class="i">x</code>, the news of its start is last there too. In the same way news 2 must be <b>last at <code class="i">y</code></b>, and news 3 at <code class="i">z</code>.</p>
+<p>On a line, news runs to the right and to the left. All of it is equally fast, so the pieces that run to the right never change their order. One of them is behind all the others. The same is true to the left.</p>
+<p>What arrives last at a place always comes from one of these two threads. So <b>at most two threads can be last anywhere</b>, and we need three.</p>
+<p id="li-out" class="verdict"></p>
+<p class="small">A detail: news that runs to the right never reaches places to the left of its start. But there the same thread’s news to the left arrives, and even later.</p>
+</div>
+<figure id="f-line"></figure>
+<footer class="src"><span class="new">Added here</span><span>The argument. It still holds if the threads and cells move along the line.</span></footer>
+</section>
+
+<section id="surfaces" data-part="Shape" class="stackd">
+<h2 class="wide">Curvature shows in distances</h2>
+<p class="wide">A plane and a globe differ too. Two people start at one point and walk straight ahead in different directions, equally far. How far apart are they at the end?</p>
+<div class="wide cols">
+<div><div class="pane"></div><h3>Positive curvature</h3><p>Closer together than on flat ground. On a globe, two people who walk south from the pole even meet again.</p></div>
+<div><div class="pane"></div><h3>Zero curvature</h3><p>As far as school geometry says.</p></div>
+<div><div class="pane"></div><h3>Negative curvature</h3><p>Farther apart. There is more room than on flat ground, as at the frilly edge of a lettuce leaf.</p></div>
+</div>
+<p class="wide">So <dfn>curvature</dfn> can be found by comparing distances, without leaving the surface. And comparing distances is what tests can do.</p>
+<footer class="src"><span class="known">Known</span><span>All of it (Gauss, 1827).</span></footer>
+</section>
+
+<section id="relay" data-part="Shape">
+<div class="text">
+<h2>Passing news on adds up ways</h2>
+<p>So far a test compared two ways that each go through one cell. Longer ways can be compared too, if threads <b>pass news on</b>.</p>
+<div class="prog three"><div><h4>Thread A</h4><code>z ← 1</code><code>x ← 1</code></div><div><h4>Thread B</h4><code>x → 1</code><code>y ← 1</code></div><div><h4>Thread C</h4><code>y → 1</code><code>z → 0</code></div></div>
+<p>B reads <code class="i">x</code> and then writes <code class="i">y</code>. If its read gives 1, news of A has come to B, and the write takes it on to C. But C still misses <code class="i">z</code>, which A wrote even earlier. So</p>
+<p class="formula">A → x → B → y → C  is shorter than  A → z → C</p>
+<p>In this way a program can add up as many ways as we like. Sent back and forth, news can also run the same way several times.</p>
+</div>
+<figure id="f-relay"></figure>
+</section>
+
+<section id="positive" data-part="Shape">
+<div class="text">
+<h2>One program for every globe</h2>
+<p>One program with <b>17 operations</b> makes four comparisons at once, in the way of the last slide:</p>
+<div id="po-tab"></div>
+<p>On one straight line, the two sides can be equal in all four rows. Now raise A, <code class="i">x</code> and B.</p>
+<ul><li><b>On flat ground</b> the raised row is as long as the stretch below it (purple). One row always fails.</li><li><b>On a globe</b> the raised row is shorter than that stretch, and this is enough to make all four hold.</li></ul>
+<div class="controls"><label>Curvature <input type="range" id="po-k" min="-.4" max=".4" step=".02" value=".3"></label><label>Height of the row <input type="range" id="po-h" min=".1" max=".7" step=".05" value=".45"></label></div>
+<div class="controls"><span id="po-out" class="small"></span><button data-dlg>The program</button><dialog><form method="dialog"><h3>The 17 operations</h3><button>Close</button></form><div class="prog rows"><h4>A</h4><code>y ← 1; x ← 1; x → 2; x ← 3; y → 2; z → 0</code><h4>B</h4><code>z ← 2; x → 1; x ← 2; x → 3; z → 3; y → 0</code><h4>C</h4><code>z ← 1; y ← 2; x → 1; z → 2; z ← 3</code></div></dialog><button data-dlg>Why flat ground never works</button><dialog><form method="dialog"><h3>Why flat ground never works</h3><button>Close</button></form>
+<p>Write Ay for the distance from A to y, and so on. Put p = By − Bz and q = Az − Ay.</p>
+<ol>
+<li>The first line of the table gives Az + Bz &lt; Ay + By, since the route over x and C is at least Az long. So <b>q &lt; p</b>.</li>
+<li>The second gives 3·AB &lt; Ay + By. As AB is at least Az − Bz, this means <b>2·Ay + 3q &lt; 4·Bz + p</b>.</li>
+<li>The last two give Cy − Cz &lt; q and 2·Cz &lt; p + q. So yz &lt; p + 2q.</li>
+<li>Any four points in flat space satisfy Az² + By² ≤ Ay² + Bz² + 2·AB·yz. Put in the bounds on AB and yz and multiply out. What remains is <b>(p − q)·(4·Bz + p − 2·Ay − 3q) &lt; 0</b>.</li>
+</ol>
+<p>But both factors are positive, by 1 and 2. The inequality in 4 also holds in every space without positive curvature and without loops.</p></dialog></div>
+</div>
+<figure id="f-positive"></figure>
+<footer class="src"><span class="known">Known</span><span>The inequality between four points that the proof uses (Reshetnyak; Berg and Nikolaev).</span><span class="new">Added here</span><span>The program: impossible in flat space, possible on a globe of any size.</span></footer>
+</section>
+
+<section id="shapes" data-part="Shape">
+<div class="wide">
+<h2>Three programs tell six spaces apart</h2>
+<table class="grid models shapes">
+<tr><th></th>
+<th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><path class="th" d="M6 20H66"/></svg>Line<small>a wire</small></th>
+<th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><path class="th" d="M36 20L36 3M36 20L14 36M36 20L58 36"/></svg>Tree<small>cables that branch</small></th>
+<th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><circle class="th" cx="36" cy="20" r="16"/></svg>Circle<small>a ring of fibre</small></th>
+<th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><path class="th" d="M8 32L26 8H64L46 32Z"/></svg>Flat, 2D or more<small>a plane, or space as at school</small></th>
+<th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><circle class="th" cx="36" cy="20" r="16"/><path class="ax" style="stroke:var(--ink)" d="M20 20Q36 28 52 20M36 4Q28 20 36 36"/></svg>Sphere<small>a globe</small></th>
+<th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><path class="th" d="M10 10Q36 26 62 6Q54 20 60 34Q36 16 14 38Q18 24 10 10Z"/></svg>Hyperbolic<small>negative curvature everywhere</small></th></tr>
+<tr><th>12 operations <small>needs more than a tree or a circle</small></th><td>no</td><td>no</td><td>no</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td></tr>
+<tr><th>19 operations <small>needs a loop without shortcuts, such as the equator</small></th><td>no</td><td>no</td><td class="y">yes</td><td>no</td><td class="y">yes</td><td>no</td></tr>
+<tr><th>29 operations <small>needs a branch, or negative curvature over large distances</small></th><td>no</td><td class="y">yes</td><td>no</td><td>no</td><td>no</td><td class="y">yes</td></tr>
+</table>
+<p>No two columns are the same, so the three answers identify the space among these six. <b>Hyperbolic</b> space has the same negative curvature everywhere. Like a tree, it has more and more room outwards.</p>
+<p>The nine writes would not do for the first row, since they are possible on a circle. The 17 operations of the last slide are possible only in the column “Sphere”.</p>
+<div class="controls"><p class="small">Everything is at rest. The answers say what is possible, over all placements and timings.</p>
+<button data-dlg>Show the 19 and the 29 operations</button><dialog><form method="dialog"><h3>19 operations for a loop</h3><button>Close</button></form>
+<div class="prog rows"><h4>A</h4><code>x ← 1; z ← 4; y ← 1; y → 2; x ← 2; x → 3; y → 2</code><h4>B</h4><code>z → 1; z ← 2; y → 2; x → 0; z → 3; z → 4</code><h4>C</h4><code>y ← 2; y ← 3; z ← 1; x → 1; x ← 3; z ← 3</code></div>
+<p>Divide a loop into eight equal parts and number the corners 0 to 7. Put A, B, C at 0, 3, 5 and x, y, z at 7, 1, 4. Then every read can return its value. In a network this works exactly if there is a loop. On a globe, any great circle will do. It also works in every smooth, complete space that has a loop which cannot be shrunk to a point.</p>
+<h3>29 operations for a branch or strong negative curvature</h3><div id="sh-prog" class="listing"></div>
+<p>With a, b, c for the distances of A, B, C from o, the result forces AB + BC &gt; 3a + c, AB + BC &gt; 3c − a and AC &gt; 2b. No flat space allows all three. On three branches put A, B, C at distances 3, 4, 6 from the branching point.</p></dialog></div>
+</div>
+<footer class="src"><span class="known">Known</span><span>That a tree is an extreme case of negative curvature.</span><span class="new">Added here</span><span>The programs and the answers.</span></footer>
+</section>
+
+<section id="check-shape" data-part="Shape" class="check">
+<div class="text">
+<h2>Before going on: shape</h2>
+<ul><li>Programs see shape and never size.</li><li>The nine writes are impossible on a line.</li><li>17 operations, impossible in flat space, are possible on every globe.</li></ul>
+</div>
+<div class="quiz"><p>You run the nine writes and find <code class="i">x = 1</code>, <code class="i">y = 2</code>, <code class="i">z = 3</code>. Which of these spaces can you be in?</p>
+<button>Only a plane.</button><button data-ok>A plane or a globe, but not a line.</button><button>Any of them, if the timing was right.</button>
+<p class="why">All it takes is a triangle, and there are triangles on a globe too. The result rules out the line. It does not say which of the other spaces you are in.</p></div>
+</section>
+
+<section id="steady" data-part="Motion">
+<div class="text">
+<h2>Steady motion together leaves no trace</h2>
+<p>So far everything was at rest. What if all threads and cells move along together at a steady speed?</p>
+<p>Whoever moves through still air feels a wind. So think of threads that shout in a steady wind, with B downwind of A. News from A to B is quick, and news from B to A is slow. Can a program notice?</p>
+<p>No. Take everything that happens at B and call it a little later. Now both directions take equally long, and every signal still arrives before or after the same operations. So the values are those of calm air.</p>
+<div class="controls"><label>Wind <input type="range" id="st-v" min="-.6" max=".6" step=".05" value=".35"></label></div>
+<p class="small">This is all for threads along the wind. In a plane or in space, distances along the wind have to be stretched as well. The same results are possible as at rest.</p>
+</div>
+<figure id="f-steady"></figure>
+<footer class="src"><span class="known">Known</span><span>The physics (Lorentz), and the same shifting argument in distributed computing (Lundelius and Lynch, 1984).</span><span class="new">Added here</span><span>Stating it for all programs on shared cells.</span></footer>
+</section>
+
+<section id="sagnac" data-part="Motion">
+<div class="text">
+<h2>Turning is different</h2>
+<p>Four stations ride on a turning disc. They pass two signals around the ring, one in each direction.</p>
+<p>The signal that goes with the rotation chases stations that run away from it. The other one meets stations that come towards it, so it gets home first.</p>
+<div class="controls"><label>Rotation <input type="range" id="sg-o" min="-.4" max=".4" step=".05" value=".25"></label><label>Time <input type="range" id="sg-t" min="0" max="8" step=".05" value="4"></label><button id="sg-play">Play</button></div>
+<p id="sg-out" class="small"></p>
+<p>Changing the clocks as in the last slide does not hide this. What you add on one leg of the round trip you take away on another. The difference between the two directions stays.</p>
+</div>
+<figure id="f-sagnac"></figure>
+<footer class="src"><span class="known">Known</span><span>The Sagnac effect (1913). Laser gyroscopes use it, and satellite navigation has to correct for it.</span></footer>
+</section>
+
+<section id="loop" data-part="Motion">
+<div class="text">
+<h2>Eight operations that notice turning</h2>
+<div class="prog"><div><h4>Thread A</h4><code class="hit">y → 2</code><code>y ← 1</code><code class="miss">x → 0</code><code>x ← 1</code></div><div><h4>Thread B</h4><code>x ← 2</code><code>y ← 2</code><code class="hit">x → 1</code><code class="miss">y → 2</code></div></div>
+<p>The <b class="hitc">blue reads</b> found news: A’s <code class="i">x</code> had reached B, and B’s <code class="i">y</code> had reached A. Together that is <b class="hitc">once around the loop</b>.</p>
+<p>The <b class="missc">orange reads</b> missed news. B’s <code class="i">x</code> had not reached A. And A wrote its 1 after seeing the 2 in <code class="i">y</code>, so the 1 landed later, but it had not reached B. These two ways are <b class="missc">once around in the other direction</b>.</p>
+<p>Found means that a way was short enough, and missed that it was too long. Added up, the four reads say that <b>the blue direction is faster</b>. At rest both are equally long, so the result is impossible. If everything keeps its place relative to the rest, it proves turning.</p>
+<div class="controls"><label>Rotation <input type="range" id="lp-o" min="-.4" max=".4" step=".05" value=".2"></label><button data-dlg>Nine that find any loop</button><dialog><form method="dialog"><h3>Nine operations that find any such loop</h3><button>Close</button></form>
+<p>The eight need four places, and some spaces with a faster sense have no fitting four. The next nine work in every space where some loop is faster one way round, and in no other. Three places are enough: thread A and the two cells.</p>
+<div class="prog three"><div><h4>Thread A</h4><code>x ← 1</code><code>y ← 1</code><code class="hit">x → 2</code><code class="miss">y → 1</code></div><div><h4>Thread B, at cell y</h4><code class="hit">y → 1</code><code>x ← 2</code><code>y ← 2</code></div><div><h4>Thread C, at cell y</h4><code class="hit">y → 2</code><code class="miss">x → 0</code></div></div>
+<p>A sends news both ways round at the start.</p>
+<ul><li><b class="hitc">A → y → x → A.</b> B sees A’s <code class="i">y</code> and answers through <code class="i">x</code>. A sees the answer, so this trip is over before A’s last read.</li>
+<li><b class="missc">A → x → y → A.</b> C already sees B’s second <code class="i">y</code>, but not yet A’s <code class="i">x</code>. And A’s last read still misses that second <code class="i">y</code>. So this trip is not over by then.</li></ul>
+<p><b>The nine also measure.</b> Let every thread wait at least a time <i>h</i> after each operation. Then the result is possible exactly if, for some three places, the two senses differ by more than 4<i>h</i>. So the longest wait that still works is a quarter of the largest difference.</p>
+<p>No eight operations work in all these spaces. With the order in which all writes land, eight do.</p></dialog></div>
+<div id="lp-out" class="small"></div>
+</div>
+<figure id="f-loop"></figure>
+<footer class="src"><span class="new">Added here</span><span>The program and its proof. No program with seven operations can show this.</span></footer>
+</section>
+
+<section id="check-motion" data-part="Motion" class="check">
+<div class="text">
+<h2>Before going on: motion</h2>
+<ul><li>What counts is only which news arrived before which operation.</li><li>Steady motion of everything together does not show.</li><li>Turning does: news gets around a loop faster in one direction.</li></ul>
+</div>
+<div class="quiz"><p>A merry-go-round stands on a train that runs steadily along a straight track. Threads and cells have fixed seats on the merry-go-round. What can their programs notice?</p>
+<button>The train.</button><button data-ok>The merry-go-round.</button><button>Both.</button><button>Neither.</button>
+<p class="why">Everything shares the steady motion of the train, so it leaves no trace. The turning does, even without a look outside and without a clock.</p></div>
+</section>
+
+<section id="cone" data-part="Patterns">
+<div class="text">
+<h2>Who can have heard of what</h2>
+<p>We have seen separate tests. Now we ask what all programs together can see. <b>From here on, threads and cells may move</b> as they like, slower than signals.</p>
+<p>An <dfn>event</dfn> is something that happens at one place at one moment, such as a hand clap, a write or a read.</p>
+<p>News of the clap spreads in all directions. In the picture with time upwards, it fills a <b>cone</b> above the clap. The events in it can have heard of the clap. In the same way, the cone below contains all that the clap can have heard of. With everything outside there is no contact either way.</p>
+<p>This is the physical form of <b>happens-before</b>: news could have arrived, whether or not anyone sent it. Two events outside each other’s cones are <b>concurrent</b>.</p>
+</div>
+<figure id="f-cone"></figure>
+<footer class="src"><span class="known">Known</span><span>Light cones (Minkowski, 1908). Lamport took happens-before from relativity (1978).</span></footer>
+</section>
+
+<section id="events" data-part="Patterns">
+<div class="text">
+<h2>A pattern of six events</h2>
+<p>Three threads move in a plane. Each has a start and an end. We note only which end has heard of which start:</p>
+<table class="grid"><tr><th></th><th>start of 1</th><th>start of 2</th><th>start of 3</th></tr>
+<tr><th>end of 1</th><td class="y">heard</td><td>not heard</td><td class="y">heard</td></tr>
+<tr><th>end of 2</th><td class="y">heard</td><td class="y">heard</td><td>not heard</td></tr>
+<tr><th>end of 3</th><td>not heard</td><td class="y">heard</td><td class="y">heard</td></tr></table>
+<p>This is a <dfn>pattern</dfn>: a few events, with the order of those on the same thread and, for the others, who has heard of whom. It has no times and no places.</p>
+<p>The figure shows how it occurs in a plane. On a line it cannot occur. News of each start would have to be last somewhere, and <a class="to" href="#line">slide</a> allows only two.</p>
+<div class="controls"><label>Time <input type="range" id="ev-t" min="0" max="1.5" step=".05" value="1.5"></label></div>
+<p id="ev-out" class="small"></p>
+</div>
+<figure id="f-events"></figure>
+<footer class="src"><span class="known">Known</span><span>Such patterns distinguish the dimensions of flat space.</span></footer>
+</section>
+
+<section id="ask" data-part="Patterns">
+<div class="text">
+<h2>How a program asks about two events</h2>
+<p>Take an event <i>e</i> on one thread and an event <i>f</i> on another.</p>
+<h3>Has f heard of e?</h3>
+<p>Right after <i>e</i>, its thread writes <code class="i">a ← 1</code>. Right before <i>f</i>, the other thread reads <code class="i">a → 1</code>. If the read gives 1, news has come from <i>e</i> to <i>f</i>.</p>
+<h3>Has f not heard of e?</h3>
+<p>Reading <code class="i">a → 0</code> would prove nothing, as the cell could be far away. So a third thread, a helper H, writes <code class="i">c ← 1</code>. (The thread of <i>e</i> cannot do that itself, since it would see its own write too early.)</p>
+<p>Right before <i>e</i>, its thread reads <code class="i">c → 1</code>. So <i>e</i> has heard that this write landed. Right after <i>f</i>, the other thread reads <code class="i">c → 0</code>. If <i>f</i> had heard of <i>e</i>, it would have heard of the landing too, since direct news is never slower than news passed on. So it has not.</p>
+</div>
+<figure id="f-ask"></figure>
+<footer class="src"><span class="new">Added here</span><span>The question with the helper. It works wherever the cells are.</span></footer>
+</section>
+
+<section id="theorem" data-part="Patterns">
+<div class="text">
+<h2>Programs see patterns, and nothing else</h2>
+<p class="thm"><b>Theorem.</b> Two spaces allow the same results of all programs exactly when the same patterns can occur in them.</p>
+<p><b>Every pattern has a program.</b> Ask about each pair of events as in the last slide, and put the questions together. The program here asks for the six events of <a class="to" href="#events">slide</a>. It can return these values in a plane, and never on a line.</p>
+<p><b>Programs see no more.</b> What a read returns depends only on which news had arrived, and in which order the writes landed. Count each cell as a thread and each landing as an event. Then this is a pattern, and wherever it occurs, the result is possible.</p>
+<p class="small">Which sets of patterns can belong to a space? Six simple rules answer that. They are among the further slides.</p>
+</div>
+<figure class="plain"><div class="prog three"><div><h4>Thread 1</h4><code>x₁ → 1</code><code class="ev">start</code><code>y₁ ← 1</code><code>y₃ → 1</code><code class="ev">end</code><code>x₂ → 0</code></div><div><h4>Thread 2</h4><code>x₂ → 1</code><code class="ev">start</code><code>y₂ ← 1</code><code>y₁ → 1</code><code class="ev">end</code><code>x₃ → 0</code></div><div><h4>Thread 3</h4><code>x₃ → 1</code><code class="ev">start</code><code>y₃ ← 1</code><code>y₂ → 1</code><code class="ev">end</code><code>x₁ → 0</code></div></div>
+<div class="prog three"><div><h4>Helper 1</h4><code>x₁ ← 1</code></div><div><h4>Helper 2</h4><code>x₂ ← 1</code></div><div><h4>Helper 3</h4><code>x₃ ← 1</code></div></div>
+<p class="small">The cells <code class="i">y</code> ask what has been heard, and the cells <code class="i">x</code> ask what has not.</p></figure>
+<footer class="src"><span class="new">Added here</span><span>The theorem. Its proof is checked in Lean.</span></footer>
+</section>
+
+<section id="check-patterns" data-part="Patterns" class="check">
+<div class="text">
+<h2>Before going on: patterns</h2>
+<ul><li>A pattern is a few events and who has heard of whom.</li><li>Every pattern has a program that tests it.</li><li>Two spaces with the same patterns allow the same results of all programs.</li></ul>
+</div>
+<div class="quiz"><p>Suppose that some result is possible in one space and impossible in another. What must be true?</p>
+<button data-ok>Some pattern of finitely many events occurs in only one of them.</button><button>Every pattern of one is missing in the other.</button><button>One can only tell them apart with infinitely many events.</button>
+<p class="why">If the same patterns occurred in both, the theorem would give the same results. So they differ in some pattern, and that pattern has a program. Many other patterns occur in both.</p></div>
+</section>
+
+<section id="closedshape" data-part="Closed spaces">
+<div class="text">
+<h2>Results determine the shape of a closed space</h2>
+<p>The surfaces of a ball, an egg and a doughnut are <dfn>closed</dfn>: they are finite and have no edge. There are closed spaces of every dimension, but it is enough to think of a surface.</p>
+<p>Threads and cells move freely on the surface, slower than signals. News travels along the surface too.</p>
+<p class="thm"><b>Theorem.</b> Two closed spaces allow the same results of all programs exactly when they have the same shape.</p>
+<p>So some program distinguishes a ball from an egg, and a thin doughnut from a thick one. A small ball and a large one have the same shape, and no program distinguishes them.</p>
+<p>The theorem compares all possible results. It is not a method of measuring, since a result that was not seen may still be possible.</p>
+</div>
+<figure id="f-closedshape"></figure>
+<footer class="src"><span class="known">Known</span><span>“Can have heard of” on all events, infinitely many, fixes shape (Hawking, King, McCarthy 1976; Malament 1977).</span><span class="new">Added here</span><span>That finite patterns are enough, for closed spaces whose shape does not change with time.</span></footer>
+</section>
+
+<section id="small" data-part="Closed spaces">
+<div class="text">
+<h2>The difficulty: copies of patterns</h2>
+<p>Why does this need a proof? On a globe, the angles of a triangle add up to more than 180°. But the smaller the triangle, the closer it is to one on flat ground.</p>
+<div class="controls"><label>Size of the triangle <input type="range" id="sm-s" min=".1" max="1.5" step=".05" value=".5"></label></div>
+<p id="sm-out" class="verdict"></p>
+<p>Patterns do not depend on size, and a slight bend does not change who has heard of whom. So every pattern of the plane also occurs in a tiny patch of every surface. It says nothing about the surface as a whole.</p>
+<p>In the same way, all patterns of one closed surface might occur in some corner of another one, of a different shape. This does happen: there are uneven surfaces in which all patterns of the round ball occur. But others occur there too, and those give the difference away.</p>
+<p>The proof shows that the round ball is the only such case. It has one part for uneven curvature, and one for spaces such as a flat doughnut, where curvature is the same everywhere.</p>
+</div>
+<figure id="f-small"></figure>
+<footer class="src"><span class="new">Added here</span><span>Both statements on the round ball, for closed spaces of equal dimension, two or more. Checked in Lean.</span></footer>
+</section>
+
+<section id="known" data-part="Summary">
+<div class="wide">
+<h2>What was known, and what is added</h2>
+<table class="grid left">
+<tr><th></th><th>Known before</th><th>Added here</th></tr>
+<tr><th>Memory models</th><td>TSO, release–⁠acquire, their tests, and the likeness to relativity</td><td>Exact matches: all cells at one place, and each cell beside its only writer</td></tr>
+<tr><th>Shape</th><td>Curvature shows in distances</td><td>Short programs that tell lines, planes, globes and others apart, without clocks or positions</td></tr>
+<tr><th>Motion</th><td>Steady motion does not show, and turning does</td><td>Eight operations that notice turning</td></tr>
+<tr><th>Patterns</th><td>Happens-before, and light cones</td><td>Programs see finite patterns and nothing else. Six rules say which collections of patterns are spaces</td></tr>
+<tr><th>Closed spaces</th><td>“Can have heard of”, on all events, fixes the shape</td><td>The finite patterns that occur are enough</td></tr>
+</table>
+<p>In short, <b>a space is a memory model. Its programs see who has heard of whom, and nothing else.</b> For closed spaces, this determines the shape.</p>
+</div>
+<footer>“Added here” means that searches found nothing earlier. The closest earlier work is on <a class="to" href="#prior">slide</a>.</footer>
+</section>
+
+<section id="trust" data-part="Summary">
+<div class="text">
+<h2>How far to trust it</h2>
+<p><b>Known.</b> What the slides mark as known is in textbooks or published papers.</p>
+<p><b>Checked in Lean.</b> The proof checker Lean has verified that programs see exactly the patterns, that the six rules are enough, the matches with TSO and release–⁠acquire, and the theorem on closed spaces. A person still has to judge whether the formal statements say what the slides say.</p>
+<p><b>Computed.</b> The programs shown here were replayed by a computer. Where a slide says that no shorter program exists, a search went through all of them.</p>
+<p><b>Only on paper.</b> Most other results, above all in the chapter “Further”. These proofs were written with AI assistants, and no person has refereed them.</p>
+</div>
+<figure class="plain"><table class="grid"><tr><th>Result</th><th>Lean</th><th>Search</th><th>Paper only</th></tr>
+<tr><td>Programs see patterns</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>Six rules</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>TSO and release–⁠acquire</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>Shape of closed spaces</td><td class="y">yes</td><td></td><td></td></tr>
+<tr><td>Nine writes and eight for turning are least</td><td></td><td class="y">yes</td><td></td></tr>
+<tr><td>What the 8, 9, 12, 17, 19 and 29 operations show</td><td></td><td></td><td class="y">yes</td></tr></table></figure>
+</section>
+
+<section id="further" data-part="Summary">
+<div class="wide">
+<h2>Where to go from here</h2>
+<p>The talk ends here. The remaining slides are for browsing. They are denser. At the top of each stands what it builds on, and each group can be read on its own after the talk. They call a place with the threads and cells that stay there a <b>part</b>. A part can be at rest or move.</p>
+<div class="cols menu">
+<div><h3>Distances</h3><p>Counting places, comparing two distances, and measuring ratios without a clock. From <a class="to" href="#places">slide</a>.</p></div>
+<div><h3>Dimension</h3><p>Shortest tests for lines, trees and circles, and vector clocks. From <a class="to" href="#clocks">slide</a>.</p></div>
+<div><h3>Curvature</h3><p>Rockets and stars, negative curvature, and what one pause can measure. From <a class="to" href="#delays">slide</a>.</p></div>
+<div><h3>Moving threads</h3><p>Passing each other, testing a speed, echoes and horizons. From <a class="to" href="#moving">slide</a>.</p></div>
+<div><h3>Laws of space</h3><p>Six rules for all spaces, what singles out flat space, and tides. From <a class="to" href="#common">slide</a>.</p></div>
+<div><h3>Reference</h3><p>All results, earlier work, sizes of tests, and a dictionary. From <a class="to" href="#whole">slide</a>.</p></div>
+</div>
+</div>
+</section>
+
+<!-- Further slides, for browsing. data-needs names the slides that each builds on. They must come earlier. -->
+
+<section id="places" data-part="Further" data-chapter="Distances" data-needs="mp evidence">
 <div class="text">
 <h2>How many places are there?</h2>
 <div class="prog three"><div><h4>Thread O</h4><code>x ← 1</code><code>y ← 1</code><code>x ← 2</code></div><div><h4>Thread A</h4><code class="hit">x → 2</code><code class="miss">y → 0</code></div><div><h4>Thread B</h4><code class="hit">y → 1</code><code class="miss">x → 0</code></div></div>
@@ -221,7 +587,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="new">Added here</span><span>The tests and the bounds. Searches show that 7 operations are least for three places and 10 for four.</span><span class="sur">How surprising?</span><span>Asking only “same or not?” is known to need every pair. For every <i>n</i> the bounds are at most two apart.</span></footer>
 </section>
 
-<section id="closer" data-part="Distances">
+<section id="closer" data-part="Further" data-chapter="Distances" data-needs="mp">
 <div class="text">
 <h2>“B is closer to me than C”, without a clock</h2>
 <div class="prog three"><div><h4>Thread B</h4><code>ping → 1</code><code>pong ← 1</code></div><div><h4>Me</h4><code>q ← 1</code><code class="sh">ping ← 1</code><code class="sh">pong → 1</code><code>p ← 0</code><code>p → 1</code></div><div><h4>Thread C</h4><code>p ← 1</code><code>q ← 0</code><code>q → 1</code></div></div>
@@ -235,7 +601,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="new">Added here</span><span>The program, wherever its cells are. No nine operations do this. With final values, eight do.</span><span class="sur">How surprising?</span><span>The upper bound is the less obvious half: reading a 1 limits how early somebody else acted.</span></footer>
 </section>
 
-<section id="ratios" data-part="Distances">
+<section id="ratios" data-part="Further" data-chapter="Distances" data-needs="closer">
 <div class="text">
 <h2>Repeat the trick and you measure ratios</h2>
 <p>Fit 5 exchanges with B inside 3 double trips to C, and the result says</p>
@@ -250,11 +616,11 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>Comparing distances fixes the shape of a space without gaps, up to scale (Le Gouic).</span><span class="new">Added here</span><span>With at least three threads and three cells, delays may also be zero, if two round trips are positive.</span></footer>
 </section>
 
-<section id="exact" data-part="Distances">
+<section id="exact" data-part="Further" data-chapter="Distances" data-needs="size surfaces">
 <div class="text">
-<h2>What finite programs see: parts at rest</h2>
-<p>Take a few points of a space and list the delays between them. Call that a <b>pattern</b>. Patterns that differ only in scale count as the same.</p>
-<p>With parts at rest, two spaces allow the same results exactly when each contains every pattern of the other, as closely as you like. Programs see the patterns and nothing else. The slides on dimension and curvature look for patterns that one space has and another lacks.</p>
+<h2>What finite programs see if everything is at rest</h2>
+<p>Take a few points of a space and list the delays between them. Call that a <b>pattern of delays</b>. Patterns that differ only in scale count as the same.</p>
+<p>With all parts at rest, two spaces allow the same results exactly when each contains every pattern of the other, as closely as you like. This is the theorem of <a class="to" href="#theorem">slide</a> for the case without motion.</p>
 <div class="controls"><label>Size of the rectangle <input type="range" id="ex-s" min=".01" max=".5" step=".01" value=".42"></label></div>
 <p id="ex-out" class="small"></p>
 <p>So a program cannot show that signal speed is <b>constant</b>. Wherever the speed varies smoothly, small patterns look as if it did not vary, and every result possible at constant speed is possible there too.</p>
@@ -264,23 +630,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>Describing a space by its finite patterns (Gromov).</span><span class="new">Added here</span><span>That programs see these and no more.</span><span class="sur">How surprising?</span><span>“No more” is the easy half. That every pattern can be tested needs a construction.</span></footer>
 </section>
 
-<section id="cone" data-part="Dimension">
-<div class="text">
-<h2>Light cones: who can have heard of what</h2>
-<p>Take one event, say a hand clap. The news spreads at full speed. In the picture of space and time it sweeps out a <b>cone</b>.</p>
-<ul>
-<li>Inside the upper cone: events that can have heard the clap.</li>
-<li>Inside the lower cone: events the clap can have heard of.</li>
-<li>Outside both: neither. No signal can connect them.</li>
-</ul>
-<p>So “can have heard of” is a partial order on events. You know it as <b>happens-before</b>. Events outside each other’s cones are exactly the concurrent ones, and it is a matter of convention which one you call earlier.</p>
-<p>A read sees a write when the write’s arrival at the cell lies in the read’s lower cone. Results of programs therefore depend on this order and on nothing else.</p>
-</div>
-<figure id="f-cone"></figure>
-<footer class="src"><span class="known">Known</span><span>All of it. Light cones are Minkowski’s (1908). Lamport credits relativity for happens-before.</span></footer>
-</section>
-
-<section id="clocks" data-part="Dimension">
+<section id="clocks" data-part="Further" data-chapter="Dimension" data-needs="cone line">
 <div class="text">
 <h2>On a line, two numbers decide everything</h2>
 <p>If space is a line, tilt your head by 45°. The two edges of the cone become two axes. Give each event the pair</p>
@@ -294,20 +644,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>Mattern pointed out this match between vector time and light cones.</span><span class="new">Added here</span><span>Its use as an exact test for whole executions with reads, writes and cells.</span></footer>
 </section>
 
-<section id="nine" data-part="Dimension">
-<div class="text">
-<h2>Nine writes that cannot happen on a line</h2>
-<div class="prog three"><div><h4>Thread 1</h4><code>x ← 1</code><code>y ← 1</code><code>z ← 1</code></div><div><h4>Thread 2</h4><code>y ← 2</code><code>z ← 2</code><code>x ← 2</code></div><div><h4>Thread 3</h4><code>z ← 3</code><code>x ← 3</code><code>y ← 3</code></div></div>
-<p>When everything has arrived, look at the cells: <code class="i">x = 1</code>, <code class="i">y = 2</code>, <code class="i">z = 3</code>. Each thread wrote “its own” cell <b>first</b>, yet that write arrived there <b>last</b>.</p>
-<p>In the plane this is easy: put each cell far from its own thread, at the middle of the opposite side. Move the slider to watch.</p>
-<div class="controls"><label>Time <input type="range" id="nine-t" min="0" max="2" step=".01" value="0.9"></label></div>
-<p>On a line it is impossible, even if everything may move. Being overtaken needs a direction the news comes from, and three threads would each need a different one. A line has two: left and right.</p>
-</div>
-<figure id="f-nine"></figure>
-<footer class="src"><span class="new">Added here</span><span>The program, the proof, and a computer search showing that eight operations are never enough.</span><span class="sur">How surprising?</span><span>That a line is special is expected. The size had to be computed.</span></footer>
-</section>
-
-<section id="triangle" data-part="Dimension">
+<section id="triangle" data-part="Further" data-chapter="Dimension" data-needs="nine mp">
 <div class="text">
 <h2>Nine operations that need a triangle</h2>
 <div class="prog rows"><h4>A</h4><code>x → 1; x ← 3; y → 0; y ← 2</code><h4>B</h4><code>y → 1; y ← 3; x ← 2</code><h4>C</h4><code>y ← 1; x ← 1</code><h4>At the end</h4><code>x = 3, y = 3</code></div>
@@ -320,7 +657,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>If of any three places one is between the others, all lie on a line, except for some sets of four (Menger).</span><span class="new">Added here</span><span>The program, for cells at rest. A computer search shows that eight operations are never enough.</span><span class="sur">How surprising?</span><span>That a result this short says exactly this and nothing more.</span></footer>
 </section>
 
-<section id="circle" data-part="Dimension">
+<section id="circle" data-part="Further" data-chapter="Dimension" data-needs="triangle">
 <div class="text">
 <h2>The same news in opposite orders</h2>
 <div class="prog rows"><h4>A</h4><code>x → 2; y → 1; z → 0</code><h4>B</h4><code>z → 2; y → 1; x → 0</code><h4>C</h4><code>x ← 1; z ← 1; y ← 1; y ← 2; x ← 2; z ← 2</code></div>
@@ -335,7 +672,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="new">Added here</span><span>The program, the proof for all such spaces at rest, and a search: with reads alone, 11 operations never do it.</span><span class="sur">How surprising?</span><span>That some program rules out circles is expected. That it misses no other space is less so.</span></footer>
 </section>
 
-<section id="four" data-part="Dimension">
+<section id="four" data-part="Further" data-chapter="Dimension" data-needs="circle shapes">
 <div class="text">
 <h2>The four shortest tests</h2>
 <table class="grid models shapes">
@@ -360,7 +697,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>The rule for four places in a tree, and that places which obey it fit into a tree.</span><span class="new">Added here</span><span>The programs, where each fails, and searches for shorter ones. All for spaces with shortest paths, at rest.</span><span class="sur">How surprising?</span><span>That each combination has a test of its own, and that all four are so short.</span></footer>
 </section>
 
-<section id="five" data-part="Dimension">
+<section id="five" data-part="Further" data-chapter="Dimension" data-needs="nine">
 <div class="text">
 <h2>Five countries that would all have to touch</h2>
 <p>Five threads each write a cell next to them. Colour every point of the map by <b>whose news gets there first</b>. The regions are like countries around the writers.</p>
@@ -374,23 +711,10 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>Five countries cannot all touch in the plane. Scheinerman (1991) has the matching fact for orders.</span><span class="new">Added here</span><span>The program, and the same argument for other spaces.</span><span class="sur">How surprising?</span><span>Little, after the step from readers to a map.</span></footer>
 </section>
 
-<section id="surfaces" data-part="Curvature" class="stackd">
-<div class="text wide">
-<h2>Curvature shows in distances alone</h2>
-<p>Stand at a point and send two walkers off in different directions, straight ahead, for the same distance. How far apart do they end up?</p>
-</div>
-<div class="wide cols">
-<div><div class="pane"></div><p><b>Positive curvature.</b> The walkers end up closer together than on flat ground. On a globe, two people walking south from the pole even meet again.</p></div>
-<div><div class="pane"></div><p><b>Zero curvature.</b> School geometry. The distance follows from the angle and the lengths.</p></div>
-<div><div class="pane"></div><p><b>Negative curvature.</b> They end up farther apart. There is more room out there than flat geometry allows, as at the frilly edge of a lettuce leaf.</p></div>
-</div>
-<footer class="src"><span class="known">Known</span><span>All of it. A table of distances between a few points can be enough to rule out flat space.</span></footer>
-</section>
-
-<section id="delays" data-part="Curvature" class="stackd">
+<section id="delays" data-part="Further" data-chapter="Curvature" data-needs="surfaces" class="stackd">
 <div class="text wide">
 <h2>The space that curves is the space of delays</h2>
-<p>A program never sees metres. It sees how long signals take. So draw a map in which “distance” means <b>delay</b>. It describes parts at rest relative to one another, and it can be curved even when nothing else is.</p>
+<p>Where would curvature like that of <a class="to" href="#surfaces">slide</a> come from? A program never sees metres. It sees how long signals take. So draw a map in which “distance” means <b>delay</b>. It describes parts at rest relative to one another, and it can be curved even when nothing else is.</p>
 </div>
 <div class="wide cols two">
 <div><div class="pane"></div><h3>In an accelerating rocket</h3><p>Time runs slower near the floor, so the same height costs more delay down there. Every box takes equally long to cross, and the quickest path arches up through the big ones. This is the <b>hyperbolic plane</b>, with negative curvature everywhere, although spacetime here is empty and flat.</p></div>
@@ -399,29 +723,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>All of it. Physicists call the map optical geometry.</span><span class="sur">How surprising?</span><span>That acceleration alone gives a curved map surprises most people at first.</span></footer>
 </section>
 
-<section id="positive" data-part="Curvature">
-<div class="text">
-<h2>A row above a line finds positive curvature</h2>
-<div class="prog rows"><h4>A</h4><code>y ← 1; x ← 1; x → 2; x ← 3; y → 2; z → 0</code><h4>B</h4><code>z ← 2; x → 1; x ← 2; x → 3; z → 3; y → 0</code><h4>C</h4><code>z ← 1; y ← 2; x → 1; z → 2; z ← 3</code></div>
-<p>These <b>17 operations</b> are a whole program. Its values say that four routes are quicker than four others:</p>
-<div id="po-tab"></div>
-<p>With all parts on one line, all four are ties. Raise A, <code class="i">x</code> and B. On flat ground that shortens nothing, and wherever the parts stand, one of the four fails. On a globe the raised row is shorter than its base, and all four hold.</p>
-<div class="controls"><label>Curvature <input type="range" id="po-k" min="-.4" max=".4" step=".02" value=".3"></label><label>Height of the row <input type="range" id="po-h" min=".1" max=".7" step=".05" value=".45"></label></div>
-<div class="controls"><span id="po-out" class="small"></span><button data-dlg>Why flat ground never works</button><dialog><form method="dialog"><h3>Why flat ground never works</h3><button>Close</button></form>
-<p>Write Ay for the distance from A to y, and so on. Put p = By − Bz and q = Az − Ay.</p>
-<ol>
-<li>The first line of the table gives Az + Bz &lt; Ay + By, since the route over x and C is at least Az long. So <b>q &lt; p</b>.</li>
-<li>The second gives 3·AB &lt; Ay + By. As AB is at least Az − Bz, this means <b>2·Ay + 3q &lt; 4·Bz + p</b>.</li>
-<li>The last two give Cy − Cz &lt; q and 2·Cz &lt; p + q. So yz &lt; p + 2q.</li>
-<li>Any four points in flat space satisfy Az² + By² ≤ Ay² + Bz² + 2·AB·yz. Put in the bounds on AB and yz and multiply out. What remains is <b>(p − q)·(4·Bz + p − 2·Ay − 3q) &lt; 0</b>.</li>
-</ol>
-<p>But both factors are positive, by 1 and 2. The inequality in 4 also holds in every space without positive curvature and without loops.</p></dialog></div>
-</div>
-<figure id="f-positive"></figure>
-<footer class="src"><span class="known">Known</span><span>The inequality between four points that the proof uses (Reshetnyak; Berg and Nikolaev).</span><span class="new">Added here</span><span>The program and its proof. The claim is for spaces without loops, since a flat cylinder passes too.</span><span class="sur">How surprising?</span><span>One program finds any positive curvature, however slight, because the straight line is exactly a tie.</span></footer>
-</section>
-
-<section id="negative" data-part="Curvature">
+<section id="negative" data-part="Further" data-chapter="Curvature" data-needs="positive ratios">
 <div class="text">
 <h2>A slightly bent line finds negative curvature</h2>
 <p>Three ratio tests (<a class="to" href="#ratios">slide 14</a>), around one shared cell <code class="i">o</code>:</p>
@@ -437,7 +739,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>That curvature lengthens or shortens the side opposite a given angle.</span><span class="new">Added here</span><span>The program, for every smooth complete space at rest. It succeeds exactly if some small piece curves negatively.</span><span class="sur">How surprising?</span><span>That a line is the place to start. On the line itself, curvature does not show at all.</span></footer>
 </section>
 
-<section id="closed" data-part="Curvature">
+<section id="closed" data-part="Further" data-chapter="Curvature" data-needs="positive negative closedshape">
 <div class="text">
 <h2>Every closed space allows the 17 operations</h2>
 <p>“Closed” means finite but without an edge, like the surface of a ball or a doughnut. With two or more dimensions, such a space always allows the 17 operations of <a class="to" href="#positive">slide 25</a>.</p>
@@ -469,33 +771,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>That a closed space without positive curvature must have such a loop (Cartan and Hadamard).</span><span class="new">Added here</span><span>The theorem about the 17 operations, for closed spaces and for all smooth, complete ones.</span><span class="sur">How surprising?</span><span>That two fixed programs single out flat space, with nothing assumed about its overall shape.</span></footer>
 </section>
 
-<section id="shapes" data-part="Curvature">
-<div class="wide">
-<h2>Three programs tell six spaces apart</h2>
-<table class="grid models shapes">
-<tr><th></th>
-<th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><path class="th" d="M6 20H66"/></svg>Line<small>a wire</small></th>
-<th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><path class="th" d="M36 20L36 3M36 20L14 36M36 20L58 36"/></svg>Tree<small>cables that branch</small></th>
-<th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><circle class="th" cx="36" cy="20" r="16"/></svg>Circle<small>a ring of fibre</small></th>
-<th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><path class="th" d="M8 32L26 8H64L46 32Z"/></svg>Flat, 2D or more<small>floating freely, far from everything</small></th>
-<th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><circle class="th" cx="36" cy="20" r="16"/><path class="ax" style="stroke:var(--ink)" d="M20 20Q36 28 52 20M36 4Q28 20 36 36"/></svg>Sphere<small>galaxies in a closed universe</small></th>
-<th><svg class="ic" viewBox="0 0 72 40" aria-hidden="true"><path class="th" d="M10 10Q36 26 62 6Q54 20 60 34Q36 16 14 38Q18 24 10 10Z"/></svg>Hyperbolic<small>a rocket, or an open universe</small></th></tr>
-<tr><th>12 operations <small>more than a tree or a circle</small></th><td>no</td><td>no</td><td>no</td><td class="y">yes</td><td class="y">yes</td><td class="y">yes</td></tr>
-<tr><th>19 operations <small>a closed loop</small></th><td>no</td><td>no</td><td class="y">yes</td><td>no</td><td class="y">yes</td><td>no</td></tr>
-<tr><th>29 operations <small>a branch, or strong negative curvature</small></th><td>no</td><td class="y">yes</td><td>no</td><td>no</td><td>no</td><td class="y">yes</td></tr>
-</table>
-<p>No two columns agree. Two programs could not do this, since they have only four pairs of answers. In a network of cables the 19 ask for a loop, the 29 for a branch, and the 12 for both. The 29 need curvature that is strong over the distances between the parts. The 55 of <a class="to" href="#negative">slide 26</a> find any negative curvature, however slight.</p>
-<div class="controls"><p class="small">All parts are at rest, with as much time as they need. Galaxies count as at rest because the expansion can be absorbed into the common beat. In practice the margins are tiny, near the Sun far below a microsecond.</p>
-<button data-dlg>Show the 19 and the 29 operations</button><dialog><form method="dialog"><h3>19 operations for a closed loop</h3><button>Close</button></form>
-<div class="prog rows"><h4>A</h4><code>x ← 1; z ← 4; y ← 1; y → 2; x ← 2; x → 3; y → 2</code><h4>B</h4><code>z → 1; z ← 2; y → 2; x → 0; z → 3; z → 4</code><h4>C</h4><code>y ← 2; y ← 3; z ← 1; x → 1; x ← 3; z ← 3</code></div>
-<p>Divide a loop into eight equal parts and number the corners 0 to 7. Put A, B, C at 0, 3, 5 and x, y, z at 7, 1, 4. Then every read can return its value. In a network this works exactly if there is a loop. On a globe, any great circle will do. It also works in every smooth, complete space that has a loop which cannot be shrunk to a point.</p>
-<h3>29 operations for a branch or strong negative curvature</h3><div id="sh-prog" class="listing"></div>
-<p>With a, b, c for the distances of A, B, C from o, the result forces AB + BC &gt; 3a + c, AB + BC &gt; 3c − a and AC &gt; 2b. No flat space allows all three. On three branches put A, B, C at distances 3, 4, 6 from the branching point.</p></dialog></div>
-</div>
-<footer class="src"><span class="known">Known</span><span>The maps of delays, and that a tree is an extreme case of negative curvature.</span><span class="new">Added here</span><span>The programs and the answers.</span><span class="sur">How surprising?</span><span>That programs like these exist is expected. That so few operations are enough is less so.</span></footer>
-</section>
-
-<section id="wait" data-part="Curvature">
+<section id="wait" data-part="Further" data-chapter="Curvature" data-needs="four closed">
 <div class="text">
 <h2>The longest wait shows the curvature</h2>
 <p>So far nobody had a clock. Now give one to A.</p>
@@ -515,55 +791,20 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>The curves, used to judge networks whose distances are known (Jonckheere and others; Quraishi).</span><span class="new">Added here</span><span>The program that measures them, and that it tests every limit k ≤ 0 on the curvature of a complete space.</span><span class="sur">How surprising?</span><span>That one pause of one thread is enough. But the size D has to be known.</span></footer>
 </section>
 
-<section id="steady" data-part="Motion">
+<section id="moving" data-part="Further" data-chapter="Moving threads" data-needs="owner mp">
 <div class="text">
-<h2>Steady motion together leaves no trace</h2>
-<p>Two threads stand in a steady wind and shout. Downwind the sound is quick, upwind it is slow. Can a program notice?</p>
-<p>No. Relabel B’s times: call everything at B a bit later. Now both directions take equally long, and every signal still arrives before or after exactly the same operations. The windy world and a calm one give the same values. This needs everything to move together.</p>
-<div class="controls"><label>Wind <input type="range" id="st-v" min="0" max=".6" step=".02" value=".4"></label></div>
-<p>Likewise nobody can measure the speed of light <b>one way</b>. That needs two synchronized clocks, and synchronizing them needs the one-way speed. Only round trips can be measured.</p>
-<p>With more dimensions you also stretch the space along the wind. The two changes together are the <b>Lorentz transformation</b>, up to scale.</p>
+<h2>Parts that move allow more</h2>
+<div class="prog"><div><h4>Thread A</h4><code>x ← 1</code><code>y ← 1</code><code>y ← 2</code><code>x ← 2</code></div><div><h4>Thread B</h4><code>y → 1</code><code>x → 0</code><code>x → 2</code><code>y → 1</code></div></div>
+<p>In the first half the news of <code class="i">y</code> overtakes, so the route through <code class="i">y</code> is shorter. In the second half it is the route through <code class="i">x</code>. If nothing moves, both cannot be true. If the threads walk from one cell to the other in between, they can.</p>
+<div class="controls"><label>Threads in the first half <input type="range" id="mv-a" min="0" max="10" step=".5" value="9"></label><label>Threads in the second half <input type="range" id="mv-b" min="0" max="10" step=".5" value="1"></label></div>
+<p id="mv-out" class="small"></p>
+<p>This is why the match with release-acquire needs threads that can move. With fixed threads it fails, and twelve operations show it.</p>
 </div>
-<figure id="f-steady"></figure>
-<footer class="src"><span class="known">Known</span><span>The physics, and the shifting argument in distributed computing (Lundelius and Lynch).</span><span class="new">Added here</span><span>Stating it for all programs on shared cells.</span><span class="sur">How surprising?</span><span>Not to a physicist. To others, that one-way speed is a convention often is.</span></footer>
+<figure id="f-moving"></figure>
+<footer class="src"><span class="new">Added here</span><span>The boundary: up to seven operations motion never matters, at eight it can.</span><span class="sur">How surprising?</span><span>Not very. That nothing smaller works took a proof and a computer search.</span></footer>
 </section>
 
-<section id="sagnac" data-part="Motion">
-<div class="text">
-<h2>Rotation is different</h2>
-<p>Four stations ride on a turning disc and pass two signals around the ring, one in each direction.</p>
-<p>The signal going <b>with</b> the rotation chases stations that run away from it. The signal going <b>against</b> it meets stations that come towards it. So it gets home first.</p>
-<div class="controls"><label>Rotation <input type="range" id="sg-o" min="-.4" max=".4" step=".05" value=".25"></label><label>Time <input type="range" id="sg-t" min="0" max="8" step=".02" value="3"></label><button id="sg-play">Play</button></div>
-<div id="sg-out" class="small"></div>
-<p>Relabelling clocks cannot hide this. Whatever you add on one leg you take away on another, so around a closed loop the changes cancel and the difference stays.</p>
-<p>It is called the <b>Sagnac effect</b>. Laser gyroscopes in aircraft use it, and satellite navigation has to correct for it. For a loop of four geostationary satellites it is 11.5 microseconds.</p>
-</div>
-<figure id="f-sagnac"></figure>
-<footer class="src"><span class="known">Known</span><span>Since 1913.</span></footer>
-</section>
-
-<section id="loop" data-part="Motion">
-<div class="text">
-<h2>Eight operations that notice rotation</h2>
-<div class="prog"><div><h4>Thread A</h4><code class="hit">y → 2</code><code>y ← 1</code><code class="miss">x → 0</code><code>x ← 1</code></div><div><h4>Thread B</h4><code>x ← 2</code><code>y ← 2</code><code class="hit">x → 1</code><code class="miss">y → 2</code></div></div>
-<p>The two <b class="hitc">hits</b> say that some news came early: B’s <code class="i">y</code> reached A, and A’s <code class="i">x</code> reached B. Together these are the trips <b class="hitc">A → x → B → y → A</b>, once around.</p>
-<p>The two <b class="missc">misses</b> say that other news was late: B’s <code class="i">x</code> had not reached A, and A’s <code class="i">y</code> had not reached B. Those are the trips the <b class="missc">other way around</b>.</p>
-<p>Add the four statements and the operation times cancel. What is left: one sense of the loop is faster. At rest both senses use the same four distances, so the result is impossible wherever the cells are.</p>
-<div class="controls"><label>Rotation <input type="range" id="lp-o" min="-.4" max=".4" step=".05" value=".2"></label><button data-dlg>Nine that find any loop</button><dialog><form method="dialog"><h3>Nine operations that find any such loop</h3><button>Close</button></form>
-<p>The eight need four places, and some spaces with a faster sense have no fitting four. The next nine work in every space where some loop is faster one way round, and in no other. Three places are enough: thread A and the two cells.</p>
-<div class="prog three"><div><h4>Thread A</h4><code>x ← 1</code><code>y ← 1</code><code class="hit">x → 2</code><code class="miss">y → 1</code></div><div><h4>Thread B, at cell y</h4><code class="hit">y → 1</code><code>x ← 2</code><code>y ← 2</code></div><div><h4>Thread C, at cell y</h4><code class="hit">y → 2</code><code class="miss">x → 0</code></div></div>
-<p>A sends news both ways round at the start.</p>
-<ul><li><b class="hitc">A → y → x → A.</b> B sees A’s <code class="i">y</code> and answers through <code class="i">x</code>. A sees the answer, so this trip is over before A’s last read.</li>
-<li><b class="missc">A → x → y → A.</b> C already sees B’s second <code class="i">y</code>, but not yet A’s <code class="i">x</code>. And A’s last read still misses that second <code class="i">y</code>. So this trip is not over by then.</li></ul>
-<p><b>The nine also measure.</b> Let every thread wait at least a time <i>h</i> after each operation. Then the result is possible exactly if, for some three places, the two senses differ by more than 4<i>h</i>. So the longest wait that still works is a quarter of the largest difference.</p>
-<p>No eight operations work in all these spaces. With the order in which all writes land, eight do.</p></dialog></div>
-<div id="lp-out" class="small"></div>
-</div>
-<figure id="f-loop"></figure>
-<footer class="src"><span class="new">Added here</span><span>The programs and their proofs. Seven operations never show a faster sense.</span><span class="sur">How surprising?</span><span>That rotation can show is expected. That a few reads without a clock show it is less so.</span></footer>
-</section>
-
-<section id="three" data-part="Motion">
+<section id="three" data-part="Further" data-chapter="Moving threads" data-needs="steady loop">
 <div class="text">
 <h2>Motion past each other takes three parts to see</h2>
 <p>If <b>two</b> parts hold all the cells, and signals always arrive, the possible results are those of two parts at rest, even if they pass each other.</p>
@@ -578,7 +819,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>Milne: any two observers can set their clocks to look alike. Walker: trips that commute.</span><span class="new">Added here</span><span>Using this as a test. 11 is the least after the passes, or 8 if the last to pass is also the faster.</span></footer>
 </section>
 
-<section id="speed" data-part="Motion">
+<section id="speed" data-part="Further" data-chapter="Moving threads" data-needs="three">
 <div class="text">
 <h2>A program that tests a speed</h2>
 <p>A and B are at rest. C has passed both and moves away. A sends a flash on two routes: to <b class="sho">C, then twice to B</b>, and to <b class="lon">B, then to C</b>, by way of A each time. The first is home sooner exactly when C is faster than <b>a third of the signal speed</b>.</p>
@@ -592,22 +833,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>Finding speeds from echoes with a clock (Bondi’s k-calculus).</span><span class="new">Added here</span><span>Doing it with reads and writes alone, and this family of programs. 14 may not be the least.</span><span class="sur">How surprising?</span><span>Less so once A and B are seen as a clock that ticks with every round trip.</span></footer>
 </section>
 
-<section id="events" data-part="Limits">
-<div class="text">
-<h2>What finite programs see: moving parts</h2>
-<p>Mark a few events on the paths of the parts. Note their order along each path and, for some pairs, whether a signal from one had reached the other. Call that a <b>pattern of events</b>.</p>
-<p>Two worlds allow the same results exactly when the same patterns of events occur in both. This also holds when some signals never arrive. The next slides say what it comes to for three parts and for two.</p>
-<p>Each pattern has its own program. This one asks for the pattern in the figure:</p>
-<div class="prog three"><div><h4>Thread 0</h4><code>a ← 1; b ← 1</code><code>c → 1; d ← 0</code><code>d → 1</code></div><div><h4>Thread 1</h4><code>d ← 1; e ← 1</code><code>b → 1; f ← 0</code><code>f → 1</code></div><div><h4>Thread 2</h4><code>f ← 1; c ← 1</code><code>e → 1; a ← 0</code><code>a → 1</code></div></div>
-<p>It is possible for parts moving in a plane, and never on a line, however they move.</p>
-<div class="controls"><label>Time <input type="range" id="ev-t" min="0" max="1.5" step=".05" value="1.5"></label></div>
-<p id="ev-out" class="small"></p>
-</div>
-<figure id="f-events"></figure>
-<footer class="src"><span class="known">Known</span><span>Finite patterns of “can signal” tell the dimension of flat spacetime.</span><span class="new">Added here</span><span>That programs see these patterns and no more, whether or not every signal arrives.</span><span class="sur">How surprising?</span><span>Less so after the case at rest (<a class="to" href="#exact">slide 15</a>). The method is similar.</span></footer>
-</section>
-
-<section id="echoes" data-part="Limits">
+<section id="echoes" data-part="Further" data-chapter="Moving threads" data-needs="theorem three">
 <div class="text">
 <h2>Three parts show the order of echoes</h2>
 <p>A sends a flash. It comes back in four ways: from B, from C, and around the loop in each direction. Do this for several flashes, and note in which order the flashes and echoes come at A. If every signal arrives, <b>such orders are all that programs on three parts see</b>.</p>
@@ -620,7 +846,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>Describing motion by echoes and freely reset clocks (Milne, Whitrow, Walker).</span><span class="new">Added here</span><span>Which four echoes can occur, and what programs see of them.</span><span class="sur">How surprising?</span><span>That echoes say everything is expected. That two speeds show without any clock is less so.</span></footer>
 </section>
 
-<section id="flashes" data-part="Limits">
+<section id="flashes" data-part="Further" data-chapter="Moving threads" data-needs="echoes">
 <div class="text">
 <h2>How many flashes show motion?</h2>
 <p>At rest, delays add up. In motion, a trip’s length depends on when it starts, so trips compose like functions. Programs see only the order of the returns.</p>
@@ -640,7 +866,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>Densely spaced observers whose trips commute look at rest (Walker). Ordered groups (Hölder).</span><span class="new">Added here</span><span>That these four cases are all, for finitely many parts with every signal arriving.</span></footer>
 </section>
 
-<section id="bounce" data-part="Limits">
+<section id="bounce" data-part="Further" data-chapter="Moving threads" data-needs="theorem">
 <div class="text">
 <h2>Two parts show how often a signal can bounce</h2>
 <p>Two parts have one echo. Reset A’s clock so that it always takes one unit. What is left is how many trips a bounced signal can make from A, and from B. If they never meet and hold all the cells, programs see <b>only these two counts</b>.</p>
@@ -655,7 +881,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>The horizons, and that light covers only a limited distance in our universe.</span><span class="new">Added here</span><span>That the counts are all a pair can show, the program, and that no six operations do this.</span><span class="sur">How surprising?</span><span>That a horizon matters is expected. That a pair shows only two counts is less so.</span></footer>
 </section>
 
-<section id="window" data-part="Limits">
+<section id="window" data-part="Further" data-chapter="Moving threads" data-needs="bounce">
 <div class="text">
 <h2>A horizon looks like the end of watching</h2>
 <p>On the left, B and C accelerate away from A for ever. What A sends after a certain moment reaches neither.</p>
@@ -669,41 +895,26 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>That no observation in a finite time can locate an event horizon.</span><span class="new">Added here</span><span>The statement about arrival times, and the three-part examples.</span><span class="sur">How surprising?</span><span>To a physicist, probably little. That missing arrivals can be filled in consistently needed a proof.</span></footer>
 </section>
 
-<section id="size" data-part="Limits">
-<div class="text">
-<h2>No finite program sees size</h2>
-<p>Shrink all distances and all times by the same factor. Every signal still arrives before or after the same operations, so the values stay the same.</p>
-<div class="controls"><label>Size <input type="range" id="sz-s" min=".12" max="1" step=".01" value=".6"></label></div>
-<p>So everything a finite program can do in endless flat space, it can also do inside a tiny region for a tiny time. No finite program tells the two apart. If time itself is limited, a program can still show that a distance is small compared with what light covers in all of time.</p>
-<p>A known theorem in physics sounds like the opposite: under mild conditions, the order “can have heard of”, taken on <b>all</b> events, determines spacetime up to local scale (Hawking, King and McCarthy; Malament). The catch is the word “all”.</p>
-<p>One <b>infinite</b> program does tell endless flat space from every bounded diamond like the one shown, if space has at least two dimensions.</p>
-</div>
-<figure id="f-size"></figure>
-<footer class="src"><span class="known">Known</span><span>The theorem.</span><span class="new">Added here</span><span>What finite programs miss, and the infinite one.</span><span class="sur">How surprising?</span><span>The finite half follows at once from rescaling. The infinite half needed a longer argument.</span></footer>
-</section>
-
-<section id="common" data-part="Limits">
+<section id="common" data-part="Further" data-chapter="Laws of space" data-needs="theorem">
 <div class="text">
 <h2>What all spaces have in common</h2>
-<p>Take a few events and note for every pair whether news of one had reached the other. The patterns that a space allows, with its moving parts, follow six rules.</p>
-<table class="grid left">
-<tr><th>In every space</th><th>Without this rule</th></tr>
-<tr><td>News of news is news, and none comes before it is sent.</td><td>relays that beat the direct signal</td></tr>
-<tr><td>An event can be left out.</td><td>a minimum of events</td></tr>
-<tr><td>Two experiments can run side by side.</td><td>unsure which space it is</td></tr>
-<tr><td>There is room for more events and parts.</td><td>clocks that tick in step</td></tr>
-<tr><td><b>Half of the news can arrive first.</b></td><td>fork and join (figure)</td></tr>
-<tr><td>Nobody hears the whole of another’s life.</td><td>endless lives seen whole</td></tr>
-</table>
-<p>Conversely, <b>any collection of patterns that follows the six rules is that of some space</b>. A “space” here is only parts with arrival times that fit together.</p>
-<p>The rules read the same backwards in time. A particular space need not, and a memory cell, which keeps the last value, does not.</p>
-<p>Flat space forbids more. No finite list of forbidden patterns describes it, in any dimension.</p>
+<p>Which collections of patterns can belong to a space? Those that follow six rules:</p>
+<ol class="rules">
+<li>News passed on is still news, and none arrives before it is sent.</li>
+<li>If a pattern can occur, so can any part of it.</li>
+<li>Two patterns that can occur can also occur side by side.</li>
+<li>There is always room for one more event right after another, and for one more thread beside another.</li>
+<li><b>If you hear of two events of one thread, you can hear of the first one first.</b></li>
+<li>Nobody has ever heard everything that another thread will do.</li>
+</ol>
+<p>The fifth rule is the least obvious one. In a program built only from fork and join, a task is heard of when it is finished, and never half-way. So that is not a space.</p>
+<p>Conversely, every collection that follows the six rules is that of some space, if “space” means only that arrival times of news fit together.</p>
 </div>
 <figure id="f-common"></figure>
-<footer class="src"><span class="known">Known</span><span>Describing a structure by its finite parts (Fraïssé). Fork and join as the orders without an N shape.</span><span class="new">Added here</span><span>The six rules, that they are enough, and that a finite list is not.</span><span class="sur">How surprising?</span><span>Each rule is plain. That no seventh is needed took a proof, which nobody has refereed.</span></footer>
+<footer class="src"><span class="known">Known</span><span>Describing a structure by its finite parts (Fraïssé). The orders built by fork and join.</span><span class="new">Added here</span><span>The six rules, that they are enough, and that none can be left out. Checked in Lean.</span></footer>
 </section>
 
-<section id="flat" data-part="Limits">
+<section id="flat" data-part="Further" data-chapter="Laws of space" data-needs="common closer">
 <div class="text">
 <h2>What singles out flat space</h2>
 <p>If everything is at rest, three more rules are enough. They do not mention flat space. Flat space with three dimensions is where</p>
@@ -720,7 +931,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>Geometry from free movement (Helmholtz, 1868). All spaces where any two pairs look alike (Tits, Wang, Niemiec).</span><span class="new">Added here</span><span>The rules in terms of experiments, and that they are enough for the results of programs.</span><span class="sur">How surprising?</span><span>That so little is needed. The geometry in the proof is known, and nobody has refereed the rest.</span></footer>
 </section>
 
-<section id="still" data-part="Limits">
+<section id="still" data-part="Further" data-chapter="Laws of space" data-needs="flat negative">
 <div class="text">
 <h2>Who is standing still?</h2>
 <p>Now let everyone move. No experiment shows who is at rest. But <b>free motion in flat space</b> can be described by three rules.</p>
@@ -738,7 +949,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>Newton’s first law. People who fly apart as a curved space at rest (Milne, 1930s).</span><span class="new">Added here</span><span>The three rules. No program tells flat from hyperbolic space if its parts may move freely.</span><span class="sur">How surprising?</span><span>The geometry is old and the step from it is short. Nobody has refereed it.</span></footer>
 </section>
 
-<section id="tides" data-part="Limits">
+<section id="tides" data-part="Further" data-chapter="Laws of space" data-needs="theorem">
 <div class="text">
 <h2>Moving does not hide tides</h2>
 <p>Four lamps on a circle flash at one moment. Any listener on the axis of the circle hears all four at once. This is a case of a rule that holds in flat space however everyone moves:</p>
@@ -752,7 +963,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>The rule, and that it fails wherever there are tides (Nenashev and Baranovskii, 2023).</span><span class="new">Added here</span><span>Before and after in place of “together”, with one pattern for all spacetimes.</span><span class="sur">How surprising?</span><span>That the pattern is always the same one. Nobody has refereed the proof.</span></footer>
 </section>
 
-<section id="copies" data-part="Limits">
+<section id="copies" data-part="Further" data-chapter="Laws of space" data-needs="tides closedshape">
 <div class="text">
 <h2>Possible somewhere, or at any size?</h2>
 <p>The 43 events can also occur without tides. If space closes up like the surface of a cylinder, news can take two routes. There is even an endless space, with infinitely many handles, where <b>every</b> pattern occurs. Yet each small part of it is like a part of a space that allows no more than flat space does.</p>
@@ -765,20 +976,20 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>The order of all events fixes spacetime up to a scale at each event (Malament, 1977).</span><span class="new">Added here</span><span>The two examples without tides, and the copies beside one event.</span><span class="sur">How surprising?</span><span>That one unrelated event limits the size of the others. Nobody has refereed the proofs.</span></footer>
 </section>
 
-<section id="shape" data-part="Limits">
+<section id="shape" data-part="Further" data-chapter="Laws of space" data-needs="small">
 <div class="text">
-<h2>Results fix the shape of a closed universe</h2>
-<p>Take two closed universes whose shape never changes. Everything may move, and we only see results of finite programs. <b>If both allow the same results, they have the same shape</b>, apart from size.</p>
-<p>What could go wrong? The second universe might copy each experiment only by squeezing it into a tiny region, and so say little about its shape. Flat space can be squeezed like this, since shrinking it changes no “before”.</p>
-<p>A detailed experiment where curvature is uneven cannot be squeezed. News in a squeezed experiment travels next to one ray of light. Magnify the surroundings of the ray. Whatever differed from place to place now looks like <b>a wave that runs at the speed of light</b>.</p>
-<div class="controls"><label>How thin <input type="range" id="sh-t" min="0" max="1" step="0.02" value="0.5"></label></div>
-<p>But a universe at rest looks the same with time reversed, and such a wave does not. So a whole region can be squeezed only if its curvature is the same everywhere. Light from uneven regions then holds the even ones open. If all is even, trips around loops are the main clue.</p>
+<h2>Why uneven spaces cannot be copied small</h2>
+<p>This is the idea of one step in the proof. A pattern can be copied not only into a tiny patch, but also into a <b>thin</b> region around one ray of light. Suppose that thinner and thinner regions of an uneven space contain copies of the same pattern. Magnify them until they are as wide as before.</p>
+<div class="controls"><label>How thin <input type="range" id="sh-t" min="0" max="1" step=".02" value=".5"></label></div>
+<p>In the space at rest, the unevenness stands still: the stripes are vertical. Magnifying widens the region across the ray, and not along it. So the stripes lean over to the ray, and in the limit they run with the light, <b>like a wave</b>.</p>
+<p>A space at rest looks the same with time reversed. A wave does not, since it runs one way. So the copy cannot have the same patterns, unless the curvature is the same everywhere and there is no wave.</p>
+<p>Spaces with the same curvature everywhere need another argument. It uses light that spreads from one place and meets again elsewhere.</p>
 </div>
 <figure id="f-shape"></figure>
-<footer class="src"><span class="known">Known</span><span>Magnified around a light ray, any spacetime looks like a wave (Penrose, 1976).</span><span class="new">Added here</span><span>That finite results fix the shape, if everything may move.</span><span class="sur">How surprising?</span><span>That no list of results fits two shapes. Nobody has refereed the proof.</span></footer>
+<footer class="src"><span class="known">Known</span><span>Magnified around a ray of light, any spacetime looks like a wave (Penrose, 1976).</span><span class="new">Added here</span><span>The use of it here. The proof of the theorem is checked in Lean.</span></footer>
 </section>
 
-<section id="say" data-part="Limits">
+<section id="say" data-part="Further" data-chapter="Laws of space" data-needs="still">
 <div class="text">
 <h2>What may a rule say?</h2>
 <p>Can free motion in flat space be described without calling anyone still? That depends on what a rule may do.</p>
@@ -797,7 +1008,7 @@ run : Places → Times → Program → Result
 <footer class="src"><span class="known">Known</span><span>Flat spacetime from “after” (Robb, 1914). Time as a number of events (causal sets).</span><span class="new">Added here</span><span>The rule with exact counts. That counting or new words alone say little.</span><span class="sur">How surprising?</span><span>That “before” is enough is old. Nobody has refereed the new parts.</span></footer>
 </section>
 
-<section id="whole" data-part="Summary">
+<section id="whole" data-part="Reference" data-needs="common still tides">
 <div class="text wide">
 <h2>The theory on one page</h2>
 <table class="grid left">
@@ -805,7 +1016,7 @@ run : Places → Times → Program → Result
 <tr><td>What does a program see?</td><td>Which finite patterns of “had heard of” can occur. Nothing else.</td></tr>
 <tr><td>Which patterns can occur at all?</td><td>Those that follow six rules (<a class="to" href="#common">slide</a>).</td></tr>
 <tr><td>What do they tell if everything is at rest?</td><td>The shape of space, without its size. Two closed spaces with the same results have the same shape.</td></tr>
-<tr><td>What do they tell if everything may move?</td><td>Whether there are tides, if the region is small (<a class="to" href="#tides">slide</a>) or the universe is closed (<a class="to" href="#copies">slide</a>). If it is closed and its shape never changes, also this shape (<a class="to" href="#shape">slide</a>). Still, one universe can allow more than another. All experiments on a round sphere fit in some uneven universes too. In a small region not whether space is curved, as that depends on who is called still (<a class="to" href="#still">slide</a>).</td></tr>
+<tr><td>What do they tell if everything may move?</td><td>Whether there are tides, if the region is small (<a class="to" href="#tides">slide</a>) or the universe is closed (<a class="to" href="#copies">slide</a>). If it is closed and its shape never changes, also this shape (<a class="to" href="#closedshape">slide</a>). Still, one universe can allow more than another. All experiments on a round sphere fit in some uneven universes too. In a small region not whether space is curved, as that depends on who is called still (<a class="to" href="#still">slide</a>).</td></tr>
 <tr><td>Can flat space be described by rules?</td><td>Yes, at rest and in motion. Not by forbidding finitely many patterns, unless we know that the world is time and a space without an edge. Then three are enough, and they leave flat and hyperbolic space.</td></tr>
 <tr><td>How hard is it to decide what is possible?</td><td>In a plane or more, as hard as solving polynomial inequalities. On a line it is NP-complete, since two threads that hear of A, B and C in opposite orders put B in the middle.</td></tr>
 </table>
@@ -813,9 +1024,9 @@ run : Places → Times → Program → Result
 </div>
 </section>
 
-<section id="summary" data-part="Summary">
+<section id="summary" data-part="Reference" data-needs="known">
 <div class="text wide">
-<h2>What was known and what this work adds</h2>
+<h2>All results, known and added</h2>
 <table class="grid left">
 <tr><th></th><th>Known before</th><th>Added here</th></tr>
 <tr><th>Memory models</th><td>TSO, release-acquire, litmus tests; the loose analogy with relativity</td><td>exact matches between models and placements; moving parts matter from eight operations on</td></tr>
@@ -828,7 +1039,7 @@ run : Places → Times → Program → Result
 </div>
 </section>
 
-<section id="prior" data-part="Summary">
+<section id="prior" data-part="Reference" data-needs="known">
 <div class="text wide">
 <h2>The closest earlier work</h2>
 <table class="grid left">
@@ -844,22 +1055,7 @@ run : Places → Times → Program → Result
 </div>
 </section>
 
-<section id="trust" data-part="Summary">
-<div class="text wide">
-<h2>How far to trust it</h2>
-<ul>
-<li>The physics and geometry marked “known” are textbook or published results.</li>
-<li>Small cases were checked by computer, some of them exhaustively. The programs shown here were replayed.</li>
-<li>The table of sizes (<a class="to" href="#least">slide 44</a>) shows which are proved least, by searches through all shorter programs. The longer programs are only the shortest found.</li>
-<li>The general proofs were written with AI assistants. No person has refereed them.</li>
-<li>The proof assistant Lean has checked the two main theorems. Finite programs see exactly the finite patterns of signals, and these fix the shape of a closed universe up to scale. The six rules and the matches with TSO and release-acquire are checked too. Most other results here are proved only on paper.</li>
-<li>“Added here” means that web searches found nothing earlier. That is weak evidence.</li>
-</ul>
-<p class="small">To read further in the project’s notes, begin with “The loop test” in <code class="i">MOTION.md</code>. It is short and shows the method used everywhere else.</p>
-</div>
-</section>
-
-<section id="least" data-part="Reference">
+<section id="least" data-part="Reference" data-needs="nine shapes">
 <div class="wide">
 <h2>Which sizes are settled?</h2>
 <p>The fewest operations with a result that is possible in the space on the left and impossible in the space above. All parts are at rest.</p>
@@ -959,7 +1155,7 @@ run : Places → Times → Program → Result
 <dt>A material with a hidden interior</dt><dd>Some orders of echoes would rule out an extra dimension inside, which theory uses for some materials. <small>HOLOGRAPHY.md</small></dd>
 <dt>Timing</dt><dd>For the rotation program on four geostationary satellites, the steps of a thread can be kept about 1.9 microseconds apart. <small>NETWORKS.md, MOTION.md</small></dd>
 <dt>Unequal loops</dt><dd>People whose delays never change can also find flat space that turns, hyperbolic space with a wind, or two special cases. <small>WIND.md</small></dd>
-<dt>Infinite programs</dt><dd>If all threads begin after one common event, even endless runs fit in a bounded region. <small>DIAMOND.md</small></dd>
+<dt>Infinite programs</dt><dd>If all threads begin after one common event, even endless runs fit in a bounded region. One infinite program, without such an event, tells endless flat space of dimension two or more from every bounded diamond. <small>DIAMOND.md</small></dd>
 </dl></div>
 </div>
 </div>
