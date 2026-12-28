@@ -75,13 +75,14 @@ theorem radius_pos (hX : IsCompleteRiemannian d X) {p q : X} (ht : TwoPaths p q)
 /-- Move the image of `y` slightly forward on its shortest path. Openness
 gives a new endpoint. The two paths agree beyond their common initial
 segment by nonbranching. -/
-private theorem extend_step (hX : IsCompleteRiemannian d X) {x y : X} (hxy : dist x y < radius X x)
-    (hne : x ≠ y) : ∃ y', dist x y < dist x y' ∧ dist x y' < radius X x ∧ dist x y + dist y y' = dist x y' := by
+private theorem extend_step (hX : IsCompleteRiemannian d X) {x y : X} {L : ℝ}
+    (hu : ∀ w, dist x w < L → ¬ TwoPaths x w) (hxy : dist x y < L)
+    (hne : x ≠ y) : ∃ y', dist x y < dist x y' ∧ dist x y' < L ∧ dist x y + dist y y' = dist x y' := by
   have := hX.proper
   have hS := hX.shortestPaths
   have hN := hX.locallyNonBranching.nonBranching hS
-  let T := (ball x (radius X x))ᶜ
-  have hT : ∀ w, TwoPaths x w → w ∈ T := fun w h hw => (radius_le h).not_gt (mem_ball'.1 hw)
+  let T := (ball x L)ᶜ
+  have hT : ∀ w, TwoPaths x w → w ∈ T := fun w h hw => hu w (mem_ball'.1 hw) h
   have hy : y ∉ T := fun h => h (mem_ball'.2 hxy)
   obtain ⟨s, hs, θ, hθ, hsrc, -, -, hopen⟩ :=
     exists_open_shrink_of_bounded (E := V) hS hN x hT isOpen_ball.isClosed_compl
@@ -113,7 +114,7 @@ private theorem extend_step (hX : IsCompleteRiemannian d X) {x y : X} (hxy : dis
   have hz' := gx t mt
   have hzy := gy t mt
   have ht0 : 0 < t := hsd.1.trans ht'.1
-  have hy'' : dist x y' < radius X x := mem_ball'.1 (not_not.mp hy')
+  have hy'' : dist x y' < L := mem_ball'.1 (not_not.mp hy')
   have e0 : θ y' = σ t := (extChartAt 𝓘(ℝ, V) x).injOn (hsrc y' hy''.le) hsrc' ht
   have e1 : t = s * dist x y' := by rw [← hz', ← e0]; exact (hθ y').1
   have e2 := (hθ y').add_eq
@@ -125,13 +126,14 @@ private theorem extend_step (hX : IsCompleteRiemannian d X) {x y : X} (hxy : dis
   rw [abs_of_neg (by linarith : dist (σ t) y - dist (σ t) y' < 0)] at eq
   exact ⟨y', hlt, hy'', by linarith⟩
 
-/-- Every shorter nontrivial segment extends to the first distance at
-which two shortest paths can occur. Compactness of one closed ball
-suffices for the longest extension. -/
-theorem extend (hX : IsCompleteRiemannian d X) {x y : X} (hxy : dist x y < radius X x)
-    (hne : x ≠ y) : ∃ z, dist x z = radius X x ∧ dist x y + dist y z = dist x z := by
+/-- If shortest paths from x are unique at distances below L, every
+shorter nontrivial segment from x extends to distance L. Compactness of
+one closed ball suffices for the longest extension. -/
+theorem extend_to (hX : IsCompleteRiemannian d X) {x y : X} {L : ℝ}
+    (hu : ∀ w, dist x w < L → ¬ TwoPaths x w) (hxy : dist x y < L)
+    (hne : x ≠ y) : ∃ z, dist x z = L ∧ dist x y + dist y z = dist x z := by
   have := hX.proper
-  have hK : IsCompact (closedBall x (radius X x) ∩ {w | dist x y + dist y w = dist x w}) :=
+  have hK : IsCompact (closedBall x L ∩ {w | dist x y + dist y w = dist x w}) :=
     (isCompact_closedBall _ _).inter_right (isClosed_eq (by fun_prop) (by fun_prop))
   obtain ⟨w, ⟨hw, he⟩, hmax⟩ := hK.exists_isMaxOn ⟨y, mem_closedBall'.2 hxy.le, by simp⟩
     (f := fun w => dist x w) (by fun_prop)
@@ -139,10 +141,16 @@ theorem extend (hX : IsCompleteRiemannian d X) {x y : X} (hxy : dist x y < radiu
   refine ⟨w, le_antisymm (mem_closedBall'.1 hw) ?_, he⟩
   by_contra! hlt
   have hxw : x ≠ w := dist_pos.1 (by linarith [dist_pos.2 hne, dist_nonneg (x := y) (y := w)])
-  obtain ⟨w', hlt', hr, hw'⟩ := extend_step hX hlt hxw
+  obtain ⟨w', hlt', hr, hw'⟩ := extend_step hX hu hlt hxw
   refine hlt'.not_ge (hmax ⟨mem_closedBall'.2 hr.le, ?_⟩)
   change dist x y + dist y w' = dist x w'
   linarith [dist_triangle x y w', dist_triangle y w w']
+
+/-- Every shorter nontrivial segment extends to the first distance at
+which two shortest paths can occur. -/
+theorem extend (hX : IsCompleteRiemannian d X) {x y : X} (hxy : dist x y < radius X x)
+    (hne : x ≠ y) : ∃ z, dist x z = radius X x ∧ dist x y + dist y z = dist x z :=
+  extend_to hX (fun _ hw h => (radius_le h).not_gt hw) hxy hne
 
 /-- A nontrivial segment fixes the direction and hence its endpoint at
 the specified distance. -/

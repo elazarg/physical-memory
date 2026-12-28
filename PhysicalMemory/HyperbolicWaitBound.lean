@@ -72,6 +72,23 @@ private theorem product_lt {u v m : ℝ} (huv : 0 ≤ u+v) (hlt : (u+v)/2 < m) :
     (sinh_lt_sinh.mpr hlt)
   linarith only [eq, low, hsq]
 
+/-- When the diagonals have the same half-length L, at least one
+opposite pair of sides has mean half-length at least that of the
+model square. The lengths here are in units of the curvature radius. -/
+theorem arsinh_lt_of_products {L a b c d m : ℝ}
+    (hL : 0 ≤ L) (hab : 0 ≤ a+b) (hcd : 0 ≤ c+d)
+    (hd : sinh L * sinh L ≤ sinh a * sinh b + sinh c * sinh d)
+    (hx : (a+b)/2 < m) (hy : (c+d)/2 < m) :
+    arsinh (sinh L / √2) < m := by
+  have hm : 0 ≤ m := (div_nonneg hab two_pos.le).trans hx.le
+  have hsq : sinh L^2 < 2 * sinh m ^ 2 := by
+    linarith only [hd, product_lt hab hx, product_lt hcd hy]
+  rw [← sinh_lt_sinh, sinh_arsinh, div_lt_iff₀ (by positivity : 0 < √(2:ℝ))]
+  have h₀ : 0 ≤ sinh m := sinh_nonneg_iff.mpr hm
+  apply (sq_lt_sq₀ (sinh_nonneg_iff.mpr (by positivity)) (by positivity)).mp
+  rw [mul_pow, sq_sqrt (by norm_num : (0:ℝ) ≤ 2), mul_comm]
+  exact hsq
+
 variable [Nonempty X] {D h : ℝ}
 
 /-- Each of the two products bounding the common squared chord of D
@@ -91,16 +108,8 @@ theorem bounded_lt_of_extended_sinh_ptolemy (hp : ExtendedSinhPtolemy X) (hh : 0
     unfold s t m; linarith only [hx]
   have h₂ : (dist C B/2 + t + (dist A x/2 + s))/2 < m := by
     rw [dist_comm C B]; unfold s t m; linarith only [hy]
-  have hm : 0 ≤ m := le_trans (by positivity) h₁.le
   have hD : 0 ≤ D := dist_nonneg.trans hab
-  have hsq : sinh (D/2)^2 < 2 * sinh m ^ 2 := by
-    linarith only [hd, product_lt (by positivity) h₁, product_lt (by positivity) h₂]
-  have bound : arsinh (sinh (D/2) / √2) < m := by
-    rw [← sinh_lt_sinh, sinh_arsinh, div_lt_iff₀ (by positivity : 0 < √(2:ℝ))]
-    have h₀ : 0 ≤ sinh m := sinh_nonneg_iff.mpr hm
-    apply (sq_lt_sq₀ (sinh_nonneg_iff.mpr (by positivity)) (by positivity)).mp
-    rw [mul_pow, sq_sqrt (by norm_num : (0:ℝ) ≤ 2), mul_comm]
-    exact hsq
+  have bound := arsinh_lt_of_products (by positivity) (by positivity) (by positivity) hd h₁ h₂
   unfold m at bound
   linarith only [bound]
 
