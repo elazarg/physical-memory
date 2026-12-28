@@ -852,7 +852,7 @@ run : Places → Times → Program → Result
 <li>Small cases were checked by computer, some of them exhaustively. The programs shown here were replayed.</li>
 <li>The table of sizes (<a class="to" href="#least">slide 44</a>) shows which are proved least, by searches through all shorter programs. The longer programs are only the shortest found.</li>
 <li>The general proofs were written with AI assistants. No person has refereed them.</li>
-<li>One step of the exact description for parts at rest is an instance of a theorem checked in Lean, in the Multitubes library: suitable times exist when no cycle of constraints contradicts itself. The other steps are on paper.</li>
+<li>The proof assistant Lean has checked the two main theorems. Finite programs see exactly the finite patterns of signals, and these fix the shape of a closed universe up to scale. The six rules and the matches with TSO and release-acquire are checked too. Most other results here are proved only on paper.</li>
 <li>“Added here” means that web searches found nothing earlier. That is weak evidence.</li>
 </ul>
 <p class="small">To read further in the project’s notes, begin with “The loop test” in <code class="i">MOTION.md</code>. It is short and shows the method used everywhere else.</p>

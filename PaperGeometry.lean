@@ -14,12 +14,13 @@ manifold of dimension `d`, in terms of the Riemannian manifolds of Mathlib: `Cha
 `RiemannianBundle` the inner products of the tangent spaces, and the distance is the infimum of the lengths of paths.
 Where no more is used, the statements are for metric spaces.
 
-Except for Lemma 2.3 and Corollary 1.4, Sections 2 to 6 use only the following properties of closed Riemannian manifolds, which are proved in
-`PhysicalMemory/Geometry/Riemannian.lean`: any two points are joined by a shortest path, close to a point shortest
-paths do not branch and are determined by their ends, and close to a point finite sets of points of `ℝ^d` can be drawn
-on small scales with almost the right distances. Theorem 5.2 also uses that the square of the distance is twice
-continuously differentiable close to the diagonal (`PhysicalMemory/Geometry/Distance.lean`). Lemma 2.3 uses the
-velocities of shortest paths, and Corollary 1.4 the smoothness of similarities and the Hausdorff measure.
+Except for Lemma 2.3 and Corollary 1.4, Sections 2 to 6 use only the following properties of closed Riemannian
+manifolds, which are proved in `PhysicalMemory/Geometry/Riemannian.lean`: any two points are joined by a shortest
+path, close to a point shortest paths do not branch and are determined by their ends, and close to a point finite sets
+of points of `ℝ^d` can be drawn on small scales with almost the right distances. Theorem 5.2 also uses that the square
+of the distance is twice continuously differentiable close to the diagonal (`PhysicalMemory/Geometry/Distance.lean`).
+Lemma 2.3 uses the velocities of shortest paths, and Corollary 1.4 the smoothness of similarities and the Hausdorff
+measure.
 -/
 
 @[expose] public section
@@ -304,11 +305,11 @@ theorem thm_sphere {d : ℕ} {X : Type} [TopologicalSpace X] [ChartedSpace (Eucl
         OccursOver X r → OccursOver (UnitSphere (EuclideanSpace ℝ (Fin (d + 3)))) r :=
   exists_ordersSubset_unitSphere
 
-/-- `thm:sphere`, Theorem 1.3, second part. On the sphere of dimension at least two there is an analytic function `f` with
-values in `[0, 1]` such that for every `a > 0` the metric `(1 + a f) ^ 2 h` has these properties, where `h` is the round
-metric. These metrics are real analytic, and they converge to `h` for `a → 0`, since `f` does not depend on `a`. The
-differential of the inclusion of the sphere in the Euclidean space is `derivTo Subtype.val`. By `sphere_round` the
-distance of `h` is the angle. -/
+/-- `thm:sphere`, Theorem 1.3, second part. On the sphere of dimension at least two there is an analytic function `f`
+with values in `[0, 1]` such that for every `a > 0` the metric `(1 + a f) ^ 2 h` has these properties, where `h` is
+the round metric. These metrics are real analytic, and they converge to `h` for `a → 0`, since `f` does not depend on
+`a`. The differential of the inclusion of the sphere in the Euclidean space is `derivTo Subtype.val`. By
+`sphere_round` the distance of `h` is the angle. -/
 theorem thm_sphere_analytic {d : ℕ} :
     ∃ f : sphere (0 : EuclideanSpace ℝ (Fin (d + 3))) 1 → ℝ,
       ContMDiff (𝓡 (d + 2)) 𝓘(ℝ, ℝ) ω f ∧ (∀ x, 0 ≤ f x ∧ f x ≤ 1) ∧ ∀ a > 0,

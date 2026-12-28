@@ -73,8 +73,8 @@ theorem IsFrame.exists_good [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] 
     rw [C.point_zero, C.axis_base]; exact C.center_mem_ball
   obtain ⟨ρ₅, hρ₅, h7⟩ := Metric.eventually_nhds_iff_ball.1
     ((h5.eventually (by simp)).and (h5.continuousAt.eventually_mem (isOpen_ball.mem_nhds h6)))
-  have hs : ∀ {x}, x ∈ ball (C.base F v₀) (min ρ₅ (min (1 / (100 * K)) (min ρ₁ (min ρ₂ ρ₃)))) → x ∈ ball (C.base F v₀) ρ₁ ∧
-      x ∈ ball (C.base F v₀) ρ₂ ∧ x ∈ ball (C.base F v₀) ρ₃ := fun hx => by
+  have hs : ∀ {x}, x ∈ ball (C.base F v₀) (min ρ₅ (min (1 / (100 * K)) (min ρ₁ (min ρ₂ ρ₃)))) →
+      x ∈ ball (C.base F v₀) ρ₁ ∧ x ∈ ball (C.base F v₀) ρ₂ ∧ x ∈ ball (C.base F v₀) ρ₃ := fun hx => by
     simp only [mem_ball, lt_min_iff] at hx ⊢
     exact hx.2.2
   refine ⟨_, K, lt_min hρ₅ (lt_min hρ₄ (lt_min hρ₁ (lt_min hρ₂ hρ₃))), fun x hx => (h1 x (hs hx).1).1,

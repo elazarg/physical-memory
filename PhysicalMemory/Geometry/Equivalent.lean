@@ -23,7 +23,8 @@ open scoped ContDiff
 theorem OrderMap.ordersSubset {X Y : Type} [MetricSpace X] [MetricSpace Y] [ConnectedSpace Y] [Nontrivial Y]
     (Φ : OrderMap X Y) : OrdersSubset X Y := by
   rintro E _ r _ ⟨t, x, h1, h2⟩
-  refine occursOver_of_iff (fun e => Φ (t e, x e)) fun i j => Iff.trans ⟨h1 i j, fun h => ?_⟩ (Φ.before (t i, x i) (t j, x j)).symm
+  refine occursOver_of_iff (fun e => Φ (t e, x e)) fun i j =>
+    Iff.trans ⟨h1 i j, fun h => ?_⟩ (Φ.before (t i, x i) (t j, x j)).symm
   have h : dist (x i) (x j) < t j - t i := h
   by_contra h3
   by_cases h4 : r j i

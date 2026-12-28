@@ -7,9 +7,10 @@ public import PhysicalMemory.Geometry.RoundMetric
 # A sphere that is thicker away from a great circle
 
 The round metric is multiplied by the square of `1 + a q ^ 4`, where `q` is the distance from the plane of a great
-circle in the ambient space. All finite orders over the round sphere occur over this space too, since they occur close to the
-circle, where the change of the distances is smaller than the margins. The space is not similar to the round sphere:
-opposite points of the circle have distance `π` and are joined by two shortest paths, and other distances are greater.
+circle in the ambient space. All finite orders over the round sphere occur over this space too, since they occur close
+to the circle, where the change of the distances is smaller than the margins. The space is not similar to the round
+sphere: opposite points of the circle have distance `π` and are joined by two shortest paths, and other distances are
+greater.
 -/
 
 set_option maxSynthPendingDepth 3

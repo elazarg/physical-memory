@@ -160,8 +160,11 @@ directed versus symmetric delays, nine and twelve with registers at their writer
 and eleven or twelve for leaving the circle use
 a reduction and finite exhaustive search. A numerical replay gives a
 witness, while impossibility in all geometries needs an argument.
-The [Lean example](NETWORKS.md#the-correspondence) covers a graph
-lemma. The whole development has no formal verification.
+The two theorems of the papers are proved in Lean: the correspondence
+of outcomes and patterns with the six laws, and the recovery of a closed
+manifold from its finite orders. [The coverage list](../papers/LEAN.md)
+gives each statement. The other results in these notes are not formalized,
+except for the [graph lemma](NETWORKS.md#the-correspondence).
 
 The outstanding questions include whether [Share events](SHARE.md#in-motion-share-two-events)
 and a few fixed orders suffice with the six laws and Regroup in two or more spatial dimensions, which

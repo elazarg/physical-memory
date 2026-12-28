@@ -128,8 +128,9 @@ theorem tendsto_dist_sq {σ σ' : ℝ → X} {ρ : ℝ} (hρ : 0 < ρ) (hσ : Is
   simpa using t6.add t4
 
 /-- Polar coordinates at a point of a space with a law of cosines. -/
-theorem exists_polar [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)] (hg : IsForm q C.g) (H : Homogeneous X k r e) (hr : 0 < r) (hk : 0 < k → √k * r < Real.pi)
-    {n : ℕ} (hn : Module.finrank ℝ E = n) (hn0 : 0 < n) :
+theorem exists_polar [RiemannianBundle (fun x : X => TangentSpace 𝓘(ℝ, E) x)] (hg : IsForm q C.g)
+    (H : Homogeneous X k r e) (hr : 0 < r) (hk : 0 < k → √k * r < Real.pi) {n : ℕ} (hn : Module.finrank ℝ E = n)
+    (hn0 : 0 < n) :
     ∃ ρ₀ > 0, ∀ ρ, 0 < ρ → ρ ≤ ρ₀ → ∃ D : EuclideanSpace ℝ (Fin n) → ℝ → X, Polar k q ρ D := by
   obtain ⟨r₀, hr₀, h1⟩ := C.exists_ray
   have hx : C.coord q ∈ (extChartAt 𝓘(ℝ, E) q).target := C.subset (C.near q C.center_mem).2

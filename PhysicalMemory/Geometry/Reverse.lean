@@ -106,7 +106,8 @@ theorem flipArgs_mem {x : Args E F} : flipArgs E F x ∈ ball (C.base F v₀) ρ
 
 theorem Good.neg [FiniteDimensional ℝ F] (h : C.Good A v₀ ρ K) : C.Good A (-v₀) ρ K := by
   have hc : C.form A ∘ flipArgs E F = C.form A := funext form_flip
-  refine ⟨h.pos, fun x hx => ?_, fun x hx hu => ?_, fun x hx w => ?_, fun x hx => ?_, fun x hx => ?_, h.small, fun y hy => ?_⟩
+  refine ⟨h.pos, fun x hx => ?_, fun x hx hu => ?_, fun x hx w => ?_, fun x hx => ?_, fun x hx => ?_, h.small,
+    fun y hy => ?_⟩
   · rw [← hc]
     exact (h.contDiffAt _ (flipArgs_mem.2 hx)).comp x (flipArgs E F).contDiff.contDiffAt
   · have k := h.sqDist_eq _ (flipArgs_mem.2 hx) (by simpa [flipArgs_apply] using hu)
