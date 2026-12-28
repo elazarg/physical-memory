@@ -141,11 +141,13 @@ private theorem model_of_scaled_distances {V : Type} [NormedAddCommGroup V] [Nor
 variable {d : ℕ} [ChartedSpace (EuclideanSpace ℝ (Fin d)) X]
   [RiemannianBundle (fun x : X => TangentSpace (𝓡 d) x)]
 
-/-- A single choice of vectors compares every pair of points. -/
-theorem IsCompleteRiemannian.tangent_model (hX : IsCompleteRiemannian d X) (p : X) :
-    ∃ f : X → EuclideanSpace ℝ (Fin d), (∀ a, ‖f a‖ = dist a p) ∧
-      (CBBZeroComparison X → ∀ a b, dist a b ≤ dist (f a) (f b)) ∧
-      (CATZeroComparison X → ∀ a b, dist (f a) (f b) ≤ dist a b) := by
+/-- Along all segments from `p`, rescaled squared distances tend to the
+squared distances between tangent vectors along a single ultrafilter. -/
+theorem IsCompleteRiemannian.tangent_limits (hX : IsCompleteRiemannian d X) (p : X) :
+    ∃ (c : ℝ → X → X) (f : X → EuclideanSpace ℝ (Fin d)),
+      (∀ t a, t ∈ Icc (0 : ℝ) 1 → Divides p a t (c t a)) ∧ (∀ a, ‖f a‖ = dist a p) ∧
+      ∀ a b, Tendsto (fun t => dist (c t a) (c t b)^2 / t^2) (Ultrafilter.of (𝓝[>] (0 : ℝ)))
+        (𝓝 (dist (f a) (f b)^2)) := by
   have := hX.manifold
   have := hX.smooth
   have := hX.distance
@@ -190,8 +192,15 @@ theorem IsCompleteRiemannian.tangent_model (hX : IsCompleteRiemannian d X) (p : 
     unfold F
     rw [A.dist_map, dist_eq_norm]
     exact he.trans_eq (by ring)
-
   obtain ⟨f, hf, hlim⟩ := model_of_scaled_distances p (fun t a => F (c t a)) D rad err
+  exact ⟨c, f, hc, hf, hlim⟩
+
+/-- A single choice of vectors compares every pair of points. -/
+theorem IsCompleteRiemannian.tangent_model (hX : IsCompleteRiemannian d X) (p : X) :
+    ∃ f : X → EuclideanSpace ℝ (Fin d), (∀ a, ‖f a‖ = dist a p) ∧
+      (CBBZeroComparison X → ∀ a b, dist a b ≤ dist (f a) (f b)) ∧
+      (CATZeroComparison X → ∀ a b, dist (f a) (f b) ≤ dist a b) := by
+  obtain ⟨c, f, hc, hf, hlim⟩ := hX.tangent_limits p
   have hu : (Ultrafilter.of (𝓝[>] (0:ℝ)) : Filter ℝ) ≤ 𝓝[>] (0:ℝ) := Ultrafilter.of_le _
   refine ⟨f,hf,?_,?_⟩
   · intro h a b
