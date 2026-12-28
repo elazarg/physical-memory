@@ -1,5 +1,7 @@
-import HKMM
-import Lean
+module
+
+import all HKMM
+meta import Lean
 
 open Lean Elab Command
 
