@@ -160,15 +160,11 @@ $x_1,x_2,x_3$. Each move is $O(\rho^2)$ by the implicit function theorem.
 At scale zero the three differentials in each step are independent
 by the null direction argument above.
 
-Take $a=(1,1,-1,-1)$ and
-
-$$
- b=(\beta-2,\ 3-2\beta,\ \beta,\ -1),\qquad
- \beta=\frac{2\sqrt2+\sqrt5-3}{2\sqrt2-2}.
-$$
-
-Both lists sum to zero and $\sum a_ix_i=\sum b_jy_j=0$ in the initial
-flat coordinates, **times included**. The list $b$ is unique up to a factor.
+Take $a=(1,1,-1,-1)$. Write $t_j=\sqrt{1+z_j^2}$ and choose $b$ with
+$b_4=-1$ and $\sum b_j=\sum b_jt_j=\sum b_jz_j=0$. This is possible and
+unique since the first three points $(z_j,t_j)$ are not collinear.
+In particular $\sum a_ix_i=\sum b_jy_j=0$ in the initial flat coordinates,
+**times included**.
 Consequently the first variation of $\sum a_i b_j F_{ij}$ under
 **any** moves of the marks vanishes at scale zero. For example, the
 coefficient of a move of $x_i$ is proportional to
@@ -177,13 +173,22 @@ term. After the moves,
 
 $$
  F_{44}=\sum_{ij}a_i b_j F_{ij}
- =\tfrac23\rho^2(K_{13}-K_{23})\sum_j b_jz_j^2+O(\rho^3)<0,
- \qquad \sum_j b_jz_j^2=2\beta-6\approx-1.016.
+ =\tfrac23\rho^2(K_{13}-K_{23})\sum_j b_jz_j^2+O(\rho^3).
 $$
 
-This is exactly the missing contact with the required negative sign.
-The marks $y_j$ must not be placed symmetrically. For $z=(-2,-1,1,2)$ the
-list is $b=(1,-2,2,-1)$, so $\sum b_jz_j^2=0$ and the leading term vanishes.
+We can read off the sign without solving for the weights. Since
+$z_j^2=t_j^2-1$ and $b$ annihilates affine functions of time, replace
+$z_j^2$ by any monic quadratic in $t_j$. Choose its roots to kill the
+first three terms. Their times are $\sqrt2,1,\sqrt2$, so
+
+$$
+ \sum_j b_jz_j^2=\sum_j b_j(t_j-1)(t_j-\sqrt2)
+ =-(\sqrt5-1)(\sqrt5-\sqrt2)<0.
+$$
+
+Thus $F_{44}<0$ for all sufficiently small positive $\rho$.
+For the symmetric choice $z=(-2,-1,1,2)$ the same trick with roots
+$\sqrt2,\sqrt5$ kills **all four** terms, so that choice loses the signal.
 All other strict comparisons persist. Spreading gives the order in
 arbitrarily small neighborhoods.
 
@@ -203,7 +208,7 @@ of the first half as $p'$. Each proper subsegment of the first half
 is uniquely minimizing downstairs. See [STATIC](STATIC.md#a-second-shortest-route).
 In the spherical case normalize the curvature to one, so $a\le\pi/2$.
 
-Use the same flat square of $x$ marks, now with $z=(-1,0,1,2)$.
+Use the same flat square and the same $z=(-1,0,1,2)$.
 Take $F=x_1$, $G=y_4$. Their null coordinate $u=t+x^{(1)}$ is respectively
 the unique minimum and maximum. Apply the
 [conformal concentration of STATIC](STATIC.md#concentrating-a-figure-along-the-ray)
@@ -259,10 +264,10 @@ three-space by shrinking it in a chart. We have not rerun that enumeration.
 
 The general proof is written, unrefereed and not checked in Lean.
 Run `./check.sh round`. It builds the order with 133 comparable pairs.
-It checks the coefficients $b$ and the sign of the leading term for
-nonconstant curvature.
-It tests both directions of every pair numerically at two sizes on
-$S^2\times S^1$, using the product distance. It also checks the
+It computes the weighted sum exactly for both choices of $z$.
+On $S^2\times S^1$ it checks the leading coefficient numerically as
+the square shrinks, and tests both directions of every pair after
+spreading. It also checks the
 [torus comparison](RESOLUTION.md#one-complete-order-for-a-threshold)
 at $p/q=1/2$ on two flat tori. Here all 10,585 pairs of the complete
 146-event example are checked exactly by clearing denominators.

@@ -4,10 +4,10 @@ from itertools import combinations, product
 from math import isqrt, lcm
 
 import numpy as np
-from sympy import Matrix
+from sympy import Matrix, simplify, sqrt
 
 import closed_check as closed
-from tides_check import realize
+from tides_check import realize, solve
 
 # The row order and the choice of signs determine every pair, independently of geometry.
 ROWS = [('x1', ()), ('y1', ('x1',)), ('x2', ('y1',)), ('y2', ('x1', 'x2')),
@@ -35,36 +35,74 @@ def comparisons():
     return hits
 
 
+HEIGHTS = (-1, 0, 1, 2)
+
+
 def leading_term():
-    """The coefficients of the leading term for nonconstant curvature."""
-    def coefficients(z):
-        y = np.array([(1, np.sqrt(1+h*h), h) for h in z]).T
-        b = np.linalg.svd(y)[2][-1]
-        assert np.abs(y @ b).max() < 1e-12
-        return -b/b[3]
-    z = np.array([-1, 0, 1, 2])
-    beta = (2*np.sqrt(2)+np.sqrt(5)-3)/(2*np.sqrt(2)-2)
-    b = coefficients(z)
-    assert np.allclose(b, (beta-2, 3-2*beta, beta, -1))
-    assert np.isclose(b @ z**2, 2*beta-6) and b @ z**2 < -1
-    # Symmetric marks give no information at this order.
-    z = np.array([-2, -1, 1, 2])
-    assert np.isclose(coefficients(z) @ z**2, 0)
-    print(f'Leading term: sum of b z^2 is {2*beta-6:.4f}, and zero for symmetric marks')
+    """Find the dependence using all affine coordinates, including time."""
+    def weighted_sum(z):
+        y = Matrix([(1, sqrt(1+h*h), h) for h in z]).T
+        (b,) = y.nullspace()
+        b = -b/b[3]
+        assert (y*b).applyfunc(simplify).is_zero_matrix
+        return simplify(b.dot(Matrix([h*h for h in z])))
+
+    value = weighted_sum(HEIGHTS)
+    assert simplify(value + (sqrt(5)-1)*(sqrt(5)-sqrt(2))) == 0
+    assert value < 0
+    assert weighted_sum((-2, -1, 1, 2)) == 0
+    print(f'Exact weighted sum: {value}, zero for symmetric marks')
+    return 2*float(value)/3
+
+
+def square(size):
+    """At the equator take e1 along longitude, e2 along the circle and e3 along latitude."""
+    xs = [(0, -1, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1), (0, 0, 0, -1)]
+    ys = [(np.sqrt(1+z*z), 0, z, 0) for z in HEIGHTS]
+    marks = {f'{side}{i}': size*np.array(p) for side, group in [('x', xs), ('y', ys)]
+             for i, p in enumerate(group, 1)}
+    # Keep y1,y2,y3 fixed while solving the fifteen contact equations.
+    for name in ('x1', 'x2', 'x3', 'x4', 'y4'):
+        other = 'y' if name.startswith('x') else 'x'
+        partners = [marks[f'{other}{i}'] for i in (1, 2, 3)]
+        marks[name], _ = solve(marks[name], partners, closed.gap)
+    for i, j in product(range(1, 5), repeat=2):
+        if (i, j) != (4, 4):
+            assert abs(closed.gap(marks[f'x{i}'], marks[f'y{j}'])) < 1e-12
+    return marks
+
+
+def spread_and_check(marks, hits):
+    """Test every directed comparison after replacing the contacts by strict signs."""
+    _, copies, defect = realize(marks, ROWS, ('x4', 'y4'), closed.gap, closed.metric, .2)
+    assert defect < 0
+    events = [copies[name][signs] for name, signs in LABELS]
+    margin = min(closed.gap(a, b) * (1 if (i, j) in hits else -1)
+                 for i, a in enumerate(events) for j, b in enumerate(events) if i != j)
+    assert margin > 1e-12, margin
+    return margin
 
 
 def curved(hits):
-    """Numerical comparison of every pair in an ordinary product with space S² × S¹."""
+    """S² × S¹ has K13 = 1 and K23 = 0 in the frame of square()."""
+    expected = leading_term()
+    error = np.inf
+    for size in (.2, .1, .05, .025):
+        marks = square(size)
+        x, y = marks['x4'], marks['y4']
+        # The note measures squared intervals in units of size² before dividing by size².
+        coefficient = ((y[0]-x[0])**2 - closed.far(x, y)**2) / size**4
+        assert coefficient < 0 and abs(coefficient-expected) < error
+        error = abs(coefficient-expected)
+        margin = spread_and_check(marks, hits)
+        print(f'Square, size {size}: coefficient {coefficient:.6f}, least margin {margin:.2g}')
+    assert error < .001
+
+    # Keep the independent nonsymmetric examples used in CLOSED.
     turn = np.linalg.qr(np.random.default_rng(1).normal(size=(3, 3)))[0]
     for size in (.4, .2):
-        _, copies, defect = realize(closed.figure(size, turn), ROWS, ('x4', 'y4'),
-                                    closed.gap, closed.metric, .2)
-        assert defect < 0
-        events = [copies[name][signs] for name, signs in LABELS]
-        margins = [closed.gap(a, b) * (1 if (i, j) in hits else -1)
-                   for i, a in enumerate(events) for j, b in enumerate(events) if i != j]
-        assert min(margins) > 1e-12, min(margins)
-        print(f'Sphere times circle, size {size}: least directed margin {min(margins):.2g}')
+        margin = spread_and_check(closed.figure(size, turn), hits)
+        print(f'Rotated figure, size {size}: least margin {margin:.2g}')
 
 
 def clock():
@@ -153,5 +191,4 @@ if __name__ == '__main__':
     target = comparisons()
     print(f'Order: {len(LABELS)} events, {len(target)} comparisons')
     torus(target)
-    leading_term()
     curved(target)
