@@ -375,14 +375,20 @@ half of itself (`LocalMetric.eqOn`). Proposition 6.3 uses a consequence, `Wide`,
 | `lem:regular` | Lemma A.1 | proved as `lem_regular`. The given order isomorphism of products is a smooth conformal isometry preserving the future timelike cone |
 | `rem:local` | Remark after Lemma A.1 | proved as `rem_local` using the diamond basis and local squared intervals of the remark. See [below](#the-theorems-of-hawking-king-mccarthy-and-malament) |
 
-The note `overleaf/finite-orders.tex` (at the same revision) contains two additions to the geometry paper: bounds on the size of
-distinguishing posets, and distances that are not smooth. Only one lemma of it is formalized.
+The note `overleaf/finite-orders.tex` (at revision `e6cce8d`) asks what finitely many orders tell about a manifold. Its main theorem
+is formalized. The formal proof places the events by explicit displacements and uses constant curvature where two shortest paths meet.
 
 | Label | Printed | Status |
 |---|---|---|
-| `thm:size`, `lem:cells`, `lem:figure`, `lem:clock`, `lem:compare` | Theorem 2.1, Lemmas 2.2 to 2.5 | not formalized. The proofs are also in [RESOLUTION](../notes/RESOLUTION.md) |
-| `lem:table` | Lemma 3.2 | proved as `hamming_orders` in `Notes.lean` |
-| `thm:rough`, `lem:copy`, `thm:surfaces`, `lem:visible` | Theorem 3.1, Lemma 3.3, Theorem 3.4, Lemma 3.5 | not formalized. See also [ONEPOINT](../notes/ONEPOINT.md) and [SURFACES](../notes/SURFACES.md) |
+| `thm:round` | Theorem 1.1 | proved as `round_iff` in `Notes.lean` |
+| `lem:halving`, `prop:exclusion` | Lemma 2.1, Proposition 2.2 | proved as `round_exclusion` and `round_flat` |
+| `lem:spread` | Lemma 2.3 | not formalized. The placements are constructed directly |
+| `prop:curved` | Proposition 2.4 | proved as `round_local` |
+| `prop:twopaths` | Proposition 2.5 | proved for constant curvature as `round_two_paths` |
+| `cor:asymmetry` | Corollary 2.6 | not formalized |
+| `thm:size`, `lem:cells`, `lem:clock`, `lem:compare` | Theorem 3.1, Lemmas 3.2 to 3.4 | not formalized. See also [RESOLUTION](../notes/RESOLUTION.md) |
+| `lem:table` | Lemma 4.2 | proved as `hamming_orders` in `Notes.lean` |
+| `thm:rough`, `lem:copy`, `thm:surfaces`, `lem:visible` | Theorem 4.1, Lemma 4.3, Theorem 4.4, Lemma 4.5 | not formalized. See also [ONEPOINT](../notes/ONEPOINT.md) and [SURFACES](../notes/SURFACES.md) |
 
 Section 7 needs the square of the distance to be more than twice differentiable. In a metric of class
 $C^{n+1}$ this function is of class $C^{n+1}$ near the diagonal (`Segments.contDiffOn_sq_dist_of`), and `exists_chart_segments`

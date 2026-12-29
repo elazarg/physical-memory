@@ -10,8 +10,9 @@ refereed them. For spaces of the same dimension, at least two, it needs only an 
 finite orders when the source is not a round sphere. The proof for a source of
 constant curvature is in [cut points](../notes/CUTPOINTS.md). It uses events that
 light reaches along two shortest routes, instead of windings and rotation
-multiplicities. Bounds on the size of distinguishing posets and distances that are not smooth are in a separate
-note, `finite-orders.tex`. The memory paper is in `memory.tex`. It proves
+multiplicities. A separate note, `finite-orders.tex`, asks what finitely many
+orders tell. It gives [one order of 35 events](../notes/ROUND.md) that occurs over every closed three-manifold except the round
+spheres, bounds on the size of distinguishing posets, and results on distances that are not smooth. The memory paper is in `memory.tex`. It proves
 the theorem on programs and patterns, the six laws with their independence, and the equivalences with x86-TSO and
 single-writer release-acquire. The step to closed manifolds comes last and is the only part that uses the geometry
 paper. It uses other names for the laws than the notes, listed in a comment of the source. The short labels below are for
