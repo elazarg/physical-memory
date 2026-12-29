@@ -184,4 +184,61 @@ theorem split_square {k l : ℝ} (h : l < k) :
     · exact mul_pos hε hb
     · exact mul_neg_of_pos_of_neg hε hb
 
+/-- The only target whose positive set separates one diagonal of the
+square from the other. It will use the two distant routes. -/
+def far : Target := y₄ ⟨(true,true,false), by decide⟩
+
+private def lastCol (s : Last) : Vec :=
+  fitCol (if s.val.1 then 1 else -4) (if s.val.2.1 then 1 else -4) (if s.val.2.2 then 3 else -1)
+
+private theorem last_sign (s : Last) (hs : y₄ s ≠ far) (x : Source) :
+    Signed (hit x (y₄ s)) (col (lastCol s) x) := by
+  cases x with
+  | x₁ => simp [lastCol, hit, Signed]; split <;> norm_num
+  | x₂ => simp [lastCol, hit, Signed]; split <;> norm_num
+  | x₃ => simp [lastCol, hit, Signed]; split <;> norm_num
+  | x₄ =>
+    obtain ⟨⟨a,b,c⟩,_⟩ := s
+    cases a <;> cases b <;> cases c <;> norm_num [far, lastCol, hit, Signed] at *
+
+private def flatCol (L N : ℝ) : Target → Vec
+  | y₄ s => N • lastCol s
+  | y => cols L y
+
+/-- All but one target can be handled by a small perturbation in flat space. -/
+theorem flat_square : ∃ (u : Source → Vec) (v : Target → Vec),
+    ∀ x y, y ≠ far → Signed (hit x y) (gap 0 0 x y (u x) (v y)) := by
+  obtain ⟨L,hL⟩ := (eventually_all.mpr fun x => eventually_all.mpr fun y => split_signs x y).exists
+  have h (x : Source) (y : Target) : ∀ᶠ N in atTop, y ≠ far →
+      Signed (hit x y) (gap 0 0 x y (rows L x) (flatCol L N y)) := by
+    have hzero : sectionCoeff 0 0 x = 0 := by cases x <;> rfl
+    simp only [gap, hzero, zero_mul, zero_add]
+    cases y with
+    | y₁ | y₂ | y₃ => exact .of_forall fun _ _ => hL x _ (by cases x <;> simp [corner])
+    | y₄ s =>
+      by_cases he : y₄ s = far
+      · exact .of_forall fun _ hne => (hne he).elim
+      have hc := last_sign s he x
+      let d := col (lastCol s) x
+      let a := row (rows L x) (y₄ s)
+      filter_upwards [eventually_gt_atTop (-a/d)] with N hN _
+      have eq : col (flatCol L N (y₄ s)) x = N*d := by
+        simp only [d, flatCol, col, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
+        ring
+      rw [eq]
+      change Signed _ (a+N*d)
+      change Signed _ d at hc
+      unfold Signed at hc ⊢
+      split
+      · rename_i hb
+        rw [ite_eq_left hb] at hc
+        have heq : -a < N*d := (div_lt_iff₀ hc).mp hN
+        linarith only [heq]
+      · rename_i hb
+        rw [ite_eq_right hb] at hc
+        have heq : N*d < -a := (div_lt_iff_of_neg hc).mp hN
+        linarith only [heq]
+  obtain ⟨N,hN⟩ := (eventually_all.mpr fun x => eventually_all.mpr (h x)).exists
+  exact ⟨rows L,flatCol L N,hN⟩
+
 end PhysicalMemory.RoundTest

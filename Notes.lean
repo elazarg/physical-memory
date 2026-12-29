@@ -43,7 +43,7 @@ public import PhysicalMemory.FlatClassification
 public import PhysicalMemory.WaitCriterion
 public import PhysicalMemory.WaitAsymptotic
 public import PhysicalMemory.Hamming
-public import PhysicalMemory.RoundTest.Cut
+public import PhysicalMemory.RoundTest.Round
 
 /-!
 # Audited statements from the research notes and slides
@@ -993,7 +993,7 @@ theorem round_flat : ¬ OccursOver (EuclideanSpace ℝ (Fin 3)) RoundTest.before
 
 open Manifold Bundle in
 omit [Nonempty X] in
-/-- ROUND. The remaining case for identifying the round sphere. -/
+/-- ROUND. Reduction to constant curvature and a pair of shortest routes. -/
 theorem round_or_short_cut [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) X]
     [RiemannianBundle (fun x : X => TangentSpace (𝓡 3) x)]
     (hX : IsClosedRiemannian 3 X) (h : ¬ OccursOver X RoundTest.before) :
@@ -1001,5 +1001,20 @@ theorem round_or_short_cut [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fi
       ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin 3)) X k ∧
         ∀ x : X, ∃ y, TwoPaths x y ∧ Short k (dist x y) :=
   RoundTest.round_or_short_cut hX h
+
+omit [Nonempty X] in
+/-- ROUND. Use the two routes for one target and keep the other 34 events near the source. -/
+theorem round_two_paths [MetricSpace X] {k r e : ℝ} (H : ConstantSpace X k r e 3)
+    {p q : X} (ht : TwoPaths p q) (hs : Short k (dist p q)) : OccursOver X RoundTest.before :=
+  RoundTest.two_paths H ht hs
+
+open Manifold Bundle in
+omit [Nonempty X] in
+/-- ROUND. Absence of the specified 35-event order identifies the round sphere up to scale. -/
+theorem round_iff [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) X]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 3) x)]
+    (hX : IsClosedRiemannian 3 X) :
+    ¬ OccursOver X RoundTest.before ↔ Similar X (UnitSphere (EuclideanSpace ℝ (Fin 4))) :=
+  RoundTest.round_iff hX
 
 end Notes

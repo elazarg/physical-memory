@@ -204,7 +204,9 @@ every signal arrives. The fixed-table model is described below the table.
 | `round_local` | In dimension at least three, [two different sectional curvatures at one point](../PhysicalMemory/RoundTest/Isotropy.lean) give an occurrence in every neighborhood of that point, using ambient distances. |
 | `schur` | On a smooth connected manifold of dimension at least three, equality of all sectional curvatures at each point implies [one constant curvature](../PhysicalMemory/RoundTest/Constant.lean) on the whole manifold. |
 | `round_constant` | Absence of the 35 events forces constant curvature on such a manifold. Neither completeness nor compactness is needed. |
-| `round_or_short_cut` | In the closed three-dimensional case a space missing the order is round or has constant curvature with [two shortest routes](../PhysicalMemory/RoundTest/Cut.lean) from every point to some other point, before the first possible spherical focus. Excluding the latter alternative is still open in Lean. |
+| `round_or_short_cut` | In the closed three-dimensional case a space missing the order is round or has constant curvature with [two shortest routes](../PhysicalMemory/RoundTest/Cut.lean) from every point to some other point, before the first possible spherical focus. |
+| `round_two_paths` | In such a constant-curvature space [two routes to one point](../PhysicalMemory/RoundTest/Routes.lean) before the first focus suffice for the order. One target is distant and [the other 34 events](../PhysicalMemory/RoundTest/Nearby.lean) are placed in a small polar chart. |
+| `round_iff` | On a smooth connected closed Riemannian three-manifold the 35-event order is [absent exactly on a round sphere up to scale](../PhysicalMemory/RoundTest/Round.lean). |
 
 The [ROUND](../notes/ROUND.md) tests use ordinary time, speed one and free
 event positions. All incomparable pairs must be strictly spacelike. The

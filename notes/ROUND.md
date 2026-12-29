@@ -293,6 +293,67 @@ It also shows that the original 43-event order has the same negative
 answer on exactly the round sphere. For that order the sphere exclusion
 above works directly, with no omitted vectors.
 
+### A direct construction with one distant target
+
+Here is a shorter argument for the 35 events, as used in
+[Lean](../PhysicalMemory/RoundTest/Round.lean). In the closed case
+[the cut point argument](../PhysicalMemory/RoundTest/Cut.lean)
+gives either a round sphere or two shortest routes from some $p$ to
+some $q$ at distance $L>0$, with $L<\pi/\sqrt k$ if $k>0$.
+We use $q$ for just **one** target, the $y_4$ copy labelled $(+,+,-)$.
+
+Why this one? Its four signs are $+,+,-,-$. On the square these
+separate the diagonals, which no affine function can do. For all
+other $y_4$ copies choose the first two values from $1,-4$ and
+the third from $3,-1$, according to sign. The fourth, the first
+plus the second minus the third, is then strictly negative.
+Multiply these column functions by a large number so they dominate
+the row contributions. For the earlier columns use the same
+splitting of zeros as above. With these displacements multiplied
+by a small positive parameter, the first-order signs are strict
+and copies on the same side are spacelike. This places the
+[other 34 events in flat space](../PhysicalMemory/RoundTest/Nearby.lean)
+arbitrarily close to the unperturbed configuration.
+
+Among the initial unit directions of shortest routes to $q$ take
+one $u$ and [a nearest other one](../PhysicalMemory/RoundTest/Fan.lean)
+$v$. Indeed, sufficiently close directions give routes that stay
+close up to $L$. The constant-curvature cosine law then propagates
+along the pair. At the common endpoint the generalized sine of $L$
+is nonzero, forcing the two directions to agree. Thus $u$ is isolated
+and the other directions form a nonempty compact set.
+
+[Place the square](../PhysicalMemory/RoundTest/Chord.lean) on the
+unit sphere of directions at $p$, with $u,v$ at $x_1,x_2$. Its
+center is $m=(u+v)/2$ and its radius is $a=|u-v|/2$. For the second
+diagonal take a diameter perpendicular to both $m$ and $u-v$.
+Its endpoints $w$ are closer to $u$ than $v$ is, so neither starts
+a shortest route to $q$. For some $c>0$ and all small $t>0$,
+$$
+ d(\exp_p(tw),q)> L-t+2ct.
+$$
+To see the [uniform gap](../PhysicalMemory/RoundTest/Deficit.lean),
+let the shortest route from $\exp_p(tw)$ to $q$ cross a fixed
+small sphere of radius $h$ about $p$. Near $\exp_p(hw)$ the
+remaining distance exceeds $L-h$ by a fixed amount. Away from
+there the angle at $p$ is bounded below, so the cosine law gives
+a first leg longer than $h-t$ by at least a fixed multiple of $t$.
+In directions $u,v$ the distance to $q$ is exactly $L-t$.
+
+Scale the flat construction by $a$ about its center and translate
+the center to $m$. Each unperturbed local target $(s,z)$ now has
+$|z|\le |m|+a|z_j|<1+s$. Reduce $c$ and choose the perturbation
+so that all local targets still satisfy $|z|<1-c+s$ and each source
+has absolute time plus distance from its corner less than $c$.
+
+Finally send $(s,z)$ to $(ts,\exp_p(tz))$ and put the distant target
+at $(L-t+ct,q)$. All strict local signs persist since
+[distances divided by $t$](../PhysicalMemory/RoundTest/Zoom.lean)
+tend to the flat distances. The source errors cost less than $ct$
+for small $t$, giving the required diagonal signs. The bound on
+$|z|$ and the triangle inequality keep every local target spacelike
+to the distant one. This [finishes the placement](../PhysicalMemory/RoundTest/Routes.lean).
+
 ## How small could the test be?
 
 Require a nonvacuous negative answer. The order must be absent from
@@ -309,19 +370,15 @@ three-space by shrinking it in a chart. We have not rerun that enumeration.
 
 ## Checks
 
-The full proof is unrefereed. [Lean](../papers/LEAN.md) checks the
-35-event order, its exclusion on the round sphere and in Euclidean
-three-space, and its occurrence near any point with two different
-sectional curvatures. With [Schur's theorem](../PhysicalMemory/Geometry/Schur.lean)
-this proves that absence forces constant curvature in every smooth
-connected Riemannian space of dimension at least three.
-
-In the closed three-dimensional case Lean [reduces the remaining
-direction](../PhysicalMemory/RoundTest/Cut.lean) to spaces of constant
-curvature $k$ where every point has two shortest routes to some other
-point, at distance strictly less than $\pi/\sqrt{k}$ when $k>0$.
-Turning such routes into the 35 events remains on paper. The 43-event
-variant and the lower bound are not certified here.
+[Lean](../papers/LEAN.md) checks the full 35-event equivalence
+(`Notes.round_iff`), including the direct constructions above. It
+also checks exclusion in Euclidean three-space and occurrence in
+every neighborhood of a point with unequal sectional curvatures.
+Together with [Schur's theorem](../PhysicalMemory/Geometry/Schur.lean)
+this gives constant curvature from absence in any smooth connected
+Riemannian space of dimension at least three. The 43-event variant
+and the lower bound remain outside this certification. The result
+has not been refereed.
 
 Run `./check.sh round`. It builds the order with 133 comparable pairs.
 It computes the weighted sum exactly for both choices of $z$.

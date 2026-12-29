@@ -35,7 +35,7 @@ private theorem small : Tendsto (fun r : ℝ => r) (𝓝[>] 0) (𝓝 0) :=
 
 private theorem eventually_pos : ∀ᶠ r : ℝ in 𝓝[>] 0, 0 < r := self_mem_nhdsWithin
 
-private theorem time_pos (y : Target) : 0 < time y := by cases y <;> simp [time]
+theorem time_pos (y : Target) : 0 < time y := by cases y <;> simp [time]
 
 theorem time_sq (y : Target) : time y ^ 2 = 1 + height y ^ 2 := by
   cases y <;> norm_num [time, height]
@@ -109,11 +109,11 @@ private theorem between_groups (H : Tangent M) (x y : Vec) (s t : ℝ) (u v : Mo
   rw [div_pow, div_lt_div_iff_of_pos_right (pow_pos hp 2)] at hr
   exact hr
 
-private theorem sources {x z : Source} (hn : foot x ≠ foot z) :
+theorem sources {x z : Source} (hn : foot x ≠ foot z) :
     ((0 : ℝ)-0)^2 < normSq (foot z - foot x) := by
   cases x <;> cases z <;> norm_num [foot, normSq, dot] at *
 
-private theorem targets {y z : Target} (hn : peak y ≠ peak z) :
+theorem targets {y z : Target} (hn : peak y ≠ peak z) :
     (time z - time y)^2 < normSq (peak z - peak y) := by
   have ht : time z * time y - height z * height y > 1 := by
     have h : height z ≠ height y := fun he => hn (by simp [peak, he])
@@ -127,6 +127,27 @@ private theorem targets {y z : Target} (hn : peak y ≠ peak z) :
     linarith [(abs_lt.mp ha).2]
   simp only [normSq, dot, peak, Prod.fst_sub, Prod.snd_sub]
   nlinarith only [ht, time_sq y, time_sq z]
+
+/-- Assemble the two antichains and all cross comparisons. -/
+theorem occurs_of (P : Source → ℝ × X) (Q : Target → ℝ × X)
+    (hx : ∀ x z, x ≠ z → Spacelike (P x) (P z)) (hy : ∀ y w, y ≠ w → Spacelike (Q y) (Q w))
+    (hc : ∀ x y, if hit x y then Before (P x) (Q y) else Spacelike (P x) (Q y)) :
+    OccursOver X before := by
+  let R : Event → ℝ × X := Sum.elim P Q
+  refine ⟨fun i => (R i).1, fun i => (R i).2, ?_, ?_⟩
+  · rintro (x|y) (z|w) hxy <;> try contradiction
+    have h := hc x w
+    simp only [show hit x w = true from hxy, ↓reduceIte] at h
+    exact h
+  · rintro (x|y) (z|w) hn h₁ h₂
+    · exact hx x z (fun he => hn (by rw [he]))
+    · have h := hc x w
+      simp only [show ¬ hit x w = true from h₁] at h
+      exact h
+    · have h := hc z y
+      simp only [show ¬ hit z y = true from h₂] at h
+      exact Spacelike.symm h
+    · exact hy y w (fun he => hn (by rw [he]))
 
 /-- Every sufficiently small positive radius works, with a fixed displacement
 for each of the 35 labels. -/
@@ -155,25 +176,16 @@ theorem occurs_near (H : Tangent M) (S : Square M k l) (h : l < k)
         have hh : height y = height z := congrArg (fun p : Vec => p.2.2) he
         exact (sq_eq_sq₀ (time_pos y).le (time_pos z).le).mp (by rw [time_sq, time_sq, hh])
       simp only [P, Sum.elim_inr, he, ht]
-      exact (within_group H _ _ _ _ (hs.targets y z hn he)).mono fun _ hr _ => hr
+      exact (within_group H _ _ _ _ (hs.targets y z trivial trivial hn he)).mono fun _ hr _ => hr
     exact (between_groups H _ _ _ _ _ _ (targets he)).mono fun _ hr _ => hr
-  have he := eventually_all.mpr fun x => eventually_all.mpr fun y => cross H S x y (u x) (v y) (hs.signs x y)
+  have he := eventually_all.mpr fun x => eventually_all.mpr fun y => cross H S x y (u x) (v y) (hs.signs x y trivial)
   obtain ⟨r,hm,hc,hx',hy'⟩ := ((eventually_all.mpr mem).and (he.and
     ((eventually_all.mpr fun x => eventually_all.mpr (hx x)).and
       (eventually_all.mpr fun y => eventually_all.mpr (hy y))))).exists
-  refine ⟨fun i => (P i r).1, fun i => ⟨(P i r).2, hm i⟩, ?_, ?_⟩
-  · rintro (x|y) (z|w) hxy <;> try contradiction
-    have h := hc x w
-    simp only [show hit x w = true from hxy, ↓reduceIte] at h
-    exact h
-  · rintro (x|y) (z|w) hn h₁ h₂
-    · exact hx' x z (fun he => hn (by rw [he]))
-    · have h := hc x w
-      simp only [show ¬ hit x w = true from h₁] at h
-      exact h
-    · have h := hc z y
-      simp only [show ¬ hit z y = true from h₂] at h
-      exact Spacelike.symm h
-    · exact hy' y w (fun he => hn (by rw [he]))
+  exact occurs_of (X := U) (fun x => ((P (.inl x) r).1, ⟨(P (.inl x) r).2, hm _⟩))
+    (fun y => ((P (.inr y) r).1, ⟨(P (.inr y) r).2, hm _⟩))
+    hx' hy' (fun x y => by
+      have hh := hc x y
+      cases hb : hit x y <;> simp only [hb, Bool.false_eq_true, ↓reduceIte] at hh ⊢ <;> exact hh)
 
 end PhysicalMemory.RoundTest

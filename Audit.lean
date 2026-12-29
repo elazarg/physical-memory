@@ -64,7 +64,7 @@ def noteStatements : List Name :=
     `both_impossible_classification,
     `cartan_hyperbolic, `hyperbolic_ptolemy, `wait_negative_criterion, `wait_cutoff, `wait_criterion,
     `max_section, `wait_small_comparison, `wait_cubic_upper, `wait_asymptotic,
-    `round_order, `round_exclusion, `round_flat, `round_or_short_cut]
+    `round_order, `round_exclusion, `round_flat, `round_or_short_cut, `round_two_paths, `round_iff]
 
 def badAxioms (n : Name) : CommandElabM (Array Name) := do
   return (← liftCoreM (collectAxioms n)).filter (· ∉ [``propext, ``Classical.choice, ``Quot.sound])

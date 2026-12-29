@@ -45,13 +45,13 @@ private theorem change (k l : ℝ) (x : Source) (y : Target) (u v : Vec) :
 
 private theorem sameX {x z : Source} (he : foot x = foot z) :
     (∀ k l, sectionCoeff k l x = sectionCoeff k l z) ∧
-    ((∀ y, hit x y = hit z y) → x = z) := by
+    ((∀ y, y ≠ far → hit x y = hit z y) → x = z) := by
   refine ⟨?_, ?_⟩
   · cases x <;> cases z <;> norm_num [foot, sectionCoeff] at *
   · intro h
-    have h₁ := h (y₁ false)
-    have h₂ := h (y₂ default)
-    have h₃ := h (y₃ default)
+    have h₁ := h (y₁ false) (by simp [far])
+    have h₂ := h (y₂ default) (by simp [far])
+    have h₃ := h (y₃ default) (by simp [far])
     cases x <;> cases z <;> norm_num [foot, hit] at * <;> grind [Prod.ext, Subtype.ext]
 
 private theorem sameY {y z : Target} (he : peak y = peak z) :
@@ -77,38 +77,48 @@ private theorem separated {u v : Motion} (hne : u ≠ v)
 private theorem same_sign {a b : Bool} {r s : ℝ} (ha : Signed a r) (hb : Signed b s) (h : r = s) : a = b := by
   cases a <;> cases b <;> simp [Signed] at * <;> linarith
 
-structure Split (k l : ℝ) (u : Source → Motion) (v : Target → Motion) : Prop where
-  signs : ∀ x y, Signed (hit x y) (effect k l x y (u x) (v y))
+structure Split (k l : ℝ) (u : Source → Motion) (v : Target → Motion) (keep : Target → Prop := fun _ => True) : Prop where
+  signs : ∀ x y, keep y → Signed (hit x y) (effect k l x y (u x) (v y))
   sources : ∀ x z, x ≠ z → foot x = foot z → ((u z).1-(u x).1)^2 < normSq ((u z).2-(u x).2)
-  targets : ∀ y z, y ≠ z → peak y = peak z → ((v z).1-(v y).1)^2 < normSq ((v z).2-(v y).2)
+  targets : ∀ y z, keep y → keep z → y ≠ z → peak y = peak z → ((v z).1-(v y).1)^2 < normSq ((v z).2-(v y).2)
 
-theorem motions {k l : ℝ} (h : l < k) :
-    ∃ (u : Source → Motion) (v : Target → Motion), Split k l u v := by
-  obtain ⟨a,b,hs⟩ := split_square h
+theorem displace {k l : ℝ} (keep : Target → Prop) (hk : ∀ y, y ≠ far → keep y)
+    {a : Source → Vec} {b : Target → Vec} (hs : ∀ x y, keep y → Signed (hit x y) (gap k l x y (a x) (b y))) :
+    ∃ (u : Source → Motion) (v : Target → Motion), Split k l u v keep := by
   let u (x) := moveX x (a x)
   let v (y) := moveY y (b y)
-  have hh (x y) : Signed (hit x y) (effect k l x y (u x) (v y)) := by
+  have hh (x y) (hy : keep y) : Signed (hit x y) (effect k l x y (u x) (v y)) := by
     unfold u v
     rw [change]
-    exact hs x y
+    exact hs x y hy
   refine ⟨u,v,hh,?_,?_⟩
   · intro x z hn he
-    obtain ⟨hk,hxz⟩ := sameX he
+    obtain ⟨hec,hxz⟩ := sameX he
     apply separated
     · intro heq
       apply hn
-      exact hxz fun y => same_sign (hh x y) (hh z y) (by rw [effect, effect, heq, he, hk])
+      exact hxz fun y hy => same_sign (hh x y (hk y hy)) (hh z y (hk y hy)) (by rw [effect, effect, heq, he, hec])
     · simp only [u, moveX, he, normSq, dot, Prod.fst_sub, Prod.snd_sub]
       have hr := sq_nonneg ((a x).1-(a z).1)
       have ht := sq_nonneg ((a x).2.2-(a z).2.2)
       cases z <;> simp only [foot] <;> nlinarith only [hr,ht]
-  · intro y z hn he
+  · intro y z hy hz hn he
     obtain ⟨hh',ht,hyz⟩ := sameY he
     apply separated
     · intro heq
       apply hn
-      exact hyz fun x => same_sign (hh x y) (hh x z) (by rw [effect, effect, heq, he, hh', ht])
+      exact hyz fun x => same_sign (hh x y hy) (hh x z hz) (by rw [effect, effect, heq, he, hh', ht])
     · simp only [normSq, dot, Prod.fst_sub, Prod.snd_sub, show ∀ i, (v i).2.2.2 = 2*(v i).1 from fun i => rfl]
       nlinarith [sq_nonneg ((v z).2.1 - (v y).2.1), sq_nonneg ((v z).2.2.1 - (v y).2.2.1)]
+
+theorem motions {k l : ℝ} (h : l < k) :
+    ∃ (u : Source → Motion) (v : Target → Motion), Split k l u v := by
+  obtain ⟨a,b,hs⟩ := split_square h
+  exact displace (fun _ => True) (fun _ _ => trivial) (a := a) (b := b) (fun x y _ => hs x y)
+
+theorem flat_motions :
+    ∃ (u : Source → Motion) (v : Target → Motion), Split 0 0 u v (· ≠ far) := by
+  obtain ⟨_,_,hs⟩ := flat_square
+  exact displace (· ≠ far) (fun _ h => h) hs
 
 end PhysicalMemory.RoundTest
