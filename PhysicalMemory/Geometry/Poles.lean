@@ -296,21 +296,19 @@ theorem dist_eq_of_maxima (H : ConstantSpace X k r e n) (hn : 2 ≤ n) {U : Set 
     · rw [u1, u2, dist_comm, d0q]; ring
     · rw [u1', u2', dist_comm, d0q]; ring
 
-/-- Both alternatives together. -/
-theorem exists_poles (H : ConstantSpace X k r e n) (hn : 2 ≤ n) {U : Set X} (hU : IsOpen U) (hne : U.Nonempty)
-    (h : (∃ x ∈ U, ∃ w ≠ x, ∀ y, dist x y + dist y w = dist x w) ∨ SumsHaveMaxima U) :
-    0 < k ∧ ∃ x w : X, √k * dist x w = Real.pi ∧ ∀ y, dist x y + dist y w = dist x w := by
-  rcases h with ⟨x, -, w, hw, h⟩ | hmax
-  · obtain ⟨h1, h2⟩ := H.exists_poles_of_unique hn hw h
-    exact ⟨h1, x, w, h2, h⟩
-  obtain ⟨x, hx⟩ := hne
+/-- If all cuts from one point occur at the spherical distance,
+every shortest path from it extends to the same opposite point. -/
+theorem poles_of_cuts (H : ConstantSpace X k r e n) (hn : 2 ≤ n) (x : X)
+    (h : ∀ w, x ≠ w → TwoPaths x w → (0 < k → √k * dist x w ≤ Real.pi) →
+      0 < k ∧ √k * dist x w = Real.pi) :
+    0 < k ∧ ∃ w : X, √k * dist x w = Real.pi ∧ ∀ y, dist x y + dist y w = dist x w := by
   have cut : ∀ y, x ≠ y → ∃ w, dist x w = dist x y + dist y w ∧ 0 < k ∧ √k * dist x w = Real.pi := fun y hxy => by
     obtain ⟨w, h1, h2, h3⟩ := H.exists_cut hn hxy
     have h4 : x ≠ w := dist_pos.1 (by linarith [dist_pos.2 hxy, dist_nonneg (x := y) (y := w)])
-    exact ⟨w, h1, H.dist_eq_of_maxima hn hU hmax hx h4 h2 h3⟩
+    exact ⟨w, h1, h w h4 h2 h3⟩
   obtain ⟨c, hc, -, y₁, -, -, -, -, -, d₁, -⟩ := H.three x 1 one_pos
   obtain ⟨w, -, hk, hw⟩ := cut y₁ (dist_pos.1 (by rwa [d₁]))
-  refine ⟨hk, x, w, hw, fun y => ?_⟩
+  refine ⟨hk, w, hw, fun y => ?_⟩
   rcases eq_or_ne x y with rfl | hxy
   · rw [dist_self, zero_add]
   obtain ⟨w', h1, -, hw'⟩ := cut y hxy
@@ -323,6 +321,17 @@ theorem exists_poles (H : ConstantSpace X k r e n) (hn : 2 ≤ n) {U : Set X} (h
   have := H.meet hn hk hw one_pos hG.localRay hG'.localRay (G0.trans G0'.symm)
   rw [G1, G1'] at this
   rw [this]; exact h1.symm
+
+/-- Both alternatives together. -/
+theorem exists_poles (H : ConstantSpace X k r e n) (hn : 2 ≤ n) {U : Set X} (hU : IsOpen U) (hne : U.Nonempty)
+    (h : (∃ x ∈ U, ∃ w ≠ x, ∀ y, dist x y + dist y w = dist x w) ∨ SumsHaveMaxima U) :
+    0 < k ∧ ∃ x w : X, √k * dist x w = Real.pi ∧ ∀ y, dist x y + dist y w = dist x w := by
+  rcases h with ⟨x, -, w, hw, h⟩ | hmax
+  · obtain ⟨h1, h2⟩ := H.exists_poles_of_unique hn hw h
+    exact ⟨h1, x, w, h2, h⟩
+  obtain ⟨x, hx⟩ := hne
+  obtain ⟨hk, w, hw, hall⟩ := H.poles_of_cuts hn x fun _ hne' => H.dist_eq_of_maxima hn hU hmax hx hne'
+  exact ⟨hk, x, w, hw, hall⟩
 
 end ConstantSpace
 

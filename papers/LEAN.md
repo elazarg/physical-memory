@@ -198,6 +198,19 @@ every signal arrives. The fixed-table model is described below the table.
 | `wait_small_comparison` | On a closed manifold with any nonzero upper curvature bound, [comparison with the model square](../PhysicalMemory/SmallWait.lean) holds for every placement at all sufficiently small scales. |
 | `wait_cubic_upper` | If all sectional curvatures on a closed manifold are at most $K$, then for every $k>K$ the 12 operations cannot beat $(2-\sqrt2)D+(\sqrt2/48)kD^3$ for sufficiently small $D>0$. |
 | `wait_asymptotic` | In dimension at least two on a closed manifold, subtracting the flat cutoff from the observed cutoff and dividing by $D^3$ gives [a limit](../PhysicalMemory/WaitAsymptotic.lean) of $\sqrt2/48$ times the largest sectional curvature. |
+| `round_order` | The [order of ROUND](../PhysicalMemory/RoundTest/Order.lean) is a strict partial order on 35 events. |
+| `round_exclusion` | No round three-sphere up to scale admits this order, with freely chosen times and positions. The [rank obstruction](../PhysicalMemory/RoundTest/Rank.lean) needs only the signs of the pairings and a zero diagonal. |
+| `round_flat` | The same order is [impossible in Euclidean three-space](../PhysicalMemory/RoundTest/Exclusion.lean). |
+| `round_local` | In dimension at least three, [two different sectional curvatures at one point](../PhysicalMemory/RoundTest/Isotropy.lean) give an occurrence in every neighborhood of that point, using ambient distances. |
+| `schur` | On a smooth connected manifold of dimension at least three, equality of all sectional curvatures at each point implies [one constant curvature](../PhysicalMemory/RoundTest/Constant.lean) on the whole manifold. |
+| `round_constant` | Absence of the 35 events forces constant curvature on such a manifold. Neither completeness nor compactness is needed. |
+| `round_or_short_cut` | In the closed three-dimensional case a space missing the order is round or has constant curvature with [two shortest routes](../PhysicalMemory/RoundTest/Cut.lean) from every point to some other point, before the first possible spherical focus. Excluding the latter alternative is still open in Lean. |
+
+The [ROUND](../notes/ROUND.md) tests use ordinary time, speed one and free
+event positions. All incomparable pairs must be strictly spacelike. The
+[local construction](../PhysicalMemory/RoundTest/Placement.lean) perturbs
+the square at cubic scale. [Schur's theorem in coordinates](../PhysicalMemory/Geometry/Schur.lean)
+uses the two Bianchi identities and [polarization](../PhysicalMemory/Geometry/SectionTensor.lean).
 
 The untimed curvature tests use read values alone. All parts are at rest, signals always arrive,
 and positions are free except where fixed explicitly. In the wait tests only the two

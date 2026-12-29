@@ -43,6 +43,7 @@ public import PhysicalMemory.FlatClassification
 public import PhysicalMemory.WaitCriterion
 public import PhysicalMemory.WaitAsymptotic
 public import PhysicalMemory.Hamming
+public import PhysicalMemory.RoundTest.Cut
 
 /-!
 # Audited statements from the research notes and slides
@@ -770,6 +771,26 @@ theorem wait_cubic (hK : SectionalCurvature d p K) {k : ℝ} (hk : k < K) :
     ∀ᶠ t in 𝓝[>] (0:ℝ), FourPoint.Bounded X (2*t) ((2-√2)*(2*t) + √2/48*k*(2*t)^3) :=
   FourPoint.cubic hK hk
 
+omit [Nonempty X] in
+/-- ROUND. Two different sectional curvatures at the same point suffice.
+The distance on the neighborhood is the ambient distance. -/
+theorem round_local (hd : 3 ≤ d) {L : ℝ} (hK : SectionalCurvature d p K) (hL : SectionalCurvature d p L)
+    (hne : K ≠ L) {U : Set X} (hU : U ∈ 𝓝 p) : OccursOver U RoundTest.before :=
+  RoundTest.local_of_unequal hd hK hL hne hU
+
+omit [Nonempty X] in
+/-- Schur's theorem. The hypothesis compares only planes at the same point. -/
+theorem schur [ConnectedSpace X] (hd : 3 ≤ d)
+    (h : ∀ p : X, ∀ K L, SectionalCurvature d p K → SectionalCurvature d p L → K = L) :
+    ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin d)) X k :=
+  SectionalCurvature.schur hd h
+
+omit [Nonempty X] in
+/-- ROUND. The 35-event test for constant curvature does not require compactness. -/
+theorem round_constant [ConnectedSpace X] (hd : 3 ≤ d) (h : ¬ OccursOver X RoundTest.before) :
+    ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin d)) X k :=
+  RoundTest.constant_of_missing hd h
+
 end Local
 
 theorem seventeen_two_paths (hd : 2 ≤ d) (hX : IsCompleteRiemannian d X)
@@ -955,5 +976,30 @@ theorem wait_asymptotic (hX : IsClosedRiemannian d X) (hd : 2 ≤ d) :
   FourPoint.longest_wait_asymptotic hX hd
 
 end Curvature
+
+/-- ROUND. The two antichains and all their comparisons. -/
+theorem round_order :
+    Fintype.card RoundTest.Event = 35 ∧ IsStrictOrder RoundTest.Event RoundTest.before :=
+  ⟨RoundTest.card, inferInstance⟩
+
+omit [Nonempty X] in
+/-- ROUND. Any radius is allowed. Positions and times are free. -/
+theorem round_exclusion [MetricSpace X] (h : Similar X (UnitSphere (EuclideanSpace ℝ (Fin 4)))) :
+    ¬ OccursOver X RoundTest.before :=
+  RoundTest.round h
+
+theorem round_flat : ¬ OccursOver (EuclideanSpace ℝ (Fin 3)) RoundTest.before :=
+  RoundTest.flat
+
+open Manifold Bundle in
+omit [Nonempty X] in
+/-- ROUND. The remaining case for identifying the round sphere. -/
+theorem round_or_short_cut [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) X]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 3) x)]
+    (hX : IsClosedRiemannian 3 X) (h : ¬ OccursOver X RoundTest.before) :
+    Similar X (UnitSphere (EuclideanSpace ℝ (Fin 4))) ∨
+      ∃ k, HasConstantCurvature (EuclideanSpace ℝ (Fin 3)) X k ∧
+        ∀ x : X, ∃ y, TwoPaths x y ∧ Short k (dist x y) :=
+  RoundTest.round_or_short_cut hX h
 
 end Notes

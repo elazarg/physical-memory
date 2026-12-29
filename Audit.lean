@@ -54,7 +54,7 @@ def noteStatements : List Name :=
     `sphere_subset_obstruction, `forty, `forty_curved, `forty_sites, `local_replay, `forty_local,
     `six_spaces, `seventeen_sites, `fifty_five, `bend_comparisons, `bend_schedule, `bend_obstruction, `bend_branch,
     `curvature_models, `wait_circle, `wait_sphere, `wait_hyperbolic, `wait_ptolemy,
-    `sectional_curvature, `positive_section, `negative_section, `wait_cubic,
+    `sectional_curvature, `positive_section, `negative_section, `wait_cubic, `round_local, `schur, `round_constant,
     `seventeen_two_paths, `seventeen_closed, `seventeen_loop,
     `nineteen_loop, `bend_comparison, `both_impossible, `wait_loop, `wait_flat_bound, `wait_negative_bound,
     `local_to_global, `cartan_hadamard, `seventeen_criterion, `nineteen_nonpositive,
@@ -63,7 +63,8 @@ def noteStatements : List Name :=
     `twenty_nine_nonnegative, `both_flat_criterion, `flat_euclidean, `profiles_in_dimension_one,
     `both_impossible_classification,
     `cartan_hyperbolic, `hyperbolic_ptolemy, `wait_negative_criterion, `wait_cutoff, `wait_criterion,
-    `max_section, `wait_small_comparison, `wait_cubic_upper, `wait_asymptotic]
+    `max_section, `wait_small_comparison, `wait_cubic_upper, `wait_asymptotic,
+    `round_order, `round_exclusion, `round_flat, `round_or_short_cut]
 
 def badAxioms (n : Name) : CommandElabM (Array Name) := do
   return (← liftCoreM (collectAxioms n)).filter (· ∉ [``propext, ``Classical.choice, ``Quot.sound])

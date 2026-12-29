@@ -192,6 +192,53 @@ $\sqrt2,\sqrt5$ kills **all four** terms, so that choice loses the signal.
 All other strict comparisons persist. Spreading gives the order in
 arbitrarily small neighborhoods.
 
+### A direct placement without solving contact equations
+
+The [Lean proof](../PhysicalMemory/RoundTest/Placement.lean) uses the
+same asymmetric square. It moves each copy once, by $\rho^3$ times a
+fixed displacement in time and normal coordinates. Work with the
+coefficient of $\rho^4$ in the **unscaled** squared time gap minus
+squared distance. Put $k=K_{13}/3$, $l=K_{23}/3$. The initial entries
+are $k_i z_j^2$ with $k_i=(k,k,l,l)_i$.
+
+The [first variation](../PhysicalMemory/RoundTest/Variation.lean)
+of this coefficient is the flat one. Indeed, squared distance between
+$\exp_p(\rho u)$ and $\exp_p(\rho v)$ divided by $\rho^2$ extends
+smoothly enough to $\rho=0$, with value $|u-v|^2$. Changing $u,v$
+by order $\rho^2$ therefore gives the ordinary first variation of
+that quadratic form. A source displacement adds an arbitrary affine
+function of $(t_j,z_j)$ to its row. A target displacement adds an
+arbitrary affine function of the first two coordinates of $v_i$ to
+its column.
+
+First add $-k_i(t_j-1)/(\sqrt2-1)$ to each row. This cancels the first
+three columns and leaves the fourth equal to $k_iD$, where
+
+$$
+ D=4-\frac{\sqrt5-1}{\sqrt2-1}=(\sqrt5-1)(\sqrt5-\sqrt2)>0.
+$$
+
+Cancel the first three entries of the fourth column. The fourth value
+of any affine function on the square is its first plus its second
+minus its third. The corner is therefore $2(l-k)D<0$.
+
+Now add a small multiple of a second set of row and column functions.
+Prescribe their values at the first three opposite groups. Use the
+copy's signs, with zero where the other side decides. In the last two
+groups multiply the prescribed signs by a common number large enough
+to dominate all the extrapolated fourth values of the earlier groups.
+This [splits the fifteen zeros](../PhysicalMemory/RoundTest/Square.lean)
+and keeps the corner negative.
+
+For a source, choose the free horizontal displacement perpendicular
+to its radius to be twice its time displacement. For a target, impose
+the same condition on the vertical displacement. This leaves all
+three affine coefficients free since $t_j-2z_j\ne0$. Different copies in
+one group must have different displacements because their signs differ.
+The [chosen displacements](../PhysicalMemory/RoundTest/Motion.lean)
+then separate them strictly in space relative to time. All the signs
+hold simultaneously at sufficiently small positive radii.
+
 ## Constant curvature with a second route
 
 By the [space form theorem](https://encyclopediaofmath.org/wiki/Space_forms),
@@ -262,7 +309,20 @@ three-space by shrinking it in a chart. We have not rerun that enumeration.
 
 ## Checks
 
-The general proof is written, unrefereed and not checked in Lean.
+The full proof is unrefereed. [Lean](../papers/LEAN.md) checks the
+35-event order, its exclusion on the round sphere and in Euclidean
+three-space, and its occurrence near any point with two different
+sectional curvatures. With [Schur's theorem](../PhysicalMemory/Geometry/Schur.lean)
+this proves that absence forces constant curvature in every smooth
+connected Riemannian space of dimension at least three.
+
+In the closed three-dimensional case Lean [reduces the remaining
+direction](../PhysicalMemory/RoundTest/Cut.lean) to spaces of constant
+curvature $k$ where every point has two shortest routes to some other
+point, at distance strictly less than $\pi/\sqrt{k}$ when $k>0$.
+Turning such routes into the 35 events remains on paper. The 43-event
+variant and the lower bound are not certified here.
+
 Run `./check.sh round`. It builds the order with 133 comparable pairs.
 It computes the weighted sum exactly for both choices of $z$.
 On $S^2\times S^1$ it checks the leading coefficient numerically as
@@ -271,5 +331,5 @@ spreading. It also checks the
 [torus comparison](RESOLUTION.md#one-complete-order-for-a-threshold)
 at $p/q=1/2$ on two flat tori. Here all 10,585 pairs of the complete
 146-event example are checked exactly by clearing denominators.
-These examples do not check the general impossibility or the limiting
-choice of a completion for an entire parameter interval.
+The torus examples do not check the limiting choice of a completion
+for an entire parameter interval.

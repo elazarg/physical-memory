@@ -26,7 +26,8 @@ private theorem slice_deriv {f : P × ℝ → ℝ} {p : P} (h : DifferentiableAt
     exact h₂.hasDerivAt.congr_deriv (by simp)
   exact HasFDerivAt.comp_hasDerivAt (f := fun u => (p,u)) 0 h.hasFDerivAt h₁
 
-private theorem factor_square {k : ℕ} (f : P × ℝ → ℝ)
+/-- Divide out a double zero with smooth dependence on auxiliary parameters. -/
+theorem factor_square {k : ℕ} (f : P × ℝ → ℝ)
     (hf : ContDiffAt ℝ (k + 2) f 0)
     (hz : ∀ᶠ p in 𝓝 (0 : P), f (p,0) = 0 ∧ HasDerivAt (fun u => f (p,u)) 0 0) :
     ∃ c : P × ℝ → ℝ, ContDiffAt ℝ k c 0 ∧ ∀ᶠ x in 𝓝 0, f x = x.2 ^ 2 * c x := by
