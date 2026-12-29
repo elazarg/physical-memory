@@ -35,6 +35,24 @@ def comparisons():
     return hits
 
 
+def leading_term():
+    """The coefficients of the leading term for nonconstant curvature."""
+    def coefficients(z):
+        y = np.array([(1, np.sqrt(1+h*h), h) for h in z]).T
+        b = np.linalg.svd(y)[2][-1]
+        assert np.abs(y @ b).max() < 1e-12
+        return -b/b[3]
+    z = np.array([-1, 0, 1, 2])
+    beta = (2*np.sqrt(2)+np.sqrt(5)-3)/(2*np.sqrt(2)-2)
+    b = coefficients(z)
+    assert np.allclose(b, (beta-2, 3-2*beta, beta, -1))
+    assert np.isclose(b @ z**2, 2*beta-6) and b @ z**2 < -1
+    # Symmetric marks give no information at this order.
+    z = np.array([-2, -1, 1, 2])
+    assert np.isclose(coefficients(z) @ z**2, 0)
+    print(f'Leading term: sum of b z^2 is {2*beta-6:.4f}, and zero for symmetric marks')
+
+
 def curved(hits):
     """Numerical comparison of every pair in an ordinary product with space S² × S¹."""
     turn = np.linalg.qr(np.random.default_rng(1).normal(size=(3, 3)))[0]
@@ -135,4 +153,5 @@ if __name__ == '__main__':
     target = comparisons()
     print(f'Order: {len(LABELS)} events, {len(target)} comparisons')
     torus(target)
+    leading_term()
     curved(target)

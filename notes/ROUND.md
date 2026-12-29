@@ -142,7 +142,7 @@ $(\rho t,\exp_p(\rho v))$. Start with
 
 $$
  x_i=(0,v_i),\quad (v_1,v_2,v_3,v_4)=(-e_1,e_1,e_2,-e_2),\qquad
- y_j=(\sqrt{1+z_j^2},z_je_3),\quad z=(-2,-1,1,2).
+ y_j=(\sqrt{1+z_j^2},z_je_3),\quad z=(-1,0,1,2).
 $$
 
 At scale zero all sixteen cross pairs are contacts. Write $F_{ij}$
@@ -160,8 +160,15 @@ $x_1,x_2,x_3$. Each move is $O(\rho^2)$ by the implicit function theorem.
 At scale zero the three differentials in each step are independent
 by the null direction argument above.
 
-Take $a=(1,1,-1,-1)$ and $b=(1,-1,-1,1)$. Both lists sum to zero and
-$\sum a_ix_i=\sum b_jy_j=0$ in the initial flat coordinates.
+Take $a=(1,1,-1,-1)$ and
+
+$$
+ b=(\beta-2,\ 3-2\beta,\ \beta,\ -1),\qquad
+ \beta=\frac{2\sqrt2+\sqrt5-3}{2\sqrt2-2}.
+$$
+
+Both lists sum to zero and $\sum a_ix_i=\sum b_jy_j=0$ in the initial
+flat coordinates, **times included**. The list $b$ is unique up to a factor.
 Consequently the first variation of $\sum a_i b_j F_{ij}$ under
 **any** moves of the marks vanishes at scale zero. For example, the
 coefficient of a move of $x_i$ is proportional to
@@ -169,11 +176,14 @@ $\sum_j b_j(x_i-y_j)=0$. Thus the moves do not affect the leading
 term. After the moves,
 
 $$
- -F_{44}=\sum_{ij}a_i b_j F_{ij}
- =\tfrac13\rho^2\,2(K_{13}-K_{23})\,6+O(\rho^3)>0.
+ F_{44}=\sum_{ij}a_i b_j F_{ij}
+ =\tfrac23\rho^2(K_{13}-K_{23})\sum_j b_jz_j^2+O(\rho^3)<0,
+ \qquad \sum_j b_jz_j^2=2\beta-6\approx-1.016.
 $$
 
 This is exactly the missing contact with the required negative sign.
+The marks $y_j$ must not be placed symmetrically. For $z=(-2,-1,1,2)$ the
+list is $b=(1,-2,2,-1)$, so $\sum b_jz_j^2=0$ and the leading term vanishes.
 All other strict comparisons persist. Spreading gives the order in
 arbitrarily small neighborhoods.
 
@@ -249,6 +259,8 @@ three-space by shrinking it in a chart. We have not rerun that enumeration.
 
 The general proof is written, unrefereed and not checked in Lean.
 Run `./check.sh round`. It builds the order with 133 comparable pairs.
+It checks the coefficients $b$ and the sign of the leading term for
+nonconstant curvature.
 It tests both directions of every pair numerically at two sizes on
 $S^2\times S^1$, using the product distance. It also checks the
 [torus comparison](RESOLUTION.md#one-complete-order-for-a-threshold)
