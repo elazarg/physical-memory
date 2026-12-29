@@ -354,6 +354,56 @@ for small $t$, giving the required diagonal signs. The bound on
 $|z|$ and the triangle inequality keep every local target spacelike
 to the distant one. This [finishes the placement](../PhysicalMemory/RoundTest/Routes.lean).
 
+## One fixed question about read values
+
+With freely moving threads and registers, [one program of 979
+operations](../PhysicalMemory/RoundTest/Program.lean) has a specified
+read outcome that is impossible exactly on the round sphere. If every
+register follows its writer, **732 operations** suffice. All signals
+arrive in both models. We observe just the read values.
+
+Here is the count. We can force the whole labelled order by asking
+for 119 arrivals and 247 misses between chains.
+
+* All 133 comparisons go from a source to a target. Put each source
+  on a chain with a distinct target it reaches. For $x_1,x_2,x_3$,
+  append a plus to the label, pad to length three with minuses and
+  take that $y_4$. For $x_4$ let $j$ be the position of its last plus
+  and use the prefix of length $j$ as the label of $y_j$. These
+  [14 pairs](../PhysicalMemory/RoundTest/Pattern.lean) leave 119 to test.
+* For each ordered incomparable pair $(u,v)$, ask whether we can add
+  $u<v$ **alone** and still have a strict order. This holds precisely
+  when every predecessor of $u$ precedes $v$ and every successor of
+  $v$ follows $u$. Require a miss from $u$ to $v$ for each such
+  **critical pair**. There are 161 from sources to targets, 24 between
+  sources and 62 between targets.
+* This suffices for every finite order once the positive pairs hold.
+  In any proper extension, choose a new comparison with a minimal
+  left endpoint in the old order. For that endpoint choose a maximal
+  right endpoint. Transitivity and the two choices make this pair
+  critical, contradicting its miss.
+
+The ordinary [translation](../PhysicalMemory/PatternProgram.lean)
+uses a fresh register for each arrival. The sender writes 1 and the
+receiver must read 1. For each miss a helper writes 1 to a fresh
+register. The sender must read 1 and the receiver 0. This gives
+$2\cdot119+3\cdot247=979$ operations. With [registers at their
+writers](../PhysicalMemory/AtWriter.lean) the sender writes the 1
+itself for each miss, saving 247 operations. In both translations the
+fixed order of operations within a thread matters.
+
+**Scope of optimality.** These counts are sharp for the two translations
+among patterns that force this exact labelled order on the same events
+by chain order, arrivals and misses alone. Each comparison can be
+deleted by itself, so each must be tested or supplied by a chain.
+Chains can supply at most 14 because each contains at most one source
+and one target. Each critical pair needs its own miss, since adding
+that comparison leaves every other pair unchanged. Lean checks
+[the general argument](../PhysicalMemory/OrderConstraints.lean)
+and the application to these programs. Shorter tests could use
+geometry, a different order or a different translation. The minimum
+among all programs is open.
+
 ## How small could the test be?
 
 Require a nonvacuous negative answer. The order must be absent from
@@ -380,7 +430,9 @@ Riemannian space of dimension at least three. The 43-event variant
 and the lower bound remain outside this certification. The result
 has not been refereed.
 
-Run `./check.sh round`. It builds the order with 133 comparable pairs.
+Run `./check.sh round`. It builds the order with 133 comparable pairs,
+checks the matching, and adds each possible new comparison in turn
+to verify the critical pairs and both program sizes.
 It computes the weighted sum exactly for both choices of $z$.
 On $S^2\times S^1$ it checks the leading coefficient numerically as
 the square shrinks, and tests both directions of every pair after

@@ -43,7 +43,7 @@ public import PhysicalMemory.FlatClassification
 public import PhysicalMemory.WaitCriterion
 public import PhysicalMemory.WaitAsymptotic
 public import PhysicalMemory.Hamming
-public import PhysicalMemory.RoundTest.Round
+public import PhysicalMemory.RoundTest.Program
 
 /-!
 # Audited statements from the research notes and slides
@@ -52,7 +52,8 @@ The program definitions in the named namespaces specify every operation.
 The vector `values` is consulted only at reads. `Final` asks for a register's
 value after the last landing. The replay theorems allow arbitrary source
 worlds. The metric, motion and fixed-table tests have no missing signals.
-The operation counts are upper bounds. None of these statements asserts minimality.
+The operation counts are upper bounds. The lower bound in `round_pattern`
+is specific to compiling patterns that force one labelled order.
 -/
 
 @[expose] public section
@@ -1016,5 +1017,35 @@ theorem round_iff [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) X]
     (hX : IsClosedRiemannian 3 X) :
     ¬ OccursOver X RoundTest.before ↔ Similar X (UnitSphere (EuclideanSpace ℝ (Fin 4))) :=
   RoundTest.round_iff hX
+
+/-- ROUND. Among patterns forcing precisely this order on the same labelled
+events, both standard translations give the smallest possible counts
+when applied to this pattern. -/
+theorem round_pattern :
+    RoundTest.pattern.Forces (Equiv.refl RoundTest.Event) RoundTest.before ∧
+    Nat.card RoundTest.pattern.program.Op = 979 ∧
+    Nat.card RoundTest.pattern.programAtWriter.Op = 732 ∧
+    ∀ (Q : Pattern) (e : RoundTest.Event ≃ Q.Event), Q.Forces e RoundTest.before →
+      979 ≤ Nat.card Q.program.Op ∧ 732 ≤ Nat.card Q.programAtWriter.Op :=
+  ⟨RoundTest.forces, RoundTest.size, RoundTest.size_at_writer, fun _ _ h => RoundTest.pattern_lower h⟩
+
+open Manifold Bundle in
+/-- ROUND. A fixed read outcome is impossible exactly on a round sphere.
+Threads and registers may move independently. -/
+theorem round_program [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) X]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 3) x)]
+    (hX : IsClosedRiemannian 3 X) :
+    ¬ Possible (World.moving X) RoundTest.pattern.program RoundTest.pattern.intended ↔
+      Similar X (UnitSphere (EuclideanSpace ℝ (Fin 4))) :=
+  RoundTest.program_iff hX
+
+open Manifold Bundle in
+/-- ROUND. The same test with each register following its writer. -/
+theorem round_at_writer [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) X]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 3) x)]
+    (hX : IsClosedRiemannian 3 X) :
+    ¬ PossibleAtWriter (World.moving X) RoundTest.pattern.programAtWriter RoundTest.pattern.intendedAtWriter ↔
+      Similar X (UnitSphere (EuclideanSpace ℝ (Fin 4))) :=
+  RoundTest.at_writer_iff hX
 
 end Notes

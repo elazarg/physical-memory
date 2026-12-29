@@ -412,4 +412,4 @@ public import PhysicalMemory.SmallComparison
 public import PhysicalMemory.SmallWait
 public import PhysicalMemory.CubicSide
 public import PhysicalMemory.WaitAsymptotic
-public import PhysicalMemory.RoundTest.Round
+public import PhysicalMemory.RoundTest.Program

@@ -35,6 +35,41 @@ def comparisons():
     return hits
 
 
+def program_counts(hits):
+    """Count the tests by adding one comparison and closing under transitivity."""
+    events = range(len(LABELS))
+    sources = {i for i, (name, _) in enumerate(LABELS) if name.startswith('x')}
+    targets = set(events) - sources
+
+    def partner(i):
+        name, signs = LABELS[i]
+        if name != 'x4':
+            return LABELS.index(('y4', signs + (1,) + (-1,)*(2-len(signs))))
+        k = max(j for j, sign in enumerate(signs, 1) if sign == 1)
+        return LABELS.index((f'y{k}', signs[:k]))
+
+    matching = {(i, partner(i)) for i in sources}
+    assert matching <= hits and len({j for _, j in matching}) == len(sources) == 14
+    reaches = hits - matching
+    # Adding i < j forces every predecessor of i below every successor of j.
+    extra = {}
+    for i, j in product(events, repeat=2):
+        if i == j or (i, j) in hits or (j, i) in hits:
+            continue
+        left = {i} | {a for a, b in hits if b == i}
+        right = {j} | {b for a, b in hits if a == j}
+        extra[i, j] = set(product(left, right)) - hits
+    misses = {pair for pair, new in extra.items() if new == {pair}}
+    assert all(new & misses for new in extra.values())
+    assert len(misses & set(product(sources, targets))) == 161
+    assert len(misses & set(product(sources, repeat=2))) == 24
+    assert len(misses & set(product(targets, repeat=2))) == 62
+    assert (len(reaches), len(misses)) == (119, 247)
+    assert 2*len(reaches) + 3*len(misses) == 979
+    assert 2*(len(reaches) + len(misses)) == 732
+    print(f'Program: {len(matching)} chain pairs, {len(reaches)} arrivals, {len(misses)} misses')
+
+
 HEIGHTS = (-1, 0, 1, 2)
 
 
@@ -190,5 +225,6 @@ def torus(hits):
 if __name__ == '__main__':
     target = comparisons()
     print(f'Order: {len(LABELS)} events, {len(target)} comparisons')
+    program_counts(target)
     torus(target)
     curved(target)

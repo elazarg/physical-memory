@@ -207,6 +207,9 @@ every signal arrives. The fixed-table model is described below the table.
 | `round_or_short_cut` | In the closed three-dimensional case a space missing the order is round or has constant curvature with [two shortest routes](../PhysicalMemory/RoundTest/Cut.lean) from every point to some other point, before the first possible spherical focus. |
 | `round_two_paths` | In such a constant-curvature space [two routes to one point](../PhysicalMemory/RoundTest/Routes.lean) before the first focus suffice for the order. One target is distant and [the other 34 events](../PhysicalMemory/RoundTest/Nearby.lean) are placed in a small polar chart. |
 | `round_iff` | On a smooth connected closed Riemannian three-manifold the 35-event order is [absent exactly on a round sphere up to scale](../PhysicalMemory/RoundTest/Round.lean). |
+| `round_pattern` | The [pattern](../PhysicalMemory/RoundTest/Pattern.lean) forces the exact order. For the two standard translations, 979 and 732 operations are optimal among patterns forcing this labelled order on the same events. The [proof](../PhysicalMemory/OrderConstraints.lean) uses critical pairs and covers. |
+| `round_program` | With freely moving threads and registers a [fixed 979-operation program](../PhysicalMemory/RoundTest/Program.lean) has a specified read outcome impossible exactly on round three-spheres, under the hypotheses of `round_iff`. |
+| `round_at_writer` | With each register following its writer a 732-operation program gives the same test. |
 
 The [ROUND](../notes/ROUND.md) tests use ordinary time, speed one and free
 event positions. All incomparable pairs must be strictly spacelike. The
