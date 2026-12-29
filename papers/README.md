@@ -5,7 +5,7 @@ but cannot carry a clock or identify events across runs?
 
 These are proposed scopes and working titles. The manuscript sources live
 in the independent `overleaf/` checkout. The geometry paper is in
-`geometry.tex`, which now contains proofs of all its statements. No person has
+`geometry.tex` and is published on Hexagon as [2612.10834](https://hexagonmath.org/abs/2612.10834v1). It contains proofs of all its statements. No person has
 refereed them. For spaces of the same dimension, at least two, it needs only an inclusion of
 finite orders when the source is not a round sphere. The proof for a source of
 constant curvature is in [cut points](../notes/CUTPOINTS.md). It uses events that

@@ -23,7 +23,7 @@ These are research drafts. Several arguments have been revised after errors
 were found. They still need independent mathematical review. The executable
 checks cover finite cases, examples and individual calculations. The main theorem of the
 memory paper, that two worlds allow the same outcomes exactly when the same finite patterns occur in them, and that of the
-geometry paper, that finite orders of events determine a closed Riemannian manifold up to scale, **are proved in Lean**. So is the theorem of Hawking, King, McCarthy and Malament for strongly causal spacetimes, in a
+[geometry paper](https://hexagonmath.org/abs/2612.10834v1), that finite orders of events determine a closed Riemannian manifold up to scale, **are proved in Lean**. So is the theorem of Hawking, King, McCarthy and Malament for strongly causal spacetimes, in a
 [form for another library](upstream/README.md). [Lean formalization](papers/LEAN.md) says what else is proved and what is not.
 
 ## Reproduce the experiments
