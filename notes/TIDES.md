@@ -30,6 +30,11 @@ Nenashev and Baranovskii ([PRIOR](PRIOR.md#curvature)). What is added here is a 
 replaces exact coincidences by strict before and after. It turns their theorem into one
 finite order, and so into one program.
 
+[ROUND](ROUND.md) shortens the order in three spatial dimensions to
+35 events by alternating the groups. It also shows that, with ordinary
+time on a smooth connected closed three-manifold, the 43 and the 35
+each fail globally exactly on the round sphere up to scale.
+
 ## Setting
 
 **Spacetimes** are smooth and strongly causal, with $d$ space dimensions. An event is
@@ -301,4 +306,6 @@ The impossibility in flat spacetime rests on the proofs. No person has read them
    [STATIC](STATIC.md) settles equality with Minkowski space for complete static
    products. Even among conformally flat spacetimes, [both extremes](UNIVERSAL.md)
    are possible.
-2. The least number of events. 43 and 54 come from the method.
+2. The least number of events. [ROUND](ROUND.md#how-small-could-the-test-be)
+   gives bounds of 11 and 35 for a nonvacuous global test in closed
+   three-spaces. In two spatial dimensions 54 remains an upper bound.

@@ -214,6 +214,11 @@ dependence coefficients have both signs, so one can select the last
 point to give a positive defect. The same order then covers both the
 local and the quotient cases. No minimality is claimed.
 
+In three spatial dimensions [ROUND](ROUND.md) gives the other last
+sign on every nontrivial quotient too. With this sign a single order
+of 35 events excludes both Minkowski space and the round sphere,
+while occurring over every other smooth connected closed three-space.
+
 ## Scope
 
 This uses completeness of the spatial metric and the whole time axis.

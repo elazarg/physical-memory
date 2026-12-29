@@ -73,6 +73,12 @@ the experiments [recover the loops](SPACEFORMS.md) instead. On flat and hyperbol
 together](WINDINGS.md). On a spherical quotient even those lengths can lose information.
 There one recovers the dimensions of the sets where rotations move points the least.
 
+In three spatial dimensions [one missing order of 35 events](ROUND.md)
+already identifies the round sphere among smooth connected closed
+spaces. In a [family of flat tori](RESOLUTION.md#one-complete-order-for-a-threshold)
+one complete order compares the ratio of injectivity radius to diameter
+with any given rational threshold.
+
 The direction of comparison matters. In equal dimensions, if every outcome of a
 variable-curvature space occurs in a second closed space, their shapes already agree.
 But the [round sphere](EQUATOR.md) admits strictly fewer outcomes than some metrics

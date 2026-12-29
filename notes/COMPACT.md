@@ -161,8 +161,10 @@ $\lambda\ne0$. Then $H=\sum\lambda_lh_l$ is constant.
   impossible. $\square$
 
 The proof is about events, so threads and registers may move as they like. For $d=2$ the
-theorem is due to Sidney, Sidney and Urrutia (1988), whose smallest order that is not an order
-of discs is exactly this one. We read this in [Urrutia's survey](http://www.math.unam.mx/~urrutia/online_papers/GeomContS.pdf)
+theorem is due to Sidney, Sidney and Urrutia (1988). Their 14-element obstruction
+is exactly this one. Its minimality is stated as a conjecture in
+[Bayon, Lygeros and Sereni](https://lygeros.org/wp-content/uploads/2019/12/060209-3-1.pdf#page=2).
+We read the obstruction in [Urrutia's survey](http://www.math.unam.mx/~urrutia/online_papers/GeomContS.pdf)
 (Corollary 3.1, where the order is called $Y_4$), not in the original. The higher cases may well be known too. For $d=3$, five elements give a
 program of 90 operations that runs at rest in 4-space, or 85 with motion.
 

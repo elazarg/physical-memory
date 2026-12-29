@@ -20,6 +20,11 @@ $$
 \ \le\ W(\delta)\ \le\ 90\left\lceil\frac{27}{4\delta}\right\rceil .
 $$
 
+[Theorem 6](#one-complete-order-for-a-threshold) improves 90 to 74
+and makes each rational comparison one complete order.
+[Theorem 7](#the-cost-of-asking-several-questions) bounds the total
+event cost of estimating an unknown parameter by adaptive questions.
+
 The lower bound counts configurations. The upper bound is an explicit experiment that compares
 $\sqrt{1+2r^2}$ with a rational number. The two are exponentially far apart, and we do not know
 where the truth lies. The constants of the lower bound are poor. It says nothing useful for
@@ -178,6 +183,113 @@ experiment occurs over $T_{r'}$ and not over $T_r$. Perturb a placement over $T_
 on a common light ray. Its order belongs to $F_n(r')$ for $n=88q+2p\le90q$, and not to $F_n(r)$, since it
 satisfies all requirements of $E_{p,q}$. $\square$
 
+## One complete order for a threshold
+
+The experiment in Lemma 5 leaves pairs unspecified. Its success is
+a disjunction over possible completions. For binary search with questions
+of the form "does this one poset occur?" we need one completion valid
+on the **whole** yes interval. We can do this and shorten the clock.
+
+**Theorem 6.** For each $0<p<q$ there is one fully specified order on
+$72q+2p$ events that occurs over $T_r$ exactly when
+$u(r)<p/q$. Here $u$ is the injectivity radius divided by the diameter.
+
+*Proof.* Replace the 43 internal events of each clock by the 35-event
+order of [ROUND](ROUND.md#the-order). It fails in Minkowski space, so
+the lift argument of Lemma 4 still gives duration greater than $1/2$.
+The second route construction in [ROUND](ROUND.md#constant-curvature-with-a-second-route)
+can be concentrated arbitrarily close to the two ends of a half turn,
+with all but the last group near its start. Thus it gives the other
+direction of Lemma 4 too. Explicitly, in the flat torus take the short
+period for the direction of the lifted segment. Concentrate first, then
+make the change of alignment, deformation and spreading arbitrarily
+small. Translate in time so both endpoint inequalities are strict.
+The number of events becomes $2q(35+1)+2p$.
+
+For each $r$ on the yes side choose $0<s<r$ so close to $r$ that
+$q<2pD(s)$. In the construction of Lemma 5 use the displacement
+$(1/2,s/2,s/2)$ for the alternating distant sites and choose
+$q<T<2pD(s)$. We only use $D(s)$ as the length of this displacement
+in $T_r$. The clock events can stay so close to the short axis that
+the **spread in each long coordinate is strictly less than $r/2$**
+using representatives near zero for the clocks and $s/2$ for the
+distant sites. Make a small generic perturbation preserving these
+strict inequalities and all requirements. Now every pair has precisely
+the same distance for every larger period $r'$. Neither long coordinate
+needs a wrap. So this particular complete order persists for all $r'\ge r$.
+
+Take a sequence of yes parameters tending down to the infimum of the
+yes interval. Some fixed labelled completion recurs infinitely often
+because the number of events is fixed. It works on the whole interval,
+and cannot work at any no parameter by Lemma 5's duration inequalities.
+If the interval includes $1$, just start there. If it is empty, build
+a completion on a torus with $r>2$ large enough. The short loop and
+the construction still work there. $\square$
+
+The choice can in principle be made effectively. Enumerate completions
+and test the threshold equivalence by quantifier elimination over the
+reals using the finite list of lifts from Lemma 2. No claim of efficient
+synthesis is needed for the event count. With the same choice of $p,q$
+as in Theorem 1 this gives the improved bound
+$W(\delta)\le74\lceil27/(4\delta)\rceil$.
+
+## The cost of asking several questions
+
+Let an unknown $r\in[1,2]$ be given by a yes or no oracle for occurrence
+of **one finite order** at a time. It reports possibility, including a
+reliable negative answer. This is stronger than running a program any
+fixed number of times. A deterministic procedure may adapt its next
+question to all preceding answers. It must return an interval of length
+at most $2^{-b}$ containing $r$. Charge every question its number of
+events, summing over the run. Let $C(b)$ be the least worst-case total.
+
+**Theorem 7.** With binary logarithms,
+
+$$
+ \left(\frac16-o(1)\right)\frac{b^2}{\log b}
+ \le C(b)\le O(2^b).
+$$
+
+The number of questions alone is between $b$ and $b+3$. No prior on
+manifolds or on $r$ is assumed.
+
+*Proof.* Use binary search on $u$ starting in $[0,1]$. Theorem 6
+answers the $j$-th comparison with at most $74\cdot2^j$ events.
+A negative answer includes equality. After $b+3$ steps the bound
+$|u'|\ge4/27$ gives an interval for $r$ shorter than $2^{-b}$.
+The sum of costs is geometric. At least $2^b$ leaves are needed to
+cover the unit interval.
+
+For the total lower bound take $2^{b-1}$ inputs at spacing $2^{1-b}$
+so they require distinct answers. Average over these inputs only to
+lower-bound the worst case. Fix $n\ge1$. Partition the grid according
+to $F_n$ into at most $K_n=2^{3n\log n+O(n)}$ classes by Lemma 2.
+Within each class give the procedure all answers to questions costing
+at most $n$ for free. Prune those nodes from the tree, retaining the
+unique possible child at each. A class of size $m$ still requires
+average depth at least $\log m$ in questions costing **more** than
+$n$, by the binary prefix bound. By convexity of $m\log m$, the
+average number $A_n$ of such questions on the whole grid satisfies
+
+$$
+ A_n\ge b-1-\log K_n\ge b-1-3n\log n-O(n).
+$$
+
+Every question of size $k$ is counted once for each $0\le n<k$.
+Consequently the same procedure's mean total cost is at least
+$\sum_{n=1}^{N} A_n$ for $N=\lfloor b/(3\log b)\rfloor$.
+Using $\log n\le\log b$, this is at least
+$N(b-1)-\tfrac32 N(N+1)\log b-O(N^2)$, as claimed. $\square$
+
+The same total lower bound holds if each question can ask about a
+partial pattern, since $F_n$ determines all such answers on at most
+$n$ events.
+An $O(\log q)$ event threshold construction would give $O(b^2)$ total
+cost by the same binary search. This leaves a logarithmic gap even
+under that hypothesis. Distinguishing a *given pair*, asking one
+*exact threshold* and estimating an *unknown parameter* have different
+quantifiers.
+
 ## What the parameter means
 
 Scale the tori to diameter one. For closed spaces let $d_{\rm Lip}(X,Y)$ be the infimum of
@@ -233,4 +345,7 @@ them. Counting sign patterns in this way is standard. We have not searched for e
 Run `.venv/bin/python -B checks/resolution_check.py`. It builds the 43 events with bottom and top over three
 tori and tests all required relations in floating point, with margins well above rounding. It also tests
 the schedule and the arithmetic of the comparison for $q<40$, the constants on random pairs, and the
-size of the cell count. It does not build a whole experiment $E_{p,q}$. The impossibility in Lemmas 3 and 4 is proved and not computed.
+size of the cell count. It does not build a whole experiment $E_{p,q}$. The separate
+`./check.sh round` checks a full order of Theorem 6 for $p/q=1/2$
+at two parameters on the yes side, including all cross comparisons.
+The impossibility in Lemmas 3 and 4 is proved and not computed.
