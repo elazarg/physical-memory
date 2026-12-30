@@ -224,10 +224,13 @@ The [general joining construction](SOURCE-SIZE.md) uses
 $2n-k+\ell-1$ bits on a covering list of $\ell$ quantum sources
 starting at a largest one, each new source meeting the earlier
 senders. In the two-source argument additional shared senders
-may simply ignore their second resource. The size bound is not
-always attained. On $\{1,2,3\},\{3,4\},\{4,5\}$ nine bits are
-necessary, while $\{1,2,3\},\{3,4,5\}$ takes eight. The lower bound
-uses finite dimensions. The resource type matters too. On
+may simply ignore their second resource. On a tree of $m\ge2$
+nonsingleton sources and their participants the exact cost is
+$\min(2n-1,2n-k+m-1)$. On any connected five-sender network with
+pairs and triples only, two triples covering all five are necessary
+and sufficient to save one bit over the classical nine.
+See [the two-bit test](SOURCE-SIZE.md#when-two-sources-nearly-suffice).
+The lower bounds use finite dimensions. The resource type matters too. On
 $\{1,2,3\},\{3,4\}$ the answer is six with two quantum sources and
 seven if the pair is classical only.
 

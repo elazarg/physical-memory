@@ -95,6 +95,46 @@ function pairExperiment(id, prefix, draw) {
   });
 }
 const init = {
+  sources() {
+    const f = new Fig('#f-sources',470,390,'Quantum sources that suffice for the minimum number of transmitted bits');
+    const result = $('#sc-result'), labs = [...'12345'];
+    $('#f-sources').append(result);
+    const triples = Array.from(document.querySelectorAll('#sources .pairchoices input'),x=>x.id.slice(3));
+    const coord = x => {
+      const a = (Number(x)-3)*2*Math.PI/5;
+      return [235+131*Math.sin(a),158-126*Math.cos(a)];
+    };
+    on([...triples,'four','five'].map(t=>'sc-'+t),()=>{
+      const selected = triples.filter(t=>$('#sc-'+t).checked);
+      const two = selected.flatMap(x=>selected.map(y=>[x,y])).find(([x,y])=>new Set(x+y).size===5);
+      const show = $('#sc-five').checked ? ['12345'] : $('#sc-four').checked ? ['1234'] : two || selected;
+      const price = $('#sc-five').checked ? 5 : $('#sc-four').checked ? 7 : two ? 8 : 9;
+      f.clear();
+      labs.forEach((x,i)=>labs.slice(i+1).forEach(y=>f.line(...coord(x),...coord(y),'ax')));
+      show.forEach((source,i)=>{
+        const colour=price===8 && i===1?'rd':price===9?'long':'sig';
+        const region=f.poly([...source].map(coord),'sig',true);
+        region.style.cssText='fill:var(--'+colour+');fill-opacity:0.1;stroke:var(--'+colour+');stroke-width:3';
+      });
+      for(const x of labs) {
+        const [u,v]=coord(x);
+        f.dot(u,v,19,'cell');
+        f.text(u,v+5,x,'siteletter');
+      }
+      const key=price===9 ? show.length ? 'No two triples cover the labs' : 'Only pairs'
+        : 'Use '+show.join(' and ')+(price===7?' and a pair to 5':'');
+      f.text(235,312,key);
+      f.line(8,329,462,329);
+      f.text(20,361,'Minimum sent','','start');
+      f.text(444,361,price+' bits','w','end');
+      result.textContent = ({
+        5:'One source serves every lab. Each can send just one bit.',
+        7:'A source misses only one lab. Any pair reaching that lab completes the network.',
+        8:'The two highlighted triples meet at lab '+(two ? [...two[0]].find(x=>two[1].includes(x)) : '')+'. Together they serve all five labs.',
+        9:'With just shared classical randomness the cost is also nine bits.'
+      })[price];
+    });
+  },
   seven() {
     const f = new Fig('#f-seven',470,391,'The five selected sites and the four maximum numbers of classical messages');
     const result = $('#sv-result'), slider = $('#sv-index'), labs = [...'ABCDEFG'];

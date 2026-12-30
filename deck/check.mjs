@@ -110,6 +110,23 @@ function verifyCollections() {
     boxes[0].dispatchEvent(new Event('input'));
   }
   check(counts[3]===1 && counts[2]===65 && counts['5/3']===10 && counts[1]===948,'pair classifications');
+  display('sources');
+  const triples=Array.from(get('sources').querySelectorAll('.pairchoices input'));
+  const saved=triples.map(b=>b.checked);
+  check(triples.length===10 && new Set(triples.map(b=>b.id)).size===10,'triple menu');
+  for(let mask=0;mask<1024;mask++) {
+    triples.forEach((b,i)=>b.checked=!!(mask & (1<<i)));
+    triples[0].dispatchEvent(new Event('input'));
+    const complements=triples.filter(b=>b.checked).map(b=>[...'12345'].filter(x=>!b.id.includes(x)));
+    const covers=complements.some(p=>complements.some(q=>q.every(x=>!p.includes(x))));
+    const cost=labels('sources').at(-1);
+    check(cost===(covers?'8 bits':'9 bits'),'price with triples at '+mask);
+  }
+  triples.forEach((b,i)=>b.checked=saved[i]);
+  for(const [box,cost] of [['four',7],['five',5],['four',5],['five',8]]){
+    get('sc-'+box).click();
+    check(labels('sources').at(-1)===cost+' bits','price with a source of size '+box);
+  }
   display('seven');
   for(const [rule,n,row] of [['any',21,'3,16,2,8'],['arc',7,'4,16,4,16']]) {
     get('sv-'+rule).click();

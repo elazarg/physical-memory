@@ -1299,6 +1299,36 @@
 <footer class="src"><span class="known">Known</span><span>Alternating uncertainty (Fagin et al., 1992). Common knowledge when steps commute (Burigana et al., 2023).</span><span class="new">Added here</span><span>With n values each (n ≥ 2), the sharp bounds are 2n − 2 steps for both orders and 2n − 1 for one fixed order. Lean checked both.</span><span class="sur">How surprising?</span><span>Two bits each can require six levels, or seven starting with Alice. The sites and deadlines stay fixed. See KNOWLEDGE.md.</span></footer>
 </section>
 
+<section id="sources" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
+<div class="text">
+<h2>Who shares a quantum state?</h2>
+<p>Five labs each get one bit. The sum is even. Each sends a fixed number of bits at the same time. The reader must learn exactly whether the sum is two. With any word missing, every allowed input must stay possible.</p>
+<p>Before the inputs arrive, every pair shares a quantum state. Add independent sources for any triples.</p>
+<div class="controls pairchoices">
+<label><input id="sc-123" type="checkbox" checked> 123</label>
+<label><input id="sc-124" type="checkbox"> 124</label>
+<label><input id="sc-125" type="checkbox"> 125</label>
+<label><input id="sc-134" type="checkbox"> 134</label>
+<label><input id="sc-135" type="checkbox"> 135</label>
+<label><input id="sc-145" type="checkbox"> 145</label>
+<label><input id="sc-234" type="checkbox"> 234</label>
+<label><input id="sc-235" type="checkbox"> 235</label>
+<label><input id="sc-245" type="checkbox"> 245</label>
+<label><input id="sc-345" type="checkbox" checked> 345</label>
+</div>
+<div class="controls">
+<label><input id="sc-four" type="checkbox"> Add 1234</label>
+<label><input id="sc-five" type="checkbox"> Add 12345</label>
+</div>
+<p class="small">Each number names a lab. Try replacing 345 by 245, then by 234. The signal paths and deadlines stay fixed.</p>
+<button data-dlg>Why do two triples help?</button><dialog><form method="dialog"><h3>Joining two sources</h3><button>Close</button></form>
+<p>If two triples cover all five labs, one lab has a share of both states. It measures the shares together. The result tells the reader how to combine the other answers. The labs never need to talk to one another.</p>
+<p>For 123 and 345, labs 1 and 2 send one bit each. The others send two each. The reader can tell whether the sum is two, and any four words together have the same probabilities on all allowed inputs.</p>
+<p>Conversely, saving a bit with only triples and pairs forces two one-bit senders. Their shared quantum information has to reach a single two-bit sender. A second source must meet the first and reach both remaining labs. See SOURCE-SIZE.md for the proof.</p></dialog>
+</div>
+<figure id="f-sources"><figcaption id="sc-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Quantum protocols for the parity game (Brassard, Broadbent and Tapp, 2005).</span><span class="new">Added here</span><span>The minimum for every connected five-lab pattern and for any tree of sources. See SOURCE-SIZE.md.</span><span class="sur">How surprising?</span><span>Four triples inside 1234 save nothing. Two triples covering all five labs save one bit.</span></footer>
+</section>
 <section id="seven" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
 <div class="text">
 <h2>Seven labs. What can five learn?</h2>
@@ -1570,7 +1600,7 @@
 </div>
 </section>
 
-<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits seven matroid">
+<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources seven matroid">
 <div class="wide">
 <h2>More results on knowledge</h2>
 <p>Public schedules and fixed deadlines. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
@@ -1585,7 +1615,7 @@
 <dt>Placing the cells</dt><dd>On a line four demands can witness failure for one bit. Given allowed plays, placing cells with unchanged bits is easy for two decisions and NP-complete for three. <small>KNOWLEDGE.md</small></dd>
 <dt>One round</dt><dd>Connect senders sharing random bits. Keep those heard by a reader. Each connected group can disclose any function of its inputs, keeping every proper subset of replies uninformative. Lean checked this. <small>SENDERS.md</small></dd>
 <dt>Short words</dt><dd>With unlimited words, quantum sources give the same knowledge to outside readers. For n ≥ 3 bits of even sum, reveal only the parity of half the sum, and nothing after any omission. Connected quantum pairs need 2n − 1 bits. One common source needs n. <small>KNOWLEDGE-COST.md</small></dd>
-<dt>Five senders</dt><dd>Quantum sources on 123 and 345 need eight bits. Sources on 123, 34 and 45 need nine. <small>SOURCE-SIZE.md</small></dd>
+<dt>Five senders</dt><dd>With pairs and triples forming a connected network, eight bits suffice exactly if two triples cover all five. Otherwise nine are necessary. See <a class="to" href="#sources">slide</a>. <small>SOURCE-SIZE.md</small></dd>
 </dl></div>
 </div>
 </div>
