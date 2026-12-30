@@ -43,7 +43,17 @@ public import PhysicalMemory.FlatClassification
 public import PhysicalMemory.WaitCriterion
 public import PhysicalMemory.WaitAsymptotic
 public import PhysicalMemory.Hamming
+public import PhysicalMemory.CircleOrders
+public import PhysicalMemory.CircleChains
+public import PhysicalMemory.CircleClocks
 public import PhysicalMemory.RoundTest.Program
+public import PhysicalMemory.RoundTest.Shorter
+public import PhysicalMemory.Knowledge
+public import PhysicalMemory.KnowledgeDepth
+public import PhysicalMemory.KnowledgeLine
+public import PhysicalMemory.Snapshots
+public import PhysicalMemory.Senders
+public import PhysicalMemory.Visibility
 
 /-!
 # Audited statements from the research notes and slides
@@ -551,6 +561,70 @@ theorem hamming_outcomes (hX : ShortestPaths X) (hc : ∀ n, Hamming.Copy X n)
 
 end Universality
 
+/-- CIRCLE-ORDERS. A linear extension with a rule on four entries characterizes
+the finite orders over a spatial circle. The entries need not be consecutive. -/
+theorem circle_orders {E : Type} [Finite E] (r : E → E → Prop) [IsStrictOrder E r] :
+    OccursOver (AddCircle (1 : ℝ)) r ↔
+      ∃ l : E → ℝ, Function.Injective l ∧ (∀ a b, r a b → l a < l b) ∧
+        ∀ a b c d, l a < l b → l b < l c → l c < l d →
+          ¬r a b → ¬r b c → ¬r c d → ¬r a d → ¬r a c ∧ ¬r b d := by
+  rw [CircleOrders.occurs_iff]
+  constructor
+  · rintro ⟨l, h⟩
+    exact ⟨l, h.inj, fun _ _ => h.mono, fun _ _ _ _ => h.four⟩
+  · rintro ⟨l, hinj, hm, hf⟩
+    exact ⟨l, hinj, fun {_ _} => hm _ _, fun {_ _ _ _} => hf _ _ _ _⟩
+
+/-- CIRCLE-ORDERS. A single cyclic rule on three events also suffices. -/
+theorem circle_triples {E : Type} [Finite E] (r : E → E → Prop) [IsStrictOrder E r] :
+    OccursOver (AddCircle (1 : ℝ)) r ↔
+      ∃ f : E ≃ Fin (Nat.card E), ∀ a b z, r a b → ¬r a z → ¬r z a → ¬r b z → ¬r z b →
+        (f a < f b ∧ f b < f z) ∨ (f b < f z ∧ f z < f a) ∨ (f z < f a ∧ f a < f b) :=
+  CircleOrders.sweep_iff
+
+/-- CIRCLE-ORDERS. The same class in the language of affine permutations. -/
+theorem circle_shi {E : Type} [Finite E] (r : E → E → Prop) [IsStrictOrder E r] :
+    OccursOver (AddCircle (1 : ℝ)) r ↔
+      ∃ (f : E ≃ Fin (Nat.card E)) (w : E → ℤ),
+        (Function.Injective fun i => w i % (Nat.card E : ℤ)) ∧
+        ∀ i j, r i j ↔ (f j < f i ∧ w i < w j) ∨ w i + (Nat.card E : ℤ) < w j := by
+  rw [CircleOrders.shi_iff]
+  exact ⟨fun ⟨f, w, h⟩ => ⟨f, w, h.residues, h.cmp⟩, fun ⟨f, w, h, e⟩ => ⟨f, w, h, e⟩⟩
+
+/-- CIRCLE-ORDERS. There is a grid realization with a prescribed positive margin. -/
+theorem circle_grid {E : Type} [Finite E] (r : E → E → Prop) [IsStrictOrder E r] :
+    OccursOver (AddCircle (1 : ℝ)) r ↔
+      ∃ T X : E → ℤ, let n : ℝ := Nat.card E
+        let t := fun i => (T i : ℝ) / (2*n)
+        let x := fun i => ((X i : ℝ) / (2*n) : ℝ)
+        let d := fun i j => dist (↑(x i) : AddCircle (1 : ℝ)) (↑(x j))
+        (∀ i j, r i j → d i j + 1/n ≤ t j - t i) ∧
+        ∀ i j, i ≠ j → ¬ r i j → ¬ r j i → |t j - t i| + 1/n ≤ d i j :=
+  CircleOrders.grid_iff
+
+/-- THREE-CHAINS. An arbitrary partition into at most three chains. -/
+theorem circle_three_chains {E : Type} [Finite E] (r : E → E → Prop) [IsStrictOrder E r]
+    (c : E → Fin 3) (hc : ∀ i j, c i = c j → i = j ∨ r i j ∨ r j i) :
+    OccursOver (AddCircle (1 : ℝ)) r :=
+  CircleOrders.of_three_chains hc
+
+/-- THREE-CHAINS. The source can have horizons. The target bodies are chosen afresh. -/
+theorem circle_three_reads {M : World} (c : M.Line ↪ Fin 3) {P : Program}
+    {v : P.Op → ℕ} (h : Possible M P v) :
+    ∃ B : M.Line → Body (AddCircle (1 : ℝ)), Possible (CircleOrders.onCircle M B) P v :=
+  CircleOrders.copy_reads c h
+
+/-- THREE-CHAINS. Exact first arrivals for bijective arrival maps when the
+two loops through all three lines advance strictly. No rest condition. -/
+theorem circle_three_arrivals (α : Fin 3 → Fin 3 → ℝ ≃o ℝ)
+    (self : ∀ i s, α i i s = s)
+    (relay : ∀ i j k s, α i k s ≤ α j k (α i j s))
+    (cw : ∀ s, s < α 2 0 (α 1 2 (α 0 1 s)))
+    (ccw : ∀ s, s < α 1 0 (α 2 1 (α 0 2 s))) :
+    ∃ (b : Fin 3 → Curve (AddCircle (1 : ℝ))) (t : Fin 3 → ℝ ≃o ℝ),
+      ∀ i j s, (b i).Arrives (b j) (t i s) (t j (α i j s)) :=
+  CircleClocks.exact_arrivals α self relay cw ccw
+
 section Compact
 
 open DimensionTest
@@ -1018,6 +1092,17 @@ theorem round_iff [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) X]
     ¬ OccursOver X RoundTest.before ↔ Similar X (UnitSphere (EuclideanSpace ℝ (Fin 4))) :=
   RoundTest.round_iff hX
 
+open Manifold Bundle RoundTest.Shorter in
+omit [Nonempty X] in
+/-- ROUND-DIMENSIONS. Deleting the last target with signs (+,−,−)
+preserves the three-dimensional characterization. -/
+theorem round_shorter [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin 3)) X]
+    [RiemannianBundle (fun x : X => TangentSpace (𝓡 3) x)]
+    (hX : IsClosedRiemannian 3 X) :
+    Fintype.card Mark = 34 ∧ IsStrictOrder Mark earlier ∧
+      (¬ OccursOver X earlier ↔ Similar X (UnitSphere (EuclideanSpace ℝ (Fin 4)))) :=
+  ⟨RoundTest.Shorter.count, inferInstance, RoundTest.Shorter.round_iff hX⟩
+
 /-- ROUND. Among patterns forcing precisely this order on the same labelled
 events, both standard translations give the smallest possible counts
 when applied to this pattern. -/
@@ -1047,5 +1132,150 @@ theorem round_at_writer [MetricSpace X] [ChartedSpace (EuclideanSpace ℝ (Fin 3
     ¬ PossibleAtWriter (World.moving X) RoundTest.pattern.programAtWriter RoundTest.pattern.intendedAtWriter ↔
       Similar X (UnitSphere (EuclideanSpace ℝ (Fin 4))) :=
   RoundTest.at_writer_iff hX
+
+section Knowledge
+
+open PhysicalMemory.Knowledge
+
+/-- KNOWLEDGE, Theorem 1. The copy chooses all player and register lines
+and times anew, preserving local order. One such choice must reproduce the
+exact partition at every checkpoint across all assignments. -/
+theorem knowledge_replay (M N : World) :
+    Replays M N ↔ ∀ (P : Program) (v : P.Op → ℕ), Possible M P v → Possible N P v :=
+  replays_iff
+
+/-- KNOWLEDGE. Requiring only a superset of the visible bits would be
+vacuous. Even a single chosen line of any target world suffices. -/
+theorem knowledge_more {M N : World} {P : Program} (p : N.Line) (hf : Fresh P)
+    (E : Execution P M) :
+    ∃ F : Execution P N, (∀ t, F.line t = p) ∧ (∀ r, F.regLine r = p) ∧
+      ∀ i, Checkpoint P i → Seen E i ⊆ Seen F i :=
+  more_information p hf E
+
+/-- KNOWLEDGE, Theorem 2. Given readers and deadlines on a line.
+The single unknown is the register position. -/
+theorem knowledge_four {I : Type} [Finite I] (p : ℝ) (b t : I → ℝ) (want : I → Prop) :
+    (∃ m, ∀ i, want i ↔ Hears p (b i) (t i) m) ↔
+      ∀ S : Finset I, S.card ≤ 4 → ∃ m, ∀ i ∈ S, want i ↔ Hears p (b i) (t i) m :=
+  four_suffice p b t want
+
+/-- DISCLOSURE. The same two members suffice to pool all replies from one release,
+regardless of the number or placements of its registers. -/
+theorem knowledge_two {I : Type} (p : ℝ) (b t : I → ℝ) (S : Finset I) (hne : S.Nonempty) :
+    ∃ l ∈ S, ∃ r ∈ S, ∀ i ∈ S, ∀ m, Hears p (b i) (t i) m →
+      Hears p (b l) (t l) m ∨ Hears p (b r) (t r) m :=
+  two_cover p b t S hne
+
+/-- DISCLOSURE. One-step lifting of alternatives is exact for the whole
+language, including arbitrary nesting and common knowledge. -/
+theorem knowledge_formulas {I H W : Type} (π : W → H) (R : I → W → W → Prop)
+    (T : I → H → H → Prop) :
+    Projects π R T ↔ ∀ (φ : Knowledge.Formula I H) x,
+      Holds π R φ x ↔ Holds id T φ (π x) :=
+  projects_iff
+
+/-- KNOWLEDGE. When all assignments are possible and each observer sees
+a fixed subset of the coordinates, one pass through a list is enough. -/
+theorem knowledge_iterated {I C A : Type} (V : I → Set C) (l : List I)
+    (φ : Knowledge.Formula I (C → A)) (x : C → A) :
+    Holds id (fun i => Agree (V i)) (l.foldr Knowledge.Formula.knows φ) x ↔
+      Holds id (fun i => Agree (V i)) (.common {i | i ∈ l} φ) x :=
+  iterated_iff_common V l φ x
+
+/-- KNOWLEDGE. For two readers, a fixed nesting order suffices for every
+fact precisely when their indistinguishability relations commute. -/
+theorem knowledge_commute {H A B : Type} (a : H → A) (b : H → B) :
+    (∀ (φ : Knowledge.Formula Bool H) x,
+      Holds id (twoViews a b) (.knows false (.knows true φ)) x ↔
+      Holds id (twoViews a b) (.common Set.univ φ) x) ↔
+      Relation.Comp (twoViews a b false) (twoViews a b true) =
+      Relation.Comp (twoViews a b true) (twoViews a b false) :=
+  (nested_iff_rectangular a b).trans (rectangular_iff_commute a b)
+
+/-- KNOWLEDGE. A restricted list of n+1 pairs. At the first pair a fact
+holds through n-1 levels of "everyone knows" and fails at level n. -/
+theorem knowledge_depth (n : ℕ) :
+    Function.Injective (fun i : Fin (n + 1) => (firstRecord i, secondRecord i)) ∧
+    ∀ (d : ℕ) (i : Fin (n + 1)),
+      Holds id (twoViews firstRecord secondRecord)
+        (everyone d (.fact fun j : Fin (n + 1) => j.val < n)) i ↔ i.val + d < n :=
+  ⟨records_injective n, alternating_depth n⟩
+
+/-- KNOWLEDGE. With at most m and n possible records, the least uniform
+depth at which "everyone knows" iterated equals common knowledge. -/
+theorem knowledge_depth_minimum {m n : ℕ} (hm : 1 < m) (hn : 0 < n) (hle : n ≤ m) :
+    IsLeast {d | SufficientDepth m n d} (if n = m then 2*n - 2 else 2*n - 1) :=
+  least_depth hm hn hle
+
+/-- KNOWLEDGE. If only one alternating sequence is tested, starting with
+the reader with at most m records, the least uniform length changes. -/
+theorem knowledge_order {m n : ℕ} (hm : 1 < m) (hn : 0 < n) :
+    IsLeast {d | SufficientOrder m n d} (min (2*m - 1) (2*n)) :=
+  least_order hm hn
+
+/-- DISCLOSURE, Theorem 1. The sender may name the common-knowledge
+components of each audience, and this conveys everything permitted. -/
+theorem knowledge_deterministic {I C H : Type} [Finite H] (V : I → Set C) (E : I → Setoid H) :
+    Deterministic V E ↔ ∀ i h k, (∀ c ∈ V i, Component V E c h k) → (E i).r h k :=
+  deterministic_iff V E
+
+/-- DISCLOSURE, Theorem 2. A fully informed sender may use private
+randomness. Only possibilities are specified, with no prior data at readers. -/
+theorem knowledge_coins {I C H : Type} [Finite H] [Finite I] [Finite C]
+    (V : I → Set C) (E : I → Setoid H) :
+    WithCoins V E ↔ MonotoneViews V E :=
+  withCoins_iff V E
+
+/-- DISCLOSURE. If the source coins cannot vary any word seen by two
+different observers at a fixed input, a deterministic solution exists. -/
+theorem knowledge_shared {I C H W A : Type} [Finite H] (V : I → Set C)
+    (E : I → Setoid H) (π : W → H) (f : W → C → A) (hπ : Function.Surjective π)
+    (hp : Projects π (fun i x y => Agree (V i) (f x) (f y)) (fun i => (E i).r))
+    (hs : StableShared V π f) : Deterministic V E :=
+  deterministic_of_stable V E π f hπ hp hs
+
+/-- SENDERS. Each sender has local data, private coins and a separate shared
+coin on each incident edge. Each observer sees its own prior data and a
+prescribed subset of the simultaneous outputs. Arbitrary finite words. -/
+theorem knowledge_network {I C H : Type} [Finite H] [Finite I] [Finite C]
+    (G : C → C → Prop) (A : C → Setoid H) (V : I → Set C) (B E : I → Setoid H) :
+    Network.Realizes G A V B E ↔ Network.Criterion G A V B E :=
+  Network.realizes_iff
+
+/-- VISIBILITY, Theorem 1. At rest, inclusion of the possible register
+sites exactly recovers the causal order iff ordinary balls have the stated
+containment property. No geodesic or compactness hypothesis. -/
+theorem knowledge_sites {Y : Type} [MetricSpace Y] : SiteOrder Y ↔ BallOrder Y :=
+  siteOrder_iff
+
+/-- VISIBILITY, Theorem 2. One fixed release from a fully informed sender
+with private coins. Count sites, allowing arbitrary finite words. -/
+theorem knowledge_causal {Y I H : Type} [MetricSpace Y] [Finite I] [Finite H]
+    (hb : BallOrder Y) (p : Y) (b : I → Y) (t : I → ℝ) (E : I → Setoid H) :
+    (∃ m : Option (I × I) → Y, WithCoins (Channels p b t m) E) ↔ CausalViews p b t E :=
+  causal_iff hb p b t E
+
+/-- VISIBILITY, Theorem 2. Choose the sites once for every finite input set
+and every list of target partitions, with no need for diagonal pairs. -/
+theorem knowledge_uniform_sites {Y I : Type} [MetricSpace Y] [Finite I] (hb : BallOrder Y)
+    (p : Y) (b : I → Y) (t : I → ℝ) :
+    ∃ C : Type, Finite C ∧ Nat.card C = Nat.card I * (Nat.card I - 1) + 1 ∧
+      ∃ m : C → Y, ∀ (H : Type) [Finite H] (E : I → Setoid H),
+        WithCoins (Channels p b t m) E ↔ CausalViews p b t E :=
+  uniform_sites hb p b t
+
+/-- VISIBILITY, converse to Theorem 2. Even if sites can depend on the
+targets, feasibility of all causal requests forces the ball condition. -/
+theorem knowledge_one_release {Y : Type} [MetricSpace Y] : OneRelease Y ↔ BallOrder Y :=
+  oneRelease_iff
+
+/-- VISIBILITY, Theorem 3. In a general world, allowing the sender to
+schedule later launches makes causal monotonicity sufficient deterministically. -/
+theorem knowledge_later {M : World} {I H : Type} [Finite I] [Finite H] (p : M.Line)
+    (s : M.clock p) (b : I → M.Line) (t : ∀ i, M.clock (b i)) (E : I → Setoid H) :
+    Timed.Realizes p s b t E ↔ Timed.Causal p s b t E :=
+  Timed.realizes_iff p s b t E
+
+end Knowledge
 
 end Notes

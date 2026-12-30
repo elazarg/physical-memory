@@ -50,6 +50,8 @@ def noteStatements : List Name :=
     `ratio_shared, `ratio_final, `ratio_disjoint, `recover_distances,
     `repeated_echo, `echo_placement, `rational_speed, `recover_speed,
     `all_views, `distinguish_dimensions, `two_sided_views, `hamming_orders, `hamming_outcomes,
+    `circle_orders, `circle_triples, `circle_shi, `circle_grid,
+    `circle_three_chains, `circle_three_reads, `circle_three_arrivals,
     `subset_obstruction, `thirty_five, `thirty_five_curved,
     `sphere_subset_obstruction, `forty, `forty_curved, `forty_sites, `local_replay, `forty_local,
     `six_spaces, `seventeen_sites, `fifty_five, `bend_comparisons, `bend_schedule, `bend_obstruction, `bend_branch,
@@ -65,7 +67,12 @@ def noteStatements : List Name :=
     `cartan_hyperbolic, `hyperbolic_ptolemy, `wait_negative_criterion, `wait_cutoff, `wait_criterion,
     `max_section, `wait_small_comparison, `wait_cubic_upper, `wait_asymptotic,
     `round_order, `round_exclusion, `round_flat, `round_or_short_cut, `round_two_paths, `round_iff,
-    `round_pattern, `round_program, `round_at_writer]
+    `round_shorter, `round_pattern, `round_program, `round_at_writer,
+    `knowledge_replay, `knowledge_more, `knowledge_four, `knowledge_two, `knowledge_formulas,
+    `knowledge_iterated, `knowledge_commute, `knowledge_depth, `knowledge_depth_minimum, `knowledge_order,
+    `knowledge_deterministic, `knowledge_coins, `knowledge_shared, `knowledge_network,
+    `knowledge_sites, `knowledge_causal, `knowledge_uniform_sites, `knowledge_one_release,
+    `knowledge_later]
 
 def badAxioms (n : Name) : CommandElabM (Array Name) := do
   return (← liftCoreM (collectAxioms n)).filter (· ∉ [``propext, ``Classical.choice, ``Quot.sound])

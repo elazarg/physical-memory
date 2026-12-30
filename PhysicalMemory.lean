@@ -144,6 +144,9 @@ public import PhysicalMemory.TSO
 public import PhysicalMemory.ReleaseAcquire
 public import PhysicalMemory.Free
 public import PhysicalMemory.Hamming
+public import PhysicalMemory.CircleOrders
+public import PhysicalMemory.CircleChains
+public import PhysicalMemory.CircleClocks
 public import PhysicalMemory.Subsets
 public import PhysicalMemory.Sphere
 public import PhysicalMemory.Count
@@ -413,3 +416,10 @@ public import PhysicalMemory.SmallWait
 public import PhysicalMemory.CubicSide
 public import PhysicalMemory.WaitAsymptotic
 public import PhysicalMemory.RoundTest.Program
+public import PhysicalMemory.RoundTest.Shorter
+public import PhysicalMemory.Knowledge
+public import PhysicalMemory.KnowledgeDepth
+public import PhysicalMemory.KnowledgeLine
+public import PhysicalMemory.Snapshots
+public import PhysicalMemory.Senders
+public import PhysicalMemory.Visibility
