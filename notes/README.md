@@ -15,6 +15,8 @@ reconstructing physics.
 
 **[The theory in one place](THEORY.md)** states the main results on one page, with what is known,
 what is new and what is left.
+**[Research directions](DIRECTIONS.md)** puts the open questions
+beside the later arguments and tests that bear on them.
 
 Start with the [illustrated introduction](../explainer/index.html) or the
 [summary for physicists](FOR-PHYSICISTS.md). For the main mathematical
@@ -61,6 +63,14 @@ possibility, so counts of occurrences on hardware answer another question.
 | Stationary, any directed delays satisfying the triangle inequality | Every finite delay table of $X$ can be approximated in $Y$ up to scale and clock offsets. [COMPLETE](COMPLETE.md#statements) |
 | Moving, including horizons | Every finite strict pattern on lines of $X$ occurs on lines of $Y$. [PATTERNS](PATTERNS.md#statements) and [HORIZONS](HORIZONS.md#statements) |
 | Same moving worlds, in coordinates | Every finite array of arrival maps of $X$ is a limit of arrays from $Y$ after changing the clocks. [CLOSURE](CLOSURE.md#comparing-worlds) |
+
+There is also a [knowledge test](KNOWLEDGE.md#one-apparatus-for-all-plays).
+Give each free choice a new register. At every decision record exactly
+which plays the player can tell apart. A copy can choose the players'
+lines, register lines and times anew, keeping each player's local order.
+One such choice must reproduce every partition across all assignments
+of bits. This gives the same comparison of worlds. Allowing extra
+information would make even a single line sufficient for every test.
 
 Two operations can require a signal to arrive before an event. Three
 can require that it has yet to arrive. **Bits written once and read
@@ -111,29 +121,41 @@ covered, and what is still open.
 |---|---|---|
 | Could an instantaneous force look delayed? | [NOTES](NOTES.md) | Specific detector laws. One threshold loses a scale, another can distinguish the models |
 | Which assumptions give SC, TSO or release-acquire? | [LADDER](LADDER.md) then [FORWARD](FORWARD.md) | Read/write fragment. The equivalences with TSO and single-writer RA allow motion |
+| What changes if a thread waits for a reply? | [REPLIES](REPLIES.md) | At one bank a fence drains the FIFO queue. At separate sites even fully acknowledged stores allow two initial reads, but two more stores at an unread register can prevent them |
 | What do all worlds have in common? | [LAWS](LAWS.md) | Six laws characterize the finite histories of a world. The two clauses of In between are independent. The laws admit time reversal even when a particular world has a detectable direction |
 | What singles out flat space? | [FLAT](FLAT.md) | No finite list of forbidden histories in any positive finite dimension. At rest with finite delays, the midpoint law and agreement on $d+2$ chains suffice, sharply. With motion, even all ordinary causal orders and Zoom leave a choice |
 | Can flat space be described without mentioning it? | [SHARE](SHARE.md) | With constant finite delays, Share, Halve and two tests of nearly equidistant sites recognize flat $d$-space. In three dimensions take a factor of $5/4$ |
 | Can the laws themselves capture rest? | [ANYTIME](ANYTIME.md), [SPREAD](SPREAD.md) | Any time can hide a difference between the two orders of two round trips. Adding Spread lets the recognition theorem work without assuming rest |
 | What singles out free motion on a line? | [LINE](LINE.md) | The six laws, Share events, Regroup and three tests. Listeners can hear the pairs of a path, while a triangle and a three-way branch are impossible |
+| Which orders occur over a circle? | [CIRCLE-ORDERS](CIRCLE-ORDERS.md) | One cyclic list of the events must satisfy a rule on triples. These are exactly the Shi posets up to relabelling. With $n$ events one can keep a margin of $1/n$ of a turn |
+| What can three moving bodies on a circle do? | [THREE-CHAINS](THREE-CHAINS.md) | Copy the reads of any three lines. Four can fail. With bijective arrivals and no triple meeting they can reproduce the entire table of arrivals after changes of clocks |
 | Can we recognize free motion without naming anyone as still? | [COUNT](COUNT.md) | In every dimension, count events in larger finite orders. One earlier chain checks the geometry. Repeated subdivision makes room for every flat experiment |
 | What may a law say? | [AXIOMS](AXIOMS.md) | One sentence about "before" fixes the experiments of flat space, if it may speak about all events at once. With unlimited counting or new words almost every world has a law, so these need a meaning of their own. Whether finitely many short rules suffice is open |
 | What changes when we name the still observers? | [STILL](STILL.md) | People who fly apart, or accelerate, find hyperbolic space in flat spacetime. No program with free motion separates the two |
 | Which observers can find flat space? | [DENSE](DENSE.md), [FLOW](FLOW.md) | Continuous paths dense in an open region suffice. With unlimited clock time and constant symmetric delays, the distances are Euclidean or hyperbolic. Euclidean delays force parallel straight motion |
 | And if loops may be faster one way? | [WIND](WIND.md) | Four kinds of still people: flat space that turns, hyperbolic space with a wind, and two special motions |
 | What do local experiments see? | [TIDES](TIDES.md), [CYLINDER](CYLINDER.md) | Failure of local conformal flatness admits a 43-event order in three spatial dimensions, or a 54-event order in two. A flat cylinder admits the 43 globally |
-| Can a single negative answer determine a shape? | [ROUND](ROUND.md) | Among smooth connected closed three-spaces, a fixed 35-event order is absent exactly on the round three-sphere up to scale. Eleven events are necessary even to have a nonvacuous negative answer forcing constant curvature |
+| Can one order rule out every flat torus of a given dimension? | [LIFTS](LIFTS.md) | Yes. In three spatial dimensions 4,554 events suffice wherever there are tides. The argument uses differences between the windings of paths with the same endpoints |
+| Can a single negative answer determine a shape? | [ROUND](ROUND.md), [ROUND-DIMENSIONS](ROUND-DIMENSIONS.md) | One absent order identifies the round sphere among smooth connected closed spaces of each fixed dimension $d\ge2$. 41 events suffice on surfaces and 34 in three dimensions. Both the 35- and 34-event proofs are in Lean |
 | Do all global outcomes determine local geometry? | [UNIVERSAL](UNIVERSAL.md) | No. Locally isometric spacetimes can have the least and greatest sets of orders. Conversely the greatest set occurs with and without local conformal curvature |
-| And if space is closed? | [CLOSED](CLOSED.md) | Then global outcomes do determine which orders fit in arbitrarily small regions, and in the smooth case whether light cones are bent. No smooth closed space allows every order |
+| And if space is closed and its shape stays fixed? | [CLOSED](CLOSED.md) | With ordinary time the global outcomes determine which orders fit in arbitrarily small regions, and in the smooth case whether light cones are bent. No smooth closed space of fixed shape allows every order |
+| What if a closed space changes shape? | [CHANGING](CHANGING.md) | Two analytic histories can agree on every finite program while only one has a zero of the Weyl tensor. From dimension three up any closed manifold has a smooth history admitting every finite order. All signals arrive in these examples. [Surface topology survives](SURFACES.md#when-the-surface-changes-with-time), even with horizons |
+| What if the changes repeat? | [REPETITION](REPETITION.md) | A partial rigidity theorem using [shrinking experiments](CHANGING-CONES.md). For a circle growing and shrinking beside a fixed sphere, the ratio of two frequencies is determined. An irrational ratio hides the relative phase |
+| What if even the laboratories are fixed? | [FIXED-LABS](FIXED-LABS.md) | One changing history on any such manifold of dimension at least three realizes every finite order at any prescribed distinct sites. For the order only a common shift and scale of the times are free. In particular every table of readers and visible replies is possible |
+| What if one thread has a clock? | [ONE-CLOCK](ONE-CLOCK.md) | Arbitrarily fine ticks on one short fixed arc recover the conformal geometry under the bounds of CHANGING in equal spatial dimension from two up. With fixed shape and the clock at rest they recover absolute size too. A circle shows just the lesser of its circumference and the clock duration |
+| How many timed instructions recover size? | [FOUR-TICKS](FOUR-TICKS.md) | With ordinary time over smooth connected closed spaces of dimension at least two, four at any fixed spacing on one stationary thread suffice. Three can fail on round spheres. Excluding those, two suffice. The rest of the program is unrestricted. Even with changing shape [four nearby windows](FOUR-TICKS.md#four-instructions-when-the-geometry-changes) can recover causal order |
+| How many questions measure a radius? | [TICK-COST](TICK-COST.md) | Four ticks a second apart, round sphere of known dimension at least two, radius between one and two light seconds. Locating it in an interval of length $2^{-b}$ takes exactly $b+1$ adaptive possibility questions for integer $b\ge1$. No single program can bisect exactly |
 | Do finite outcomes determine a smooth closed space? | [RECONSTRUCTION](RECONSTRUCTION.md), [COLLAPSE](COLLAPSE.md) | With ordinary time and free motion, yes, up to scale. One countable dense experiment would suffice, and its finite parts determine it since no region of variable curvature can be shrunk to a point or a light ray |
+| Do they determine a Calabi–Yau complex structure? | [CALABI](CALABI.md) | Up to conjugation for full $\mathrm{SU}(n)$ holonomy with $n\ge3$. On K3 surfaces even projectivity can be invisible |
+| How smooth must a metric be for dimension to show? | [REGULARITY](REGULARITY.md) | Lipschitz first derivatives suffice. In dimension at least three a metric smooth off one point, with all smaller Hölder exponents for its first derivatives, can realize every finite order |
 | Can a fixed budget determine topology or dimension? | [ONEPOINT](ONEPOINT.md) | From dimension three up, any prescribed closed manifolds admit smooth metrics agreeing on every program within budget. Allow one exceptional point per manifold and they can agree on all programs |
 | How large must a distinguishing experiment be? | [RESOLUTION](RESOLUTION.md) | For flat three-tori $S^1\times$ (square of side $r$), $1\le r\le2$, at parameters $\delta$ apart: at least about $\frac13\log(1/\delta)/\log\log(1/\delta)$ events for some pair, and $O(1/\delta)$ always suffice. The gap is open |
 | What if we can ask questions adaptively? | [RESOLUTION](RESOLUTION.md#the-cost-of-asking-several-questions) | On the same tori, one complete order tests each rational threshold. For $b$ bits of precision, $b+3$ yes or no questions suffice. Every method needs at least order $b^2/\log b$ total events in the worst case |
 | What survives for arbitrary compatible length distances? | [SURFACES](SURFACES.md), [GENERIC](GENERIC.md) | On closed surfaces, one-write bits recover the topology. In dimension three and up a residual set of distances admits every finite metric approximately at some scale in every open set |
-| Does free motion recover closed spaces of constant curvature? | [WINDINGS](WINDINGS.md), [SPACEFORMS](SPACEFORMS.md) | Yes, up to scale. For flat and hyperbolic spaces the finite outcomes identify loops and their lengths together. On spherical quotients they recover the rotation angles with multiplicity. [CUTPOINTS](CUTPOINTS.md) has a shorter proof of a stronger statement: for closed spaces of the same dimension at least two, inclusion of the finite orders already implies similarity unless the source is a round sphere. It is partly in Lean and not refereed |
+| Does free motion recover closed spaces of constant curvature? | [WINDINGS](WINDINGS.md), [SPACEFORMS](SPACEFORMS.md) | Yes, up to scale. For flat and hyperbolic spaces the finite outcomes identify loops and their lengths together. On spherical quotients they recover the rotation angles with multiplicity. [CUTPOINTS](CUTPOINTS.md) proves more. For closed spaces of the same dimension at least two, inclusion of the finite orders implies similarity unless the source is a round sphere. [Lean checks the theorem](../papers/LEAN.md) as `thm_inclusion` |
 | Can a closed space admit strictly more outcomes than another of the same dimension? | [EQUATOR](EQUATOR.md) | Every finite experiment on the round sphere fits around a single great circle. In every dimension at least two, every closed connected smooth manifold admits a metric with strictly more outcomes |
 | Which complete spaces give the Minkowski outcomes with free motion? | [STATIC](STATIC.md) | For ordinary time over a connected complete Riemannian manifold in two or more spatial dimensions, exactly Euclidean space and simply connected hyperbolic space |
-| How hard is it to decide what is possible? | [HARDNESS](HARDNESS.md) | Program outcomes are NP-complete on a line and complete for the existential theory of the reals in the plane and beyond, both at rest and with free motion |
+| How hard is it to decide what is possible? | [HARDNESS](HARDNESS.md) | Program outcomes are NP-complete on a line or a circle and complete for the existential theory of the reals in the plane and beyond, both at rest and with free motion |
 | What does a fixed table reveal? | [INVERSE](INVERSE.md), [TWOBYTWO](TWOBYTWO.md) | With positive round trips, tagged reads recover delays up to scale and clock offsets from $2\times3$ or $3\times2$ on. With three of each, two positive round trips anywhere suffice. At $2\times2$ even full executions can hide a whole interval of ratios |
 | How many operations count places? | [PLACES](PLACES.md) | Three different places take 7 operations and four take 10. One test for $n$ places in every space takes between $n(n+1)/2-2$ and $n(n+1)/2$, since each pair of equidistant places needs an operation of its own. For $n$ points in a row $3n-2$ are enough |
 | How many operations compare two distances? | [COMPLETE](COMPLETE.md#the-price-of-a-comparison) | With three given positions and freely placed registers, testing $q AC>p AB$ for coprime positive $p,q$ takes exactly $4(p+q)$ operations with last values. For $p=q=1$ it takes exactly [ten with reads alone](PLACES.md#is-c-farther-from-a-than-b-is) |
@@ -143,7 +165,7 @@ covered, and what is still open.
 | Can it detect curvature? | [BEND](BEND.md), [ACCELERATION](ACCELERATION.md), [POSITIVE](POSITIVE.md), [OPTICAL](OPTICAL.md), [COMPACT](COMPACT.md) | Stationary optical distances. A test of 55 operations for negative curvature and one of [17 for positive curvature](MINIMAL.md) both fail in Euclidean space and on a circle, and in [no other complete space](SPACES.md#every-complete-space) |
 | Does an infinite history see more? | [DIAMOND](DIAMOND.md) | One countable history needs unbounded extent. A common causal past event permits compression |
 | What do passes, relative speeds and horizons reveal? | [TRIPLES](TRIPLES.md), [ECHOES](ECHOES.md) and [PASSES](PASSES.md) | Watch intervals matter. Five events show who is between whom, so three bodies show their passes in order. Free flight on a line is recovered for all time, except through one event |
-| What do bodies show that fly apart from one event? | [FRAGMENTS](FRAGMENTS.md) | They are at rest in the hyperbolic space of velocities. Three show no speed. With $d+2$ in $d$ dimensions finitely many speeds fit. If a right angle is known, 24 operations test a speed threshold |
+| What do bodies show that fly apart from one event? | [FRAGMENTS](FRAGMENTS.md), [FRAGMENT-SCALE](FRAGMENT-SCALE.md) | In $d\ge2$ dimensions, $d+3$ is the least number determining all relative speeds almost everywhere. Any five velocities in the plane off a common line suffice. If a right angle and equal speeds are known, 24 operations test a speed threshold |
 | How many operations rule out a circle? | [RING](RING.md) | Exactly 11 with final values, 12 with read values alone. Among geodesic spaces the 11-operation test excludes exactly intervals and circles. One 12-operation test, [with a single writer](RING.md#twelve-operations-with-one-writer), does the same. Another excludes exactly real trees and circles |
 | What does the longest wait show? | [SPACES](SPACES.md#the-longest-wait-and-curvature) | Zero on trees, at most $1.39$ curvature radii in hyperbolic space, $0.586$ of the size in flat space. At known sizes it tests every upper bound $k\le0$ on the curvature |
 | Can a tree imitate a circle? | [SPACES](SPACES.md#why-eleven-operations-cannot-separate-a-circle-from-all-trees) | Through eleven operations, every geodesic space other than an interval reproduces every possible read outcome. At twelve, six writes and six reads test the tree four-point condition |
@@ -155,7 +177,15 @@ covered, and what is still open.
 | Could a material with a hidden interior be recognized? | [HOLOGRAPHY](HOLOGRAPHY.md) | Orders of echoes and flashes that no interior allows. Needs a ring, or a round sample and the null energy condition |
 | What was known before? | [PRIOR](PRIOR.md) | A search, claim by claim. Not finding a statement does not make it new |
 | Which conclusions depend on physics outside the model? | [LIMITS](LIMITS.md) | No-signalling with specified input slots and deadlines. Relay frequencies need conditioning |
-| When does a register become public? | [KNOWLEDGE](KNOWLEDGE.md) | Open question about realizing a protocol's private views and common knowledge with one fixed apparatus |
+| When does a register become public? | [KNOWLEDGE](KNOWLEDGE.md) | One apparatus for all plays. With fixed labs on a line, four checkpoints witness impossible demands on one free bit. Placement with a table of allowed plays is NP-complete at three checkpoints |
+| How many levels of "everyone knows" suffice? | [KNOWLEDGE](KNOWLEDGE.md#how-deep-can-knowledge-go) | With two readers and $b\ge 1$ bits each, the worst case is $2^{b+1}-2$. A [single alternating sequence](KNOWLEDGE.md#one-order-of-nesting) can require one more level |
+| Which exact views can an informed sender arrange? | [DISCLOSURE](DISCLOSURE.md) | Common information determines deterministic messages. Private coins change the criterion. Choosing the order of readers on a line can be NP-complete |
+| How many release dates are needed? | [RELEASES](RELEASES.md) | Greedy scheduling is exact on geodesic spaces. Universal optimality for deterministic one-bit tests characterizes geodesic spaces among proper metrics. Finite metrics encode set cover |
+| Does the order of knowledge recover causal order? | [VISIBILITY](VISIBILITY.md) | From one release exactly under a ball containment condition. With later launches an informed sender can realize all causally consistent views even with horizons |
+| How much space does one private bit per reader take? | [PRIVATE-BITS](PRIVATE-BITS.md) | With private coins and a common deadline, $2n-2$ bits suffice for $n\ge2$ distinct reachable sites in Euclidean space. With varying deadlines and $n\ge7$, the worst feasible minimum site count in three dimensions is $\lfloor n^2/4\rfloor$ |
+| What can several senders make known in one round? | [SENDERS](SENDERS.md) | Delete the unheard senders and check the connected components of the remaining shared sources. Exact classical criterion including prior reader data |
+| Does the incidence pattern of quantum sources matter? | [SOURCE-SIZE](SOURCE-SIZE.md) | Five senders with two intersecting triples need eight bits for the parity task. Replacing one triple by two successive pairs raises the minimum to nine |
+| Do entangled senders change what the reader can know? | [KNOWLEDGE-COST](KNOWLEDGE-COST.md) | Same attainable input partitions with unrestricted words under the preceding assumptions. With a bit limit, $2n-1$ versus $n$ total bits for parity with an observer per omission, or three versus two per sender for a promised equality test |
 
 ## Evidence and open ends
 
@@ -165,12 +195,13 @@ directed versus symmetric delays, nine and twelve with registers at their writer
 and eleven or twelve for leaving the circle use
 a reduction and finite exhaustive search. A numerical replay gives a
 witness, while impossibility in all geometries needs an argument.
-The two theorems of the papers are proved in Lean: the correspondence
-of outcomes and patterns with the six laws, and the recovery of a closed
-manifold from its finite orders. [The coverage list](../papers/LEAN.md)
-gives each statement. The other results in these notes are not formalized,
-except for the [graph lemma](NETWORKS.md#the-correspondence) and the
-[theorem on other spacetimes](ALL-EVENTS.md#6-other-spacetimes).
+Lean checks the two main theorems of the papers and a growing list of
+results from the notes. [The coverage list](../papers/LEAN.md) gives
+the statements and the scope of the proofs. These include the
+[graph lemma](NETWORKS.md#the-correspondence), the
+[theorem on other spacetimes](ALL-EVENTS.md#6-other-spacetimes) and
+several classical knowledge criteria. The quantum comparison and
+the complexity reductions for knowledge are on paper.
 
 The outstanding questions include whether [Share events](SHARE.md#in-motion-share-two-events)
 and a few fixed orders suffice with the six laws and Regroup in two or more spatial dimensions, which

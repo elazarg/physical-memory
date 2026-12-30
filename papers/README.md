@@ -1,7 +1,12 @@
-# Two papers, one common question
+# Two core papers, one common question
 
 What information survives when an observer can repeat **any finite experiment**
 but cannot carry a clock or identify events across runs?
+
+The [six companion manuscripts](FOLLOWUPS.md) study what changes with a
+clock, fixed laboratories, regularity bounds, a spatial circle, or exact
+knowledge requirements. The guide lists the files, the checks and the
+main arguments to review.
 
 These are proposed scopes and working titles. The manuscript sources live
 in the independent `overleaf/` checkout. The geometry paper is in

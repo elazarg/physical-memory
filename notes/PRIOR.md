@@ -237,6 +237,21 @@ finite sets to one countable set is not in their paper.
 bijection between countable dense sets without lightlike pairs, in two globally hyperbolic
 spacetimes, to an isomorphism of the causal orders. Braun's Theorem 3.3 is similar. Both assume that the image is dense.
 
+**[Perlick](https://arxiv.org/abs/0708.0170) (2007).** Radar time and
+radar distance use the reading when a signal leaves an observer and
+the reading on its return. [ONE-CLOCK](ONE-CLOCK.md) uses just
+strict comparisons to clock ticks on one short arc to prevent a
+limiting placement of the surrounding events on a single light ray.
+
+**[Smaï, Theorem 2.3 and Section 2.4.3](https://arxiv.org/pdf/2104.06021#page=12)
+(2021).** The Lorentzian Liouville theorem gives the conformal
+group of the Einstein universe and its action on the universal
+cover. The model by null rays, the invariance of cross ratios
+and the freedom to match three points on a projective line are
+classical. [FOUR-TICKS](FOUR-TICKS.md) applies these facts to
+limits of finite placements and two directions of comparison
+between free events and timed instructions.
+
 **Which orders occur in flat space.** A finite order occurs in ordinary time over $\mathbb R^d$ exactly when it is
 the inclusion order of balls in $\mathbb R^d$. [Brightwell and Winkler](https://doi.org/10.1007/BF00563524)
 (1989) and [Meyer](https://doi.org/10.1007/BF01110544) (1993) found orders that need arbitrarily large $d$, so for flat
@@ -250,6 +265,17 @@ more elements does not occur over a line. They note that crowns occur over a cir
 characterization of the finite orders over a circle is known. So the example of six events that
 separates a circle from a line is theirs. [Cunningham and Surya](https://arxiv.org/abs/1908.11647)
 state in an appendix that crowns occur whenever space has a circle factor.
+
+**[Athanasiadis](https://doi.org/10.1006/jcta.1997.2793) (1997), Theorems 1.1 and 2.1.**
+Cutting the light coordinate $t+x$ modulo the circumference turns the
+circle question into his labelled-poset problem for the Shi arrangement.
+His three forbidden triples are one cyclic rule, and his count is
+$(n+1)^{n-1}$ for prescribed labels. The same class, forgetting the
+labels, consists of the Shi posets of extended affine permutations in
+[Chmutov, Pylyavskyy and Yudovina, Definition 2.2](https://dmtcs.episciences.org/articles/6396/download#page=4).
+[CIRCLE-ORDERS](CIRCLE-ORDERS.md) gives these translations, a separate
+linear extension test on quadruples and the grid bound. The earlier
+combinatorics already gives the labelled triple characterization.
 
 For the analogous results without time, see [Distances](#distances).
 

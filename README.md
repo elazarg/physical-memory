@@ -15,7 +15,8 @@ That is where the two proposed papers meet.
 | [Slides](https://claude.ai/artifact/8VLbQqpUs8w9M3rwJ4Z7Ra) · [source](deck/README.md) | The current overview for a reader without the background, with figures to play with. The first seven slides are a short version for readers from programming languages and systems. If you know the setting, start with the slide "The theory on one page". |
 | [Illustrated introduction](explainer/index.html) | Run the examples in a browser. This is the early, self-contained introduction. |
 | [Research guide](notes/README.md) · [theory](notes/THEORY.md) | The model, the main statements and their scope |
-| [Paper plans](papers/README.md) | The question for each paper, sources for the proofs and points to review |
+| [Research directions](notes/DIRECTIONS.md) | Open problems, later answers and experiments that distinguish the remaining possibilities |
+| [Core papers](papers/README.md) · [six companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
 | [Shortest tests](notes/TABLE.md) · [prior work](notes/PRIOR.md) | Evidence for individual claims and limits on priority claims |
 | [Reconstruction](notes/RECONSTRUCTION.md) | The precise inverse problem for closed spaces and the two branches of its proof |
 

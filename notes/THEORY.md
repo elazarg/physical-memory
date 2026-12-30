@@ -11,7 +11,8 @@ It matters whether the experiment must fit in a small neighborhood or can happen
 anywhere. Two spacetimes with identical local geometry can have the least and the
 greatest sets of global outcomes. For ordinary time over a smooth closed space
 the finite outcomes recover the entire spatial metric up to scale, even
-with free motion. Six laws characterize which histories come from a world.
+with free motion. Let the shape change with time and even dimension can
+disappear. Six laws characterize which histories come from a world.
 
 This page states the main results, says which are known, and lists what is left. Proofs are in
 the notes linked. They were written and checked by programs and by AI models. No person has
@@ -29,6 +30,10 @@ A weak memory model of the kind studied here has three parts.
 
 The theory is about the first part: patterns, the worlds they come from, and how programs
 reach them. Sizes of the shortest tests, holography and hardware are applications.
+Under a [round-trip rule for fences and atomic updates](REPLIES.md)
+the comparison of worlds is unchanged for completed experiments.
+The outcomes of a particular program can change even when the new
+operations write only to a register that nobody reads.
 
 ## Eight statements
 
@@ -62,7 +67,7 @@ regions. In three spatial dimensions its 43-event order also occurs globally on 
 [flat cylinder](CYLINDER.md). More strongly, [two locally isometric spacetimes](UNIVERSAL.md)
 allow respectively just the Minkowski orders and every finite order. So over infinite spaces
 even the complete set of global outcomes cannot decide whether the spacetime is locally
-conformally flat. Over a smooth closed space [it does](CLOSED.md). An order fits in arbitrarily small
+conformally flat. With ordinary time over a smooth closed space [it does](CLOSED.md). An order fits in arbitrarily small
 regions exactly when any number of copies of it, one after another, can happen beside a single
 unrelated event. More is true. **Two smooth connected closed spaces with ordinary time and the same finite
 outcomes have [the same shape](COLLAPSE.md#only-regions-of-constant-curvature-can-be-shrunk), up to scale.** A dense enough experiment in a region of
@@ -73,9 +78,12 @@ the experiments [recover the loops](SPACEFORMS.md) instead. On flat and hyperbol
 together](WINDINGS.md). On a spherical quotient even those lengths can lose information.
 There one recovers the dimensions of the sets where rotations move points the least.
 
-In three spatial dimensions [one missing order of 35 events](ROUND.md)
+In each spatial dimension $d\ge2$ [one missing order](ROUND-DIMENSIONS.md)
 already identifies the round sphere among smooth connected closed
-spaces. In a [family of flat tori](RESOLUTION.md#one-complete-order-for-a-threshold)
+spaces of that dimension. The bounds are 41 events for surfaces and
+34 in three dimensions. Lean checks both the [original 35](ROUND.md)
+and the [shorter 34](../PhysicalMemory/RoundTest/Shorter.lean).
+In a [family of flat tori](RESOLUTION.md#one-complete-order-for-a-threshold)
 one complete order compares the ratio of injectivity radius to diameter
 with any given rational threshold.
 
@@ -94,6 +102,39 @@ agree on all programs. Among compatible length distances, copying every
 finite metric up to scale and limits is [generic](GENERIC.md). These
 assertions work both at rest and with free motion.
 
+**How much does this need the shape to stay fixed?** With free motion
+[two analytic histories](CHANGING.md) on the same closed space agree
+on every finite program even though only one has a point where the
+Weyl tensor vanishes. A suitable smooth history on any closed space
+from three dimensions up admits every finite order. A single reference
+event kept fixed between tests restores dimension in these examples.
+Keep a [short clock interval](ONE-CLOCK.md) fixed on one observer,
+allowing arbitrarily fine ticks. In equal spatial dimension at least
+two, inclusion then forces conformal equivalence under the bounds
+of CHANGING. With fixed shape, equality of read answers with
+[four timed instructions](FOUR-TICKS.md) at any fixed spacing on
+one thread at rest anywhere recovers the absolute scale too.
+Three can fail on round spheres. The rest of the program can be
+arbitrarily large. For both fixed and changing shapes,
+[four disjoint windows](FOUR-TICKS.md#four-instructions-when-the-geometry-changes)
+in a sufficiently short interval already suffice for the global
+causal order. The special thread can always write, read, write,
+read, in that order.
+
+With four ticks a second apart and a round sphere of known
+dimension at least two, [narrowing a radius](TICK-COST.md) between
+one and two light seconds to width $2^{-b}$ costs exactly $b+1$
+adaptive possibility questions for positive integer $b$. With
+adjustable exact real spacing one can reuse one program for all
+$b$ and bisect exactly in $b$ questions.
+
+The [topology of a closed surface](SURFACES.md#when-the-surface-changes-with-time)
+survives even with horizons and no such reference.
+[REPETITION](REPETITION.md) gives a partial converse for periodic
+histories. In one example the ratio of two frequencies is determined
+but their relative phase disappears exactly for irrational ratios,
+up to a choice of time origin.
+
 **6. Space comes from saying who stands still.** With free motion, flat spacetime and
 ordinary hyperbolic space with time have the same outcomes. In Minkowski space with
 $d\ge2$, assume continuous timelike paths dense in an open region, unlimited clock
@@ -111,7 +152,11 @@ about "before" [suffices](AXIOMS.md) if it may speak about all events at once.
 **8. Specifying all comparisons can make the decision easier.** On a line, a fully specified
 finite order with free motion is recognizable in polynomial time. Deciding partial patterns
 and program outcomes is [NP-complete](HARDNESS.md#two-readers-per-triple) at rest or with free
-motion, even with one write per bit in the program. In a Euclidean plane and higher
+motion, even with one write per bit in the program. This hardness
+persists [on a circle](HARDNESS.md#on-a-spatial-circle). A fully specified
+order over a circle has a [short certificate](CIRCLE-ORDERS.md).
+Find one cyclic list of the events in which $a,b,z$ appear in that
+direction whenever $a<b$ and $z$ is unrelated to both. In a Euclidean plane and higher
 dimensions, deciding program outcomes is complete for the existential theory of the reals.
 Even recognizing a two-level order with free motion is that hard. [HARDNESS](HARDNESS.md).
 
@@ -124,7 +169,7 @@ Even recognizing a two-level order with free motion is that hard. [HARDNESS](HAR
 | that two bodies move relative to each other | a [third one](CLOSURE.md#how-many-flashes-show-motion) takes part |
 | that flat spacetime goes on for ever | an [infinite experiment](DIAMOND.md) is allowed |
 | that a missing signal will never arrive | never, in a [finite outcome](TRIPLES.md#statements) |
-| failure of conformal flatness, in general | the tests can be localized, or space is [closed](CLOSED.md) and all results are known |
+| failure of conformal flatness, in general | the tests can be localized, or space is [closed with fixed shape](CLOSED.md) and all results are known |
 
 ## What is known and what is new
 
@@ -148,18 +193,23 @@ new.
    Once rest is assumed they suffice [in every dimension](SHARE.md#statements). For free
    motion with $d\ge2$ all known laws count without bound, use a new word, or speak of all
    events at once. Among complete static products the [restricted
-   question](STATIC.md#why-only-a-few-orders-are-required) has a positive answer. At most
-   three forbidden orders suffice, or two for $d\ge3$.
+   question](STATIC.md#why-only-a-few-orders-are-required) has a positive answer.
+   [Two forbidden orders](ROUND-DIMENSIONS.md) suffice in each such dimension.
 2. *When do two spacetimes have the same global outcomes?* For ordinary time over a
    [complete connected Riemannian space](STATIC.md) in $d\ge2$, the Minkowski outcomes occur
    with no extras exactly for Euclidean space and simply connected hyperbolic space.
    [UNIVERSAL](UNIVERSAL.md) shows how far the global and local questions can diverge over
-   infinite spaces. Over [closed spaces](CLOSED.md) the global outcomes determine the local
-   ones, and with ordinary time [the whole shape](COLLAPSE.md). What remains is closed universes
-   that change with time, and general spacetimes.
+   infinite spaces. With ordinary time over [closed spaces](CLOSED.md) the global
+   outcomes determine the local ones and [the whole shape](COLLAPSE.md).
+   [Changing shapes](CHANGING.md) can defeat reconstruction. Can one
+   remove the curvature hypothesis in the
+   [periodic case](REPETITION.md)?
 3. *Do three moving bodies in flat spacetime do everything that three bodies do in any world?*
    Two do. For bodies on a line three do as well. This asks whether every finite order covered
    by three chains is [a sphere order](TRIPLES.md#not-settled).
+   Over a [spatial circle](THREE-CHAINS.md) the answer is yes, even
+   for one fixed triple of paths if the dates are free. Four lines
+   can already do more than any number of moving bodies on a circle.
 
 **Details.** The [exact sizes](TABLE.md) of the shortest programs, some borderline cases for
 three accelerating bodies, and which shapes a hidden interior rules out. They can be settled
