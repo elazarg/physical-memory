@@ -199,6 +199,17 @@ All linear codes over extension fields expand to linear codes
 over the prime fields. In particular, for any base and fixed
 profile one can take **every sufficiently large block length**.
 
+### A simultaneous witness for nonimplications
+
+There is a single linear-code state satisfying any feasible
+list of required splittings and failing every other split that
+they do not imply. For each nonimplication take a solution
+of (2) with the offending difference positive, then sum these
+solutions. The equations are homogeneous and no nonnegative
+difference decreases. If the list of failures is empty, take
+zero. Thus if the positive requirements force a disjunction
+of splittings, they force one of them.
+
 ## Erasure patterns
 
 Let each of $n$ sites have dimension $D$. Any quantum code
@@ -234,68 +245,113 @@ on $A$ and test for infeasibility. The enlarged alphabet construction can use bi
 linear codes after grouping qubits, even if the initial code
 had no stabilizer description.
 
+For a family $\mathcal E$ of required $b$-sets and $|A|\le b$
+one can use only variables $a_T\ge0$ on physical sets of size
+one through $b$. Uniformity of $A$ is forced in all dimensions
+if and only if the following system has **no** solution.
+$$
+           e(A)\ge1,\qquad e(B)\ge e(B^c)\quad(B\in\mathcal E),
+$$
+where $e$ sums these variables on subsets and $B^c$ is the
+physical complement. Indeed in a witness to nonuniformity
+the full sums of (2) on $B$, $RB$ and $B^c$ agree.
+Discarding reference variables and sets of size above $b$
+only reduces the last of these physical sums. Conversely
+raise the smaller count on each balanced pair by adding a
+variable on that half itself. For $B\in\mathcal E$ this only
+raises $e(B^c)$, so preserves (5). The reference stays uniform.
+
 ### Any selection of erasures at the boundary
 
-**Theorem 3.** Specify an arbitrary family $\mathcal E$ of
-$b$-subsets. At dimension $D^{n-2b}$ a code exists, for
-sufficiently large blocks, with precisely the following
-correctable sets.
-$$
-        \{B:|B|<b\}\ \cup\ \mathcal E .
-$$
-All physical sets of at most $b$ sites are uniform.
+**Theorem 3.** Let $\mathcal A$ be any nonempty family of
+physical sets of size at most $b$, closed under taking
+subsets. At dimension $D^{n-2b}$ a code exists with
+**exactly** $\mathcal A$ as its correctable sets, for
+all sufficiently large powers of any fixed base.
+All physical sets of size less than $n-b$ are uniform.
+A physical $(n-b)$-set is uniform precisely when its
+complement belongs to $\mathcal A$.
 
-For each $b$-set $B$ outside $\mathcal E$ take both halves
-$RB$ and $B^c$ as occurrences. The balance in (2) holds and
-no smaller set contains one of these occurrences. Thus $R$
-is uniform, and (5) holds at size $b$ exactly for the specified
-members. For size $b+1$ the physical set is still uniform if
-$b+1<n-b$. At $b+1=n-b$ it may fail to be uniform, but (4)
-shows that its entropy differs by at most $2$ in base $q$
-from the maximum. In the construction with $D=q^{2L}$ take
-$L\ge1$ as usual. Independence from $R$ would require joint entropy
-at least $2L(n-b+1)-2$ whereas the remaining $n-b-1$ sites
-have capacity $2L(n-b-1)$. Thus all erasures of size $b+1$
-fail, as do larger ones by inclusion. Tensoring to increase
-the exponent preserves failures, by tracing down to the
-first factor. It preserves successes by (5).
+Apply Theorem 1 prescribing the following uniform sets.
+
+* Every physical set of size below $n-b$.
+* $RB$ for $B\in\mathcal A$.
+* $B^c$ for members of $\mathcal A$ of size $b$.
+
+These satisfy all three rules. Every balanced cut has one
+side $RB$ for a $b$-set $B$. Thus $R$ is uniform, and (5)
+holds at sizes through $b$ exactly on the specified members.
+In the construction with $D=q^{2L}$, a set of size
+$b+1\le n-b$ has entropy deficit at most $2r\le2L$ in base
+$q$, with $r$ the number of occurrences after balancing.
+Independence from $R$ would require joint entropy at least
+$2L(n-b+1)-2L$. The remaining $n-b-1$ sites have capacity
+$2L(n-b-1)$. This excludes all erasures of size $b+1$
+and larger by inclusion. Tensoring to increase the exponent
+preserves failures by tracing out the other factor. It
+preserves successes by (5).
+
+The proof also shows that any feasible specification at
+sizes through $b$, with arbitrary feasible instructions on
+uniformity of physical sets, can be realized with every
+larger erasure failing. Another realization could correct
+larger erasures.
 
 ### When can one store strictly more?
 
-**Theorem 4.** Suppose $\mathcal E$ is nonempty. Some code
-correcting every allowed loss has dimension **strictly above**
-$D^{n-2b}$, for some $D$, exactly when the family is pairwise
-intersecting. In that case one can require exactly the same
-**correctable sets** as in Theorem 3. With $r=|\mathcal E|$ the
-rate in base $D$ can be at least $n-2b+1/r$.
-
-Every correctable $b$-set must then have a **nonuniform**
-marginal. Otherwise a code of dimension $K$ would have
-$\log_D K+b=S_D(RB)=S_D(B^c)\le n-b$.
+**Theorem 4.** Let $\mathcal E$ be a nonempty family of
+$b$-sets. A code correcting every member can have dimension
+strictly above $D^{n-2b}$ for some $D$ exactly when the
+family is pairwise intersecting. For an intersecting family
+write $e(S)$ for the number of members contained in $S$
+and $\Delta$ for the maximum through a site. Put
+$$
+ L=\max\{2,\Delta, 1+\max_{|B|=b-1}e(B^c),\ \max_{|B|=b+1}e(B)\}.
+$$
+For all sufficiently large prime powers $q$ and $D=q^L$ one
+can attain rate $\log_D K=n-2b+2/L$ with exactly the
+correctable sets of size below $b$ and the members of
+$\mathcal E$. This gives a gain at least $2/(|\mathcal E|+1)$.
 
 Two disjoint allowed losses give the
 [entropy upper bound](CIRCULAR-STATES.md#optimality-for-known-missing-arcs).
-Conversely, take $L=2r$ and use $N_i=L$ at each physical site,
+Every correctable $b$-set above that rate must have a
+**nonuniform** marginal. Otherwise
+$\log_D K+b=S_D(RB)=S_D(B^c)\le n-b$.
+
+Conversely, use $N_i=L$ at each physical site,
 $N_R=(n-2b)L+2$ at the reference and $m=(n-b)L+1$.
-Now the multiset in (3) contains exactly the $r$ allowed
-physical sets, once each, and no reference. The lemma applies
-and $h(R)=0$. Write $RB$ for $\{R\}\cup B$.
+At each site reserve one coordinate per member through it.
+Give $E$ one row per member with ones on its assigned
+coordinates. Use the very same coordinates for $E'$ with
+nonzero entries summing to zero, possible over a sufficiently
+large field for $b\ge2$. For $b=1$ there is a single member.
+Use two separate coordinates, one per copy. The spaces are
+orthogonal with supported dimensions $e(B)$ on $B$ and $RB$.
 
-* If $|B|<b$, both $h(B)$ and $h(RB)$ are zero by (3),
-  since $1-L+r\le0$.
-* If $|B|=b$ then $h(B)=e(B)={\bf1}_{B\in\mathcal E}$ and
-  $h(RB)=\max(e(B),1+e(B^c))$, with $B^c$ the physical
-  complement. These are equal precisely for $B\in\mathcal E$.
-  For such $B$ the family is intersecting so $e(B^c)=0$.
-* If $|B|=b+1$ then $h(B)\le r$ and $h(RB)\ge L+1$.
-  The latter sets cannot satisfy (5).
+Counting members meeting and missing any $(b-1)$-set gives
+$|\mathcal E|\le (b-1)\Delta+L-1\le bL-1$, so (3) gives
+$h(R)=0$. The first term of both maxima for $h(B),h(RB)$
+is $e(B)$ and the second terms differ by $N_R>0$. Therefore
+(5) holds just when
+$$
+            e(B)\ge (|B|-b)L+1+e(B^c).
+$$
+For $|B|=b-1$ the right side is nonpositive. At size $b$ the
+selected sets have $e(B)=1$ and $e(B^c)=0$ and all others
+fail. At size $b+1$ the left side is at most $L$, the right
+side at least $L+1$. Use inclusion for the remaining sizes.
+For the [seven lines of the Fano plane](MATROID-ERASURES.md#the-seven-fano-lines)
+this gives the sharp gain $2/3$.
 
-Thus the physical dimension is $D=q^L$ and the code dimension
-$q^{N_R}=D^{n-2b+1/r}$. With all smaller erasures
-correctable, take one member of $\mathcal E$ and a disjoint
-$(b-1)$-set. The entropy bound gives $K\le D^{n-2b+1}$,
-so this rate is optimal when $r=1$. For the general optimization
-problem see [matroid erasures](MATROID-ERASURES.md).
+For any family in Theorem 3 of maximum size $b$, tensor one
+code realizing that exact family with arbitrarily many copies
+of any code correcting the members. The correctable families
+intersect by (5). Thus the supremum is unchanged by imposing
+all the failures. In particular a strict improvement with
+those failures is possible exactly when the members of size
+$b$ intersect pairwise. The supremum can fail to be attained.
+See [matroid erasures](MATROID-ERASURES.md#attaining-the-upper-limit-with-prescribed-failures).
 
 ### A test using just the disjointness graph
 
@@ -344,12 +400,14 @@ to stabilizer states or stabilizer codes.
   with maximal entanglement, with every smaller set uniform,
   using $O(2^s\log(2s))$ qubits per site. Some prescriptions
   require $\Omega(2^s/s^{5/4})$ in the qubit stabilizer class.
-* For the exact erasure pattern of Theorem 3, the worst minimum
+* For Theorem 3 with all smaller losses correctable, the worst minimum
   among qubit stabilizer codes with equal site sizes lies between
   $c\sqrt{\binom nb}/n$ and
   $O(n^{5/2}\log(2n)\sqrt{\binom nb})$. These determine the
-  exponential rate for stabilizer codes when $b/n$ tends
-  to a positive constant.
+  exponential rate for stabilizer codes whenever $b\to\infty$, in the
+  sense that the logarithm is $(1/2+o(1))\log\binom nb$.
+  Indeed $\log\binom nb/\log n\to\infty$ by comparing with
+  $\binom nk$ for every fixed $k$.
 
 For the lower bounds, there are at most $2^{(2N+1)N}$
 stabilizer codes on $N$ specified qubits. List up to $N$ signed
@@ -449,7 +507,7 @@ first upper bound.
 
 ### Prescribing erasures with a small reference
 
-For Theorem 3 take $s=n-b$. Of the $2s$ sites let $n-2b$
+For Theorem 3 with all smaller losses correctable take $s=n-b$. Of the $2s$ sites let $n-2b$
 form the reference, including site zero. We care about halves
 consisting of the whole reference and $b$ physical sites.
 In the preceding construction use the other reference points
@@ -474,7 +532,8 @@ $$
  d\le n\left(\sum_{i=0}^{a}\binom hi+
        \sum_{j=0}^{b-a}\binom{n-h}j\right).
 $$
-Each sum is at most $(n+1)$ times its last term. The last
+Each sum is at most $(n+1)$ times its last term since
+$a\le h/2$ and $b-a\le(n-h)/2$ by $b<n/2$ and rounding. The last
 terms have product at most $\binom nb$ by counting subsets,
 and their ratio in either order is at most $n$ by cancelling
 factorials. This gives the second bound.
@@ -499,4 +558,7 @@ erasures can impose arithmetic constraints, as in the
 
 The manuscript is `marginals.tex`. Run `./check.sh marginals balanced`
 for finite checks of the linear construction and erasure
-patterns. The proofs in this note are written arguments.
+patterns, including every one of the $1\,450$ nonempty
+downward-closed families through size two on five sites and
+a matrix realizing the Fano gain. The proofs in this
+note are written arguments.

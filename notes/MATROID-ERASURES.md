@@ -123,9 +123,10 @@ $D=q^L$, and add a reference of $Lx$ coordinates with
 $x=n-2b+u>0$. Take $L$ sufficiently divisible. On the physical
 sites choose two orthogonal linear spaces $E,E'$ such that
 their dimensions supported on $S$ both equal $L e(S)/2$ for
-every physical $S$. Suppose $e([n])\le b$. The same dimensions
-hold on $RS$, obtained by adjoining the reference. As
-$b\le n$ the dimension hypothesis of the lemma holds.
+every physical $S$. Suppose $0\le u\le\delta$ and
+$e([n])\le 2b-u=n-x$. The same dimensions hold on $RS$,
+obtained by adjoining the reference. Since $x>0$ the
+dimension hypothesis of the lemma holds.
 
 Use the pure state of that lemma over a sufficiently large
 field of characteristic two. By the [entropy calculation](MARGINALS.md#from-the-codes-to-a-state),
@@ -138,7 +139,7 @@ $$
  \end{aligned}                                                     \tag{2}
 $$
 Complements here and below are physical. For $u\le\delta$
-the reference is uniform since $e([n])\le b\le 2b-u$.
+the reference is uniform since $e([n])\le 2b-u$.
 Thus the state gives a code. For any code with a pure
 encoding and a uniform reference, a physical set $S$ is
 correctable if and only if $\rho_{RS}=\rho_R\otimes\rho_S$,
@@ -203,7 +204,8 @@ One can use at most two by linear programming with one
 inequality and one normalization. A point of coefficient
 $\alpha$ gets $\alpha L/2$ disjoint copies in $E$, and just
 as many on separate coordinates in $E'$. Thus $e$ is the
-corresponding mixture in (5). Inequalities (4) give (3)
+corresponding mixture in (5), with $e([n])\le b\le2b-u$.
+Inequalities (4) give (3)
 simultaneously for the required sets. There is no requirement
 that any one constituent alone should correct the losses.
 The subspaces are combined **before** the extension in (2).
@@ -573,6 +575,7 @@ lines have disjoint assigned coordinates. Thus
 $$
             e(S)=\tfrac23\#\{\text{selected lines in }S\}.
 $$
+Here $u=2/3$ and $e([7])\le14/3<16/3=2b-u$.
 Every pair is disjoint from exactly two lines of the full
 plane, since three lines pass through each point and one
 through both. Each selected triple contains one line and is
@@ -603,21 +606,83 @@ Correctability of a product is the intersection, by tracing
 out either factor in the reference test. The supremum need
 not be attained, as explained below.
 
-For example require exactly all singletons and the two pairs
-$\{1,2\},\{1,3\}$ as nonempty losses, with $n\ge4$.
-The gain-one bound for required losses is attained by fixing
-site one in a pure state and using a code on the rest
-correcting one erasure at the usual bound. At equality (8)
-has right side zero. For either allowed pair $A$ the entire
-$A^c$ is uniform. Indeed in the proof of (8),
-$f(U^c)=f(A^c)$ for every singleton in $A^c$. Equality
-says $A^c$ is a product of that marginal with uniform factors,
-so using two different singletons gives uniformity. Thus
-$f(A)=1$. The deficit of the triple is still one by (8).
-Supermodularity forces $f(\{1\})\ge1$. This site is pure
-and independent of the rest including the reference.
-Then recovery from any singleton implies recovery from every
-pair containing site one, including the excluded pair $\{1,4\}$.
+### Attaining the upper limit with prescribed failures
+
+Let $a=b-1$, $n\ge2b$. Form a graph on the required
+$b$-sets by joining two if their union has at most $n-b+1$
+sites. Suppose it is connected, as holds for matroid bases
+by basis exchange. Put $C=\bigcap_{A\in\mathcal B} A$.
+
+**Theorem.** There is a code at rate $n-2b+1$ whose
+correctable sets are exactly the required $b$-sets and all
+smaller sets if and only if $|C|\ge2$ or $\mathcal B$ is
+the full family of $b$-sets containing one specified site.
+Whenever $C$ is nonempty this rate is the supremum, even
+at $n=2b$.
+
+For a subspace code at this rate, (8) has right side zero.
+For every large loss $A$ the calculation before (8) gives
+$f(B)=f(A^c)$ for every $(b-1)$-set $B\subseteq A^c$.
+Equality in subadditivity and the entropy bound gives a
+product of the marginal on $B$ with a uniform factor on
+the rest. Since each site of $A^c$ can be omitted, $A^c$
+is uniform and $f(A)=1$. For adjacent $A,A'$ apply (8)
+with $X=A\cap A'$, $Q=A\setminus A'$ and large loss
+$A'$ to get $f(A\cap A')=1$. Thus each reduction on $A$
+or $A'$ equals the reduction on the intersection tensored
+with a uniform factor. Their sites that fail to split off
+individually are identical. This nonempty set is common
+to all vertices by connectivity, so lies in $C$. If $C$
+is a singleton then $f(C)=1$. The site is pure and
+independent of the rest including the reference. Recovery
+from each smaller loss implies recovery when this site is
+also lost.
+
+For a general channel encoder, every vector in the support
+of the joint state of reference and sites can occur after
+normalization with positive weight in a pure decomposition.
+Subtract a sufficiently small multiple of its projection.
+Each decoder must produce the pure target pair on every
+such vector, since it does so on the mixture. Thus each
+vector has uniform reference and gives a subspace code.
+When $C$ is a singleton every vector in the support is a
+product across that site and the rest. A linear space of
+product vectors has a fixed factor on one side. Otherwise
+take two products independent on both sides. Their sum
+would have Schmidt rank two. More explicitly if two first
+factors are independent, their second factors must be
+proportional and comparison with both forces the same
+for every other product. The mixed state is therefore also
+a product across the site, so the missing marginal of that
+site can be supplied locally.
+
+For sufficiency let $C\ne\varnothing$ and let $\mathcal F$
+be the unlisted $b$-sets containing $C$. Take
+$$
+ e(S)=(1-\eta){\bf1}_{C\subseteq S}
+          +\theta\sum_{F\in\mathcal F}{\bf1}_{F^c\subseteq S},
+ \qquad u=1-\eta .
+$$
+Take $\eta=0$ for $|C|\ge2$ or $\mathcal F=\varnothing$.
+Otherwise use any rational $0<\eta<1/2$. Choose rational
+$\theta>0$ with $\theta|\mathcal F|<1/2$ and at most $\eta$
+when $\eta>0$. The first support and all others are on
+disjoint groups of sites. Their coefficients times $L/2$
+therefore fit as multiplicities on distinct coordinates
+for sufficiently divisible $L$, with two copies. Also
+$e([n])\le2b-u$ (if $b=1$ the list is empty).
+
+For any $b$-set containing $C$, $e(S)=1-\eta$ and
+$e(S^c)=\theta$ precisely when $S\in\mathcal F$, zero
+otherwise. A $b$-set missing part of $C$ has $e(S)<1/2$.
+For a $(b-1)$-set we have $e(S^c)\le1$ when $\eta>0$.
+This still holds at $\eta=0$, since when $|C|\ge2$ a
+$(b-1)$-set disjoint from $C$ fits in no $b$-set containing
+$C$. Every larger loss of size at least $b+1$ fails since
+$e([n])<3/2$. Apply (3). Thus if only the pairs $12,13$
+are listed and every singleton must be recoverable, the
+supremum for this exact profile on $n\ge4$ sites has no
+maximizer.
 
 This leaves the optimal rate for arbitrary nonmatroid
 families open. The manuscript is `matroid-erasures.tex`.
@@ -627,7 +692,10 @@ per isomorphism class and threshold it independently tests
 whether monotonicity, supermodularity, (6) and (7) allow a
 larger answer. It checks actual linear extensions for the
 triangle, a mixture of two positive points, a half-size
-loss and a majority loss. It tests the incidence formula on all 92
+loss and a majority loss. It also verifies (3) for the construction
+with prescribed failures on all $6\,211$ nonempty uniform
+families with a common site through $n=6$, $2b\le n$.
+It tests the incidence formula on all 92
 nonconcurrent selections of Fano lines and actual matrices
 on selected examples. These finite tests supplement
 the written proof.

@@ -132,10 +132,80 @@ def codes(n,b):
         check([l]*n+[l*(n-2*b)], rows,
               n <= 3 or (n == 5 and len(rows) == 6 and chosen == 127))
         if ok and all(a & b for a,b in combinations(ok,2)):
-            l = 2*len(ok)
-            check([l]*n+[l*(n-2*b)+2], sorted(ok), n <= 4 or len(ok) == 4)
+            incidence(n,b,ok,n <= 4 or len(ok) == 4)
             total += 1
     print(f'n={n}, b={b}: {cases} boundary patterns, {total} nonempty intersecting families.')
+
+
+def all_ideals():
+    """All downward-closed nonempty families on five sites up to size two."""
+    n,b = 5,2
+    ref = 1 << n
+    full = ref-1
+    total = actual = 0
+    for singles in range(ref):
+        pairs = [x for x in masks(n,b) if x & singles == x]
+        for selection in range(1 << len(pairs)):
+            wanted = {0} | {x for x in masks(n,1) if x & singles}
+            wanted |= {x for j,x in enumerate(pairs) if (selection >> j) & 1}
+            # Physical halves on the other side must be bad exactly
+            # when the corresponding two-site erasure must fail.
+            rows = [ref|x for x in masks(n,1) if x not in wanted]
+            for x in masks(n,b):
+                if x in wanted:
+                    continue
+                if count(rows,ref|x) == 0:
+                    rows.append(ref|x)
+                rows.extend([full ^ x]*count(rows,ref|x))
+            L = 2*max(1,len(rows))
+            sizes = [L]*(n+1)
+            if singles in (7,14,15) and selection == (1 << len(pairs))-1:
+                h = matrices(sizes,rows)
+                actual += 1
+            else:
+                h = formula(sizes,rows)
+            assert h[ref] == 0
+            assert {x for x in range(ref) if h[x] == h[x|ref]} == wanted
+            assert {x for x in range(ref) if h[x] == 0} == {
+                x for x in range(ref) if x.bit_count() < n-b
+                or x.bit_count() == n-b and (full ^ x) in wanted}
+            total += 1
+    assert total == 1450
+    print(f'All {total} nonempty ideals through size two on five sites, '
+          f'with actual matrices for {actual}.')
+
+
+def incidence(n,b,losses,actual):
+    """Use one coordinate per incidence, paired with a zero-sum row."""
+    full = (1 << n)-1
+    L = max(2,max(sum(bool(x>>i & 1) for x in losses) for i in range(n)),
+            1+max(count(losses,full ^ x) for x in masks(n,b-1)),
+            max(count(losses,x) for x in masks(n,b+1)))
+    assert L <= len(losses)+1 and len(losses) <= b*L-1
+    sizes = [L]*n+[(n-2*b)*L+2]
+    half = (n-b)*L+1
+    assert sum(sizes) == 2*half
+    target = []
+    for t in range(2 << n):
+        length = L*(t & full).bit_count()+sizes[-1]*(t>>n)
+        target.append(max(count(losses,t),length-half+count(losses,t ^ full)))
+    assert target[1 << n] == 0
+    assert {x for x in range(full+1) if target[x] == target[x+(1 << n)]} == (
+        {x for x in range(full+1) if x.bit_count()<b} | set(losses))
+    if not actual:
+        return
+    E,H = np.zeros((2,len(losses),2*half), dtype=np.int64)
+    allocated = [0]*n
+    for j,x in enumerate(sorted(losses)):
+        sites = [i for i in range(n) if x>>i & 1]
+        for k,i in enumerate(sites):
+            E[j,i*L+allocated[i]] = 1
+            if b == 1:
+                H[j,i*L+1] = 1
+            else:
+                H[j,i*L+allocated[i]] = 1 if k else P+1-b
+            allocated[i] += 1
+    assert extension(sizes,E,H,target) == target
 
 
 def all_graphs():
@@ -181,11 +251,8 @@ def fano():
     # The lines are lost, all other triples fail. The reference is site 8.
     lines = [t for t in masks(7,3) if sum_xor(t) == 0]
     assert len(lines) == 7 and all((x & y).bit_count() == 1 for x,y in combinations(lines,2))
-    sizes = [14]*7+[16]
-    h = matrices(sizes,lines)
-    assert h[128] == 0
-    assert {x for x in range(128) if h[x] == h[x+128]} == set(lines + [0]+masks(7,1)+masks(7,2))
-    print('Seven sites. One 57-dimensional code and its dual realize a gain on the seven lines.')
+    incidence(7,3,lines,True)
+    print('Seven sites. One 13-dimensional code and its dual realize the Fano gain of 2/3.')
 
 
 def sum_xor(mask):
@@ -199,6 +266,7 @@ def sum_xor(mask):
 if __name__ == '__main__':
     halves()
     all_graphs()
+    all_ideals()
     for n,b in ((3,1),(4,1),(5,2)):
         codes(n,b)
     fano()

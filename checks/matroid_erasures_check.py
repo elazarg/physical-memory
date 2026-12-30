@@ -173,8 +173,45 @@ def small():
               f'{checked} entropy tests up to relabelling.')
 
 
+def exact_profiles():
+    # The common-site test also works when n=2b. Enumerate all nonempty
+    # b-uniform families with nonempty common intersection through n=6.
+    count = attained = 0
+    for n in range(2,7):
+        full = (1 << n)-1
+        for b in range(1,1+n//2):
+            allsets = set(masks(n,b))
+            done = set()
+            for site in bits(full):
+                star = [x for x in allsets if x & site]
+                for mask in range(1,1 << len(star)):
+                    targets = frozenset(x for i,x in enumerate(star) if mask >> i & 1)
+                    if targets in done:
+                        continue
+                    done.add(targets)
+                    C = reduce(int.__and__,targets)
+                    unlisted = {x for x in allsets-targets if x & C == C}
+                    # Multiply every deficit by L/2. Use eta=1/4 for
+                    # nonattainment and theta small enough in both cases.
+                    p = 4*(1+len(unlisted))
+                    k = p if C.bit_count() >= 2 or not unlisted else 3*p//4
+                    e = [k*int(x & C == C) + sum((full ^ x) & t == full ^ x
+                                                for t in unlisted)
+                         for x in range(full+1)]
+                    assert e[full] <= 2*b*p-k
+                    recovered = {x for x in range(full+1) if
+                                 e[x]-e[x ^ full] >= 2*p*(x.bit_count()-b)+k}
+                    assert recovered == targets | {
+                        x for x in range(full+1) if x.bit_count()<b}
+                    count += 1
+                    attained += int(k == p)
+    print(f'{count} nonempty common-intersection families through six sites, '
+          f'{attained} attaining the one-unit gain.')
+
+
 if __name__ == '__main__':
     small()
+    exact_profiles()
     # All pairs from one triangle on five sites.
     assert construction(5,1,2,{3,5,6},actual=True) == F(5,3)
 
