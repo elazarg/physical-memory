@@ -51,6 +51,8 @@ public import PhysicalMemory.RoundTest.Shorter
 public import PhysicalMemory.Knowledge
 public import PhysicalMemory.KnowledgeDepth
 public import PhysicalMemory.KnowledgeLine
+public import PhysicalMemory.LocalStates
+public import PhysicalMemory.JointMoments
 public import PhysicalMemory.Snapshots
 public import PhysicalMemory.Senders
 public import PhysicalMemory.Visibility
@@ -1338,6 +1340,65 @@ theorem knowledge_bit_prices {n : ℕ} {C : Type} {V : Fin n → Set C}
     (small : ∀ i c, c ∈ V i → d i ≤ (Delivery.audience V c).card) :
     Delivery.Prices V w (∑ i, d i * w i) (∑ i, (d i - 1) * w i) :=
   Delivery.skip_prices w d hn skip sep each small
+
+open PhysicalMemory.Knowledge.LocalStates
+
+/-- LOCAL-STATES. Orthogonal mixed states with arbitrary classical blocks
+and equal reductions on the tested sets give a nonnegative array of total
+mass the message count, with nonnegative Fourier and shadow transforms. -/
+theorem knowledge_local_spectrum {I R M : Type} [Fintype I] [DecidableEq I]
+    [Fintype R] [Fintype M] [Nonempty M] (Q : Set I) (F : Set (Finset I))
+    (v : M → Ensemble I R) (hn : ∀ x, Normalized (v x)) (hd : Distinct v)
+    (hc : ∀ x, ClassicalOn Q (v x))
+    (hl : ∀ S ∈ F, ∀ x y, reduced (v x) S = reduced (v y) S) :
+    ∃ A, Spectrum Q F A ∧ ∑ p, A p = Fintype.card M :=
+  LocalStates.spectrum Q F v hn hd hc hl
+
+/-- LOCAL-STATES. Retaining labels zero on S preserves all Fourier inequalities
+and at least the uniform fraction of mass. -/
+theorem knowledge_local_shorten {I : Type} [Fintype I] [DecidableEq I]
+    {Q : Set I} {F : Set (Finset I)} {A : Label I → ℝ} (h : Spectrum Q F A) (S : Finset I) :
+    Spectrum Q F (keep A S) ∧ fraction Q S * (∑ p, A p) ≤ ∑ p, keep A S p :=
+  h.shorten S
+
+/-- LOCAL-STATES. Weighted tests with possibly overlapping groups. -/
+theorem knowledge_local_weighted {I R M J : Type} [Fintype I] [DecidableEq I]
+    [Fintype R] [Fintype M] [Nonempty M] [Fintype J] (Q : Set I) (F : Set (Finset I))
+    (v : M → Ensemble I R) (hn : ∀ x, Normalized (v x)) (hd : Distinct v)
+    (hc : ∀ x, ClassicalOn Q (v x))
+    (hl : ∀ S ∈ F, ∀ x y, reduced (v x) S = reduced (v y) S)
+    (B : J → Finset I) (w : J → ℝ) (hw : ∀ j, 0 ≤ w j) (d : ℝ)
+    (test : ∀ T, cost B w T < d → ∃ S ∈ F, T ⊆ S) :
+    d * ((Fintype.card M : ℝ) - 1) ≤ Fintype.card M * ∑ j, w j * (1 - fraction Q (B j)) :=
+  LocalStates.weighted_bound Q F v hn hd hc hl B w hw d test
+
+/-- LOCAL-STATES. The finite bound with one bit or qubit at each lab. -/
+theorem knowledge_local_bound {I R M : Type} [Fintype I] [DecidableEq I]
+    [Fintype R] [Fintype M] [Nonempty M] (Q : Set I) (t : ℕ)
+    (v : M → Ensemble I R) (hn : ∀ x, Normalized (v x)) (hd : Distinct v)
+    (hc : ∀ x, ClassicalOn Q (v x))
+    (hl : ∀ S : Finset I, S.card ≤ t → ∀ x y, reduced (v x) S = reduced (v y) S) :
+    (t + 1 : ℝ) * ((Fintype.card M : ℝ) - 1) ≤ Fintype.card M * ∑ i, price Q i :=
+  LocalStates.bound Q t v hn hd hc hl
+
+/-- LOCAL-STATES. With an odd number of qubits the sign at full
+weight forbids three messages with equal states on every proper subset. -/
+theorem knowledge_local_odd {I R M : Type} [Fintype I] [DecidableEq I]
+    [Fintype R] [Fintype M] [Nonempty M] (ho : Odd (Fintype.card I))
+    (v : M → Ensemble I R) (hn : ∀ x, Normalized (v x)) (hd : Distinct v)
+    (hl : ∀ S : Finset I, S ≠ Finset.univ → ∀ x y, reduced (v x) S = reduced (v y) S) :
+    Fintype.card M ≤ 2 :=
+  LocalStates.odd_bound ho v hn hd hl
+
+/-- LOCAL-STATES. A joint lower bound from nonnegative mixed moments,
+with separate tolerances and exponents allowed at every coordinate. -/
+theorem knowledge_joint_moments {I Ω : Type} [Fintype Ω]
+    (w : Ω → ℝ) (X : I → Ω → ℝ) (S : Finset I) (m : I → ℕ) (η : I → ℝ)
+    (hw : ∀ z, 0 ≤ w z) (hb : ∀ i z, -1 ≤ X i z ∧ X i z ≤ 1)
+    (mom : Moments.Positive w X) (hη : ∀ i, η i ≤ 1) :
+    (1 - ∑ i ∈ S, (1 - η i) ^ m i) * (∑ z, w z) ≤
+      (2 : ℝ) ^ (∑ i ∈ S, m i) * Moments.mass w X η S :=
+  Moments.joint w X S m η hw hb mom hη
 
 end Knowledge
 

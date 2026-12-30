@@ -420,6 +420,8 @@ public import PhysicalMemory.RoundTest.Shorter
 public import PhysicalMemory.Knowledge
 public import PhysicalMemory.KnowledgeDepth
 public import PhysicalMemory.KnowledgeLine
+public import PhysicalMemory.LocalStates
+public import PhysicalMemory.JointMoments
 public import PhysicalMemory.Snapshots
 public import PhysicalMemory.Senders
 public import PhysicalMemory.Visibility

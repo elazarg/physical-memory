@@ -30,6 +30,14 @@ can require](notes/BIT-COST.md). Eight readers can force 29 bits in
 the Euclidean plane. With only eight relay sites the same example
 costs 56 bits.
 
+What if the carriers themselves are quantum? Give [seven labs](notes/LOCAL-STATES.md)
+one bit each and let all seven read a classical message together.
+If every five must still consider every message possible, the sender
+can use three messages. Qubits give sixteen. Require identical
+probabilities at every five, and those counts fall to two and eight.
+A [deadline on a circle](notes/CIRCULAR-STATES.md) changes which sets
+can meet and gives a different answer.
+
 These are research drafts. Several arguments have been revised after errors
 were found. They still need independent mathematical review. The executable
 checks cover finite cases, examples and individual calculations. The main theorem of the

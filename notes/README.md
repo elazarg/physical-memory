@@ -189,6 +189,8 @@ covered, and what is still open.
 | What can several senders make known in one round? | [SENDERS](SENDERS.md) | Delete the unheard senders and check the connected components of the remaining shared sources. Exact classical criterion including prior reader data |
 | Does the incidence pattern of quantum sources matter? | [SOURCE-SIZE](SOURCE-SIZE.md) | Five senders with two intersecting triples need eight bits for the parity task. Replacing one triple by two successive pairs raises the minimum to nine |
 | Do entangled senders change what the reader can know? | [KNOWLEDGE-COST](KNOWLEDGE-COST.md) | Same attainable input partitions with unrestricted words under the preceding assumptions. With a bit limit, $2n-1$ versus $n$ total bits for parity with an observer per omission, or three versus two per sender for a promised equality test |
+| What changes if the carriers themselves are quantum? | [LOCAL-STATES](LOCAL-STATES.md) | Seven labs with one bit each allow three messages if every five must keep all messages possible, two if probabilities must agree. With qubits the answers are sixteen and eight. There is a positive-rate criterion for tests given by budgets |
+| Which labs can pool before a deadline? | [CIRCULAR-STATES](CIRCULAR-STATES.md) | For a missing arc of length $b$ the exact number of classical message bits with equal visible states is $b$ with bits and $\min(n,2b)$ with qubits, except that odd $n\ge3$ and $b=1$ give one with either carrier |
 
 ## Evidence and open ends
 
@@ -204,8 +206,11 @@ the statements and the scope of the proofs. These include the
 [graph lemma](NETWORKS.md#the-correspondence), the
 [theorem on other spacetimes](ALL-EVENTS.md#6-other-spacetimes) and
 several classical knowledge criteria, including the finite pool
-bound, its amplification and the metric test. The quantum comparison and
-the complexity reductions for knowledge are on paper.
+bound, its amplification and the metric test. Lean also checks the
+finite bounds from the Fourier and shadow inequalities on mixed
+states and the joint estimate for mixed moments. The constructions,
+rate conclusions, multiple-sender quantum comparison and complexity
+reductions for knowledge have written proofs.
 
 The outstanding questions include whether [Share events](SHARE.md#in-motion-share-two-events)
 and a few fixed orders suffice with the six laws and Regroup in two or more spatial dimensions, which

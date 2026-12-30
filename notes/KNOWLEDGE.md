@@ -584,6 +584,25 @@ outcomes or about the knowledge inside a quantum device. See
 epistemic logic in distributed quantum systems. If the sender can
 change the encoding itself, [the message budget matters](KNOWLEDGE-COST.md).
 
+### When the record itself is a qubit
+
+Fix seven sites and give each one a carrier. One sender chooses
+a classical message. Together the seven can identify it without
+error. No possible outcome on any five may rule out any message.
+This permits [three messages with bits and sixteen with qubits](LOCAL-STATES.md).
+Require instead that the five see the same probabilities for every
+outcome, and the counts become two and eight. Each set can make
+an arbitrary joint measurement in a separate experiment. The
+condition on possibilities answers a question about knowledge
+of the input alone. It leaves room for evidence that makes one
+input far more likely than another.
+
+If a deadline on a [circle](CIRCULAR-STATES.md) restricts the
+tests to five consecutive sites, both conditions give four
+messages with bits and sixteen with qubits. This time the
+allowed groups have changed. The two carriers still use the
+same sites and the same schedule.
+
 ## What carries over to a game?
 
 The original [pattern experiment](PATTERNS.md) asks whether some layout

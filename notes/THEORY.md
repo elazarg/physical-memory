@@ -195,6 +195,17 @@ matter too. The [quantum comparison](KNOWLEDGE-COST.md) keeps the
 arrival rules fixed. It separates what is attainable with unrestricted
 finite words from the number of bits needed at a given deadline.
 
+With one informed sender and one [bit or qubit](LOCAL-STATES.md)
+per lab, require an error-free joint read. Let $t/n\to\tau$ and let
+the fraction of qubits tend to $\gamma$. If every $t$ labs must get
+identical states across all inputs, the number of message bits can
+grow at a positive rate exactly for $\tau<1/2+\gamma/4$. Change
+which sets can be tested and the answer can change. If only
+[consecutive labs on a circle](CIRCULAR-STATES.md) can be tested,
+$n-t$ bits or $\min(n,2(n-t))$ bits of classical information can
+be sent with bits or qubits respectively. The qubit count drops
+from two to one if $t=n-1$ and $n\ge3$ is odd.
+
 ## What is known and what is new
 
 Known: causal order fixes a spacetime up to a local factor (Zeeman, Malament, Hawking, King

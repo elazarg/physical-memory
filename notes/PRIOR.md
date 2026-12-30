@@ -442,6 +442,39 @@ reduction to piercing open lenses. The subquadratic estimate uses
 on cutting pairwise intersecting pseudo-parabolas. Priority for the
 geometric optimization results remains open.
 
+## Local states and consecutive groups
+
+[Local states](LOCAL-STATES.md) asks about an error-free read of a
+classical message encoded in orthogonal states. The unrestricted
+classical cube colouring for possible outcomes is the polychromatic
+face problem of [Alon, Krech and Szabó, Theorem 7](https://web.math.princeton.edu/~nalon/PDFS/aszabo12.pdf#page=3).
+See [Bierbrauer, Gopalakrishnan and Stinson](https://doi.org/10.1137/S0895480194270950)
+on the linear programming method for orthogonal arrays and resilient
+functions. Here classical probabilities need not be uniform and
+vertices can be unused. Compare [Lin et al.](https://arxiv.org/abs/1808.02974)
+on approximate requirements for binary shares. Our approximation
+is relative to the maximally mixed outcome law, for every effect.
+It uses [Tropp, Corollary 5.2](https://arxiv.org/pdf/1004.4389#page=20).
+
+For qubits, [Matsumoto, Theorems 15–16](https://arxiv.org/pdf/1904.11114#page=8)
+already gives a route to positive rate below three quarters with
+stabilizer spaces. Compare [Rains](https://arxiv.org/abs/quant-ph/9611001)
+on shadows, [Kłobus et al.](https://arxiv.org/abs/1906.01311)
+on maximally mixed reductions, and [Ning et al.](https://arxiv.org/abs/2503.02222)
+on enumerator bounds. Our array uses variances across messages
+with an arbitrary mean state. The general threshold concerns
+overlapping budgets covering mixed classical and quantum systems.
+
+For [consecutive groups](CIRCULAR-STATES.md) see the matrices of
+[Vaddi and Rajan](https://arxiv.org/abs/1605.08998) and planar maximal
+entanglement for [even lengths](https://arxiv.org/abs/2004.00906)
+and [odd lengths](https://arxiv.org/abs/2106.12209). The case with
+more than half visible needs mixed states. The lost positions in
+the recovery question are supplied. Compare [Ball and Vilar](https://doi.org/10.3934/amc.2025043)
+for correction of unknown bursts, and [Rains](https://arxiv.org/abs/quant-ph/9704043)
+for distance two. Priority for the insertion argument, exact
+classification and general rate results is unresolved.
+
 ## Searched only briefly
 
 - Comparing worlds by limits of clock changes ([CLOSURE](CLOSURE.md#comparing-worlds)).

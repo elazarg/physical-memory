@@ -20,6 +20,12 @@ for one bit in the Euclidean plane. The same problem leads to
 Even without pooling, [the cost in bits](BIT-COST.md) detects
 the shape of that sphere.
 
+For the quantum question, put [seven labs on a circle](CIRCULAR-STATES.md).
+Keeping all messages possible and keeping the probabilities
+identical give different answers. Whether the tested five must
+be consecutive matters too. The causal order is the same for
+bits and qubits.
+
 Two other directions are the cost of measuring one shape parameter
 and what three observers can do in flat space.
 For a memory-model experiment I would start with the unread register
@@ -338,6 +344,21 @@ This suggests fixing the apparatus and charging for resources.
   two. Paths and arrival times are identical. This is an operational
   reason to study quantum resources alongside the classical problem
   **once a communication budget is fixed**.
+
+* With one sender, let the carriers be quantum. Test all groups
+  of a given size. The [positive-rate threshold](LOCAL-STATES.md)
+  for exact equality of all local probabilities runs from one
+  half for bits to three quarters for qubits. Even a very small
+  allowed relative error can change the rate discontinuously.
+  A random subset gives a criterion for families described by
+  budgets on overlapping groups. The unrestricted converse fails.
+  What is the largest rate below the threshold?
+* A single deadline in fixed Euclidean dimension brings the exact
+  count of message bits within $O(\log n)$ of the rank bound.
+  [Consecutive groups on a circle](CIRCULAR-STATES.md) give the
+  sharp count for all lengths. The same construction recovers a
+  quantum state after the loss of any specified consecutive block.
+  What happens with two separated arcs or with mixed carriers?
 
 ## Other questions worth retaining
 
