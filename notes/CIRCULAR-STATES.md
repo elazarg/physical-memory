@@ -43,6 +43,12 @@ Write $b=n-t$ for the length of the unseen arc.
   **except** when $n$ is odd, $n\ge3$ and $b=1$. Then four
   messages can stay possible, but only two give equal states.
 
+With $D$ levels at every site the answers are $D^b$ and
+$D^{\min(n,2b)}$. The only exception is the one above,
+specific to qubits. The [extension to arbitrary dimensions](#every-local-dimension)
+uses the four-party absolutely maximally entangled state in
+dimension six.
+
 The same conclusions hold for any family of subsets with the
 same maximal arcs. The [rank bound](LOCAL-STATES.md#the-number-of-possibilities)
 gives all the upper bounds except the odd case, covered by the
@@ -126,8 +132,9 @@ $$
 consecutive columns independent on a circle, where $N\ge2b$
 and $b\ge2$. Replace any block of $b$ consecutive columns by
 $b+1$ columns over $\mathbb F_4$ while keeping that property
-and preserving the Hermitian product of the matrix with its
-transpose conjugate.
+and preserving the Hermitian product $G\overline G^{\,T}$.
+When $b$ is even the original matrix may already have entries
+in $\mathbb F_4$.
 
 Call the block $e_1,\ldots,e_b$ and work in this binary
 basis. Write $L_i$ for the span of the $i$ preceding outside
@@ -185,7 +192,9 @@ There are four new conditions.
    line, the orthogonal complement of that plane.
 
 Since $3+3+1<9$ a choice exists. This proves the lemma for
-even $b$ and will finish any odd $b$ after the following start.
+even $b$, starting with zero carry. The order of the partners
+was free until the fourth test. The same steps will finish
+any odd $b$ after the following start.
 
 ### Three initial directions
 
@@ -285,12 +294,13 @@ $$
 and likewise after interchanging $A,B$. This gives
 $S(R)\le S(C)\le n-2b$ in bits.
 
-At equality with $n>2b$, every consecutive string of length
-$n-b$ starts with $n-2b$ maximally mixed sites independent of
-the remaining $b$ sites. Apply the equality argument above to
-the partition $A,C,B$ in cyclic order. The same factorization
-holds after truncating the string on the right. Repeating
-on what remains proves maximal mixing on every such string.
+At equality, $S(R)=S(C)$, so the two inequalities force
+$S(A)=S(B)$ and $S(BC)=S(B)+S(C)$. With $n>2b$, every
+consecutive string of length $n-b$ therefore starts with a
+maximally mixed site independent of the rest. Apply the argument
+to the partition $A,C,B$ in cyclic order. The same property
+holds for shorter strings by tracing out a suffix. Induction
+gives maximal mixing on every such string.
 Thus all lost arcs are maximally mixed as well. Independence
 from $R$ now gives (2) by taking matrix elements. This proves
 that the optimum $2^{n-2b}$ for quantum recovery and the
@@ -303,6 +313,77 @@ In the odd $b=1$ exception the dimension $2^{n-2}$ is therefore
 unattainable. We do not use the two-message optimum as the
 dimension of a quantum code. See [Rains on distance two](https://arxiv.org/abs/quant-ph/9704043).
 
+## Every local dimension
+
+Let each site have $D\ge2$ levels, all classical or all quantum.
+The partial trace rank bound and the equality argument above
+change by replacing two by $D$ in the dimensions, and using
+the $D^2$ shifts and phases modulo $D$ in the twirl. Where
+the upper bound is attained with identical reductions it
+also holds for possibilities. For classical sites, apply the
+consecutive matrix construction separately at each prime
+factor with multiplicities. The same factorization on quantum
+sites works for the half-visible construction using shifts
+and phases with labels $u,v$. These operators commute for
+$u\in L$, $v\in L^\perp$ at every prime. Choose commuting
+generators of order the prime, adjusting phases if needed.
+
+For $b\ge2$ the only remaining prime factors are odd primes
+$p$, in the case $2b\le n$. Over $\mathbb F_{p^2}$ use the
+Hermitian form with conjugation $x\mapsto x^p$. Write each
+label in a basis $1,\theta$ over $\mathbb F_p$. The alternating form on the two
+coordinates is a nonzero scalar multiple of the coefficient
+of the second basis element in $x\bar y$ in this basis. Thus Hermitian orthogonality gives commutation
+of the shifts and phases. For even length take $[C\ \lambda C]$
+where $\lambda\bar\lambda=-1$. Such elements exist by
+surjectivity of the field norm.
+
+For odd length insert a column as above. Now one can consume
+**one direction at a time**. The norm map on nonzero elements
+has fibers of size $p+1$. Choose a unitary two by two matrix
+with no zero entries, by choosing nonzero norms adding to one
+for a unit vector and completing it by its orthogonal partner.
+Act on the carry and the next direction $x$. The first output
+extends the previous prefix because its $x$ coefficient is
+nonzero. In the right quotient by $R_j$ and the directions
+after $x$, the image of $x$ is nonzero. Multiply the row of the
+unitary corresponding to $x$ by a norm-one scalar. At most one
+choice makes the second output vanish there. This proves all
+the required conditions, at every odd prime.
+
+### A single missing site
+
+For odd $n\ge3$ and $b=1$ an individual prime factor two would
+cause trouble. Instead use the whole dimension $D\ge3$. A pure
+state on four $D$-level sites, maximally mixed on every pair,
+exists in every such dimension. For $D\ne6$ superpose equally
+the words $(i,j,L(i,j),L'(i,j))$ from two orthogonal Latin
+squares, which exist by [Bose, Shrikhande and Parker](https://doi.org/10.4153/CJM-1960-016-5).
+Every pair selects each ordered pair once, as does its complement.
+For $D=6$ use [Rather et al.](https://arxiv.org/abs/2104.05122).
+Taking one system as reference gives a three-site code of
+dimension $D$ with property (2) for every single erasure.
+Thus it supplies $D^2$ messages with all two-site reductions
+maximally mixed.
+
+For the extension by two compare [Rains, Lemma 5](https://arxiv.org/pdf/quant-ph/9704043#page=4)
+on pure distance-two qubit codes. Tensor a state with two maximally mixed
+systems and replace one site and the two new ones by the
+permutation unitary
+$$
+                (i,j,k)\longmapsto (i+j,i+k,i+j+k)\pmod D .
+$$
+The first input equals the first two outputs added together
+minus the third. A shift by $a$ and phase of frequency $c$
+on the first input becomes the same shift on all three
+outputs with frequencies $c,c,-c$. Each nonidentity product
+of shifts and phases in the original state's expansion acts
+nontrivially on every site, since every proper reduction is
+maximally mixed. After the permutation this is still true.
+Orthogonality of the states is preserved. Iterate to any odd
+length. For even lengths the even construction already works.
+Compare [Grassl and Rötteler, Theorem 12](https://arxiv.org/abs/1502.05267).
+
 ## Checks and scope
 
 Run `./check.sh circular_states`. The [checker](../checks/circular_states_check.py)
@@ -310,7 +391,9 @@ tests all 1024 cases of the two-direction quotient conditions,
 64 pairs of binary flags, the binary construction through 32
 sites and 241 self-orthogonal matrices in that range. It
 checks commutation over the binary Pauli labels as well.
-These finite checks supplement the argument. The matrix
+The checker also verifies the odd-prime unitary step for
+$p=3,5,7,11$ and the three-system permutation through
+dimension 16. These finite checks supplement the argument. The matrix
 construction is a written proof. The [upper bound in the odd
 case](../papers/LEAN.md) is also formalized.
 

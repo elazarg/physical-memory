@@ -102,9 +102,9 @@ def small_cases():
 
 
 def triples(x, y, z):
-    for s in (1,2):
+    for s in (2,3):
         # Scale x,y,z by 1, omega, and either omega or omega squared.
-        u,v = scale(2,y),scale(2 if s == 1 else 3,z)
+        u,v = scale(2,y),scale(s,z)
         yield [add(x,u),add(u,v),add(add(x,u),v),add(x,v)]
 
 
@@ -161,7 +161,56 @@ def check(n, b):
     return 1
 
 
+def odd_steps(p):
+    """All possible right-hand quotients of a one-direction step."""
+    r = next(i for i in range(2,p) if all(x*x % p != i for x in range(p)))
+    elts = list(product(range(p),repeat=2))
+    one,zero = (1,0),(0,0)
+
+    def plus(a,b):
+        return ((a[0]+b[0]) % p, (a[1]+b[1]) % p)
+
+    def times(a,b):
+        return ((a[0]*b[0]+r*a[1]*b[1]) % p, (a[0]*b[1]+a[1]*b[0]) % p)
+
+    def bar(a):
+        return a[0], -a[1] % p
+
+    def norm(a):
+        return times(a,bar(a))
+
+    units = [x for x in elts if norm(x) == one]
+    assert len(units) == p+1
+    # Unit column (a,b) with norms 2, -1 and partner (-bar b,bar a).
+    a = next(x for x in elts if norm(x) == (2,0))
+    b = next(x for x in elts if norm(x) == (p-1,0))
+    c,d = times((p-1,0),bar(b)),bar(a)
+    for t in units:
+        s,u = times(b,t),times(d,t)
+        assert zero not in (a,s,c,u)
+        assert plus(norm(a),norm(s)) == plus(norm(c),norm(u)) == one
+        assert plus(times(a,bar(c)),times(s,bar(u))) == zero
+    # Scale the nonzero x image to 1; the carry image is arbitrary.
+    for carry in elts:
+        assert sum(plus(times(c,carry), times(d,t)) == zero for t in units) <= 1
+
+
+def extend(d):
+    for i,j,k in product(range(d), repeat=3):
+        u,v,w = (i+j) % d,(i+k) % d,(i+j+k) % d
+        assert ((u+v-w) % d,(w-v) % d,(w-u) % d) == (i,j,k)
+        assert tuple((t+1) % d for t in (u,v,w)) == (
+            (i+1+j) % d,(i+1+k) % d,(i+1+j+k) % d)
+        for f in range(d):
+            assert (f*u+f*v-f*w) % d == (f*i) % d
+
+
 if __name__ == '__main__':
+    for p in (3,5,7,11):
+        odd_steps(p)
+    for d in range(2,17):
+        extend(d)
+    print('Checked four odd primes and the lengthening permutation in dimensions 2 to 16.')
     small_cases()
     ncases = sum(check(n,b) for n in range(1,33) for b in range(1,n+1))
     print(f'Checked binary matrices through n=32 and {ncases} self-orthogonal arrays.')
