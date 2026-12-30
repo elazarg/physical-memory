@@ -349,6 +349,13 @@ This suggests fixing the apparatus and charging for resources.
   For three senders, removing the requirement
   that each pair of messages keep the reader ignorant removes
   the advantage.
+* A family of [remote switches](SWITCHES.md) can select the basis
+  for a measurement on an unknown input. On a tree of independent
+  quantum sources all rates follow from one linear program. What
+  are the simultaneous prices on networks with cycles? With free
+  hidden coins, can every lab keep its rate when the whole record
+  may reveal only the outcome and each proper part must reveal
+  nothing?
 * For [promised subgroup sums](SUBGROUP-SUMS.md), minimum alphabets
   force a common GHZ state of dimension determined by which quotient
   maps extend. Even classically it can help to report multiple sums

@@ -1474,6 +1474,38 @@
 <figure id="f-precision"><figcaption id="pc-result" aria-live="polite"></figcaption></figure>
 <footer class="src"><span class="known">Known</span><span>Approximation by a finite number of Bell pairs (Gonzales and Chitambar, 2020).</span><span class="new">Added here</span><span>The order of growth for almost every gate and a finite entropy bound for exact gates. See PRECISION.md.</span><span class="sur">How surprising?</span><span>The number of shared qubits grows while the average message stays short.</span></footer>
 </section>
+<section id="switches" data-part="Further" data-chapter="Knowledge" data-needs="sources algebraic">
+<div class="text">
+<h2>Who chooses the measurement?</h2>
+<p>One lab has two unknown qubits. Three others have switches. All send once to a reader who knows the settings. No lab hears the others.</p>
+<p>The reader wants the X measurement of both qubits if all switches are off and the Z measurement if two are on. Each switch lab sends just one bit.</p>
+<div class="controls">
+<label><input id="sw-pairs" type="radio" name="sw-resource" checked> Three separate pairs</label>
+<label><input id="sw-joint" type="radio" name="sw-resource"> One shared source</label>
+</div>
+<div class="controls">
+<label><input id="sw-none" type="radio" name="sw-setting"> Off</label>
+<label><input id="sw-AB" type="radio" name="sw-setting"> AB</label>
+<label><input id="sw-AC" type="radio" name="sw-setting" checked> AC</label>
+<label><input id="sw-BC" type="radio" name="sw-setting"> BC</label>
+</div>
+<p class="small">Change the reported bits. Here the input lab reports 10 in X and all its shifts are zero.</p>
+<div class="controls">
+<label><input type="checkbox" id="sw-A" checked> A sends 1</label>
+<label><input type="checkbox" id="sw-B"> B sends 1</label>
+<label><input type="checkbox" id="sw-C" checked> C sends 1</label>
+</div>
+<button data-dlg>How does it work?</button><dialog><form method="dialog"><h3>Any two of three bits</h3><button>Close</button></form>
+<p>In the Z basis the code for two bits is the first bit, the second bit and their sum modulo two. Every pair determines both. In the X basis a 1 from A flips the first bit of the input lab’s report, a 1 from B flips the second and a 1 from C flips both.</p>
+<p>The encoding preserves superpositions. Each lab measures in X when off and Z when on. The input lab applies controlled additions to its shares of the quantum sources and reports the resulting shifts, plus its two X bits. The reader removes the shifts from the Z bits. No lab needs to know the shifts in advance.</p>
+<p>Separate pairs need three shift bits. A source shared by all four labs can distribute the encoded triple from two bits, so two shifts suffice. The reader gets the statistics of exactly the requested measurement.</p></dialog>
+<button data-dlg>Why optimal?</button><dialog><form method="dialog"><h3>Separating the switches</h3><button>Close</button></form>
+<p>On a tree of labs and sources, assign a weight to each link between a source and a lab. Cutting off both members of any allowed pair from the input has to cost at least two, one for each qubit. Each lab sends the weight touching it, plus two bits at the input. Entropy inequalities force these costs.</p>
+<p>For separate pairs, add the three inequalities to get a total weight at the input of at least three. For one common source, the single link at the input must carry at least two. The same rule gives all rates on trees for arbitrary groups of switches, in large blocks.</p></dialog>
+</div>
+<figure id="f-switches"><figcaption id="sw-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Teleportation and linear codes.</span><span class="new">Added here</span><span>All word and share rates on trees. See SWITCHES.md.</span><span class="sur">How surprising?</span><span>One shared source saves a bit at the input.</span></footer>
+</section>
 <section id="seven" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
 <div class="text">
 <h2>Seven labs. What can five learn?</h2>
@@ -1745,10 +1777,10 @@
 </div>
 </section>
 
-<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums parity majority algebraic precision seven matroid">
+<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums parity majority algebraic precision switches seven matroid">
 <div class="wide">
 <h2>More results on knowledge</h2>
-<p>Public schedules and fixed deadlines. For small errors see <a class="to" href="#parity">slide</a> and <a class="to" href="#majority">slide</a>. For one exchange and the cost of precision see <a class="to" href="#algebraic">slide</a> and <a class="to" href="#precision">slide</a>. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
+<p>Public schedules and fixed deadlines. For small errors see <a class="to" href="#parity">slide</a> and <a class="to" href="#majority">slide</a>. For gates and measurements see <a class="to" href="#algebraic">slide</a> through <a class="to" href="#switches">slide</a>. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
 <div class="more">
 <div><h3>One informed sender</h3><dl>
 <dt>Several launches</dt><dd>With shortest paths a greedy rule gives the fewest dates. See <a class="to" href="#sharing">slide</a>. Either one date always works or the worst cost is unbounded (<a class="to" href="#together">slide</a>). <small>RELEASES.md</small></dd>

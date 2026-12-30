@@ -7,6 +7,9 @@ own? For this question the systems and operations are quantum. The
 causal order stays fixed. A single simultaneous exchange is allowed
 for a gate. For a measurement only an external reader needs the answer.
 
+For a classical control split between many laboratories, see
+[Who can change a quantum measurement?](SWITCHES.md).
+
 Here is an exact criterion, including a converse to the obstruction of
 [Folkertsma, Grinko, Muuss and Speelman](https://arxiv.org/abs/2609.40228).
 All spaces, lists of outcomes, shared entanglement and messages are

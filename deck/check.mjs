@@ -147,6 +147,25 @@ function verifyCollections() {
   }
   get('lc-cross').click();
   get('lc-best').click();
+  display('switches');
+  for(const common of [false,true]){
+    get(common?'sw-joint':'sw-pairs').click();
+    for(const s of ['none','AB','AC','BC']){
+      get('sw-'+s).click();
+      for(let mask=0;mask<8;mask++){
+        const [a,b,c]=[1,2,4].map(m=>+(!!(mask&m)));
+        [...'ABC'].forEach((id,i)=>get('sw-'+id).checked=!!(mask&(1<<i)));
+        get('sw-C').dispatchEvent(new Event('input'));
+        const l=labels('switches');
+        const answer={none:[1^a^c,b^c],AB:[a,b],AC:[a,a^c],BC:[b^c,b]}[s];
+        check(l.at(-1)===answer.join('') && l[1]===(common?'4 bits':'5 bits'),'switches '+s+' '+mask);
+        check(get('f-switches').querySelectorAll('rect').length===(common?1:3),'source count for switches');
+      }
+    }
+  }
+  get('sw-B').click();
+  get('sw-pairs').click();
+  get('sw-AC').click();
   display('sums');
   for(let mask=0;mask<8;mask++) {
     ['sm-a','sm-b','sm-c'].forEach((s,i)=>get(s).checked=!!(mask&(1<<i)));

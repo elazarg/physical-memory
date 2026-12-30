@@ -1,4 +1,4 @@
-# Twenty-one companion manuscripts
+# Twenty-two companion manuscripts
 
 These working drafts develop the [research directions](../notes/DIRECTIONS.md).
 The [original program and geometry papers](README.md) give the two
@@ -17,7 +17,8 @@ For quantum inputs and a single exchange, start with the three
 labels per laboratory in `algebraic.tex`. Follow the rounding
 construction in `precision.tex` to see how error changes the cost.
 For the smallest messages selecting a qubit measurement, start with
-`labels.tex` and its two networks of fifteen senders.
+`labels.tex` and its two networks of fifteen senders. For several
+switches choosing the basis of a whole block, see `switches.tex`.
 
 With quantum carriers, start with seven labs in `local-states.tex`. Follow the change of deadline to
 `circular-states.tex` and the question of which joint states can look
@@ -31,7 +32,7 @@ Theorem 1.1 in `regularity.tex`.
 The file names refer to the independent `overleaf/` checkout. The numbers
 below refer to the drafts of December 30, 2026. Bylines are open. OpenAI
 Codex prepared the drafts and worked on the arguments. Claude Opus 5.6
-reviewed the mathematics of twenty drafts, with further contributions credited in
+reviewed the mathematics of twenty-one drafts, with further contributions credited in
 each paper. `local-states.tex` did not receive that review. This was
 AI review. The drafts still need independent mathematical
 review and a priority check.
@@ -328,6 +329,23 @@ review and a priority check.
 [Four labels](../notes/FOUR-LABELS.md) ·
 [Finite and symbolic tests](../checks/four_labels_check.py)
 
+### Who can change a quantum measurement? · `switches.tex`
+
+* Several remote switches select the measurement on one unknown
+  input. Theorem 1.1 determines every communication and entanglement
+  rate on a tree of independent sources. The key inequality is
+  Corollary 2.2, charging a lab for all of its incident shares.
+* Proposition 5.1 bounds the dimension of a subspace on which
+  all predictions are perfect. With single switches it gives the
+  rank estimate in `branching.tex` from fewer settings.
+* For general networks Theorem 6.1 prices only the input word.
+  The answer is one plus a fractional transversal number, even
+  with privacy if hidden common coins are free. The other words
+  can be linear in the block length.
+
+[Remote switches](../notes/SWITCHES.md) ·
+[Operator and entropy tests](../checks/switches_check.py)
+
 ## Bits, qubits and quantum storage
 
 ### The same possibilities or the same probabilities? · `local-states.tex`
@@ -517,6 +535,7 @@ and constructions.
 | `algebraic` | `algebraic` | The embedding equations for complex conjugates, rounding, signed compositions and elimination of the decoders. |
 | `precision` | `precision` | Rounding at the last row, compactness with countable letters, quantitative local rigidity and the dimension of the exceptional set. |
 | `labels` | `four_labels` | The mixed-table estimate, forcing one index by a crossing source, conditioning on fixed words, and restoring a connected cover. |
+| `switches` | `switches` | Keeping residuals on cuts, charging a lab for both sides, realizing one code for all switches and hiding the setting. |
 | `local-states` | `local_states` | The center term in Theorem 4.1, near-uniformity for every effect, and deleting sites for all budgets at once. |
 | `circular-states` | `circular_states` | The twirl in Theorem 2.2, the odd-length insertion, and the use of a four-party state for composite dimension. |
 | `marginals` | `marginals` | The simultaneous extension in Lemma 2.1, the balanced cuts, exclusion of larger losses and the rank tests in Section 4. |
@@ -542,7 +561,7 @@ drawn by TeX. Each file uses `refs.bib` and builds independently.
 cd overleaf
 out=$(mktemp -d)
 for name in visibility pooling slices delivery knowledge \
-            sums branching robust binary majority algebraic precision labels \
+            sums branching robust binary majority algebraic precision labels switches \
             local-states circular-states marginals matroid-erasures \
             four-ticks regularity changing cylinder
 do

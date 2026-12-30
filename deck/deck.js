@@ -327,6 +327,52 @@ const init = {
         'From her row alone Alice cannot tell whether the labels agree. The same holds for Bob in his column.';
     });
   },
+  switches() {
+    const f = new Fig('#f-switches',470,395,'Sources linking three switches to the input, and the two bits decoded at the reader');
+    const result=$('#sw-result'), sites=[...'ABC'], settings=['none','AB','AC','BC'];
+    $('#f-switches').append(result);
+    on(['pairs','joint',...settings,...sites].map(id=>'sw-'+id),()=>{
+      const common=$('#sw-joint').checked, active=settings.find(s=>$('#sw-'+s).checked);
+      const base=active==='none', data=sites.map(id=>+$('#sw-'+id).checked);
+      const choices=[[0,0],[0,1],[1,0],[1,1]];
+      const [a,b,c]=data;
+      const decoded=base?[1^a^c,b^c]:choices.find(([u,v])=>
+        sites.every((s,i)=>!active.includes(s)||[u,v,u^v][i]===data[i]));
+      f.clear();
+      f.text(8,24,'Input lab sends','','start');
+      f.text(461,24,(common?4:5)+' bits','w','end');
+      f.line(8,41,461,41);
+      f.text(73,82,'Input');
+      f.text(319,82,'Basis');
+      f.text(434,82,'Bit');
+      if(common) f.line(73,198,163,198,'rd');
+      sites.forEach((s,i)=>{
+        const y=122+76*i, use=base||active.includes(s);
+        if(common) f.line(163,198,242,y,'rd');
+        else {
+          f.line(73,198,163,y,'rd');
+          f.line(163,y,242,y,'rd');
+          f.box(163,y,16);
+        }
+        f.dot(242,y,19,active.includes(s)?'w':'cell');
+        f.text(242,y+6,s,'siteletter');
+        f.text(319,y+6,active.includes(s)?'Z':'X',use?'':'s');
+        f.text(434,y+6,data[i],use?'w':'s');
+        if(!use) f.line(419,y,449,y,'lg');
+      });
+      if(common) f.box(163,198,16);
+      f.dot(73,198,19,'cell');
+      f.text(73,204,'10','siteletter');
+      f.text(162,324,common?'One source':'Three pair sources','s');
+      f.line(8,343,461,343);
+      f.text(8,381,base?'X outcome':'Z outcome','','start');
+      f.text(460,381,decoded.join(''),'w','end');
+      result.textContent=base?'Start with 10. A flips the first bit, B the second and C both, each when it sends 1.':
+        active==='AB'?'A gives the first bit and B the second. Ignore C.':
+        active==='AC'?'A gives the first bit. C says whether the bits differ. Ignore B.':
+        'B gives the second bit. C says whether the bits differ. Ignore A.';
+    });
+  },
   precision() {
     const f=new Fig('#f-precision',470,386,'Chances of individual indices and the error bound for one joint rotation');
     const result=$('#pc-result'), slider=$('#pc-index');

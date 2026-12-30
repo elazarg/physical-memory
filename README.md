@@ -16,7 +16,7 @@ That is where the two proposed papers meet.
 | [Illustrated introduction](explainer/index.html) | Run the examples in a browser. This is the early, self-contained introduction. |
 | [Research guide](notes/README.md) · [theory](notes/THEORY.md) | The model, the main statements and their scope |
 | [Research directions](notes/DIRECTIONS.md) | Open problems, later answers and experiments that distinguish the remaining possibilities |
-| [Core papers](papers/README.md) · [twenty-one companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
+| [Core papers](papers/README.md) · [twenty-two companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
 | [Shortest tests](notes/TABLE.md) · [prior work](notes/PRIOR.md) | Evidence for individual claims and limits on priority claims |
 | [Reconstruction](notes/RECONSTRUCTION.md) | The precise inverse problem for closed spaces and the two branches of its proof |
 
@@ -64,6 +64,13 @@ minimal polynomials. With [diamond error $\epsilon$](notes/PRECISION.md)
 the cost is $\Theta(\log\log(1/\epsilon))$ for almost every two-qubit
 gate. At infinite rank, 24 bits each of initial entanglement entropy
 and expected message length suffice for every two-qubit gate exactly.
+
+What if [several remote switches](notes/SWITCHES.md) choose which
+measurement to make on one unknown input? On a tree of laboratories
+and sources, a weight on each link gives all the communication and
+entanglement rates. For three switches which act in pairs on two
+qubits, the input lab needs five bits with independent pairs. One
+shared quantum source brings the cost down to four.
 
 What if the carriers themselves are quantum? Give [seven labs](notes/LOCAL-STATES.md)
 one bit each and let all seven read a classical message together.

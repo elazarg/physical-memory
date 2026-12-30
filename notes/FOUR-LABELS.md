@@ -29,6 +29,10 @@ readers and routes are fixed, all signals arrive, and we also
 specify what the readers must *fail* to learn. The measurement
 problem imposes no such privacy condition.
 
+If several labs choose the measurement together, one setting
+for a whole block of qubits, the [tree theorem](SWITCHES.md)
+prices the messages and the entanglement at the same time.
+
 ## Measuring the qubit
 
 Write $e_0,e_1$ for the standard basis and take

@@ -49,7 +49,8 @@ slides. After a larger change let someone read them in order and name the first 
    overflow, clipped labels, wrapped footers and wrong links. It also
    checks each set of triples on the source slide, all choices for two sums,
    both parity thresholds, all nine pairs of gate labels before and after
-   the exchange, all 64 sign lists and their reversals,
+   the exchange, both sources and all switch settings and reports,
+   all 64 sign lists and their reversals,
    each five-site graph,
    each group on the seven-lab slide,
    the missing arcs and sample points around the rate threshold.

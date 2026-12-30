@@ -158,6 +158,13 @@ has dimension at most $N/2^g$. The same holds after shifting
 all indices of $A$ by one. The effects factor across groups.
 The signs need not factor.
 
+An [entropy argument](SWITCHES.md#matching-subspaces-and-correlations)
+now gives this dimension bound from just the base and the $g$
+single-coordinate changes. For each of those settings (2) gives
+perfect sign prediction since the signed correlation equals one
+on every unit solution. The proof below keeps all settings as
+its operator estimates are also used later.
+
 Each solution has qubit marginal proportional to the identity.
 Indeed the marginal commutes with $U,V$ by (2) and cyclicity
 of the partial trace on the traced factor. In a basis with
