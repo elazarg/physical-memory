@@ -653,6 +653,12 @@ $D$ by $DM^2$. This proves the asserted orders.
 Claude Opus 5.6 also suggested the elimination of the decoders.
 The results await independent review.
 
+For the difference between finite rank and finite entropy,
+see [the cost of precision](PRECISION.md). Even allowing countably
+many classical letters leaves the finite-rank obstruction intact.
+At infinite rank every two-qubit gate works exactly with bounded
+entropy and expected message length.
+
 ## Privacy at the reader
 
 With free hidden common randomness the measurement statement also

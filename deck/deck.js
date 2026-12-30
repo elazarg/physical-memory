@@ -275,6 +275,36 @@ const init = {
         'From her row alone Alice cannot tell whether the labels agree. The same holds for Bob in his column.';
     });
   },
+  precision() {
+    const f=new Fig('#f-precision',470,386,'Chances of individual indices and the error bound for one joint rotation');
+    const result=$('#pc-result'), slider=$('#pc-index');
+    $('#f-precision').append(result);
+    on(['pc-index','pc-infinite'],()=>{
+      const infinite=$('#pc-infinite').checked;
+      const L=infinite?Infinity:val('pc-index');
+      slider.disabled=infinite;
+      $('#pc-value').value=infinite?'∞':L;
+      f.clear();
+      f.text(12,24,'Index','s','start'); f.text(456,24,'Probability','s','end');
+      f.line(12,38,456,38);
+      const count=Math.min(6,L);
+      for(let k=1;k<=count;k++){
+        const y=66+(k-1)*37;
+        const more=k===count && k<L;
+        const den=2**(k-(k===count?1:0));
+        f.text(12,y+5,more?k+' or more':String(k),k===L?'w':'','start');
+        f.add('rect',{x:108,y:y-9,width:504/den,height:18,rx:3,class:(k===L?'w':'cell')+' pc-bar'});
+        f.text(456,y+5,'1/'+den,k===L?'w':'','end');
+      }
+      f.line(12,282,456,282);
+      f.text(12,314,'Labels per lab','','start');
+      f.text(456,314,infinite?'Countably many':String(25*L),'','end');
+      f.text(12,358,'Error at most','','start');
+      f.text(456,358,infinite?'0':'1/'+(25*2**(L-2)),'w','end');
+      result.textContent=infinite?'Exact rotation. There is no last index, and the average index is two.':
+        'A share of '+Math.ceil(Math.log2(25*L))+' qubits suffices in each lab. The average index is '+(2-2**(1-L)).toFixed(5)+'.';
+    });
+  },
   seven() {
     const f = new Fig('#f-seven',470,391,'The five selected sites and the four maximum numbers of classical messages');
     const result = $('#sv-result'), slider = $('#sv-index'), labs = [...'ABCDEFG'];

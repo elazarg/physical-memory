@@ -1428,6 +1428,24 @@
 <figure id="f-algebraic"><figcaption id="gt-result" aria-live="polite"></figcaption></figure>
 <footer class="src"><span class="known">Known</span><span>The restriction on controlled phases (Folkertsma, Grinko, Muuss and Speelman, 2026).</span><span class="new">Added here</span><span>The converse and a criterion for every two-party gate and projective measurement. See ALGEBRAIC.md.</span><span class="sur">How surprising?</span><span>All the messages can be classical, even for a gate on a quantum input.</span></footer>
 </section>
+<section id="precision" data-part="Further" data-chapter="Knowledge" data-needs="algebraic">
+<div class="text">
+<h2>How much does precision cost?</h2>
+<p>Consider one joint rotation of two qubits. For this angle no finite shared state works exactly. Each lab can use a label with two parts, an index and a number from 1 to 25. Half the time the index is 1. The chances then halve at each step.</p>
+<div class="controls"><label>Last index <input type="range" min="4" max="16" step="1" value="6" id="pc-index"><output id="pc-value" for="pc-index">6</output></label></div>
+<div class="controls"><label><input type="checkbox" id="pc-infinite"> Allow arbitrarily large indices</label></div>
+<p>With a cutoff, the last index collects the remaining probability. We can do a nearby rotation exactly. Remove the cutoff and the original angle works. Both labs still send fewer than eight bits on average.</p>
+<button data-dlg>What is the rotation?</button><dialog><form method="dialog"><h3>One rotation, two possible corrections</h3><button>Close</button></form>
+<p>Multiply the amplitudes of 00 and 11 by exp(iθ), and the other two by exp(−iθ). Here θ is the acute angle with cos² θ = 1/π. No algebraic controlled phase can give this rotation up to local gates.</p>
+<p>With last index L, round 1/π to the nearest multiple of 1/(25 × 2<sup>L−1</sup>). The bound in the figure is on diamond norm error. It includes inputs entangled with an outside system.</p>
+<p>The two indices select an integer from 0 to 25. Each lab also sends a uniform number. Add the two numbers modulo 25. If the result is below the selected integer, keep the qubits. Otherwise both labs must undo a sign change. The table is rounded so that every row and column has the right weighted average. From either label alone the chance of a correction is exactly half.</p></dialog>
+<button data-dlg>All two-qubit gates</button><dialog><form method="dialog"><h3>Three rotations suffice</h3><button>Close</button></form>
+<p>Between local gates, three rotations suffice and all corrections can wait. With no cutoff, the initial shared state can have infinite rank while the entropy of each share stays below 24 bits. Each lab sends at most 24 bits on average. There is no fixed maximum message length in this protocol.</p>
+<p>With finite resources, to make error at most ε the number of shared qubits per lab grows at most as a constant times log log(1/ε). Almost every fixed two-qubit gate requires this order even with unlimited classical messages. The same statement holds for almost every controlled phase. Phases that beat this order along a sequence of errors are dense and have Hausdorff dimension zero.</p></dialog>
+</div>
+<figure id="f-precision"><figcaption id="pc-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Approximation by a finite number of Bell pairs (Gonzales and Chitambar, 2020).</span><span class="new">Added here</span><span>The order of growth for almost every gate and a finite entropy bound for exact gates. See PRECISION.md.</span><span class="sur">How surprising?</span><span>The number of shared qubits grows while the average message stays short.</span></footer>
+</section>
 <section id="seven" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
 <div class="text">
 <h2>Seven labs. What can five learn?</h2>
@@ -1699,10 +1717,10 @@
 </div>
 </section>
 
-<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums parity majority algebraic seven matroid">
+<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums parity majority algebraic precision seven matroid">
 <div class="wide">
 <h2>More results on knowledge</h2>
-<p>Public schedules and fixed deadlines. For small errors see <a class="to" href="#parity">slide</a> and <a class="to" href="#majority">slide</a>. For one exchange see <a class="to" href="#algebraic">slide</a>. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
+<p>Public schedules and fixed deadlines. For small errors see <a class="to" href="#parity">slide</a> and <a class="to" href="#majority">slide</a>. For one exchange and the cost of precision see <a class="to" href="#algebraic">slide</a> and <a class="to" href="#precision">slide</a>. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
 <div class="more">
 <div><h3>One informed sender</h3><dl>
 <dt>Several launches</dt><dd>With shortest paths a greedy rule gives the fewest dates. See <a class="to" href="#sharing">slide</a>. Either one date always works or the worst cost is unbounded (<a class="to" href="#together">slide</a>). <small>RELEASES.md</small></dd>

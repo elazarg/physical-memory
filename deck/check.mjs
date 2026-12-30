@@ -180,6 +180,19 @@ function verifyCollections() {
     }
   }
   set('gt-a',2); set('gt-b',3);
+  display('precision');
+  for(let L=4;L<=16;L++){
+    set('pc-index',L);
+    const bars=[...get('f-precision').querySelectorAll('.pc-bar')];
+    check(bars.length===Math.min(6,L),'index groups at '+L);
+    check(bars.reduce((s,b)=>s+Number(b.getAttribute('width')),0)===504,'probability total at '+L);
+    const l=labels('precision');
+    check(l.at(-3)===String(25*L) && l.at(-1)==='1/'+(25*2**(L-2)),'finite precision at '+L);
+  }
+  get('pc-infinite').click();
+  check(get('pc-index').disabled && labels('precision').at(-1)==='0','exact countable rotation');
+  get('pc-infinite').click();
+  set('pc-index',6);
   display('seven');
   for(const [rule,n,row] of [['any',21,'3,16,2,8'],['arc',7,'4,16,4,16']]) {
     get('sv-'+rule).click();

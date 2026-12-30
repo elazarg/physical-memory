@@ -16,7 +16,7 @@ That is where the two proposed papers meet.
 | [Illustrated introduction](explainer/index.html) | Run the examples in a browser. This is the early, self-contained introduction. |
 | [Research guide](notes/README.md) · [theory](notes/THEORY.md) | The model, the main statements and their scope |
 | [Research directions](notes/DIRECTIONS.md) | Open problems, later answers and experiments that distinguish the remaining possibilities |
-| [Core papers](papers/README.md) · [nineteen companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
+| [Core papers](papers/README.md) · [twenty companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
 | [Shortest tests](notes/TABLE.md) · [prior work](notes/PRIOR.md) | Evidence for individual claims and limits on priority claims |
 | [Reconstruction](notes/RECONSTRUCTION.md) | The precise inverse problem for closed spaces and the two branches of its proof |
 
@@ -58,7 +58,10 @@ can recover the outcome from two classical records under the same
 condition on the projectors. For two-qubit gates the worst-case
 number of shared qubits with classical messages grows only
 logarithmically in the degree and coefficient bit length of the
-minimal polynomials.
+minimal polynomials. With [diamond error $\epsilon$](notes/PRECISION.md)
+the cost is $\Theta(\log\log(1/\epsilon))$ for almost every two-qubit
+gate. At infinite rank, 24 bits each of initial entanglement entropy
+and expected message length suffice for every two-qubit gate exactly.
 
 What if the carriers themselves are quantum? Give [seven labs](notes/LOCAL-STATES.md)
 one bit each and let all seven read a classical message together.

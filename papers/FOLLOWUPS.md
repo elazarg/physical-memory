@@ -1,4 +1,4 @@
-# Nineteen companion manuscripts
+# Twenty companion manuscripts
 
 These working drafts develop the [research directions](../notes/DIRECTIONS.md).
 The [original program and geometry papers](README.md) give the two
@@ -14,7 +14,8 @@ have to share it, see `branching.tex`. When the reader can err, start
 with `robust.tex` for general groups, `binary.tex` for the sharp one-bit
 bound and `majority.tex` for the limit of many senders.
 For quantum inputs and a single exchange, start with the three
-labels per laboratory in `algebraic.tex`.
+labels per laboratory in `algebraic.tex`. Follow the rounding
+construction in `precision.tex` to see how error changes the cost.
 
 With quantum carriers, start with seven labs in `local-states.tex`. Follow the change of deadline to
 `circular-states.tex` and the question of which joint states can look
@@ -28,7 +29,7 @@ Theorem 1.1 in `regularity.tex`.
 The file names refer to the independent `overleaf/` checkout. The numbers
 below refer to the drafts of December 30, 2026. Bylines are open. OpenAI
 Codex prepared the drafts and worked on the arguments. Claude Opus 5.6
-reviewed the mathematics of eighteen drafts, with further contributions credited in
+reviewed the mathematics of nineteen drafts, with further contributions credited in
 each paper. `local-states.tex` did not receive that review. This was
 AI review. The drafts still need independent mathematical
 review and a priority check.
@@ -281,6 +282,25 @@ review and a priority check.
 [Algebraic gates](../notes/ALGEBRAIC.md) ·
 [Finite tests](../checks/algebraic_check.py)
 
+### The cost of precision in nonlocal quantum computation · `precision.tex`
+
+* Theorems 1.1 and 1.2 give the order $\log\log(1/\epsilon)$
+  of shared qubits per laboratory for almost every two-qubit gate
+  at diamond error $\epsilon$ with simultaneous classical messages.
+  The same holds almost everywhere on the controlled phase circle.
+  With infinite Schmidt rank, every two-qubit gate works exactly
+  with at most 24 bits of initial entropy and at most 24 expected
+  bits in each direction. The messages can be arbitrarily long.
+* Theorem 1.3 bounds how far an approximate solution can move
+  modulo local unitaries in all fixed dimensions. It also accounts
+  for joint quantum and classical communication. Section 5 shows
+  that the exceptional gates have Hausdorff dimension zero modulo
+  local changes of bases and contain a dense countable intersection
+  of open sets. The optimal leading constants remain open.
+
+[The cost of precision](../notes/PRECISION.md) ·
+[Finite tests](../checks/precision_check.py)
+
 ## Bits, qubits and quantum storage
 
 ### The same possibilities or the same probabilities? · `local-states.tex`
@@ -468,6 +488,7 @@ and constructions.
 | `binary` | `binary_sums` | Phase conventions, four-qutrit example, coverage of boxes and use of coefficients. |
 | `majority` | `majority voting_sources` | The chord estimate, small omissions, relative polynomial error, conditional cosets and pair bound. |
 | `algebraic` | `algebraic` | The embedding equations for complex conjugates, rounding, signed compositions and elimination of the decoders. |
+| `precision` | `precision` | Rounding at the last row, compactness with countable letters, quantitative local rigidity and the dimension of the exceptional set. |
 | `local-states` | `local_states` | The center term in Theorem 4.1, near-uniformity for every effect, and deleting sites for all budgets at once. |
 | `circular-states` | `circular_states` | The twirl in Theorem 2.2, the odd-length insertion, and the use of a four-party state for composite dimension. |
 | `marginals` | `marginals` | The simultaneous extension in Lemma 2.1, the balanced cuts, exclusion of larger losses and the rank tests in Section 4. |
@@ -493,7 +514,7 @@ drawn by TeX. Each file uses `refs.bib` and builds independently.
 cd overleaf
 out=$(mktemp -d)
 for name in visibility pooling slices delivery knowledge \
-            sums branching robust binary majority algebraic \
+            sums branching robust binary majority algebraic precision \
             local-states circular-states marginals matroid-erasures \
             four-ticks regularity changing cylinder
 do

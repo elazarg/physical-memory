@@ -381,6 +381,13 @@ This suggests fixing the apparatus and charging for resources.
   at degree $d$ and coefficient bit length $h$. What determines
   the cost of an individual phase? Is there a corresponding
   characterization for three or more laboratories?
+* At [diamond error $\epsilon$](PRECISION.md) the number of shared
+  qubits is of order $\log\log(1/\epsilon)$ for almost every fixed
+  two-qubit gate, even with free classical messages. Exact protocols
+  with bounded entropy and bounded expected message lengths exist
+  for every two-qubit gate at infinite rank. Do the upper bounds
+  extend to every fixed local dimension? Can one determine the
+  leading constants or the cost of classical messages alone?
 * With one sender, let the carriers be quantum. Test all groups
   of a given size. The [positive-rate threshold](LOCAL-STATES.md)
   for exact equality of all local probabilities runs from one
