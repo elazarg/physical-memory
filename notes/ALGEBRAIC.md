@@ -180,33 +180,45 @@ $$
 Each $R_j$ should be diagonal in one of the above bases, with
 **rational eigenvalues**. We permit irrational weights.
 
-Write $R_j$ as the average of $L_j$ projections $D_{jl}$ diagonal
-in its chosen basis. This uses a common denominator within a matrix.
-On a direct sum of spaces indexed by $(j,l)$ use those chosen bases
-as coordinates. Set $a_{jl}=\sqrt{w_j/L_j}$ and
+In the basis for $R_j$, make an array of diagonal projections
+$D_{ji}(k)$ with positive row probabilities $p_{ji}$ summing to one
+within each $j$, and common positive column probabilities $q_k$,
+such that
 $$
- x=(a_{jl}v)_{jl},\qquad Q=\bigoplus D_{jl},\qquad
- y=(Qx-\lambda x)/(cs).
+  \sum_i p_{ji}D_{ji}(k)=R_j\quad(\text{each }k),\qquad
+  \sum_k q_k D_{ji}(k)=R_j\quad(\text{each }i).                   \tag{A}
 $$
-Let $P_0$ project onto the subspace of vectors $(a_{jl}z)_{jl}$.
-Then $P_0Qx=\lambda x$ by (2), so $x,y$ are unit vectors in
-opposite subspaces of $P_0$. The vectors $cx+sy=Qx/c$ and
-$sx-cy=(I-Q)x/s$ have disjoint coordinate supports.
+For example, use uniform rows and columns modulo a common denominator
+$L$. At an eigenvalue $b/L$ set the corresponding entry to one if
+$i+k\bmod L<b$, zero otherwise.
 
-Apply a common signed permutation from the averaging family on every
-copy and also permute the $L_j$ copies cyclically within each $j$.
-Use independent uniform choices of the shifts. Write $U$ for the
-resulting operation. It preserves $P_0$ and acts by a signed
-permutation in the chosen coordinates. Use $Ux,Uy$ as paired
-columns of $X,Y$, one column per choice. We have the entry condition
-and $X^tY=0$. To see $XY^t=0$, average $xy^t$ under conjugation.
-In block $jl,j'l'$ the first average gives the identity times
+On the direct sum of copies of our space indexed by $(j,i)$ use
+these bases as coordinates. Set $a_{ji}=\sqrt{w_j p_{ji}}$ and
 $$
- \frac{a_{jl}a_{j'l'}}{cs\,|G|}
-                  \left(v^t D_{j'l'}v-\lambda\right).
+ x=(a_{ji}v)_{ji},\qquad Q_k=\bigoplus_{j,i} D_{ji}(k),\qquad
+ y_k=(Q_k x-\lambda x)/(cs).
 $$
-The cyclic average kills this by (2), even if $j=j'$ since the scalar
-only depends on the second copy index within its group.
+Let $P_0$ project onto the subspace of vectors $(a_{ji}z)_{ji}$.
+Then $P_0 Q_k x=\lambda x$ for every $k$ by (2) and the first
+part of (A), so $x,y_k$ are unit vectors in opposite subspaces
+of $P_0$. The vectors $cx+sy_k=Q_k x/c$ and
+$sx-cy_k=(I-Q_k)x/s$ have disjoint coordinate supports.
+
+For each $k$ and each signed permutation in the averaging family
+apply the same permutation on every copy. Call the resulting
+operator $U$. It commutes with $P_0$ and permutes the coordinates
+up to sign. Use $\sqrt{q_k}\,Ux,\sqrt{q_k}\,Uy_k$ as paired
+columns of $X,Y$. We have the entry condition and $X^t Y=0$.
+For $XY^t$ average $x y_k^t$ over conjugation by $U$.
+In block $ji,j'i'$ this gives the identity between copies times
+$$
+ \frac{a_{ji}a_{j'i'}}{cs\,|G|}
+                  \left(v^t D_{j'i'}(k)v-\lambda\right).
+$$
+Averaging in $k$ kills the scalar by the second part of (A) and
+the individual expectations in (2). To find the correction from
+the labels, pull the measured coordinate back through the signed
+permutation. Only its diagonal entry in $D_{ji}(k)$ matters.
 
 ## Getting every algebraic probability
 
@@ -318,11 +330,11 @@ irrational weights avoids that restriction.
 ## A cubic example
 
 On three coordinates let
-$
+$$
  R_0=\frac14\begin{pmatrix}1&1&0\\1&1&0\\0&0&0\end{pmatrix},
  \qquad
  R_1=\frac12\begin{pmatrix}1&0&0\\0&1&1\\0&1&1\end{pmatrix}.
-$
+$$
 Take the maximum $\lambda$ over $0\le w\le1$ of the least eigenvalue
 of $A(w)=(1-w)R_0+wR_1$. It is positive in the interior by the
 trivial intersection of the kernels, and zero at both ends.
@@ -333,22 +345,22 @@ the derivative is $v^t(R_1-R_0)v=0$ for a unit eigenvector $v$.
 Thus (2) holds and $0<\lambda<1/2$ by testing the last coordinate.
 
 Put $F=16\det(A(w)-zI)$. Then
-$
+$$
  \begin{aligned}
  F &= w^2(1-w)+16wz^2-8wz-16z^3+8z^2,\\
  \operatorname{disc}_w F
  &=32z^2(2z-1)(148z^3-130z^2+32z-1).
  \end{aligned}
-$
+$$
 At the maximum $F=F_w=0$, so $\lambda$ is a root of the cubic.
 It is irreducible modulo three and has negative discriminant.
 Thus the probability has two non-real conjugates.
 
 Index the coordinates by $00,01,10$, adjoining $11$ with
 diagonal entries $0$ and $1/2$ respectively. Pair by shifts
-$01$ and $11$. Two copies suffice for each effect. One common
-cyclic shift of the two copies in both groups suffices in the
-averaging argument, since only the second index needs to be uniform.
+$01$ and $11$. Two copies suffice for each effect. Use the same
+two columns for both groups in (A), taking the sum of the two
+indices modulo two.
 This gives arrays of size $16$ by $32$.
 
 ## Why the entries have to be algebraic
@@ -414,6 +426,233 @@ differential argument on compact subintervals of the smooth pieces
 and use compactness of the local unitary groups at endpoints.
 Hence every implementable target has an algebraic representative.
 
+## How many qubits and bits?
+
+Say an algebraic number has parameters $d,h$ when its degree is at
+most $d$ and the coefficients of its primitive integer minimal
+polynomial have absolute value below $2^h$. Bound each entry of a
+matrix in this way. Shared size means the ceiling of the logarithm
+base two of the Schmidt rank of a pure resource. The local dimension
+can be reduced to that rank by local isometries.
+
+**Theorem.** For a two-qubit gate with a representative of parameters
+$d,h\ge 2$ under the local basis changes above, $O(\log(d+h))$ shared
+qubits per side and $O(\log(d+h))$ bits each suffice. Even just for
+controlled phases in this class the worst-case minimum shared size
+with one classical exchange is $\Theta(\log(d+h))$, allowing arbitrary
+finite message lengths. With quantum messages the same worst-case
+order holds for shared size plus the larger message length in qubits.
+
+This measures dimension and communication. It leaves out precision
+of amplitudes, state preparation, local gates and classical processing.
+The lower bound concerns rank. It places no such requirement on
+entropy.
+
+### Balanced binary matrices
+
+For $r=a/b\in[1/16,15/16]$ we can find rational probability vectors
+$p,q$ and a binary matrix $M$ such that
+$$
+               Mq=r\mathbf1,\qquad p^t M=r\mathbf1^t
+$$
+with both dimensions $O(1+\log b)$. The following rounding proof
+is due to Claude Opus 5.6.
+
+Let $k=\lfloor\log_2 b\rfloor$ and $v=(1,2,\ldots,2^{k-1},b-2^k+1)$
+in positions $0,\ldots,k$. Its coordinates sum to $b$.
+Write the last coordinate as $\sum_{i<k}\beta_i 2^i$ using digits
+zero or one, allowing two in the highest place. The rows
+$$
+         A_i=2e_i-e_{i+1}\ (0\le i<k-1),\qquad
+         A_{k-1}=e_k-\sum_{i<k}\beta_i e_i
+$$
+span $v^\perp$ and the sum of absolute entries per column is at most
+four. With $H=64$ write
+$$
+              Hr\mathbf1^t=aH e_0+\sum_i z_i A_i .
+$$
+This is possible with rational $z_i$ by taking the product with $v$.
+Round each $z_i$ to its floor or ceiling, rounding up when a common
+uniform point of $[0,1)$ is below its fractional part. This gives
+at most $k+1$ rows of integers with rational probabilities. Their
+average is $Hr\mathbf1^t$, each has average $Hr$ under $v/b$, and
+each entry is within four of $Hr$, hence in $[0,H]$. Replace entry
+$n$ by a cyclic binary block of order $H$ with $n$ ones per row
+and column. Split all masses uniformly among the copies. This
+divides both averages by $H$.
+
+For rational $\lambda$ in that interval just use
+$X_{ij}=\sqrt{p_i q_j}$ and $csY_{ij}=(M_{ij}-\lambda)X_{ij}$.
+Conversely a rank-one $X$ in (1) implies $\lambda$ rational.
+Delete zero rows and columns. The normalized squared factors give
+$p,q$ as above. The rational system $Mq=t\mathbf1$,
+$\mathbf1^t q=1$ fixes $t$ uniquely by multiplication by $p^t$.
+
+For (A), take one binary matrix for each eigenvalue in each basis.
+Within each $j$ couple the row laws by subdividing one unit interval
+at the cumulative sums of each distribution. Each subinterval
+selects one row per matrix and its length gives its probability.
+Do the same for the columns across **all** matrices and all $j$.
+Set each diagonal position of $D_{ji}(k)$ to the corresponding
+binary entry. Either average in (A) uses only the individual
+marginals, and each refinement has size at most the sum of the
+individual sizes.
+
+### Upper bound
+
+Subtracting $\pi/4$ if necessary puts the squared cosine of a
+rotation in $[1/8,7/8]$, since at least one of $|\cos 2\theta|$
+and $|\sin 2\theta|$ is at most $1/\sqrt 2$. The extra rotation
+costs a constant with $\lambda=1/2$ and commutes with the other
+rotation and both corrections. The new parameter, if changed,
+is $1/2\pm\sqrt{\lambda(1-\lambda)}$.
+
+A fixed number of field operations and roots of fixed-degree monic
+polynomials over the inputs keep $d,h$ polynomial in their original
+values. Take products over all choices of conjugates of coefficients.
+These polynomials are rational, with polynomial degrees. Leading
+coefficients of the original integer polynomials clear denominators
+of the algebraic numbers, making them algebraic integers. Their
+conjugates have size at most $1+2^h$. Thus a polynomial number of
+such factors clears the rational polynomial with polynomial bit
+length, and primitive factors keep polynomial bit length by the
+root bound and Gauss's lemma.
+
+Here are details for the arithmetic construction of (2).
+
+* $n=[K:\mathbb Q]\le 2d$ and $m=O(d)$. Conjugate magnitudes and
+  inverse root separations are at most $2^{\mathrm{poly}(d,h)}$
+  by the root bound and nonzero integer discriminant. In the
+  extension step take a dyadic $\delta<1$ smaller than a quarter
+  of every separation, of polynomial bit length, and a dyadic
+  $u$ within $\delta/4$ of $\lambda$. Use
+  $b=\delta^2-(\lambda-u)^2$. This has the required signs and the
+  same bounds on conjugate magnitudes and their reciprocals.
+  The embeddings matrix in the power basis, doubled by its
+  multiples by $\sqrt b$ if needed, and its inverse have the same
+  bound by the Vandermonde formula and sums and differences at the
+  two square roots.
+* The minors at the targets can be block diagonal using one intact
+  copy, with inverse norms bounded by an absolute constant. Near
+  the targets, the rows of squares and their compressed versions
+  are Lipschitz with constants polynomial in $d$ by
+  $\Pi=I-xx^t/(x^t x)$ and $\|u_{\rm id}\|=\sqrt3$.
+  Residuals introduce at most an extra factor
+  $1+\max|\lambda_\sigma|$. Choose $\eta$ and the accuracy of $q$
+  as sufficiently small inverse polynomials in
+  $d+1+\max|\lambda_\sigma|$. A further inverse polynomial in
+  this and $\eta^{-1}$ for the embedding errors makes the total
+  pair weight small and puts both the pair effects and residual
+  diagonal matrix within $1/32$ of $\lambda I$. All dyadic
+  approximations in the chosen rational basis therefore take
+  polynomial bit length.
+* Reduce the products in the rational forms of (3) by the relation
+  for $\sqrt b$ and the minimal polynomial of $\lambda$. Degrees
+  before reduction are $O(d)$, and the common denominators divide
+  a power of two times a power of the leading coefficient, both
+  exponents polynomial. Thus these forms and the rational minor
+  solutions have polynomial bit length by determinant expansion.
+  Use the smaller box $[1/16,15/16]^m$ for the diagonal polytope.
+  Its vertices have polynomial bit length for the same reason.
+  At most $m+1$ vertices suffice in the convex combination.
+* For the paired bases a group $G$ of size $O(m^3)$ suffices.
+  Choose the $m$ indices greedily, avoiding previous indices and
+  sums of three previous indices. All unordered pair sums stay
+  distinct. Extend effects using $1/2$ for free diagonal positions.
+  Now there are polynomially many rational eigenvalues, of
+  polynomial bit length and bounded away from the endpoints.
+  The binary matrices and common refinements therefore give
+  polynomially many rows and columns in (1), even after allowing
+  $|G|$ rows per $(j,i)$ and $|G|^2$ columns per $k$.
+
+This proves the logarithmic bound for one rotation. By the
+[two-qubit canonical decomposition](https://arxiv.org/pdf/quant-ph/0011050)
+any two-qubit unitary has the form
+$$
+  U=(A\otimes B)\Delta(C\otimes D),\qquad
+  \Delta=\xi\prod_{P\in\{XX,YY,ZZ\}}\exp(\mathrm i\theta_P P)
+$$
+with local special unitaries and a phase $\xi$. Here $XX$ means
+$X\otimes X$ in Pauli notation. All three corrections commute with
+all three rotations and can be removed before the final local gates.
+For $J=YY$, the eigenvalues $\mu_j$ of $JU^t JU$ are those of
+$\Delta^2$ since $Y L^t Y=L^{-1}$ on $\mathrm{SU}(2)$. On the
+Bell basis the three rows of Pauli signs $s_{Pj}$ are orthogonal
+with zero sums. Hence $\prod_j\mu_j^{s_{Pj}}=\exp(8\mathrm i\theta_P)$
+for the corresponding ordering. Each $\cos^2\theta_P$ has polynomial
+parameters by the preceding size observation.
+
+### Counting phases
+
+At shared rank at most $D$, with any finite classical messages,
+there are at most $2^{136 D^4}$ implementable controlled phases.
+
+First, a unitary channel is extreme by its rank-one Choi matrix.
+One can pass to a pure component of a mixed resource of bounded
+Schmidt number. Use Schmidt coordinates, padded to $D$, and keep
+the environments of the local instruments. Each sent letter $a$
+gives a linear map $L_a$ on a $2D$-dimensional input. By polar
+decomposition take it Hermitian on that space, absorbing the
+isometry in the decoder. If there are more than $4D^2$ nonzero
+letters, there is a real dependence $\sum t_a L_a^* L_a=0$ with
+both signs. Replace $L_a$ by $\sqrt{1+s t_a}\,L_a$ and vary $s$
+in the permitted interval, keeping both decoders fixed. The channel
+is affine in $s$ since the letters are classical. Both endpoints
+therefore implement the same gate, and each removes a letter.
+Reduce both sides this way.
+
+One can dispense with decoding variables. For each letter pair put
+$J=(L_a\otimes L'_b)S C_z^*$, mapping the ideal output to the
+two memories. The pair is known after the exchange. Decoding
+is possible exactly when
+$$
+ \operatorname{tr}_A(J |ij\rangle\langle i'j'| J^*)=
+                   \delta_{ii'}\sigma_{jj'},\qquad
+ \operatorname{tr}_B(J |ij\rangle\langle i'j'| J^*)=
+                   \delta_{jj'}\tau_{ii'}.
+$$
+The right sides use the left sides at $i=i'=0$ or $j=j'=0$.
+Indeed, every corrected branch is a scalar multiple of the identity
+channel after this precomposition. Local decoding isometries
+therefore leave the two output qubits tensored with a common
+subnormalized vector. Taking partial traces gives the equations.
+Conversely write $J|ij\rangle=\sum_t u_{ijt}\otimes|t\rangle$.
+The first identity gives a Gram matrix for $u_{ijt}$ which factors
+as identity on $i$ times a fixed Gram matrix on $(j,t)$. There is
+thus a local isometry taking them to $|i\rangle\otimes g_{jt}$.
+The second equation gives Bob's isometry. Apply both and the
+remainder is independent of both $i$ and $j$, as required.
+
+There are $N=32D^4+D+2$ real variables for the Hermitian maps,
+Schmidt coefficients and $z$. Completeness, normalization and
+the displayed equations have degree at most eight. By
+[Milnor's component bound, Theorem 2](https://www.math.uchicago.edu/~shmuel/QuantCourse%20/Milnor%2C%20betti%20numbers%20of%20real%20varieties.pdf)
+there are at most $8\cdot15^{N-1}\le2^{136 D^4}$ connected
+components. Each has constant $z$ by algebraicity and continuity.
+The same argument at arbitrary fixed input and output dimensions
+gives at most $2^{O(D^4)}$ local orbits. The orbit space is
+metrizable by minimum distance under the compact local groups,
+and the set of reachable orbits is countable.
+
+For $d\ge4$ let $2n$ be the largest power of two at most $d$.
+The distinct polynomials
+$$
+ f(T)=T^{2n}+1+
+    2\sum_{j=1}^{n-1} a_j(T^j+T^{2n-j}),\qquad 0\le a_j<2^{h-1}
+$$
+with integral $a_j$ are irreducible since $f(T+1)$ is Eisenstein at
+two. Each has a unit root since $e^{-\mathrm i nt} f(e^{\mathrm i t})$
+is real, nonzero as a function and has mean zero. This gives at
+least $2^{dh/16}$ different phases. For $d=2,3$ use $aT^2+T+a$
+with $1\le a<2^h$. Thus covering all phases needs
+$D\ge(dh/2176)^{1/4}$ and $D\ge2$ since a nontrivial controlled
+phase entangles a product input. Quantum messages of dimension
+at most $M$ can both be teleported in the same exchange, replacing
+$D$ by $DM^2$. This proves the asserted orders.
+
+Claude Opus 5.6 also suggested the elimination of the decoders.
+The results await independent review.
+
 ## Privacy at the reader
 
 With free hidden common randomness the measurement statement also
@@ -431,11 +670,12 @@ encoding. A finite shared state can supply the coins. For a
 quantum input the same identities apply to probabilities with any
 reference test by linearity.
 
-The resource sizes in this argument can grow very rapidly. It
-gives an existence criterion, with no efficiency assertion or bound
-on communication at fixed error.
+The privacy transformation and the simulation of long circuits
+can be expensive. The two-qubit resource bound above is for a
+gate, before any additional disclosure restrictions.
 
 [Executable checks](../checks/algebraic_check.py) verify both matrix
-identities symbolically for the cubic, the communication pattern
+identities symbolically for the cubic, rounding and common
+refinements, the counting family, the communication pattern
 for two anticommuting rotations and the final private encoding.
 The circuit calculation is numerical and the other checks are exact.

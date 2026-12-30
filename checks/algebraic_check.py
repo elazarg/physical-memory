@@ -98,6 +98,90 @@ def cubic():
     print('Cubic probability, two non-real conjugates. Both 16 x 32 resource products vanish exactly.')
 
 
+def rounded(a, b, height=32):
+    """Balanced entries in [0, height]. All masses scaled by b."""
+    assert 8*a >= b and 8*(b-a) >= b
+    k = b.bit_length()-1
+    v = [2**i for i in range(k)] + [b+1-2**k]
+    beta = [(v[-1] >> i) & 1 for i in range(k-1)] + [v[-1] >> (k-1)]
+    assert sum(v) == b and max(beta) <= 2
+    # Coefficients of the orthogonal rows, with denominator b.
+    z = [0]*(k-1) + [a*height]
+    for i in range(k-1, 0, -1):
+        z[i-1] = (2*z[i] if i < k-1 else 0) - a*height - z[-1]*beta[i]
+    ends = sorted({0, b, *(t % b for t in z)})
+    rows, weights = [], []
+    for t, end in zip(ends, ends[1:]):
+        c = [d//b + int(t < d % b) for d in z]
+        row = [-u*c[-1] for u in beta] + [c[-1]]
+        row[0] += a*height
+        for i in range(k-1):
+            row[i] += 2*c[i]
+            row[i+1] -= c[i]
+        assert min(row) >= 0 and max(row) <= height
+        assert sum(x*y for x, y in zip(row, v)) == a*height
+        rows.append(row)
+        weights.append(end-t)
+    assert len(rows) <= k+1 and sum(weights) == b
+    for col in zip(*rows):
+        assert sum(x*y for x, y in zip(col, weights)) == a*height
+    return np.array(rows), weights, v
+
+
+def balance():
+    """Integer rounding, binary cyclic blocks and common refinements."""
+    examples = [(a, b) for b in range(2, 65) for a in range(1, b)
+                if b <= 8*a <= 7*b]
+    examples += [(b//3+7, b) for b in (2**89-1, 10**50+151, 2**255)]
+    for a, b in examples:
+        rounded(a, b)
+
+    # Three individual binary matrices with different denominators.
+    # Record each probability vector as integers of total mass 32b.
+    data = []
+    ii, jj = np.indices((32, 32))
+    for a, b in ((2, 7), (7, 13), (13, 17)):
+        rows, p, q = rounded(a, b)
+        mat = np.block([[(ii+jj) % 32 < n for n in row] for row in rows])
+        p, q = np.repeat(p, 32), np.repeat(q, 32)
+        assert np.all(p @ mat == 32*a) and np.all(mat @ q == 32*a)
+        data.append((a, b, mat, p, q))
+
+    def couple(distributions):
+        total = int(sp.ilcm(*(int(s.sum()) for s in distributions)))
+        endpoints = [s.cumsum()*(total//s.sum()) for s in distributions]
+        grid = np.unique(np.concatenate(([0], *endpoints)))
+        return np.diff(grid), [np.searchsorted(e, grid[1:]) for e in endpoints]
+
+    p, rows = couple([r for _, _, _, r, _ in data])
+    q, cols = couple([c for _, _, _, _, c in data])
+    for (a, b, m, _, _), i, j in zip(data, rows, cols):
+        joint = m[np.ix_(i, j)]
+        assert np.all(b*(joint @ q) == a*q.sum())
+        assert np.all(b*(p @ joint) == a*p.sum())
+    print(len(examples), 'exact rounding examples and three coupled binary arrays.')
+
+
+def hard_phases():
+    """Small instances of the counting family, independent of the number-field proof."""
+    t = sp.Symbol('t')
+    count = 0
+    for n, h in ((2, 4), (4, 2), (8, 2)):
+        seen = set()
+        for a in product(range(2**(h-1)), repeat=n-1):
+            f = t**(2*n)+1+2*sum(w*(t**i+t**(2*n-i))
+                                 for i, w in enumerate(a, 1))
+            coefficients = sp.Poly(f, t).all_coeffs()
+            assert max(coefficients) < 2**h and coefficients[n] == 0
+            assert coefficients == coefficients[::-1]
+            shifted = sp.Poly(f.subs(t, t+1), t).all_coeffs()
+            assert all(c % 2 == 0 for c in shifted[1:]) and shifted[-1] % 4 == 2
+            assert f not in seen
+            seen.add(f)
+        count += len(seen)
+    print(count, 'reciprocal polynomials pass the exact coefficient and Eisenstein tests.')
+
+
 def compose():
     """All 9^5 histories of two anticommuting rotations, one exchange."""
     a = np.array([[0, 1], [1, 0]])
@@ -167,5 +251,7 @@ def privacy():
 
 if __name__ == '__main__':
     cubic()
+    balance()
+    hard_phases()
     compose()
     privacy()

@@ -166,6 +166,20 @@ function verifyCollections() {
   check(ties===20,'central binomial loss');
   signs.forEach((b,i)=>b.checked=old[i]);
   signs[0].dispatchEvent(new Event('input'));
+  display('algebraic');
+  for(const arrived of [false,true]){
+    const arrival=get('gt-after');
+    if(arrival.checked!==arrived) arrival.click();
+    for(let a=1;a<=3;a++) for(let b=1;b<=3;b++){
+      set('gt-a',a); set('gt-b',b);
+      const outcome=labels('algebraic').at(-1);
+      check(outcome===(!arrived?'1/2':a===b?'Keep both qubits as they are':'Correct both qubits'),'gate correction '+a+' '+b);
+      const prob=Array.from(get('f-algebraic').querySelectorAll('.gt-prob'),e=>e.textContent);
+      check(prob.length===9 && prob.every((v,i)=>v===(i%4===0?'1/6':'1/12')),'gate probabilities');
+      check(get('f-algebraic').querySelectorAll('rect.shade').length===(arrived?1:3),'gate visible alternatives');
+    }
+  }
+  set('gt-a',2); set('gt-b',3);
   display('seven');
   for(const [rule,n,row] of [['any',21,'3,16,2,8'],['arc',7,'4,16,4,16']]) {
     get('sv-'+rule).click();

@@ -1,4 +1,4 @@
-# Eighteen companion manuscripts
+# Nineteen companion manuscripts
 
 These working drafts develop the [research directions](../notes/DIRECTIONS.md).
 The [original program and geometry papers](README.md) give the two
@@ -13,6 +13,8 @@ For how much entanglement is needed, see `sums.tex`. For which laboratories
 have to share it, see `branching.tex`. When the reader can err, start
 with `robust.tex` for general groups, `binary.tex` for the sharp one-bit
 bound and `majority.tex` for the limit of many senders.
+For quantum inputs and a single exchange, start with the three
+labels per laboratory in `algebraic.tex`.
 
 With quantum carriers, start with seven labs in `local-states.tex`. Follow the change of deadline to
 `circular-states.tex` and the question of which joint states can look
@@ -26,7 +28,7 @@ Theorem 1.1 in `regularity.tex`.
 The file names refer to the independent `overleaf/` checkout. The numbers
 below refer to the drafts of December 30, 2026. Bylines are open. OpenAI
 Codex prepared the drafts and worked on the arguments. Claude Opus 5.6
-reviewed the mathematics of seventeen drafts, with further contributions credited in
+reviewed the mathematics of eighteen drafts, with further contributions credited in
 each paper. `local-states.tex` did not receive that review. This was
 AI review. The drafts still need independent mathematical
 review and a priority check.
@@ -258,6 +260,27 @@ review and a priority check.
 [Coherent voting](../notes/MAJORITY.md) ·
 [Finite tests](../checks/majority_check.py)
 
+## Quantum inputs and one exchange
+
+### Exact nonlocal quantum computation and algebraic unitaries · `algebraic.tex`
+
+* With finite-dimensional shared entanglement and one simultaneous
+  exchange, Theorem 1.1 characterizes bipartite unitaries by
+  algebraicity after local changes of input and output bases.
+  Classical messages suffice. Theorem 1.3 gives the corresponding
+  test for a projective measurement with an external reader, for
+  arbitrary ranks and no prescribed post-measurement state.
+* Theorem 1.5 gives the worst-case logarithm of the required
+  Schmidt rank for two-qubit gates with classical messages.
+  For entries of degree at most $d$ and minimal polynomial
+  coefficients of at most $h$ bits it is $\Theta(\log(d+h))$.
+  The same order holds if both the shared size and the larger
+  quantum message count. These are dimension bounds. They do
+  not charge for the precision or synthesis of the local operations.
+
+[Algebraic gates](../notes/ALGEBRAIC.md) ·
+[Finite tests](../checks/algebraic_check.py)
+
 ## Bits, qubits and quantum storage
 
 ### The same possibilities or the same probabilities? · `local-states.tex`
@@ -444,6 +467,7 @@ and constructions.
 | `robust` | `robust_sums` | The joint reversal test, the error for a block and the two placements of an input across a cut. |
 | `binary` | `binary_sums` | Phase conventions, four-qutrit example, coverage of boxes and use of coefficients. |
 | `majority` | `majority voting_sources` | The chord estimate, small omissions, relative polynomial error, conditional cosets and pair bound. |
+| `algebraic` | `algebraic` | The embedding equations for complex conjugates, rounding, signed compositions and elimination of the decoders. |
 | `local-states` | `local_states` | The center term in Theorem 4.1, near-uniformity for every effect, and deleting sites for all budgets at once. |
 | `circular-states` | `circular_states` | The twirl in Theorem 2.2, the odd-length insertion, and the use of a four-party state for composite dimension. |
 | `marginals` | `marginals` | The simultaneous extension in Lemma 2.1, the balanced cuts, exclusion of larger losses and the rank tests in Section 4. |
@@ -469,7 +493,7 @@ drawn by TeX. Each file uses `refs.bib` and builds independently.
 cd overleaf
 out=$(mktemp -d)
 for name in visibility pooling slices delivery knowledge \
-            sums branching robust binary majority \
+            sums branching robust binary majority algebraic \
             local-states circular-states marginals matroid-erasures \
             four-ticks regularity changing cylinder
 do

@@ -245,6 +245,36 @@ const init = {
       ids.forEach(id=>$('#'+id).checked=!$('#'+id).checked); draw();
     });
   },
+  algebraic() {
+    const f=new Fig('#f-algebraic',470,384,'The nine possible records and their joint probabilities');
+    const result=$('#gt-result');
+    $('#f-algebraic').append(result);
+    on(['gt-a','gt-b','gt-after'],()=>{
+      const a=val('gt-a'), b=val('gt-b'), arrived=$('#gt-after').checked;
+      const x=j=>99+99*j, y=i=>56+68*i;
+      f.clear();
+      f.text(297,23,arrived?'Bob sent '+b:'Bob’s possible labels');
+      f.text(70,62,arrived?'Alice sent '+a:'Alice sees '+a);
+      for(let j=1;j<=3;j++){
+        f.text(x(j),62,String(j),arrived && b===j?'w':'');
+        f.text(102,y(j)+6,String(j),a===j?'w':'');
+      }
+      f.line(133,80,452,80);
+      f.line(133,37,133,296);
+      for(let i=1;i<=3;i++) for(let j=1;j<=3;j++){
+        const active=i===a && (!arrived || b===j), same=i===j;
+        if(active) f.add('rect',{x:x(j)-45,y:y(i)-29,width:90,height:58,rx:5,class:'shade'});
+        f.text(x(j),y(i),same?'1/6':'1/12',active?'w':'').classList.add('gt-prob');
+        f.text(x(j),y(i)+20,same?'Keep':'Correct','s');
+      }
+      f.line(12,307,454,307);
+      f.text(235,342,arrived?'Both labs see the pair':'Chance Alice needs a correction','s');
+      f.text(235,372,!arrived?'1/2':a===b?'Keep both qubits as they are':'Correct both qubits','w');
+      result.textContent=arrived?
+        (a===b?'Equal labels. The operation is complete.':'Different labels. Each lab must undo one sign change.'):
+        'From her row alone Alice cannot tell whether the labels agree. The same holds for Bob in his column.';
+    });
+  },
   seven() {
     const f = new Fig('#f-seven',470,391,'The five selected sites and the four maximum numbers of classical messages');
     const result = $('#sv-result'), slider = $('#sv-index'), labs = [...'ABCDEFG'];

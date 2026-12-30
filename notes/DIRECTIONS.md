@@ -376,8 +376,10 @@ This suggests fixing the apparatus and charging for resources.
   reaches exactly the unitaries with algebraic entries in some local
   bases. For a projective measurement, both laboratories can just send
   classical records to an external reader under the corresponding
-  condition on its effects. What is the least entanglement for a
-  controlled phase as a function of the phase? Is there a corresponding
+  condition on its effects. For two qubits the worst-case logarithm
+  of Schmidt rank with classical messages is $\Theta(\log(d+h))$
+  at degree $d$ and coefficient bit length $h$. What determines
+  the cost of an individual phase? Is there a corresponding
   characterization for three or more laboratories?
 * With one sender, let the carriers be quantum. Test all groups
   of a given size. The [positive-rate threshold](LOCAL-STATES.md)

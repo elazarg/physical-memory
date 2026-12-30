@@ -1404,6 +1404,30 @@
 <figure id="f-majority"><figcaption id="vt-result" aria-live="polite"></figcaption></figure>
 <footer class="src"><span class="known">Known</span><span>Restrictions on correlations in quantum networks (Hansenne and Gühne, 2023).</span><span class="new">Added here</span><span>Coherent voting and its optimal leading loss with stabilizer sources. See MAJORITY.md.</span><span class="sur">How surprising?</span><span>No source serves everyone, yet the overlap tends to one as the number of labs grows.</span></footer>
 </section>
+<section id="algebraic" data-part="Further" data-chapter="Knowledge" data-needs="sources parity">
+<div class="text">
+<h2>Two labs, one exchange</h2>
+<p>Each lab holds a qubit. They want a joint quantum operation, a <b>gate</b>. They may share any finite quantum state in advance. Each must send its message before the other’s arrives.</p>
+<p>In this example each lab gets a random label from 1 to 3. Pick a pair of labels to inspect the correction.</p>
+<div class="controls">
+<label>Alice <input type="range" id="gt-a" min="1" max="3" step="1" value="2"></label>
+<label>Bob <input type="range" id="gt-b" min="1" max="3" step="1" value="3"></label>
+</div>
+<div class="controls"><label><input type="checkbox" id="gt-after" checked> Both messages have arrived</label></div>
+<p>Which gates work exactly? Choose input and output bases separately in each lab. All matrix entries must then be <b>algebraic</b>, roots of integer polynomials. This condition also suffices.</p>
+<button data-dlg>Which gate is this?</button><dialog><form method="dialog"><h3>One controlled phase</h3><button>Close</button></form>
+<p>Keep the amplitudes of 00, 01 and 10. Multiply the amplitude of 11 by (−7 − 4√2 i)/9. This is an algebraic number on the unit circle. No positive whole number of repetitions gives the identity.</p>
+<p>Each lab also holds one part of a shared state with three levels each. A local operation followed by a local measurement gives its label. Equal labels give the gate. Unequal labels leave an extra sign change on the 1 state in each lab. Repeating the sign changes undoes them.</p>
+<p>The table gives joint probabilities. Each diagonal entry has twice the probability of each off-diagonal entry. Altogether the chance of needing a correction is half. Neither label alone changes those odds.</p></dialog>
+<button data-dlg>How can one exchange do a long circuit?</button><dialog><form method="dialog"><h3>Keep the corrections for later</h3><button>Close</button></form>
+<p>Break the gate into rotations. Each leaves a possible correction which can reverse the direction of a later rotation. The laboratories need the two records together to know the direction.</p>
+<p>Write the required sign as a sum of products of local signs with rational coefficients. Each lab uses its own record to set the sign of its part of each smaller rotation. All these rotations about the same axis add. The last correction can wait until the messages arrive.</p>
+<p>For two qubits, three rotations whose order does not matter suffice between local gates. Their corrections can all wait. Suppose each entry satisfies an integer polynomial of degree at most d with coefficients of at most h bits, using its minimal polynomial. The shared qubits and message bits each grow at most as a constant times log(d+h). Some controlled phases require this order of shared qubits even if classical messages are free.</p>
+<p>Both messages can be classical. A joint projective measurement has the same algebraic test on all its projectors in one choice of local bases. For that task the two labs can just send their records to the reader.</p></dialog>
+</div>
+<figure id="f-algebraic"><figcaption id="gt-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>The restriction on controlled phases (Folkertsma, Grinko, Muuss and Speelman, 2026).</span><span class="new">Added here</span><span>The converse and a criterion for every two-party gate and projective measurement. See ALGEBRAIC.md.</span><span class="sur">How surprising?</span><span>All the messages can be classical, even for a gate on a quantum input.</span></footer>
+</section>
 <section id="seven" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
 <div class="text">
 <h2>Seven labs. What can five learn?</h2>
@@ -1675,10 +1699,10 @@
 </div>
 </section>
 
-<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums parity majority seven matroid">
+<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums parity majority algebraic seven matroid">
 <div class="wide">
 <h2>More results on knowledge</h2>
-<p>Public schedules and fixed deadlines. For small errors see <a class="to" href="#parity">slide</a> and <a class="to" href="#majority">slide</a>. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
+<p>Public schedules and fixed deadlines. For small errors see <a class="to" href="#parity">slide</a> and <a class="to" href="#majority">slide</a>. For one exchange see <a class="to" href="#algebraic">slide</a>. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
 <div class="more">
 <div><h3>One informed sender</h3><dl>
 <dt>Several launches</dt><dd>With shortest paths a greedy rule gives the fewest dates. See <a class="to" href="#sharing">slide</a>. Either one date always works or the worst cost is unbounded (<a class="to" href="#together">slide</a>). <small>RELEASES.md</small></dd>

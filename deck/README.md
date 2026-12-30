@@ -48,7 +48,8 @@ slides. After a larger change let someone read them in order and name the first 
    headless shell). It opens every slide at five window sizes and in two themes, moves the sliders, and reports errors,
    overflow, clipped labels, wrapped footers and wrong links. It also
    checks each set of triples on the source slide, all choices for two sums,
-   both parity thresholds, all 64 sign lists and their reversals,
+   both parity thresholds, all nine pairs of gate labels before and after
+   the exchange, all 64 sign lists and their reversals,
    each five-site graph,
    each group on the seven-lab slide,
    the missing arcs and sample points around the rate threshold.
