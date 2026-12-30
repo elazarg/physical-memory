@@ -358,8 +358,9 @@ This suggests fixing the apparatus and charging for resources.
 * If each independent source misses one laboratory, there is no exact
   common GHZ state. [Coherent voting](MAJORITY.md) on $n$ sources
   each missing a different laboratory loses only $\sqrt{2/(\pi n)}$
-  to first order, optimally for generalized GHZ sources even with
-  substantial extra resources. Can unrestricted sources on $n-1$
+  to first order. This is optimal for arbitrary stabilizer states
+  and generalized GHZ states on proper subsets even with extra
+  qubit Dicke states on all laboratories. Can unrestricted sources on $n-1$
   laboratories approach the general $1/n$ loss bound? The question
   is open even for the order of the loss.
 * With [several senders](SENDERS.md), even a sender ignorant of the

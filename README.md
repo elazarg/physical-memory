@@ -16,7 +16,7 @@ That is where the two proposed papers meet.
 | [Illustrated introduction](explainer/index.html) | Run the examples in a browser. This is the early, self-contained introduction. |
 | [Research guide](notes/README.md) · [theory](notes/THEORY.md) | The model, the main statements and their scope |
 | [Research directions](notes/DIRECTIONS.md) | Open problems, later answers and experiments that distinguish the remaining possibilities |
-| [Core papers](papers/README.md) · [fifteen companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
+| [Core papers](papers/README.md) · [eighteen companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
 | [Shortest tests](notes/TABLE.md) · [prior work](notes/PRIOR.md) | Evidence for individual claims and limits on priority claims |
 | [Reconstruction](notes/RECONSTRUCTION.md) | The precise inverse problem for closed spaces and the two branches of its proof |
 
@@ -45,7 +45,9 @@ answer alphabet. For one bit per sender the [sharp curve](notes/BINARY-SUMS.md)
 changes at four laboratories and changes back at five. If every source
 misses a laboratory, perfect performance can be impossible while
 [coherent majority voting](notes/MAJORITY.md) gets arbitrarily close
-as the number of laboratories grows.
+as the number of laboratories grows. The leading loss of this
+vote is optimal even with arbitrary additional stabilizer states on
+proper subsets and W states on all the laboratories.
 
 What if the carriers themselves are quantum? Give [seven labs](notes/LOCAL-STATES.md)
 one bit each and let all seven read a classical message together.

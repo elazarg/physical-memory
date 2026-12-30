@@ -1,4 +1,4 @@
-# Fifteen companion manuscripts
+# Eighteen companion manuscripts
 
 These working drafts develop the [research directions](../notes/DIRECTIONS.md).
 The [original program and geometry papers](README.md) give the two
@@ -10,7 +10,9 @@ the unit sphere in `slices.tex`. For the bit cost of serving individual
 readers start with the table for eight readers in `delivery.tex`.
 The quantum comparison in `knowledge.tex` keeps the apparatus fixed.
 For how much entanglement is needed, see `sums.tex`. For which laboratories
-have to share it, see `branching.tex`.
+have to share it, see `branching.tex`. When the reader can err, start
+with `robust.tex` for general groups, `binary.tex` for the sharp one-bit
+bound and `majority.tex` for the limit of many senders.
 
 With quantum carriers, start with seven labs in `local-states.tex`. Follow the change of deadline to
 `circular-states.tex` and the question of which joint states can look
@@ -24,7 +26,7 @@ Theorem 1.1 in `regularity.tex`.
 The file names refer to the independent `overleaf/` checkout. The numbers
 below refer to the drafts of December 30, 2026. Bylines are open. OpenAI
 Codex prepared the drafts and worked on the arguments. Claude Opus 5.6
-reviewed fourteen of the drafts, with further contributions credited in
+reviewed the mathematics of seventeen drafts, with further contributions credited in
 each paper. `local-states.tex` did not receive that review. This was
 AI review. The drafts still need independent mathematical
 review and a priority check.
@@ -197,6 +199,64 @@ review and a priority check.
 
 [Source patterns](../notes/SOURCE-SIZE.md) ·
 [Finite tests](../checks/source_size_check.py)
+
+## Approximate decoding
+
+### Uniform GHZ extraction from approximate group sums · `robust.tex`
+
+* The inputs are uniform on the full subgroup promise of `sums.tex`.
+  No privacy assumption is needed. At least two senders are restricted
+  to $q=|H|$ symbols each. All signals arrive and the reader can use any
+  decoder. For extraction alone the senders with unrestricted words
+  count as one joint laboratory.
+* Theorem 1.1 bounds the loss in overlap with the required GHZ state
+  by $C_q$ times average error. The constant depends only on the number
+  of possible answers. It can be large. The proof uses equivariance
+  to reverse all the measurements at once in Lemma 2.1 and groups
+  senders into at most $\max(3,q)$ blocks in Section 3.
+* Theorem 1.2 gives the same source criterion as for zero error when
+  the sets of senders and sources stay fixed. If $D>1$ and no source meets
+  all $m$ laboratories after merging, the error is at least $1/(m C_q)$. Disconnectedness among the senders
+  with unrestricted words forces at least $1/(3C_q)$.
+
+[Uniform extraction](../notes/ROBUST-SUMS.md) ·
+[Finite tests](../checks/robust_sums_check.py)
+
+### Sharp GHZ extraction from the parity game · `binary.tex`
+
+* Inputs are uniform modulo four subject to an even total. Each
+  sender reports a bit, with one sender allowed an arbitrary word. For bias at least $b$,
+  Theorem 1.1 gives the least overlap with an $m$-party GHZ state
+  obtainable by local channels. It is $\max(1/2,1-a_m(1-b))$.
+  The slope is $1+1/\sqrt2$ for $m=3$ and $m\ge5$.
+* At four the slope rises to about $1.726169$. A mixture on four
+  qutrits forces this exception. The converse uses a polynomial
+  inequality verified by exact arithmetic. Theorem 2.1 covers a
+  family of Bell expressions and is sharp at every phase for $m\ge5$.
+  The phase distinction matters for comparison with MABK bounds.
+
+[Sharp curve](../notes/BINARY-SUMS.md) ·
+[Certificate](../checks/binary_sums_check.py)
+
+### Coherent voting with overlapping quantum sources · `majority.tex`
+
+* Source $i$ gives a GHZ state to every laboratory except $i$.
+  Theorem 1.1 gives the optimal leading loss $\sqrt{2/(\pi n)}$
+  for both extractable GHZ overlap and one-bit parity bias. The
+  minimum decoding error is asymptotic to $1/\sqrt{2\pi n}$.
+* The converse permits arbitrary generalized GHZ sources on proper
+  subsets and arbitrary additional quantum states each missing
+  $\omega(\sqrt n)$ laboratories. Theorem 1.2 gives a weighted
+  bound when sources miss different sets. Theorem 6.1 shows how
+  few marginals suffice to replace a family by simpler sources.
+* Theorem 7.1 extends the converse to all stabilizer states on proper
+  subsets and gives a second criterion in terms of average squared
+  pair correlation. This covers W and other qubit Dicke states
+  even on all $n$ labs. The case of arbitrary states on all $n$
+  sets of size $n-1$ remains open.
+
+[Coherent voting](../notes/MAJORITY.md) ·
+[Finite tests](../checks/majority_check.py)
 
 ## Bits, qubits and quantum storage
 
@@ -379,6 +439,11 @@ and constructions.
 | `slices` | `covers` | The quantifier order in the refinements, the common norm on $\ell_1$, and the scalar bound in the last example. |
 | `delivery` | `bit_cost plane_sites private_bits` | Disjoint columns, feasible site budgets, the dimension bound, the infinite sum and the lens reduction. |
 | `knowledge` | `senders knowledge_quantum` | Lemmas 5.6–5.7 and the change of measurement setting in the nine-bit bound. |
+| `sums` | `subgroup_sums` | Minimum alphabet with an arbitrary decoder, orbit sizes and correction of phases along a tree. |
+| `branching` | `source_size` | Dimension at a junction and the equality cases for a separating sender. |
+| `robust` | `robust_sums` | The joint reversal test, the error for a block and the two placements of an input across a cut. |
+| `binary` | `binary_sums` | Phase conventions, four-qutrit example, coverage of boxes and use of coefficients. |
+| `majority` | `majority voting_sources` | The chord estimate, small omissions, relative polynomial error, conditional cosets and pair bound. |
 | `local-states` | `local_states` | The center term in Theorem 4.1, near-uniformity for every effect, and deleting sites for all budgets at once. |
 | `circular-states` | `circular_states` | The twirl in Theorem 2.2, the odd-length insertion, and the use of a four-party state for composite dimension. |
 | `marginals` | `marginals` | The simultaneous extension in Lemma 2.1, the balanced cuts, exclusion of larger losses and the rank tests in Section 4. |
@@ -404,6 +469,7 @@ drawn by TeX. Each file uses `refs.bib` and builds independently.
 cd overleaf
 out=$(mktemp -d)
 for name in visibility pooling slices delivery knowledge \
+            sums branching robust binary majority \
             local-states circular-states marginals matroid-erasures \
             four-ticks regularity changing cylinder
 do

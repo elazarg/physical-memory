@@ -1,7 +1,8 @@
 # Voting with overlapping quantum sources
 
 Each of $n\ge3$ laboratories receives shares of independent
-quantum sources. Every source misses at least one laboratory.
+quantum sources. Initially every source misses at least one
+laboratory. A later extension includes some states on all of them.
 Before any later inputs each laboratory can produce a qubit
 by a local channel. There is no communication or postselection.
 Shared classical randomness is free. Unused systems can be
@@ -48,6 +49,12 @@ and dimensions of sources. Mixtures by shared coins and local
 noise are allowed. Thus even arbitrary extra entangled sources
 on half the laboratories cannot improve the leading constant.
 
+The [stronger bound](#more-sources-at-no-leading-cost) below
+allows every stabilizer state on a proper subset, with arbitrary
+local systems and arbitrary local operations. One can also
+supply any number of qubit Dicke states, including W states,
+even on all $n$ laboratories.
+
 More generally designate some large sources for replacement
 by classical labels. For now take any selection of generalized
 GHZ sources on more than $3n/4$ laboratories. All other
@@ -75,7 +82,9 @@ $$
 In particular the leading constant is $\kappa$ when
 $\gamma\sqrt l\to\infty$. This proves the assertion for
 $h_n/\sqrt n\to\infty$ by uniform weights and $l=n$,
-designating all large generalized GHZ sources.
+designating all large generalized GHZ sources. The small
+ones miss at least $n/4$ laboratories. Thus
+$\gamma\ge\min(h_n/n,1/4,1-1/n)$.
 If $h_n/\sqrt n\to c\in(0,\infty)$ we obtain at least
 $K(c)$ for the scaled loss. No sharpness is claimed in this
 intermediate regime. Even without restrictions on any
@@ -465,7 +474,7 @@ dephasing error is negligible even here. This finishes (2).
 ## How few marginals suffice?
 
 The replacement argument allows more than dephasing. Replace
-selected sources independently by classical mixtures of
+selected sources independently by finite classical mixtures of
 products of quantum sources within their original participants.
 Every replaced source must miss at least one of the $l$
 specified laboratories. Calculate $\gamma$ with all possible
@@ -520,7 +529,8 @@ Both individual means still tend to one half along a
 sequence of high scores. The proof from the independent
 mixture labels applies without changing the leading bound.
 
-For approximate agreement it suffices that for $U$ a uniform
+For approximate agreement, still with $d\le n$ and
+$d/\sqrt n\to\infty$, it suffices that for $U$ a uniform
 set of $d$ laboratories,
 $$
   11^d\mathbb E_U\|\rho_U-\sigma_U\|_1=o(\min(\gamma,l^{-1/2})).
@@ -538,6 +548,278 @@ distance on that subset is bounded by the average on $U$
 by partial trace. Alternatively the earlier product expansion
 works with no exponential factor for a subset formed by
 independent fair bits at all sites.
+
+## More sources at no leading cost
+
+The weighted bound (2) survives two useful additions. In this
+section take the same $l$ and compute $\gamma$ **before** adding
+the new sources. The first kind includes every graph state
+on a proper subset when $l=n$, with no degree or local
+dimension constraint. The second includes qubit Dicke states
+and allows a source even on all $n$ laboratories.
+
+**Theorem.** Add any finite number of independent sources
+of the following kinds, in any combination.
+
+* Stabilizer states over finite abelian groups, or generalized
+  GHZ states, each missing at least one of the $l$ specified
+  laboratories.
+* States whose mean squared pair correlation satisfies
+
+$$
+       1-\frac1{n^2}\sum_{i,j=1}^n c_{ij}^2\ge\zeta,\qquad
+                            \zeta\sqrt l\to\infty .               \tag{9}
+$$
+
+Here $c_{ij}=0$ unless both $i,j$ participate. Among
+participants take $c_{ii}=1$ and for $i\ne j$ take the
+geometric mean maximal correlation of the two shares,
+defined below. Use one lower bound $\zeta$ for all sources
+of this kind.
+
+Then (2) holds unchanged. The local strategies are arbitrary
+quantum channels or measurements, including operations joint
+across sources at a laboratory. There is no postselection.
+Classical mixtures of allowed preparations are permitted.
+All bounds are uniform in the coins. The asymptotic error
+can depend on the rate in (9), and is uniform in the number
+and dimensions of the sources.
+
+### Orthogonal components in the variance bound
+
+In (5), a pure source factor can be split into its initial
+line and any orthogonal decomposition of the perpendicular
+space. Give each new component the set of laboratories that
+can reach it by applying a local operator to the initial
+vector. In (5) one can use these sets instead of the whole
+source set. Indeed expand a local operator as a sum of products
+over the incident sources. On each joint orthogonal component
+a contributing laboratory must belong to every set for a
+changed factor. The same weighted Cauchy--Schwarz applies.
+
+### Removing widely shared stabilizer labels
+
+Use the [finite abelian stabilizer formalism](https://arxiv.org/abs/1210.3637).
+See also [Bravyi, Fattal and Gottesman](https://arxiv.org/abs/quant-ph/0504208)
+for exact extraction from qubit stabilizer states. Here the
+aim is to replace a source by a mixture with the same small
+marginals. Its conditional states can still be entangled.
+
+At laboratory $i$ index the local basis by a finite abelian
+group $A_i$, allowing several systems to be grouped together.
+The Weyl operators
+$$
+             W_{a,\chi}|x\rangle=\chi(x)|x+a\rangle
+$$
+form a matrix basis by character orthogonality, with labels
+$V_i=A_i\oplus\widehat A_i$. Products add labels up to phase.
+On $V=\bigoplus_i V_i$ write
+$W_v W_w=\omega(v,w)W_w W_v$. The pairing is alternating and
+nondegenerate, since on one factor it is
+$\chi(b)/\eta(a)$ for $v=(a,\chi)$ and $w=(b,\eta)$.
+A pure stabilizer state $\psi$ is a joint eigenvector
+for the labels of a subgroup $L=L^\perp$. A normalized
+stabilizer code projector is a mixture of these states.
+Indeed extend any isotropic subgroup one commuting label at
+a time to a maximal one, necessarily equal to its orthogonal
+complement. Diagonalize on the given eigenspace. A mixture
+can always be fixed for the upper bound.
+
+The vectors $W_v\psi$ up to phase form an orthonormal basis
+indexed by $V/L$. Two labels in distinct cosets give different
+eigenvalues for some $W_a$ with $a\in L$, and
+$|V/L|=|V|^{1/2}=\prod_i |A_i|$ by finite duality.
+For $c\ne0$ in $V/L$ put
+$$
+                     E(c)=\{i:c\cap V_i\ne\varnothing\}.
+$$
+These are precisely the sets for the orthogonal components
+in the variance bound.
+
+**Lemma.** For any integer $d\ge1$ there is a finite mixture
+of pure stabilizer states with the same marginals on at most
+$d$ laboratories as $\psi$. The states have a common final
+label group, with $|E(c)|\le d$ for every nonzero final coset.
+
+If $|E(c)|>d$, choose a local representative $r$ at $i\in E(c)$
+and put $P=W_r$. At every $j\in E(c)$ there is a rephased
+local representative $P_j$ with $P_j\psi=P\psi$. Since
+different sites commute, $P_j^k\psi=P^k\psi$ for every
+nonnegative $k$. By polynomial interpolation on the union
+of the spectra, the spectral projections for each eigenvalue
+give identical vectors on $\psi$ at all these sites.
+Remove the coherence between eigenvalues. Every marginal
+on at most $d$ laboratories is unchanged, since it traces out
+some $j\in E(c)$ with orthogonal supports for those branches.
+
+All nonzero branches have the same new stabilizer label group
+$$
+                   L'=(L\cap r^\perp)+\langle r\rangle .
+$$
+Indeed it is isotropic and its operators have the branches
+as eigenvectors. If $m$ is the order of $r+L$, then
+$\omega(\cdot,r)$ on $L$ has order $m$ since $L=L^\perp$.
+Taking its kernel divides the size by $m$, and adjoining
+$r$ multiplies it by $m$ as every multiple of $r$ is
+orthogonal to $r$. Hence $L'=L'^\perp$, also for composite
+local dimensions.
+
+Every old local stabilizer label stays in $L'$. To check
+commutation with $r$ at any one site, use a representative of
+the same coset at a different site. Moreover $L'\cap V_i$
+has acquired $r\notin L$. Thus $\prod_j|L\cap V_j|$ grows
+strictly. The process stops after finitely many steps.
+The sequence of coset choices can be fixed independently of
+the outcomes. Linearity preserves all the claimed marginals
+throughout, proving the lemma.
+
+Use $d=\lfloor3n/4\rfloor$. Assign the entire sequence of
+outcomes from a source to a laboratory missed by the original
+source among the $l$ specified ones. These labels are
+independent across sources. Conditional on them use the
+final sets $E(c)$, each missing at least a quarter of the
+uniform weight. For generalized GHZ sources of size above
+$d$ dephase as before. The smaller ones already miss this
+much weight. In every case the two product expectations
+change by at most the exponentially small error of the
+subset expansion, independent of the number of sources.
+
+### A bound from pair correlations
+
+For this part use the geometric mean maximal correlation of
+[George and Tomamichel](https://arxiv.org/abs/2505.15281).
+On the support of a local state $\tau$ use the real inner
+product on Hermitian matrices
+$$
+       (A,B)_\tau=\operatorname{tr}(\sqrt\tau A\sqrt\tau B).
+$$
+For a bipartite state $\nu$ with marginals $\tau,\sigma$,
+$c_{ij}$ is the supremum of
+$|\operatorname{tr}\nu(A\otimes B)|$ over centered Hermitian
+operators of unit norm for these inner products. Centered
+means orthogonal to the identity. Use zero if either centered
+space is zero.
+
+For completeness $c_{ij}\le1$. In the trace above replace
+$A$ by $\tau^z A\tau^{-z}$ and $B$ by $\sigma^{-z}B\sigma^z$.
+On $\operatorname{Re}z=-1/4$ write the new operators as $X,Y$.
+Cauchy--Schwarz gives a squared bound
+$\operatorname{tr}(\tau XX^*)\operatorname{tr}(\sigma Y^*Y)=1$.
+On the opposite boundary use $X^*X,YY^*$ instead. The
+three-lines theorem for the bounded analytic function gives
+the assertion at zero.
+
+For a source on $E$ put
+$$
+              \theta_E(w)=\left(\sum_{i,j} w_i w_j c_{ij}^2\right)^{1/2}.
+$$
+In the variance estimate one may replace the weight of $E$
+by $\theta_E(w)$ for any number of independent sources.
+Here each source uses its own coefficients.
+
+To prove this, expand any centered local Hermitian operator in a
+tensor product of orthonormal Hermitian bases beginning with
+the identity for each local marginal. Compress to the marginal
+supports first. Index a term by the nonempty set $U$ of factors
+with a nonidentity basis element. Let $a_{i,U}$ be the Euclidean
+norm of its coefficient array, zero if laboratory $i$ lacks a
+factor in $U$. We have
+$$
+                   \sum_U a_{i,U}^2\le\operatorname{Var}X_i
+$$
+because $(A,A)_\tau\le\operatorname{tr}(\tau A^2)$ by the
+arithmetic and geometric mean inequality in an eigenbasis.
+Compression only decreases this second moment. For $i\ne j$
+different sets $U$ have zero cross expectation. At a common
+$U$ the cross expectation is bounded in modulus by
+$$
+       a_{i,U}a_{j,U}\prod_{f\in U} c_{ij}^{(f)},
+$$
+since the matrix of the bilinear form is a tensor product
+of real matrices of norms $c_{ij}^{(f)}$. The coefficient
+arrays are real since the bases are Hermitian.
+
+Choose any $f\in U$ and bound the other coefficients by one.
+Including the diagonal terms $w_i^2a_{i,U}^2$ we obtain at
+most
+$$
+  \sum_{i,j\in E_f} w_i w_j c_{ij}^{(f)} a_{i,U}a_{j,U}
+       \le\theta_{E_f}(w)\sum_i w_i a_{i,U}^2
+$$
+by Cauchy--Schwarz on pairs. Indeed split the summand
+into $\sqrt{w_i w_j}c_{ij}^{(f)}$ and
+$\sqrt{w_i w_j}a_{i,U}a_{j,U}$. The unused diagonal variance is charged
+at rate $\max_i w_i$ since singletons are included. This
+proves (5) with $1-\gamma$ replaced by the maximum of the
+bounds $\theta_E(w)$ and singleton weights. Ordinary sources can use
+$c_{ij}=1$ within the source.
+
+The two refinements combine. Let $\psi_0$ be the product
+of the stabilizer vectors, $(\psi_K)$ the product coset
+basis and $\rho$ the remaining state. Put
+$$
+       M_{i,K}=\langle\psi_K|(X_i-\mathbb E X_i)|\psi_0\rangle,
+       \qquad \sum_K\operatorname{tr}(\rho M_{i,K}^*M_{i,K})
+                                      =\operatorname{Var}X_i .
+$$
+Each $M_{i,K}$ acts locally on the remaining factors.
+For $K\ne0$ use weighted Cauchy--Schwarz on the contributing
+laboratories as above. For $K=0$ the operators are Hermitian
+and centered, so the pair estimate applies. Orthogonality
+adds the second moments.
+
+For example let a source give one qubit to each of $r$
+laboratories in the equal superposition of the strings of
+weight $k$, $0<k<r$. These are the Dicke states, including
+the W states at $k=1$. For $i\ne j$ within the source,
+$$
+                    c_{ij}=\frac{\sqrt{k(r-k)}}{r-1}.
+$$
+Indeed the one-site probabilities are $1-k/r,k/r$. The
+centered diagonal direction has correlation $-1/(r-1)$ by
+the constant total. The only off-diagonal pair entries are
+between $01,10$, both $k(r-k)/(r(r-1))$. Thus the Pauli
+$X,Y$ directions have zero cross term and equal correlations
+$2k(r-k)/(r(r-1))$ before normalization. Their squared local
+norms are $2\sqrt{k(r-k)}/r$. The three directions are
+orthogonal and give the formula since $\sqrt{k(r-k)}\ge1$.
+For $r\ge4$ the coefficient is at most
+$2/3$. Smaller sources miss all but three laboratories, so
+(9) holds uniformly as $n$ grows. Any number of these states
+can be supplied even on all $n$ laboratories.
+
+### Keeping the leading constant
+
+Put $\zeta_0=\min(1/4,\zeta)$, using $1/4$ alone when there
+are no sources of the second kind. Then
+$\zeta_0\sqrt l\to\infty$. In the proof of (2), choose weights
+for the original sources as before, including the truncation
+at $\eta$. Mix in a fraction
+$\lambda=(\zeta_0\sqrt l)^{-1/4}$ of uniform weights. All
+original omissions are still at least $(1-\lambda)\eta$.
+All new coset sets and small generalized GHZ sources miss
+at least $\lambda/4$. For a source satisfying (9), the
+new weights $w_i\ge\lambda/n$ give
+$$
+   1-\theta_E(w)\ge\tfrac12(1-\theta_E(w)^2)
+      =\tfrac12\sum_{i,j}w_iw_j(1-c_{ij}^2)
+      \ge\tfrac12\lambda^2\zeta .
+$$
+Both new gaps times $\sqrt l$ tend to infinity.
+The largest individual weight does not increase. Thus (6) holds with
+$(1-\lambda)\eta$ in place of $\eta$. In the case $c>0$
+the strict margin $b<b'$ absorbs this change. For $c=0$
+the final bound loses just a factor tending to one. This
+proves the theorem.
+
+The marginal comparison above also applies with stabilizer
+factors inside the conditional products. Compute $\gamma$
+omitting the allowed additional factors in every branch. Then
+use the original comparison first and then the subset
+expansion with threshold $\lfloor3n/4\rfloor$ on its output.
+Bundle every new label with its original mixture label and
+assign it to a laboratory missed by that whole original source.
+This allows the new outcome law to depend on the original label.
 
 ## Preparation circuits and random states
 
@@ -559,8 +841,10 @@ by controlled sign gates, the closed neighborhoods suffice.
 The gates commute, so in pulling back an observable on a
 vertex one can first cancel every gate avoiding it. Thus
 adding any number of bounded-degree graph states cannot improve
-(1), even if they reach $n-1$ laboratories. Here each vertex
-of a supplied graph is at a different laboratory.
+(1), even if they reach all $n$ laboratories. If a laboratory
+holds several vertices, cancel the gates missing that entire
+set. Each vertex can still reach only the laboratories of
+its closed neighborhood.
 
 At the other extreme, even polynomially many independent
 Haar-random pure states on $n-1$ qubits cannot improve (1),
@@ -617,4 +901,10 @@ laboratories. They also test (3) on every promised input
 through six laboratories, evaluate the Gaussian equation by
 numerical integration and compare the Chebyshev bounds at
 all integral arguments for five choices of the parameters.
-The asymptotic estimates have written proofs.
+The [source tests](../checks/voting_sources_check.py) check
+the dephasing argument on all graphs on three to five vertices,
+two copies grouped by laboratory and several examples at
+composite dimensions. They compare the Dicke coefficients
+through thirteen qubits with direct calculation and optimize
+variance ratios for fifteen finite networks. The asymptotic
+estimates have written proofs.
