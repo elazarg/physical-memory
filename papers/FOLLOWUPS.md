@@ -219,10 +219,11 @@ review and a priority check.
 `knowledge_` and `circle_` families in `Notes.lean`. In particular,
 formal results cover exact replay, the depth bounds, the channel tests,
 the single-release equivalence and uniform site bound, the finite
-pool dichotomy and metric test, a classical edge-source criterion, the circle equivalences and positive three-line
-results. The formal reconstruction theorem for untimed
+pool dichotomy and metric test, the cut and order bounds, both
+prices for menus skipping at most one reader, a classical edge-source
+criterion, the circle equivalences and positive three-line results. The formal reconstruction theorem for untimed
 smooth products is an input to the clock paper. The clock, changing
-metric, regularity, bit costs, sphere covers and quantum bounds have
+metric, regularity, geometry of bit costs, sphere covers and quantum bounds have
 written proofs. The finite checks below exercise examples, calculations
 and constructions.
 

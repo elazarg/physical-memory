@@ -55,6 +55,7 @@ public import PhysicalMemory.Snapshots
 public import PhysicalMemory.Senders
 public import PhysicalMemory.Visibility
 public import PhysicalMemory.ReleaseDates
+public import PhysicalMemory.BitCost
 
 /-!
 # Audited statements from the research notes and slides
@@ -1298,6 +1299,45 @@ with no compactness or geodesic assumption. -/
 theorem knowledge_pool_metric {Y K : Type} [MetricSpace Y] [Finite K] [Nonempty K] :
     Release.Extend K Y ↔ ∀ p : Y, Release.AtZero K p :=
   Release.extend_iff
+
+/-- BIT-COST. A group must hear at least its total demand in bits
+missed by an outsider. Only supports enter the privacy assumption. -/
+theorem knowledge_bit_cut {I C : Type} [Finite C] {V : I → Set C} {w : I → ℕ}
+    {H : Delivery.Input w → Set (C → Bool)} (h : Delivery.Exact V w H)
+    {j : I} {T : Finset I} (hj : j ∉ T) :
+    ∑ i ∈ T, w i ≤ Nat.card (Delivery.Cut V j T) :=
+  Delivery.cut_bound h hj
+
+/-- BIT-COST. A single order works simultaneously in the graphs of
+pairs of outsiders who can both miss one of a reader's slots. -/
+theorem knowledge_bit_order {I C : Type} [LinearOrder I] [Fintype I] [Finite C]
+    {V : I → Set C} {w : I → ℕ} {H : Delivery.Input w → Set (C → Bool)}
+    {s : I → Finset I} (h : Delivery.Exact V w H) (ord : Delivery.Ordered V s)
+    (pos : ∀ i, (s i).Nonempty) :
+    (∑ i, (s i).card * w i) ≤ Nat.card C ∧
+    ∀ x, 2 ^ ∑ i, ((s i).card - 1) * w i ≤ Nat.card (H x) :=
+  Delivery.ordered_bounds h ord pos
+
+/-- BIT-COST. Equality forces every transmitted string to occur and
+the number of strings to be the same over every input. -/
+theorem knowledge_bit_equality {I C : Type} [Fintype I] [Finite C]
+    {V : I → Set C} {w : I → ℕ} {H : Delivery.Input w → Set (C → Bool)}
+    (h : Delivery.Exact V w H) {r : ℕ} (many : ∀ x, 2 ^ r ≤ Nat.card (H x))
+    (tight : Nat.card C = (∑ i, w i) + r) :
+    (∀ x, Nat.card (H x) = 2 ^ r) ∧ (∀ a, ∃! x, a ∈ H x) :=
+  Delivery.saturated h many tight
+
+/-- BIT-COST. The exact bit and history minima for a menu where every
+audience skips at most one reader. Here d i is its smallest size at i.
+Slots may repeat a site. The reader indices in Fin n start at zero. -/
+theorem knowledge_bit_prices {n : ℕ} {C : Type} {V : Fin n → Set C}
+    (w d : Fin n → ℕ) (hn : 2 ≤ n)
+    (skip : ∀ c, ∀ i ∈ Delivery.audience V c, i.val ≤ (Delivery.audience V c).card)
+    (sep : ∀ i j, i ≠ j → ∃ c ∈ V i, c ∉ V j)
+    (each : ∀ i, ∃ c ∈ V i, (Delivery.audience V c).card = d i)
+    (small : ∀ i c, c ∈ V i → d i ≤ (Delivery.audience V c).card) :
+    Delivery.Prices V w (∑ i, d i * w i) (∑ i, (d i - 1) * w i) :=
+  Delivery.skip_prices w d hn skip sep each small
 
 end Knowledge
 

@@ -72,7 +72,8 @@ def noteStatements : List Name :=
     `knowledge_iterated, `knowledge_commute, `knowledge_depth, `knowledge_depth_minimum, `knowledge_order,
     `knowledge_deterministic, `knowledge_coins, `knowledge_shared, `knowledge_network,
     `knowledge_sites, `knowledge_causal, `knowledge_uniform_sites, `knowledge_one_release,
-    `knowledge_later, `knowledge_release_bound, `knowledge_many_dates, `knowledge_pool_metric]
+    `knowledge_later, `knowledge_release_bound, `knowledge_many_dates, `knowledge_pool_metric,
+    `knowledge_bit_cut, `knowledge_bit_order, `knowledge_bit_equality, `knowledge_bit_prices]
 
 def badAxioms (n : Name) : CommandElabM (Array Name) := do
   return (← liftCoreM (collectAxioms n)).filter (· ∉ [``propext, ``Classical.choice, ``Quot.sound])

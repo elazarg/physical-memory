@@ -105,6 +105,67 @@ $R=\sum_{i=3}^n(i-2)w_{(i)}$. Rearrangement gives at most
 $W+R$ bits and $2^R$ histories per input, simultaneously. For
 unit words the bit bound is $\binom n2+1$.
 
+## One order for all the readers
+
+Here is a lower bound for any fixed menu, including ones with
+no geometric description. For reader $j$ and a set $T$ of other
+readers, let $C(j,T)$ be the slots missed by $j$ but heard by
+some member of $T$. Then
+$$
+                   |C(j,T)|\ge\sum_{i\in T}w_i .
+$$
+Indeed fix a possible record of $j$. Every assignment on $T$
+remains possible. Their combined records determine the assignment.
+Only $C(j,T)$ can vary in those records. This is the support version
+of the perfect-privacy cuts of [Wu, Liu and Kang, Theorem 1](https://arxiv.org/pdf/2302.03920#page=6).
+
+For each intended reader $i$ make a graph on the **other** readers.
+Join two when some available audience contains $i$ and omits both.
+Order all readers once, using this same order in every graph.
+Let $s_i$ count the vertices with no earlier neighbour in graph $i$.
+The first outsider always counts. For $n\ge2$ we need at least
+$$
+              B=\sum_i s_iw_i\quad\text{bits},\qquad
+              2^{B-W}\quad\text{histories over each input}.
+$$
+One can also count just a nonempty selection of these vertices
+in each graph.
+
+For each $j$ take the list $T_j$ of readers $i$ counting $j$.
+Every slot of column $C(j,T_j)$ is heard by **every** earlier
+reader. Otherwise some $i\in T_j$ witnesses an earlier neighbour
+of $j$. The columns are therefore disjoint. Sum the cuts.
+
+For the history bound fix one target input. Start with one
+history there and process the columns from last to first.
+At $j$ keep its record fixed. Branch over every assignment
+of the words in $T_j$ except those counting $j$ as their first
+selected vertex. Leave everything else at its target value.
+From one starting record different branches must differ on
+the current column, by the same argument as for the cut.
+
+After each step, restore the target input one word at a time.
+Each changed word
+$i$ has an earlier selected vertex different from $i$. Hold
+that reader's current record and put word $i$ back, keeping
+all other words at their current values. Every such change
+is possible by exactness and preserves the current column and
+all previously processed columns. Thus all the branching counts
+multiply. Each word varies at $s_i-1$ steps, proving the bound.
+
+At equality in bits, each input has **exactly** $2^{B-W}$
+histories. Every binary vector of length $B$ occurs over exactly
+one input. Indeed the $2^W$ supports are pairwise disjoint and
+together already require all $2^B$ vectors. This counting
+statement imposes no probabilities within a support.
+
+For instance, in the [array of rows and columns](PRIVATE-BITS.md#two-exact-costs-in-bits)
+put the $b$ column readers before the $a$ row readers. Every
+row counts all $b$ column readers, giving $ab+b$ bits together
+with one count per column reader. With just the compulsory cell
+sites each column reader counts the $b-1$ other column readers,
+giving $b(n-1)$ bits. The same argument gives both history counts.
+
 ## Exactness when at most one reader is skipped
 
 Consider *any* feasible menu of audiences in which
@@ -115,35 +176,12 @@ Equivalently each is a prefix with at most one reader removed.
 The menu can omit many of these sets. On this menu **both**
 bounds $D,2^{D-W}$ are exact for every weight list.
 
-For $n=1$ this is immediate, so assume $n\ge2$. In particular
-$d_i\le n-1$ by separation. For each $j$ set $T_j=\{i\ne j:d_i+1\ge j\}$. Call the bits
-missed by $j$ but heard by some member of $T_j$ column $j$.
-If $i\in T_j$ hears such a bit, its audience has size at least
-$d_i\ge j-1$. Missing $j$ forces it to contain **every** earlier
-reader. In particular the columns are disjoint.
-
-Fix $j$'s record. All assignments on $T_j$ remain possible and
-give distinct joint records there. Only column $j$ can vary in
-those records. Thus it needs at least $\sum_{i\in T_j}w_i$ bits.
-Since $i\le d_i+1$, each $i$ occurs in exactly $d_i$ lists.
-This proves the bit bound.
-
-To count histories start with one over a desired input. Take
-$j=n,n-1,\ldots,2$ in turn. Hold its current record and vary
-the words of $T_j$ freely, except that at $j=2$ set word 1 to
-the target. Keep the other words unchanged. At each branch
-choose one possible continuation. At the last step hold
-reader 1 and restore the target input. Two branches differing
-first at step $j$ give different strings in column $j$ and
-all remaining steps preserve them. The free choices number
-$D-W$ bits, since skipping $T_1$ deducts $W-w_1$ and the
-restriction at 2 deducts $w_1$. This proves the claim.
-
-This is an exact binary instance of a group-demand bound.
-Compare [Wu, Liu and Kang, Theorem 1](https://arxiv.org/pdf/2302.03920#page=6)
-under perfect privacy. Here a particular selection of their cuts
-counts each slot at most once. The history argument also works
-without assigning probabilities.
+For $n=1$ this is immediate. Otherwise $d_i\le n-1$ by
+separation, and $i\le d_i+1$. In graph $i$ count the $d_i$
+other readers in $[d_i+1]$. Indeed any audience containing
+$i$ has size at least $d_i$. It can omit one of these readers
+only if it contains every earlier reader. This proves exactness
+by the ordered bound and the share construction.
 
 ## Which spaces attain the upper bound?
 
@@ -448,17 +486,17 @@ use the cheaper of $d_i$ shares and $K$ shares covering all
 other directions. If in addition $K$ pairwise incompatible
 directions exist, equality holds for every $n$.
 
-For the lower bound take $k=\min(K,n-1)$ pairwise incompatible
-directions at the first $k$ scales, then arbitrary directions at
-the remaining positive scales. Use the same small $\epsilon$ for
-the first $k$ patches. Count the columns of bits missed by $j$
-but heard later, for $j\le k$. Only one of these columns can
-contain a given bit. For $k\ge2$ count also the bits missed by
-2 and heard by 1 in column 2, taking the union. Column 1 cannot
-overlap it since a bit in column 1 must be heard by 2. Every
-column with $j>2$ is heard by 2. Fixing the respective records
-now gives $\sum_{j=1}^k(n-j)+1=F_K(n)$. For $k\le1$ use the
-input length.
+More generally put $e_i=\min(K,\max(1,i-1))$ here, indexing the
+word lengths in increasing order. The sharp worst bit and
+history bounds are $B=\sum_i e_i w_{(i)}$ and $2^{B-W}$ by
+the same upper bound and rearrangement. For the lower bound
+take $k=\min(K,n-1)$ pairwise incompatible directions at the
+first $k$ scales, then arbitrary directions on the remaining
+positive scales. Keep the first $k$ patches disjoint. Each
+$i>1$ counts all of $1,\ldots,\min(k,i-1)$ in its graph.
+A slot heard by $i$ missing such a reader cannot miss an
+earlier one as well. Reader 1 counts reader 2. This gives
+all the bounds for $n\ge2$. For $n=1$ use the input length.
 
 **Every normed plane.** For a polygonal unit ball with $2K$
 edges use alternate vertices to cover all edges by stars, and
@@ -607,6 +645,12 @@ on many unrelated pairs of curves. A cut is assigned to one curve.
 The cutting result only provides an upper bound for this question.
 
 ## Checks
+
+[Lean](../PhysicalMemory/BitCost.lean) proves the individual cut,
+the ordered bound, the equality count and both exact prices for
+menus skipping at most one reader. The [statement audit](../papers/LEAN.md)
+gives the precise scope. No geometry or probability assumption
+enters these results.
 
 Run `./check.sh bit_cost plane_sites private_bits`.
 The [cost checker](../checks/bit_cost_check.py) enumerates the
