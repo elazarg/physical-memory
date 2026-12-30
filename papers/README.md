@@ -3,7 +3,7 @@
 What information survives when an observer can repeat **any finite experiment**
 but cannot carry a clock or identify events across runs?
 
-The [twenty-two companion manuscripts](FOLLOWUPS.md) study what changes with a
+The [twenty-three companion manuscripts](FOLLOWUPS.md) study what changes with a
 clock, fixed laboratories, regularity bounds, a spatial circle, exact
 knowledge requirements or a limit on release dates. Two questions
 about privacy lead to sharp bounds for finite covers of a sphere
@@ -18,7 +18,9 @@ order of the shared size for almost every two-qubit gate as the allowed
 error goes to zero. A limit of four labels for a qubit measurement
 leads back to private parity and an exact cost on simple graphs. When many labs
 choose the basis for one measurement, a tree of sources gives an
-exact region for both classical words and quantum shares. Four
+exact region for both classical words and quantum shares. Under
+privacy the graph of permitted settings tells which switches
+need an extra half bit. Four
 drafts follow a question about qubits through equal local probabilities,
 consecutive losses, pure states and the capacity of quantum storage. The guide
 lists the files, the checks and the main arguments to review.

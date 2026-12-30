@@ -1,4 +1,4 @@
-# Twenty-two companion manuscripts
+# Twenty-three companion manuscripts
 
 These working drafts develop the [research directions](../notes/DIRECTIONS.md).
 The [original program and geometry papers](README.md) give the two
@@ -19,6 +19,8 @@ construction in `precision.tex` to see how error changes the cost.
 For the smallest messages selecting a qubit measurement, start with
 `labels.tex` and its two networks of fifteen senders. For several
 switches choosing the basis of a whole block, see `switches.tex`.
+For the price of keeping the reader ignorant after one omission,
+compare the square and its diagonal in `private.tex`.
 
 With quantum carriers, start with seven labs in `local-states.tex`. Follow the change of deadline to
 `circular-states.tex` and the question of which joint states can look
@@ -32,7 +34,7 @@ Theorem 1.1 in `regularity.tex`.
 The file names refer to the independent `overleaf/` checkout. The numbers
 below refer to the drafts of December 30, 2026. Bylines are open. OpenAI
 Codex prepared the drafts and worked on the arguments. Claude Opus 5.6
-reviewed the mathematics of twenty-one drafts, with further contributions credited in
+reviewed the mathematics of twenty-two drafts, with further contributions credited in
 each paper. `local-states.tex` did not receive that review. This was
 AI review. The drafts still need independent mathematical
 review and a priority check.
@@ -346,6 +348,25 @@ review and a priority check.
 [Remote switches](../notes/SWITCHES.md) ·
 [Operator and entropy tests](../checks/switches_check.py)
 
+### The price of privacy for remotely chosen measurements · `private.tex`
+
+* Every allowed switching set has total quantum budget one.
+  The full record reveals only the outcome and losing a single
+  word hides everything. Theorem 1.2 gives the exact rates for
+  a common source and independent pairs. With graph edges and
+  half a qubit per vertex, an extra half bit over one is
+  necessary and sufficient precisely on triangles.
+* Theorem 1.3 determines the minimum input word for a partition
+  into independent groups. For two groups with constant contributions
+  Theorem 1.4 gives the complete tradeoff between the input word
+  and any one controller word. A one-bit saving can cost two at 0.
+* Theorem 7.1 prices individual leakage limits for public settings.
+  Proposition 8.1 gives a fractional covering bound with additional
+  quantum storage.
+
+[Private measurement](../notes/PRIVATE-SWITCHES.md) ·
+[Graph and phase tests](../checks/private_switches_check.py)
+
 ## Bits, qubits and quantum storage
 
 ### The same possibilities or the same probabilities? · `local-states.tex`
@@ -536,6 +557,7 @@ and constructions.
 | `precision` | `precision` | Rounding at the last row, compactness with countable letters, quantitative local rigidity and the dimension of the exceptional set. |
 | `labels` | `four_labels` | The mixed-table estimate, forcing one index by a crossing source, conditioning on fixed words, and restoring a connected cover. |
 | `switches` | `switches` | Keeping residuals on cuts, charging a lab for both sides, realizing one code for all switches and hiding the setting. |
+| `private` | `private_switches` | Intersecting the unchanged records, charging both source groups, canceling cross phases and descending ranks over prime fields. |
 | `local-states` | `local_states` | The center term in Theorem 4.1, near-uniformity for every effect, and deleting sites for all budgets at once. |
 | `circular-states` | `circular_states` | The twirl in Theorem 2.2, the odd-length insertion, and the use of a four-party state for composite dimension. |
 | `marginals` | `marginals` | The simultaneous extension in Lemma 2.1, the balanced cuts, exclusion of larger losses and the rank tests in Section 4. |
@@ -561,7 +583,7 @@ drawn by TeX. Each file uses `refs.bib` and builds independently.
 cd overleaf
 out=$(mktemp -d)
 for name in visibility pooling slices delivery knowledge \
-            sums branching robust binary majority algebraic precision labels switches \
+            sums branching robust binary majority algebraic precision labels switches private \
             local-states circular-states marginals matroid-erasures \
             four-ticks regularity changing cylinder
 do

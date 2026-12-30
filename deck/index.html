@@ -1506,6 +1506,32 @@
 <figure id="f-switches"><figcaption id="sw-result" aria-live="polite"></figcaption></figure>
 <footer class="src"><span class="known">Known</span><span>Teleportation and linear codes.</span><span class="new">Added here</span><span>All word and share rates on trees. See SWITCHES.md.</span><span class="sur">How surprising?</span><span>One shared source saves a bit at the input.</span></footer>
 </section>
+<section id="private" data-part="Further" data-chapter="Knowledge" data-needs="switches">
+<div class="text">
+<h2>Why does a triangle cost more?</h2>
+<p>With all switches off the reader wants X. With two on the reader wants Z. This time the reader may learn <b>only the outcome</b>. Lose any one word and the reader must learn nothing.</p>
+<p>Each line marks a pair allowed to switch together. Keep AB, BC and CD. Add more pairs to the rules.</p>
+<div class="controls">
+<label><input id="pv-AD" type="checkbox" checked> AD</label>
+<label><input id="pv-AC" type="checkbox" checked> AC</label>
+<label><input id="pv-BD" type="checkbox"> BD</label>
+</div>
+<p>Each switch gets at most one shared qubit per two input qubits. A switch on a triangle pays <b>half a bit extra</b> per input qubit.</p>
+<div class="controls">
+<label><input id="pv-one" type="radio" name="pv-source" checked> One source</label>
+<label><input id="pv-many" type="radio" name="pv-source"> Four independent pairs</label>
+</div>
+<button data-dlg>Why the extra half?</button><dialog><form method="dialog"><h3>A missing word</h3><button>Close</button></form>
+<p>Adding back a missing word must supply the entire answer. That takes at least one bit for each input qubit.</p>
+<p>Suppose ABC is a triangle. When B and C switch, even someone who knows the answer, all other words and the hidden coins still faces half a bit of uncertainty per qubit about A’s word. The same storage at A has to help when A and B switch and when A and C switch. Entropic uncertainty forces this extra cost.</p>
+<p>Without a triangle at A, every allowed pair omitting A has a member that never switches together with A. A quantum phase joining those two sites lets A’s word do both jobs. The graph shows the minimum rates for large blocks, with one setting for the block and free hidden shared randomness.</p></dialog>
+<button data-dlg>A bit for two</button><dialog><form method="dialog"><h3>Two independent groups</h3><button>Close</button></form>
+<p>Give five controllers a third of a qubit per input qubit. The sets allowed to switch are 124, 134 and 235. One independent source reaches the input and 123, the other reaches the input and 45.</p>
+<p>At two bits per input qubit from the input lab, controller 1 needs 4/3. Let the input lab send 8/3 and controller 1 needs only one. In between, every bit saved by 1 costs two more at the input. The other controllers need no increase.</p></dialog>
+</div>
+<figure id="f-private"><figcaption id="pv-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Entropic uncertainty and graph codes.</span><span class="new">Added here</span><span>Which words cost extra under privacy. See PRIVATE-SWITCHES.md.</span><span class="sur">How surprising?</span><span>Adding one allowed pair can raise all four rates.</span></footer>
+</section>
 <section id="seven" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
 <div class="text">
 <h2>Seven labs. What can five learn?</h2>
@@ -1777,10 +1803,10 @@
 </div>
 </section>
 
-<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums parity majority algebraic precision switches seven matroid">
+<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums parity majority algebraic precision switches private seven matroid">
 <div class="wide">
 <h2>More results on knowledge</h2>
-<p>Public schedules and fixed deadlines. For small errors see <a class="to" href="#parity">slide</a> and <a class="to" href="#majority">slide</a>. For gates and measurements see <a class="to" href="#algebraic">slide</a> through <a class="to" href="#switches">slide</a>. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
+<p>Public schedules and fixed deadlines. For small errors see <a class="to" href="#parity">slide</a> and <a class="to" href="#majority">slide</a>. For gates and measurements see <a class="to" href="#algebraic">slide</a> through <a class="to" href="#private">slide</a>. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
 <div class="more">
 <div><h3>One informed sender</h3><dl>
 <dt>Several launches</dt><dd>With shortest paths a greedy rule gives the fewest dates. See <a class="to" href="#sharing">slide</a>. Either one date always works or the worst cost is unbounded (<a class="to" href="#together">slide</a>). <small>RELEASES.md</small></dd>

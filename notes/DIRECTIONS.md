@@ -353,9 +353,12 @@ This suggests fixing the apparatus and charging for resources.
   for a measurement on an unknown input. On a tree of independent
   quantum sources all rates follow from one linear program. What
   are the simultaneous prices on networks with cycles? With free
-  hidden coins, can every lab keep its rate when the whole record
-  may reveal only the outcome and each proper part must reveal
-  nothing?
+  hidden coins, [hiding the setting](PRIVATE-SWITCHES.md)
+  while revealing nothing after any omission costs half a bit
+  extra above one per input qubit on triangles at half-qubit
+  budgets. Can extra storage eliminate this penalty? With two
+  independent groups, which controllers can realize their
+  individual savings simultaneously?
 * For [promised subgroup sums](SUBGROUP-SUMS.md), minimum alphabets
   force a common GHZ state of dimension determined by which quotient
   maps extend. Even classically it can help to report multiple sums

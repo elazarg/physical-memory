@@ -373,6 +373,40 @@ const init = {
         'B gives the second bit. C says whether the bits differ. Ignore A.';
     });
   },
+  private() {
+    const f=new Fig('#f-private',470,392,'Four switch labs. Each label gives the lab and its minimum private rate.');
+    const result=$('#pv-result'), sites=[...'ABCD'], extra=['AD','AC','BD'];
+    const pos={A:[101,107], B:[369,107], C:[369,269], D:[101,269]};
+    $('#f-private').append(result);
+    on([...extra,'one','many'].map(k=>'pv-'+k),()=>{
+      const edges=['AB','BC','CD',...extra.filter(s=>$('#pv-'+s).checked)];
+      const joined=(a,b)=>edges.includes([a,b].sort().join(''));
+      const triangles=['ABC','ABD','ACD','BCD'].filter(([a,b,c])=>
+        joined(a,b)&&joined(b,c)&&joined(a,c));
+      const pay=s=>triangles.some(t=>t.includes(s));
+      const more=sites.filter(pay).length, one=$('#pv-one').checked;
+      f.clear();
+      f.text(235,25,'Bits sent per input qubit');
+      f.line(8,43,462,43);
+      for(const [a,b] of edges) {
+        const inTri=triangles.some(t=>t.includes(a)&&t.includes(b));
+        f.line(...pos[a],...pos[b],inTri?'sig':'rd').classList.add('pv-edge');
+      }
+      for(const s of sites) {
+        const [x,y]=pos[s];
+        f.dot(x,y,36,pay(s)?'w':'cell');
+        f.text(x,y+6,s+'  '+(pay(s)?'1½':'1'),'siteletter');
+      }
+      f.line(8,325,462,325);
+      f.text(10,354,'Input lab','','start');
+      f.text(460,354,one?'2 bits':'3 bits','w','end');
+      f.text(10,383,'All five labs','','start');
+      f.text(460,383,((one?6:7)+more/2)+' bits','','end');
+      result.textContent=more===4?'Every switch belongs to a triangle. Each pays the extra half bit.':
+        more===3?'Only '+triangles[0]+' forms a triangle. '+sites.find(s=>!pay(s))+' sends just one bit per qubit.':
+        'No triangle. All four switches attain the one-bit minimum.';
+    });
+  },
   precision() {
     const f=new Fig('#f-precision',470,386,'Chances of individual indices and the error bound for one joint rotation');
     const result=$('#pc-result'), slider=$('#pc-index');

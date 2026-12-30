@@ -166,6 +166,21 @@ function verifyCollections() {
   get('sw-B').click();
   get('sw-pairs').click();
   get('sw-AC').click();
+  display('private');
+  for(const one of [false,true]){
+    get(one?'pv-one':'pv-many').click();
+    for(let mask=0;mask<8;mask++){
+      ['AD','AC','BD'].forEach((pair,i)=>get('pv-'+pair).checked=!!(mask&(1<<i)));
+      get('pv-AC').dispatchEvent(new Event('input'));
+      const extra=[...mask.toString(2)].filter(c=>c==='1').length;
+      const higher=[0,0,3,4,3,4,4,4][mask];
+      const l=labels('private');
+      check(get('f-private').querySelectorAll('.pv-edge').length===3+extra,'allowed switch pairs');
+      check(l.filter(s=>s.endsWith('1½')).length===higher,'triangle charge at '+mask);
+      check(l.at(-1)===((one?6:7)+higher/2)+' bits','private total at '+mask);
+    }
+  }
+  get('pv-BD').click();
   display('sums');
   for(let mask=0;mask<8;mask++) {
     ['sm-a','sm-b','sm-c'].forEach((s,i)=>get(s).checked=!!(mask&(1<<i)));

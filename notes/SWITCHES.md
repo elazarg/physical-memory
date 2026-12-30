@@ -391,8 +391,12 @@ Each other cell lacks an independent pad. Thus the full transcript
 of this step depends only on the opened value. Omit a controller
 and either the whole array is gone or every cell stays masked.
 The array has constant size in cells for a fixed network. This
-construction prices only the input word. The general private
-region and simultaneous prices on networks with cycles remain open.
+construction prices only the input word. With tight controller budgets,
+[the price of privacy](PRIVATE-SWITCHES.md) now gives all word rates
+for a common source or independent pairs and the tradeoff between
+two words for two independent groups with fixed contributions.
+The general private region and simultaneous prices on networks
+with cycles remain open.
 
 ## Checks
 
