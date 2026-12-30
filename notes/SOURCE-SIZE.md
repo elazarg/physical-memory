@@ -66,7 +66,11 @@ When $k=n-2\ge3$ there is a
 single block. The answer is $n+3$ if a largest source and
 one other meeting it cover everyone. Otherwise it is $n+4$.
 Together these results decide every connected pattern on
-five senders.
+five senders. The [bound for several separating senders](#separating-several-groups-at-once)
+also gives the exact cost for one large source with up to twelve
+outsiders attached by arbitrary pairs. With a [generalized GHZ
+source](#a-product-vector-at-the-attachment-sites) the same
+formula holds for any number of outsiders.
 
 | Largest source on five senders | Additional condition | Total bits |
 |---|---|---:|
@@ -213,7 +217,7 @@ coins, hidden from the readers. Now fix them for correctness
 on every input, which keeps this decoder but may remove ignorance.
 
 Purify the independent sources once, assigning each unused
-purifier to a participant. Write $\psi$ for their product
+purifier to a sender served by that same source. Write $\psi$ for their product
 including private initialized ancillas. Use separate projective
 dilations of each sender's measurements at inputs zero and one,
 with the same ancilla initialization. For effects $M_a$ extend
@@ -447,8 +451,10 @@ every $M_{0,u}$. All vectors with this property form a subspace
 invariant under those projections, since they are mutually
 orthogonal on $D_t\otimes F$. Project $\eta$ onto this
 subspace at $DF$. Identity (7) still holds at $d=0$ because
-the projection commutes with both sides. Its left side now
-has only one qubit sign. Its right side is supported in
+the projection commutes with both sides. It commutes with
+$Z_t$ and lies in one of its eigenspaces, so $Z_t\eta=Z\eta$
+gives just one qubit sign on the projected vector. The left side
+retains that sign by invariance. Its right side is supported in
 $L_{0,u}$ where every nonzero vector uses both. Hence all
 these images vanish. Summing over $u$ contradicts full
 $DF$ support on $D_t\otimes F$.
@@ -463,51 +469,351 @@ $c$ belongs to **every** active source, proving (4).
 
 ### Separating several groups at once
 
-Take a nonempty set $B\subseteq T$ and count the components
-of $G[T\setminus B]$ missing $P$, giving $g_B$. If $g_B\ge1$,
-the joint word at $B$ has at least $2^{g_B+1}$ labels. When
-$|B|\ge2$ this inequality is strict, so these senders use at
-least $g_B+2$ bits, since the joint alphabet size is a power of two.
+Keep $|S|\ge2$ and $k<n$. Take any nonempty $B\subseteq T$.
+Put $b=|B|$ and count the components of $G[T\setminus B]$
+missing $P$, giving $g=g_B$. Suppose $g\ge1$. We use both
+settings at each of the $b$ senders. Write $m_i=2^{b_i}$ for its
+individual alphabet sizes.
 
-To prove this, merge $B$ and vary one input there. Everything
-through (7) holds with that laboratory playing the role of
-$c$. At equality (7) determines the compressed measurement
-at input one regardless of which member changed its input,
-since the matching spaces depend only on the total shift.
-On $D_t\otimes F$ the actual joint projectors agree with
-their compressions, since a projection compressing to a
-projection preserves the smaller space. This follows by
-testing its norm on the image and kernel. Thus on this space
-the joint projectors after changing any one member agree
-with each other.
-
-Now sum over all words except one member's. Comparing a
-change at that member with a change at another shows that
-the two local measurements of the first agree on this
-space. These local projectors preserve the space by summing
-joint projectors, even if the space does not factor across
-members of $B$. Multiplying them shows the full joint
-measurement is unchanged too. This contradicts (7), since
-a nonzero solution cannot match both $U$ and $V$ to the
-same operator, as $U-V$ is invertible.
-
-For example take a source on $k\ge3$ senders and $r\ge1$
-outsiders. Each outsider shares pair sources with a nonempty
-set of original senders, with no further sources. If at most
-two original senders have such connections, **or** $r\le3$,
-then for $n=k+r$ we have
+**Theorem.** Under the standing assumptions on independent
+finite-dimensional sources,
 $$
-                    L=\min(2n-1,\,k+3r).
+         2^{g+b}\le\prod_{i\in B} m_i \beta(m_i),\qquad
+          \beta(m)=\frac{1+\sqrt{1+(1-2/m)^2}}2 .                       \tag{9}
 $$
-The joining protocol gives the upper bound with $\ell=r+1$.
-To save a bit over $2n-1$ the shorts must lie in the large
-source. Let $B$ be the long senders in that source with
-connections outside. Since $G[T]$ is connected and the large
-source is active, $b=|B|\ge1$. Here $g_B=r$. For $b=1,2$
-the bounds above give $r+b$ bits at $B$. For $b\ge3$ and
-$r\le3$ this already follows from $2b\ge r+b$. Count at
-least one bit at each of the remaining $k-b$ original senders
-and two per outsider.
+In particular these senders together need at least $b+g$
+bits for $g\le12$, as shown below. This also holds for
+$b\le3$ regardless of $g$.
+
+Apply the conditioning argument leading to (6) with $B$
+merged, fixing $t$ of positive probability. Normalize the
+state before the measurements there. On $R E$ it has
+marginal $I_R/2\otimes\rho$, where $\rho=\omega_E$ is a
+product across the $g$ groups, positive definite on $E$.
+Compress the downstream effects to these supports. Use
+the original dilated measurements at $B$, before
+compression. The marginal statement does not require a tensor
+factorization of the compressed support at $B$.
+
+For settings $d\in\{0,1\}^B$ and joint word $u$ let
+$\sigma_{d,u}$ be the unnormalized conditional state of
+$R E$. Use the qubit basis from the rank lemma and put
+$$
+   Y_{d,u}=2\langle1|\sigma_{d,u}|0\rangle,\qquad
+   p_{d,u}=\operatorname{tr}\sigma_{d,u}.
+$$
+Let $M_{z,a}$ be the product effects
+downstream. Write $h_{u,a}\in\{1,-1\}$ for the decoder sign
+with $t$ fixed. The equations for the qubit give
+$$
+  \operatorname{tr}(M_{z,a}Y_{d,u})
+    =\mathrm i^{|d|+|z|}\,h_{u,a}\,p_{d,u,z,a},                     \tag{10}
+$$
+where $p_{d,u,z,a}$ is the joint probability of $u,a$ at
+these settings. Indeed on observing $a$ the qubit must be
+in the indicated eigenspace of $A_{|d|+|z|}$. In particular
+$\sum_a p_{d,u,z,a}=p_{d,u}$.
+
+On arrays indexed by $u$ let $\Pi$ subtract the mean in
+each coordinate successively. It is an orthogonal projection
+for counting measure. Set
+$$
+ Y_u=\sum_d(-\mathrm i)^{|d|}Y_{d,u},\qquad
+ Z_u=(\Pi Y)_u,\qquad p_u=\sum_d p_{d,u}.
+$$
+Summing (10) over any $u_i$ gives zero. The result is
+independent of $d_i$ by no signalling, yet changing $d_i$
+moves it to a perpendicular real line in the complex plane.
+Only the tested traces have been shown to sum to zero.
+Thus centering gives
+$$
+   \operatorname{tr}(M_{z,a} Z_u)
+        =\mathrm i^{|z|} h_{u,a}\sum_d p_{d,u,z,a}.
+$$
+
+**Weighted square estimate.** For each $u$,
+$$
+          \|\rho^{-1/4} Z_u\rho^{-1/4}\|_2^2\ge2^g p_u^2.           \tag{11}
+$$
+In the proof of the rank lemma replace each effect $M_a$
+by $B_a=\rho^{1/4}M_a\rho^{1/4}$, using denominator
+$v_a=\operatorname{tr}(\rho M_a)$ instead of its trace.
+The resulting operator is again a positive contraction on
+the Hilbert space of matrices. Its nonzero spectrum is that
+of the Gram matrix with entries
+$\operatorname{tr}(B_aB_c)/\sqrt{v_av_c}$. These are nonnegative
+and the strictly positive vector $(\sqrt{v_a})_a$ is fixed,
+so the norm is at most one. Zero effects are omitted.
+Both the new effects and the denominators factor across
+groups. Apply the same tensor of differences to
+$X=\rho^{-1/4} Z_u\rho^{-1/4}$, calling this tensor $D$.
+As before the squares cancel the alternating signs, giving
+$$
+ \|X\|_2^2\ge \langle X^*, D X\rangle
+    =\sum_{z,a}\frac{(\sum_d p_{d,u,z,a})^2}{v_{z,a}}
+    \ge 2^g p_u^2 .
+$$
+The last inequality uses Cauchy--Schwarz at each setting,
+since the $v_{z,a}$ sum to one.
+
+**An estimate on the sender side.** We have
+$$
+ \sum_u\|\rho^{-1/4} Z_u\rho^{-1/4}\|_2^2
+                          \le 2^b\prod_{i\in B} \beta(m_i).           \tag{12}
+$$
+To see this, purify the conditioned state. In an eigenbasis
+of $\rho$, with positive eigenvalues $\lambda_a$, it has form
+$$
+ \frac1{\sqrt2}\sum_{j=0}^1\sum_a\sqrt{\lambda_a}
+                     |j,a\rangle\otimes V_j|a\rangle
+$$
+for isometries with orthogonal ranges. The remaining systems
+include the original dilated laboratories of $B$. Let
+$P_{i,d_i,u_i}$ be the actual measurement projectors there.
+By linearity the operator giving $Z_u$ on the remaining systems
+is $K_u=\bigotimes_{i\in B}K_{i,u_i}$, tensored with identities,
+where
+$$
+       K_{i,u_i}=(P_{i,0,u_i}-I/m_i)
+                      -\mathrm i(P_{i,1,u_i}-I/m_i).
+$$
+In fact $\rho^{-1/4} Z_u\rho^{-1/4}$ is the transpose of
+$\rho^{1/4} V_0^* K_u V_1\rho^{1/4}$. With
+$D_j=V_j\sqrt\rho\,V_j^*$, the sum in (12) becomes
+$$
+              \operatorname{tr}\left(D_0\sum_u K_u D_1 K_u^*\right).
+$$
+Both $D_j$ have Hilbert--Schmidt norm one, so it suffices to
+bound the operator norm of the map $X\mapsto\sum_u K_u X K_u^*$
+on the Hilbert space of matrices. This map is a tensor product.
+
+At one site omit its index, write $m=m_i$ and put
+$$
+             R_{de}=\sum_a P_{d,a}\otimes\overline{P_{e,a}} .
+$$
+Each is an orthogonal projection by orthogonality of distinct
+measurement outcomes. Under $|v\rangle\langle w|\mapsto
+v\otimes\bar w$ the local map is
+$$
+ R_{00}+R_{11}-2I/m+\mathrm i(R_{01}-R_{10}).
+$$
+The two Hermitian operators $R_{00}+R_{11}-I$ and
+$R_{01}-R_{10}$ are contractions. After subtracting
+the first contraction, the remaining operator has norm at most
+$\sqrt{(1-2/m)^2+1}$ by the spectral theorem for the second
+contraction. This proves (12).
+
+Now $\sum_u p_u=2^b$. By Cauchy--Schwarz, (11) and (12),
+$$
+       \frac{2^{2b+g}}{\prod_i m_i}\le 2^g\sum_u p_u^2
+                                    \le 2^b\prod_i \beta(m_i).
+$$
+This proves (9).
+
+**Corollary.** For any $B$ as above,
+$$
+        \sum_{i\in B}(b_i-1)\ge
+                  \left\lceil\frac{2g_B}{\log_2(9/2)}\right\rceil.
+$$
+Indeed $\beta(2^a)\le(9/8)^{(a-1)/2}$ for $a\ge2$.
+Check $a=2,3,4$ directly, with equality for $a=3$. For
+$a\ge5$ the right side exceeds $(1+\sqrt2)/2$.
+In particular $\sum_{i\in B} b_i\ge b+g_B$ when $g_B\le12$,
+since $(9/2)^{11}<4^{12}$. For $b\le3$ the same conclusion
+holds for every $g$, since $\prod_i \beta(m_i)<2$ in (9).
+For $b>3$ one still gets more than $g+2$ bits from (9),
+since $\beta(m)<\sqrt2$.
+
+**Application.** Take one source of size $k\ge3$ and $r\ge1$
+outsiders each connected by pairs to a nonempty subset of
+the original senders, with no further sources. The optimum
+is $\min(2n-1,k+3r)$ whenever $r\le12$ or at most three
+original senders have outside connections. Joining from
+the large source uses one pair per outsider, giving $k+3r$
+bits. To save a bit over $2n-1$ all shorts must lie in the
+large source, which is the only active source. Take $B$ to
+be its long senders connected outside. Long connectivity
+gives a nonempty $B$, and removing it leaves exactly the
+$r$ outsiders as groups missing $P$. Count at least one bit
+per original sender and two per outsider, then add the $r$
+extra bits at $B$. This settles in particular the case
+of $k\ge5$, four outsiders and all twelve pairs between
+them and three original senders.
+
+The factor $2\beta(m)$ is sharp in the single-site norm estimate.
+Take the two Pauli measurements $X,Y$ on a qubit and pad with
+$m-2$ zero effects. The operator on matrices then has matrix
+$(1-2/m)I+2|11\rangle\langle00|$ up to exchanging 0 and 1,
+of norm $2\beta(m)$. Thus improving this factor would require more information
+than the norm of a single local map.
+
+### A local copy of the qubit sign
+
+If each site of $B$ can distinguish the two diagonal qubit
+branches perfectly, the same bit bound $b+g$ holds for every
+$g$. In detail, suppose for some occurring $t$ the supports
+in (5) for opposite signs have orthogonal local supports at
+each site of $B$. Tracing out any such site kills the
+off-diagonal block. Thus $\sum_{u_i}Y_{d,u}=0$ as an
+operator. Fix $d$ and apply (11) with $Y_{d,u}$ in place of
+$Z_u$ and $p_{d,u}$ in place of $p_u$, compensating for the
+fixed phase $\mathrm i^{|d|}$. We have
+$$
+ \|\rho^{-1/2}Y_{d,u}\rho^{-1/2}\|_\infty\le2^{-b}
+$$
+because in the Schmidt calculation we may replace every
+$P_{i,d_i,u_i}$ by $P_{i,d_i,u_i}-I/2$ without changing
+this block. The resulting product has norm $2^{-b}$.
+Also $\|Y_{d,u}\|_1\le p_{d,u}$ by positivity, first on
+pure states by the arithmetic-geometric mean inequality,
+then by addition. It follows that
+$$
+  2^g p_{d,u}^2\le
+        \operatorname{tr}(Y_{d,u}^*\rho^{-1/2}Y_{d,u}\rho^{-1/2})
+                 \le 2^{-b}p_{d,u}.
+$$
+Hence each word tuple has probability at most $2^{-b-g}$.
+This applies, for example, when every attachment site
+holds the sign in an orthonormal local basis.
+
+## A product vector at the attachment sites
+
+Consider again one source on $K$ of size $k\ge3$, with
+$r\ge1$ outsiders each joined by pairs to a nonempty subset
+of $K$, and no further sources. The pair states may be
+arbitrary. Here is a second sufficient condition for the
+bound $b+r$, which also works when an individual attachment
+site has no copy of the sign.
+
+**Proposition.** Suppose the source on $K$ is restricted to
+states admitting a decomposition
+$$
+              \sum_{\lambda}\sqrt{p_\lambda}
+                     \bigotimes_{i\in K}|\lambda\rangle_i ,
+$$
+in orthonormal local families, with arbitrary positive weights
+summing to one. One can also use classical mixtures of such
+states and classical coins shared within $K$. No other
+entanglement within $K$ is supplied. Local processing is
+free. The optimum over this class is $\min(2n-1,k+3r)$.
+One ordinary GHZ state and the coins at $K$ suffice.
+Indeed joining uses one such state and the pair sources.
+The classical construction uses only coins on the same
+incidences. Several copies of a GHZ state are covered by
+the displayed form, by grouping the local coordinates.
+
+We prove a stronger conditional bound. Fix coins for correctness
+and assume there are at least two shorts. The only active
+source is $K$ and the shorts all belong to $K$. Let $B$ be
+the $b$ long senders there with outside connections. Then
+$b\ge1$ and each outsider has a neighbour in $B$, by long
+connectivity. Use the cut calculation with $B$ merged.
+The $r$ outsiders are the separate downstream groups.
+We show that $B$ needs at least $b+r$ bits whenever, for
+some occurring upstream outcome $t$, **at least one of $D_{t,+}$
+and $D_{t,-}$ contains a product vector across $B$**.
+
+To see this hypothesis for the indicated sources, fix the pure component along
+with the coins, after fixing the decoder. For the given
+product of sources,
+$\xi$ leaves the pair factors unchanged. Its component on $K$
+belongs to the span of the displayed branches. Indeed each of
+two short senders can obtain it by a local operation. Project
+all other sources back onto their initial states. In a product
+basis, the expansion must have equal labels outside the first
+short sender and also outside the second, so all labels agree
+since $k\ge3$. Additional local basis vectors cannot occur.
+The same is true of $(\psi\pm\mathrm i\xi)/2$. Tracing out
+the shorts removes all cross terms between distinct labels,
+also after upstream conditioning. Thus each nonzero diagonal
+support contains a product vector. This reasoning allows
+private ancillas in fixed initial states, since each of two different shorts
+can produce the vector locally.
+
+Here is the proof under the product-vector hypothesis.
+Each $i\in B$ holds its upstream system $D_i$ and its shares
+$F_i$ of pairs with outsiders, of dimension $N_i$ on support.
+The latter are purified by a vector $\Omega_i$ of full
+Schmidt rank between $F_i$ and a space $E'_i$ at the outsiders
+taken together. Write
+$$
+     E=\bigotimes_{i\in B} E'_i\otimes E'',\qquad
+     N=\dim E=\dim E''\prod_{i\in B}N_i .
+$$
+The other factors $E''$ include shares of pairs with shorts.
+By (5) the two sign images before measuring $B$ are
+$D_{t,\pm}\otimes\Omega\otimes E''$ with
+$\Omega=\bigotimes_i\Omega_i$. Suppose the plus side contains
+the product $z=\bigotimes_i z_i$ on the upstream systems.
+Interchanging the signs only conjugates the phases below.
+
+For setting $d=0,1$ and label $u_i$ at $i$ let $S_{i,d,u_i}$
+be the space of bras from the effect range on $D_i\otimes F_i$.
+For each fixed $d$ these spaces span the full dual. A product
+of such bras applied to any vector in the support before
+measurement gives a vector in
+$$
+                         Q^{\sum_i d_i} L_{0,u},
+$$
+where $u$ is the tuple of labels. Indeed it is a partial
+inner product after the square roots of the effects, and
+each input one rotates the two matched axes by one step.
+For each $u_i$ let $J_{i,u_i}$ be the span of the evaluations
+$s(z_i,\cdot)$ on $F_i$ for $s$ in **either** setting's space.
+
+We claim
+$$
+                      \sum_{u_i}\dim J_{i,u_i}\ge 2N_i .            \tag{13}
+$$
+Choose a unit $e\in E''$ and a support vector with plus
+component $z\otimes\Omega\otimes e$. Its minus component is
+$w\otimes\Omega$, with $w$ on the $D$ systems and $E''$.
+Here $w\ne0$. Otherwise every product of the bras at setting
+zero gives a solution supported only on the plus sign, which
+must vanish by the rank lemma, contradicting spanning.
+
+Choose a nonzero slice $y_i\in D_i$ of $w$ by contracting all
+its other factors. For $s_d\in S_{i,d,u_i}$ consider
+$$
+ (s_0,s_1)\longmapsto
+ \big((s_0+s_1)(z_i,\cdot),\ (s_0-\mathrm i s_1)(y_i,\cdot)\big).
+$$
+The bras $s_0,s_1$ range independently in their linear
+spaces. For fixed $u_i$, the first coordinate determines the second.
+Indeed take any fixed bras at the other sites at setting zero.
+Add the two output vectors after rotating the second back by
+$Q^*$ and multiplying by a scalar to leave its plus coordinate
+unchanged. Its minus coordinate is then multiplied by
+$-\mathrm i$. The sum lies in $L_{0,u}$. If the first displayed
+coordinate vanishes the sum has no plus component, so its minus
+component also vanishes. The other bras together span, and contraction
+with $\Omega_i$ is injective. Thus $s_0-\mathrm i s_1$ kills
+every such slice on $D_i$, as asserted.
+
+The combined images over $u_i$ span both copies of $F_i^*$.
+For independent $z_i,y_i$, the first setting already suffices.
+If they are proportional, the two relative phases give the
+two independent directions. This proves (13).
+
+For each tuple $u$ the plus image of $L_{0,u}$ contains
+$\bigotimes_i J_{i,u_i}\otimes E''$, identifying $F_i^*$ with
+$E'_i$ via $\Omega_i$. Indeed use every product of the bras,
+rotate each output back, and let $e$ range over all of $E''$.
+By the rank lemma the dimension is at most $N/2^r$. Hence
+for $m_B$ joint labels,
+$$
+  2^bN\le \dim E''\prod_i\sum_{u_i}\dim J_{i,u_i}
+                         \le m_B N/2^r .
+$$
+The required $b+r$ bits at $B$ follow. Count at least one bit
+at each of the remaining $k-b$ original senders and two per
+outsider to get $k+3r$. The case of fewer than two shorts
+requires $2n-1$. Both upper bounds are available.
+
+One separable diagonal block suffices for this argument,
+since its support contains a product vector. With an
+unrestricted source the branch vectors may be entangled
+on $B$. It remains open whether $b+g_B$ holds in general.
 
 ## What a two-bit sender can do
 
@@ -699,6 +1005,7 @@ $L_i$ acting at $i$, then $U'XU'\psi=X_i L_i X_i\psi$.
 Thus the minimal projections of the star algebra give sectors
 indexed by tuples of local labels, one per long sender. Indeed
 the nonscalar source factors each meet just one long sender.
+Every tuple of labels occurs by tensor factorization.
 The reflection $Z'$ is a sign function of these labels.
 $U'$ permutes the sectors, always reversing the sign, since
 $U'$ anticommutes with $Z'$. Pick two exchanged sectors with
@@ -706,7 +1013,9 @@ opposite signs. For at least one sender $c$, their local
 labels $\alpha,\alpha'$ give different sign functions of the
 remaining labels. Otherwise changing the coordinates one by
 one would preserve the sign. Denote the two sectors by
-$(\alpha,\beta)$ and $(\alpha',\beta')$.
+$(\alpha,\beta)$ and $(\alpha',\beta')$. Since $\alpha\ne\alpha'$,
+the label algebra at $c$ is nonscalar, so $c$ meets a source
+containing all shorts and has two bits.
 
 Put into $A$ at $c$ and $B$ at the other long senders the long
 shares of all sources serving every laboratory. The remaining
@@ -754,7 +1063,7 @@ each $d,a$ both indicated output sectors have dimension
 $$
       r_{d,a}=p\dim E_{d,a}^\alpha
               =p'\dim E_{d,a}^{\alpha'}
-              \le \frac{pp'}{p+p'}N.                             \tag{9}
+              \le \frac{pp'}{p+p'}N.                             \tag{14}
 $$
 Adjoin an external qubit and take the uniform mixture on the
 span of the vectors
@@ -921,10 +1230,19 @@ tables and seven for the other eight. A nonzero minor remains
 nonzero over the complex numbers. Separate examples achieve
 the dimension bound through six groups. The protocol checks
 use exact distributions and include all one-word omissions.
+The set bound is also tested on the nine- and ten-sender
+examples with four outsiders and twelve pairs. Fixed small
+matrix examples check the weighted Gram contraction, the
+doubled operator, its Pauli norm and the Schmidt formula
+numerically, including a nonuniform product marginal. These
+floating point tests are separate from the integer counts.
 
 See the [background on simultaneous messages](KNOWLEDGE-COST.md).
 Claude Opus 5.6 suggested joining sources along a tree, the
 complex form of the rank estimate, the refinement using
-$\kappa$ and the dimension bound for the operator algebra.
+$\kappa$, the dimension bound for the operator algebra and
+the initial GHZ case of the product-vector bound. The sharper
+norm estimate in (12) was obtained independently in the
+review and the draft.
 The size and branching arguments are written proofs. The
 finite tests give additional evidence on specific cases.

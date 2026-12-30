@@ -1,4 +1,4 @@
-# Thirteen companion manuscripts
+# Fifteen companion manuscripts
 
 These working drafts develop the [research directions](../notes/DIRECTIONS.md).
 The [original program and geometry papers](README.md) give the two
@@ -9,6 +9,8 @@ The pooled version in `pooling.tex` leads to a question about covering
 the unit sphere in `slices.tex`. For the bit cost of serving individual
 readers start with the table for eight readers in `delivery.tex`.
 The quantum comparison in `knowledge.tex` keeps the apparatus fixed.
+For how much entanglement is needed, see `sums.tex`. For which laboratories
+have to share it, see `branching.tex`.
 
 With quantum carriers, start with seven labs in `local-states.tex`. Follow the change of deadline to
 `circular-states.tex` and the question of which joint states can look
@@ -22,7 +24,7 @@ Theorem 1.1 in `regularity.tex`.
 The file names refer to the independent `overleaf/` checkout. The numbers
 below refer to the drafts of December 30, 2026. Bylines are open. OpenAI
 Codex prepared the drafts and worked on the arguments. Claude Opus 5.6
-reviewed twelve of the drafts, with further contributions credited in
+reviewed fourteen of the drafts, with further contributions credited in
 each paper. `local-states.tex` did not receive that review. This was
 AI review. The drafts still need independent mathematical
 review and a priority check.
@@ -139,13 +141,62 @@ review and a priority check.
   still consider every input possible. The omission readers are tested
   separately. Theorem 5.1 gives $2n-1$ bits with shared randomness on
   any connected network. Entangled pairs give the same cost. A common
-  quantum source gives $n$ bits. Theorem 5.5 distinguishes two networks
-  of five senders with maximum source size three. Their costs are eight
-  and nine bits at the same sites and deadline.
+  quantum source gives $n$ bits.
+* In Theorems 5.7–5.8 the inputs range from zero to $M-1$, $M$ a
+  power of two at least two. The total is a multiple of $M$, and the
+  reader learns its quotient modulo two. Allow one bit at sender $i$
+  and minimize the alphabet at $j$ with all remaining words unrestricted.
+  With shared coins the minimum is $M+1$ symbols for equal supports,
+  $M+2$ for equal laws. This distinction disappears in fixed-length bits.
 
 [Source graph](../notes/SENDERS.md) ·
-[Word lengths](../notes/KNOWLEDGE-COST.md) ·
-[Joining sources and the lower bound](../notes/SOURCE-SIZE.md)
+[Word lengths](../notes/KNOWLEDGE-COST.md)
+
+### Simultaneous messages for a sum in a subgroup · `sums.tex`
+
+* Each of $n\ge3$ senders gets an element of a finite abelian group $A$.
+  Their sum is promised to lie in $H\le A$. The reader learns exactly
+  that sum and each deletion must leave every input possible. A random
+  mask gives privacy for free on these full input domains.
+* Theorems 2.2 and 3.1 give classical length regions for cyclic
+  prime-power answers and for vectors of sums modulo four. Three senders
+  need five bits for one even sum modulo four and nine for two. Theorem
+  3.2 forces inversion pairings at the first saving.
+* Theorem 4.1 characterizes the given states that allow everyone to
+  reach the minimum $|H|$ symbols. Local isometries must extract a GHZ
+  state of dimension $\min |L|$ over subgroups $L\le H$ for which the
+  quotient map $H\to H/L$ extends to $A$. All pair sources can be
+  removed at the minimum. Section 5 uses a construction of Diao to
+  give an example where a source serving five of six senders is
+  essential and can be returned intact.
+* Theorem 6.1 treats a prescribed set of senders with minimal alphabets,
+  with arbitrary finite alphabets elsewhere. Review especially the
+  arbitrary decoder, independent sources and phase corrections on trees.
+
+[Subgroup sums](../notes/SUBGROUP-SUMS.md) ·
+[Finite tests](../checks/subgroup_sums_check.py)
+
+### The cost of private parity with independent quantum sources · `branching.tex`
+
+* Each source may supply arbitrary finite-dimensional states on a fixed
+  set of senders. For the binary task of `knowledge.tex`, Theorem 1.1
+  gives bounds in terms of blocks of the graph and connected covers by
+  sources. On a tree of $m$ sources of maximum size $k$ they agree at
+  $\min(2n-1,2n-k+m-1)$.
+* Theorem 1.2 handles all connected families with $k=n-2\ge3$. This
+  completes the classification on five senders. With maximum source
+  size three, the cost is eight if two triples cover all five, nine
+  otherwise. For one source of size $k$ with $r$ further senders
+  attached by pairs, Theorem 4.2 and Corollary 4.3 give
+  $\min(2n-1,k+3r)$ through $r=12$. With a generalized GHZ state and
+  shared coins at the large source, Proposition 4.4 handles all $r$.
+  The general problem is open.
+* Check the dimension estimate for arbitrary sign functions in Lemma 3.1,
+  the equality case at a separating sender in Theorem 4.1 and the
+  four-label argument in Sections 5–6.
+
+[Source patterns](../notes/SOURCE-SIZE.md) ·
+[Finite tests](../checks/source_size_check.py)
 
 ## Bits, qubits and quantum storage
 

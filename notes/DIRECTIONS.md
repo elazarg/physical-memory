@@ -336,10 +336,19 @@ This suggests fixing the apparatus and charging for resources.
   pairs](SOURCE-SIZE.md) leave the classical cost unchanged.
   On five senders a network of two triples takes eight bits,
   whereas a triple followed by two pairs in a chain takes nine.
-  Which feature of the incidence pattern determines the exact cost?
+  [Trees of sources](SOURCE-SIZE.md#counting-the-bits) have an exact
+  formula. Even with arbitrary pair attachments, one large source
+  and up to twelve additional senders have a simple count. Does every
+  [group cut off from the source](SOURCE-SIZE.md#separating-several-groups-at-once)
+  cost an extra bit for arbitrary numbers of groups?
   For three senders, removing the requirement
   that each pair of messages keep the reader ignorant removes
   the advantage.
+* For [promised subgroup sums](SUBGROUP-SUMS.md), minimum alphabets
+  force a common GHZ state of dimension determined by which quotient
+  maps extend. Even classically it can help to report multiple sums
+  jointly. Three senders pay nine bits for two copies instead of ten.
+  Is there an exact length region for every finite abelian group?
 * With [several senders](SENDERS.md), even a sender ignorant of the
   inputs can be indispensable. In a [promised equality test](KNOWLEDGE-COST.md)
   with two fixed appointments, the classical cost is three fixed bits

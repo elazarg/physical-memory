@@ -50,6 +50,15 @@ def families(n, *, trees=False):
             yield sources
 
 
+@lru_cache(maxsize=None)
+def branch_bits(g):
+    """Smallest t with (9/2)^t >= 4^g. This tests the corollary exactly."""
+    t = 0
+    while 9**t < 2**(2*g+t):
+        t += 1
+    return t
+
+
 def bounds(n, sources):
     """Block bound, bound with the possible short senders, constructive upper."""
     full = (1 << n)-1
@@ -112,7 +121,8 @@ def bounds(n, sources):
             while part:
                 if part.bit_count()>1:
                     g = sum(not (group & union) for group in components(long ^ part))
-                    extra_needed = max(extra_needed, g+2-sum(groups[c] for c in vertices(part)))
+                    price = max(g+2, part.bit_count()+branch_bits(g))
+                    extra_needed = max(extra_needed, price-sum(groups[c] for c in vertices(part)))
                 part = (part-1)&long
             total += extra_needed
             # If all long words have two bits, test the common classical
@@ -207,12 +217,18 @@ def check_networks():
                               for j in vertices(tail))
                 joined = (root, tail) + pairs
                 assert bounds(n, joined)[2:] == (2*n-k+2,)*2
-                if r <= 3 or b <= 2:
-                    assert bounds(n, (root,) + pairs)[2:] == (min(2*n-1, k+3*r),)*2
+                assert bounds(n, (root,) + pairs)[2:] == (min(2*n-1, k+3*r),)*2
                 if r == 2:
                     for sources in [joined, (root, 1 | tail) + pairs]:
                         assert bounds(n, sources)[2:] == (near_full(n, sources),)*2
 
+    # Three attachment sites with four outsiders. The raw set bound
+    # alone would leave an extra bit available in both examples.
+    for k in [5, 6]:
+        root = (1 << k)-1
+        pairs = tuple((1 << i) | (1 << j) for i in range(3) for j in range(k,k+4))
+        assert bounds(k+4, (root,)+pairs)[2:] == (k+12, k+12)
+    assert [branch_bits(g) for g in range(14)] == [*range(13), 12]
 
 
 def row_ranks(matrix, prime):
@@ -299,7 +315,95 @@ def rank_equality(g):
     print(g,'branches, matching spaces from a full basis of',2*n,'states.')
 
 
+def weighted_estimate():
+    """Test the two Hilbert--Schmidt estimates in the set inequality.
+
+    These are floating point sanity checks on fixed finite instances.
+    The counting and modular rank tests above are exact.
+    """
+    rng = np.random.default_rng(57103)
+
+    def unitary(n):
+        mat = rng.normal(size=(n,n)) + 1j*rng.normal(size=(n,n))
+        return np.linalg.qr(mat)[0]
+
+    def projections(n, m):
+        cols = np.array_split(unitary(n).T, m)
+        return np.array([c.T @ c.conj() for c in cols])
+
+    def doubled(p, q):
+        return sum(np.kron(a,b.conj()) for a,b in zip(p,q))
+
+    def check_one_site(p,q):
+        m, n, _ = p.shape
+        k = p-1j*q-(1-1j)/m*np.eye(n)
+        estimate = (doubled(p,p)+doubled(q,q)-2/m*np.eye(n*n)
+                    +1j*(doubled(p,q)-doubled(q,p)))
+        assert np.allclose(doubled(k,k),estimate,rtol=0,atol=1e-12)
+        norm = np.linalg.norm(estimate,2)
+        assert norm <= 1+(1+(1-2/m)**2)**0.5+1e-12
+        return norm
+
+    # The two Pauli measurements, padded with zeros, attain the norm.
+    for m in (2,4,8,16,32):
+        p,q = np.zeros((2,m,2,2),dtype=complex)
+        for k,sign in enumerate((1,-1)):
+            p[k] = np.array([[1,sign],[sign,1]])/2
+            q[k] = np.array([[1,-1j*sign],[1j*sign,1]])/2
+        assert abs(check_one_site(p,q)-1-(1+(1-2/m)**2)**0.5)<1e-12
+
+    def weighted_map(n,m,s):
+        # Compress to n dimensions, giving a nonprojective measurement.
+        dim = n+m
+        effects = projections(dim,m)[:,:n,:n]
+        b = np.array([s @ a @ s for a in effects]).reshape(m,-1)
+        v = np.array([np.trace(s@s@s@s @ a).real for a in effects])
+        assert abs(v.sum()-1) < 1e-12 and v.min() > 0
+        columns = b.T/np.sqrt(v)
+        gram = columns.conj().T @ columns
+        assert np.min(gram.real)>-1e-12
+        assert np.linalg.norm(gram @ np.sqrt(v)-np.sqrt(v)) < 1e-11
+        assert np.linalg.norm(gram,2) < 1+1e-12
+        return columns @ columns.conj().T
+
+    for n in (3,4,7):
+        for m in (2,4,8):
+            for _ in range(5):
+                check_one_site(projections(n,m),projections(n,m))
+                w = unitary(n)
+                ev = rng.uniform(0.01,1,size=n)
+                s = w @ np.diag((ev/ev.sum())**0.25) @ w.conj().T
+                delta = weighted_map(n,m,s)-weighted_map(n,m,s)
+                assert np.linalg.norm(delta,2) <= 1+1e-12
+
+    # Reconstruct both sides of the Schmidt formula from an uncompressed
+    # pair of four-label senders, including a skew downstream marginal.
+    for ev in ((.25,.25,.25,.25),(.07,.03,.63,.27)):
+        p,q = [[projections(4,4) for _ in range(2)] for _ in range(2)]
+        psi = unitary(16)[:,:8].reshape(16,2,4).transpose(1,2,0)
+        a = np.array(ev)**.25
+        v0,v1 = psi.transpose(0,2,1)
+        state = psi*(a*a)[None,:,None]/np.sqrt(2)
+        y = np.zeros((4,4,4,4),dtype=complex)
+        for d,e,u,v in product(range(2),range(2),range(4),range(4)):
+            meas = np.kron(p[d][u],q[e][v])
+            y[u,v] += 2*(-1j)**(d+e)*(state[1] @ meas.T @ state[0].conj().T)
+        z = y-y.mean(axis=0,keepdims=True)
+        z -= z.mean(axis=1,keepdims=True)
+        total = 0
+        for u,v in product(range(4),repeat=2):
+            def k(pair,j):
+                return pair[0][j]-1j*pair[1][j]-(1-1j)*np.eye(4)/4
+            reduced = v0.conj().T @ np.kron(k(p,u),k(q,v)) @ v1
+            xu = z[u,v]/a[None,:]/a[:,None]
+            assert np.allclose(xu,(a[:,None]*reduced*a[None,:]).T,atol=1e-12,rtol=0)
+            total += np.vdot(xu,xu).real
+        assert total <= (1+np.sqrt(1.25))**2+1e-12
+    print("Weighted Gram and doubled-operator tests passed, including sharp Pauli norms.")
+
+
 if __name__ == '__main__':
+    weighted_estimate()
     check_networks()
     signs_at_two_groups()
     for k in range(1,7):

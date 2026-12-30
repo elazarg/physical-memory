@@ -1325,6 +1325,10 @@
 <p>If two triples cover all five labs, one lab has a share of both states. It measures the shares together. The result tells the reader how to combine the other answers. The labs never need to talk to one another.</p>
 <p>For 123 and 345, labs 1 and 2 send one bit each. The others send two each. The reader can tell whether the sum is two, and any four words together have the same probabilities on all allowed inputs.</p>
 <p>Conversely, saving a bit with only triples and pairs forces two one-bit senders. Their shared quantum information has to reach a single two-bit sender. A second source must meet the first and reach both remaining labs. See SOURCE-SIZE.md for the proof.</p></dialog>
+<button data-dlg>What about more labs?</button><dialog><form method="dialog"><h3>Four extra labs</h3><button>Close</button></form>
+<p>Suppose six labs share one quantum source. Add four labs. Each new lab shares a pair source with some of the first six, and there are no other sources.</p>
+<p>The ten labs need <b>18 bits</b> in total. Each new lab sends two. Joining its pair to the large source also costs a bit somewhere among the original labs. This count holds even if three of the original labs have a pair source with every new one.</p>
+<p>For a source on k ≥ 3 labs and r new labs, take the smaller of k + 3r and the classical cost of 2(k + r) − 1. This is exact through twelve new labs. For more, it still holds if at most three original labs have outside connections.</p></dialog>
 </div>
 <figure id="f-sources"><figcaption id="sc-result" aria-live="polite"></figcaption></figure>
 <footer class="src"><span class="known">Known</span><span>Quantum protocols for the parity game (Brassard, Broadbent and Tapp, 2005).</span><span class="new">Added here</span><span>The minimum for every connected five-lab pattern and for any tree of sources. See SOURCE-SIZE.md.</span><span class="sur">How surprising?</span><span>Four triples inside 1234 save nothing. Two triples covering all five labs save one bit.</span></footer>

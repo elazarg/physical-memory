@@ -16,7 +16,7 @@ That is where the two proposed papers meet.
 | [Illustrated introduction](explainer/index.html) | Run the examples in a browser. This is the early, self-contained introduction. |
 | [Research guide](notes/README.md) · [theory](notes/THEORY.md) | The model, the main statements and their scope |
 | [Research directions](notes/DIRECTIONS.md) | Open problems, later answers and experiments that distinguish the remaining possibilities |
-| [Core papers](papers/README.md) · [thirteen companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
+| [Core papers](papers/README.md) · [fifteen companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
 | [Shortest tests](notes/TABLE.md) · [prior work](notes/PRIOR.md) | Evidence for individual claims and limits on priority claims |
 | [Reconstruction](notes/RECONSTRUCTION.md) | The precise inverse problem for closed spaces and the two branches of its proof |
 
@@ -29,6 +29,15 @@ readers, the shape of that sphere determines [how many bits one launch
 can require](notes/BIT-COST.md). Eight readers can force 29 bits in
 the Euclidean plane. With only eight relay sites the same example
 costs 56 bits.
+
+Keep the messages classical and change what the senders can share
+before receiving their inputs. With [unrestricted lengths](notes/SENDERS.md)
+the same input distinctions are possible using classical or quantum
+sources on the same sets of senders. With short words, just changing
+[which labs share a quantum state](notes/SOURCE-SIZE.md) can raise the cost
+from eight bits to nine. Even with ordinary shared coins, reporting
+[two promised sums](notes/SUBGROUP-SUMS.md) can cost nine bits when
+one costs five.
 
 What if the carriers themselves are quantum? Give [seven labs](notes/LOCAL-STATES.md)
 one bit each and let all seven read a classical message together.
