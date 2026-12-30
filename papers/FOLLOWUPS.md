@@ -1,4 +1,4 @@
-# Eight companion manuscripts
+# Nine companion manuscripts
 
 These working drafts develop the [research directions](../notes/DIRECTIONS.md).
 The [original program and geometry papers](README.md) give the two
@@ -6,7 +6,9 @@ starting points. Each companion can be read separately.
 
 For the knowledge question start with the three readers in `visibility.tex`.
 The pooled version in `pooling.tex` leads to a question about covering
-the unit sphere in `slices.tex`. The quantum comparison in `knowledge.tex` keeps the apparatus fixed. For
+the unit sphere in `slices.tex`. For the bit cost of serving individual
+readers start with the table for eight readers in `delivery.tex`.
+The quantum comparison in `knowledge.tex` keeps the apparatus fixed. For
 the inverse problem start with Theorems 1.1–1.3 in `four-ticks.tex`. For
 the strongest failure of dimension recovery with ordinary time start with
 Theorem 1.1 in `regularity.tex`.
@@ -92,6 +94,31 @@ review and a priority check.
 
 [Proofs and examples](../notes/SPHERE-COVERS.md) ·
 [Prior work](../notes/PRIOR.md#pooling-and-covers)
+
+### How many bits does private delivery take? · `delivery.tex`
+
+* A stationary sender launches at zero. Each stationary relay
+  broadcasts immediately. Every signal arrives. The readers have
+  individual deadlines and must each learn exactly their own word
+  by then. All input combinations are possible. The sender has
+  private randomness. No requirement is imposed on pooling.
+* Theorem 1.1 gives the worst minimum $\binom n2+1$ for one bit
+  per reader in Euclidean dimension at least two, the weighted
+  version and an equality test in any nonzero real normed space.
+  Theorem 1.3 gives the exact price of a site limit for layouts
+  attaining the bound. With $n\ge2$ readers, $n+1$ sites always
+  suffice for feasibility at equality. Just $n$ may fail.
+* Theorem 1.2 classifies the growth rates in each finite dimension
+  and gives intermediate rates in infinite dimension. Corollary 6.2
+  gives exact finite answers in every normed plane. For long words
+  Theorem 6.3 gives the asymptotic price through fractional covers.
+* Theorem 7.1 bounds the number of distinct relay sites in the
+  Euclidean plane by $O(n^{4/3})$ using a theorem on cutting
+  pseudo-parabolas. Whether a linear bound suffices remains open.
+
+[Costs in bits](../notes/BIT-COST.md) ·
+[Costs in sites](../notes/PRIVATE-BITS.md) ·
+[Prior work](../notes/PRIOR.md#private-delivery)
 
 ### Exact knowledge from simultaneous messages with classical and quantum sources · `knowledge.tex`
 
@@ -204,6 +231,7 @@ and constructions.
 | `visibility` | `knowledge disclosure releases private_bits` | Postponing replies with pools. Exact replay across nonarrival and ties. |
 | `pooling` | `pooling` | Strict windows for unattained infima, completion of the star construction, endpoint incidences and contiguous pools. |
 | `slices` | `covers` | The quantifier order in the refinements, the common norm on $\ell_1$, and the scalar bound in the last example. |
+| `delivery` | `bit_cost plane_sites private_bits` | Disjoint columns, feasible site budgets, the dimension bound, the infinite sum and the lens reduction. |
 | `knowledge` | `senders knowledge_quantum` | Lemmas 5.6–5.7 and the change of measurement setting in the nine-bit bound. |
 | `four-ticks` | `four_ticks one_clock` | Normalization of collapsing round copies in Proposition 3.1. The distinction between a cut and a limit of cuts. |
 | `regularity` | `regularity` | Exclusion of shortcuts away from the intended edges. Uniform control at the Lipschitz endpoint. |
@@ -225,7 +253,7 @@ drawn by TeX. Each file uses `refs.bib` and builds independently.
 ```sh
 cd overleaf
 out=$(mktemp -d)
-for name in visibility pooling slices knowledge four-ticks regularity changing cylinder
+for name in visibility pooling slices delivery knowledge four-ticks regularity changing cylinder
 do
     mkdir "$out/$name"
     latexmk -pdf -halt-on-error -outdir="$out/$name" "$name.tex" || exit 1

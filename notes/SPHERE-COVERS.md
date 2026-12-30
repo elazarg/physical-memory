@@ -16,7 +16,10 @@ $$
 Centres $-v_i$ must be on the sphere. Balls are closed and centres
 may repeat. The infimum over all $m$ is
 [Whitley's thickness](https://doi.org/10.4153/CJM-1968-041-1).
-We keep track of the number of balls.
+We keep track of the number of balls. A [related problem](BIT-COST.md)
+asks whether every sufficiently long list of centres contains a
+sublist of a prescribed size still requiring radius two. This
+controls the cost of serving individual readers in bits.
 
 **Covering theorem.** If $2\le k<m$ and $T_k=2$, write
 $r=\lfloor k/2\rfloor$. Then

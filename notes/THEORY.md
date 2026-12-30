@@ -183,6 +183,13 @@ two compare their records and even one bit can take arbitrarily
 many dates. In a normed space the threshold for this change is a
 [covering number of the sphere](SPHERE-COVERS.md).
 
+Even for individual readers, the [minimum number of bits](BIT-COST.md)
+depends on the sphere. With a launch at zero, one private bit per
+reader and free relay positions, the worst feasible cost for eight
+readers in the Euclidean plane is 29 bits. Replace the unit circle
+by a regular octagon and the cost falls to 23. With a square it is 14.
+All counts allow different deadlines.
+
 With [separate senders](SENDERS.md) the available shared sources
 matter too. The [quantum comparison](KNOWLEDGE-COST.md) keeps the
 arrival rules fixed. It separates what is attainable with unrestricted

@@ -1224,6 +1224,23 @@
 <footer class="src"><span class="known">Known</span><span>Capacity bounds for delivering private messages (Wu, Liu and Kang, 2024).</span><span class="new">Added here</span><span>Exact costs in dates and bits. For any list of interval audiences, a matching gives the minimum bits. See POOLING.md.</span><span class="sur">How surprising?</span><span>Each extra date saves a transmitted bit here, up to six dates. All the readers and deadlines stay fixed.</span></footer>
 </section>
 
+<section id="slots" data-part="Further" data-chapter="Knowledge" data-needs="sharing bitdates">
+<div class="text">
+<h2>Eight readers and one launch</h2>
+<p>One sender writes at time zero. Eight readers in the plane have different deadlines. Each must learn one bit of its own and leave every combination of the other seven possible. Nobody compares records.</p>
+<p>Many cells can share a site. Every cell broadcasts its bit as soon as it arrives. The sender picks the sites in advance and may use private coins.</p>
+<div class="controls"><label>Sites allowed <input id="sl-s" type="range" min="8" max="14" value="9"></label></div>
+<div class="controls"><label>Reader <input id="sl-i" type="range" min="1" max="8" value="3"></label></div>
+<p>A dot means the reader hears that site. On the chosen row, find the column with the fewest listeners among those it hears. That many shares suffice for this reader.</p>
+<button data-dlg>Why counting listeners works here</button><dialog><form method="dialog"><h3>One share per listener</h3><button>Close</button></form>
+<p>Send one share at the chosen site. For every other listener there, send another share at a site that the reader hears but that listener misses. Choose the shares randomly subject to their sum modulo two giving the desired bit. Every other reader misses at least one share.</p>
+<p>In this example each site reaches an initial stretch of the list with at most one reader skipped. If reader j misses a reply heard by anyone who always shares with at least j − 2 others, every reader before j must hear it. Fix j’s record. The replies that j misses must allow all combinations of the other such readers’ bits. These counts for different j use disjoint replies. This gives the same sum as the rule in the picture.</p>
+<p>The layout puts readers in different directions, each much closer to the sender than the previous one. A site must separate reader 8 from each of the others. This forces the first seven columns shown. The figure gives an optimal choice for each budget. With n feasible readers in a Euclidean plane the largest possible minimum without a site limit is n(n − 1)/2 + 1. See BIT-COST.md.</p></dialog>
+</div>
+<figure id="f-slots"><figcaption id="sl-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Group bounds for private messages (Wu, Liu and Kang, 2024).</span><span class="new">Added here</span><span>The sharp bit count and the cost of limiting sites at equality. See BIT-COST.md.</span><span class="sur">How surprising?</span><span>With eight sites this layout needs 56 bits. With fourteen it needs 29. The readers stay put.</span></footer>
+</section>
+
 <section id="ballcount" data-part="Further" data-chapter="Knowledge" data-needs="together">
 <div class="text">
 <h2>How many balls cover a sphere?</h2>
@@ -1239,6 +1256,23 @@
 </div>
 <figure id="f-ballcount"><figcaption id="bc-result" aria-live="polite"></figcaption></figure>
 <footer class="src"><span class="known">Known</span><span>Whitley (1968) studied the infimum over all finite numbers of balls.</span><span class="new">Added here</span><span>The sharp bound at each number of balls, and the link to release dates. See SPHERE-COVERS.md.</span><span class="sur">How surprising?</span><span>Any fixed number can still need radius two even if the radii for larger numbers approach one.</span></footer>
+</section>
+
+<section id="normbits" data-part="Further" data-chapter="Knowledge" data-needs="ballcount slots">
+<div class="text">
+<h2>A circle or a polygon?</h2>
+<p>Keep the rules of <a class="to" href="#slots">slide</a> and allow any number of sites. Ask for the largest minimum number of bits among all feasible choices of readers and deadlines in a plane.</p>
+<p>Change the rule for travel time. Use a centrally symmetric polygon as the unit ball. In time t the signal can go anywhere inside a copy scaled by t.</p>
+<div class="controls"><label>Pairs of sides <input id="nb-k" type="range" min="2" max="9" value="4"></label></div>
+<p>With 2k sides each reader after the first k adds k bits. With a circle the increase keeps growing.</p>
+<p class="small">Every polygon shown has opposite sides in parallel pairs. The result holds for every centrally symmetric polygon. Any other norm in the plane gives the circle’s answer.</p>
+<button data-dlg>Why the number of sides matters</button><dialog><form method="dialog"><h3>How many readers can one share miss?</h3><button>Close</button></form>
+<p>Draw a unit ball around an intended reader. Mark the directions of all other readers on its boundary. If several marks lie on one side, a cell on the ray opposite either endpoint of that side can reach the intended reader while missing all of them. Move along that ray until the reply arrives exactly at the deadline.</p>
+<p>Choose alternate vertices. Every side meets one of them, so k shares always suffice per reader. For the lower bound, choose one direction inside each of k disjoint sides. Give the readers successively smaller distances from the sender, with deadlines that force each useful miss into a different part of the boundary. The exact count is one plus the sum of min(i,k) over i from 1 to n − 1.</p>
+<p>For a fixed norm in any finite dimension d, either the cost grows linearly or it grows as n²/(2r) with error at most a constant times n, where r is a positive integer at most d/2. Every such r occurs. See BIT-COST.md.</p></dialog>
+</div>
+<figure id="f-normbits"><figcaption id="nb-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Sphere covers (Whitley, 1968). Neighbourly curves (Barvinok, Lee and Novik, 2011).</span><span class="new">Added here</span><span>Every normed plane and the possible growth rates in higher dimensions. See BIT-COST.md.</span><span class="sur">How surprising?</span><span>A polygon can look as round as we like and still make the cost grow linearly.</span></footer>
 </section>
 
 <section id="levels" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
@@ -1422,7 +1456,7 @@
 </div>
 </section>
 
-<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates ballcount">
+<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits">
 <div class="wide">
 <h2>More results on knowledge</h2>
 <p>The schedule is public. Readers keep all replies through their deadlines. These are research drafts.</p>
@@ -1431,7 +1465,7 @@
 <dt>Several launches</dt><dd>With shortest paths a greedy rule gives the fewest dates. See <a class="to" href="#sharing">slide</a>. Either one date always works or the worst cost is unbounded (<a class="to" href="#together">slide</a>). <small>RELEASES.md</small></dd>
 <dt>One launch</dt><dd>In Euclidean space take two reachable readers. Every cell heard by the first must reach the second exactly when a signal from the first decision can reach the second. A boundary can change this. <small>VISIBILITY.md</small></dd>
 <dt>Exact knowledge</dt><dd>Readers start with no data. A deterministic word can name what its audience should know in common. With coins, it suffices that seeing more words gives at least as much information, and seeing none gives none. <small>DISCLOSURE.md</small></dd>
-<dt>One private bit per reader</dt><dd>With coins, n readers at distinct reachable sites and a common deadline, 2n − 2 bits suffice for n ≥ 2. With different deadlines in three dimensions, eight readers can need 16 distinct cell sites. For the exact price on a line see <a class="to" href="#bitdates">slide</a>. <small>PRIVATE-BITS.md</small></dd>
+<dt>One private bit per reader</dt><dd>At a common deadline in Euclidean space, 2n − 2 bits suffice with coins for n ≥ 2 feasible readers. With different deadlines, eight can need 29 bits in the plane or 16 sites in three dimensions. See <a class="to" href="#slots">slide</a> and <a class="to" href="#normbits">slide</a>. <small>BIT-COST.md</small></dd>
 </dl></div>
 <div><h3>Fixed labs and several senders</h3><dl>
 <dt>Placing the cells</dt><dd>On a line four demands can witness failure for one bit. Given allowed plays, placing cells with unchanged bits is easy for two decisions and NP-complete for three. <small>KNOWLEDGE.md</small></dd>

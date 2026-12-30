@@ -29,6 +29,11 @@ space, allowing different deadlines.
 * With a common deadline $2n-2$ bits always suffice in any Euclidean
   dimension. The quadratic cost really uses different deadlines.
 
+With no site budget and one launch at zero, the [worst minimum
+number of bits](BIT-COST.md) is $\binom n2+1$ in every Euclidean
+dimension at least two. Its extremal layouts have their own exact
+[tradeoff with sites](BIT-COST.md#trading-sites-for-bits).
+
 With several release dates the [line tradeoff](POOLING.md#the-exact-tradeoff-on-a-line)
 gives the minimum bits for separate words, including unequal deadlines.
 The same bit count works when any contiguous group compares records.
@@ -45,14 +50,14 @@ given parity, one on each channel it hears. Any other reader misses a
 share. Use independent choices for different bits.
 
 This is a *completely separating system*. Delete audiences while the
-condition still holds. [Patkós, Theorem 3.7](https://www.renyi.hu/~patkos/pac71.pdf#page=6)
+condition still holds. [Patkós, Tichler and Wiener, Theorem 3.7](https://www.renyi.hu/~patkos/pac71.pdf#page=6)
 bounds the size of every resulting inclusion-minimal system by $2n-2$
 for $2\le n\le6$ and by $\lfloor n^2/4\rfloor$ for $n\ge7$.
 In particular we can keep this few **actual sites** from any working
 layout and re-encode there. No assumption about the shapes of the
 regions is needed.
 
-Patkós's Lemma 3.1 gives a matching abstract family with rows and
+Their Lemma 3.1 gives a matching abstract family with rows and
 complements of columns. We need to realize those audiences physically
 and prove that **no other positions in space** can serve more cheaply.
 
@@ -209,9 +214,10 @@ uses exact rational directions and the original path inequalities for
 36 pairs of sizes. It verifies the information in both linear codes by
 eliminating the random coordinates, also enumerating the small case
 $a=2,b=3$. The arguments over all register positions and the lower
-bounds are on paper. The site bound uses Patkós's theorem. No claim
-of priority is intended.
+bounds are on paper. The site bound uses the theorem of Patkós,
+Tichler and Wiener. No claim of priority is intended.
 
-What is the worst minimum number of sites in the plane when deadlines
-may differ? The counts in the table concern the particular family,
-with no general optimality assertion beyond the site count.
+For the [plane with varying deadlines](BIT-COST.md#sites-in-the-euclidean-plane)
+the worst minimum number of sites is $2n-2$ through $n=7$ for
+$n\ge2$, and lies between $2n-2$ and $O(n^{4/3})$ in general.
+The bit counts in the table concern the particular array above.

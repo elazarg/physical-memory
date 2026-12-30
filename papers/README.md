@@ -3,11 +3,12 @@
 What information survives when an observer can repeat **any finite experiment**
 but cannot carry a clock or identify events across runs?
 
-The [eight companion manuscripts](FOLLOWUPS.md) study what changes with a
+The [nine companion manuscripts](FOLLOWUPS.md) study what changes with a
 clock, fixed laboratories, regularity bounds, a spatial circle, exact
-knowledge requirements or a limit on release dates. One problem leads
-to sharp bounds for finite covers of a sphere. The guide lists the files, the checks and the
-main arguments to review.
+knowledge requirements or a limit on release dates. Two questions
+about privacy lead to sharp bounds for finite covers of a sphere
+and a classification of message costs in normed spaces. The guide
+lists the files, the checks and the main arguments to review.
 
 These are proposed scopes and working titles. The manuscript sources live
 in the independent `overleaf/` checkout. The geometry paper is in

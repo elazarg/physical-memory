@@ -325,6 +325,51 @@ const init = {
     });
   },
 
+  slots() {
+    const f = new Fig('#f-slots',470,391,'Readers hearing each site and smallest audience available in each row');
+    const result = $('#sl-result');
+    $('#f-slots').append(result);
+    on(['sl-s','sl-i'], () => {
+      const s = val('sl-s'), reader = val('sl-i'), groups = s-7;
+      const menu = [], X = j => 72+324*j/(s-1), Y = i => 83+31*(i-1);
+      const add = (last,skip) => menu.push(Array.from({length:last},(_,j)=>j+1).filter(i=>i!==skip));
+      for (let j=1; j<=7; j++) add(8,j);
+      if (groups===1) add(7,0);
+      else {
+        let p = -1;
+        for (let k=0; k<groups; k++) {
+          p += Math.floor(8/groups) + (k<8%groups ? 1 : 0);
+          add(k===0?p+1:p,k===0?1:2);
+        }
+      }
+      const best = i => menu.filter(a=>a.includes(i)).reduce((a,b)=>a.length<=b.length?a:b);
+      const chosen = best(reader), col = menu.indexOf(chosen);
+      f.clear();
+      f.text(14,23,'Reader','','start');
+      f.text(234,23,s+' sites','');
+      f.text(444,23,'Bits');
+      f.line(8,39,462,39); f.line(8,323,462,323);
+      f.add('rect',{x:8,y:Y(reader)-13,width:454,height:26,rx:6,class:'shade'});
+      f.add('rect',{x:X(col)-10.5,y:46,width:21,height:269,rx:6,class:'sig'});
+      let sum=0;
+      for (let i=1; i<=8; i++) {
+        const count=best(i).length;
+        sum+=count;
+        f.text(29,Y(i)+5,i,i===reader?'w':'m');
+        f.text(444,Y(i)+5,count,i===reader?'w':'m');
+      }
+      menu.forEach((a,j)=>{
+        f.text(X(j),62,a.length,j===col?'w':'s');
+        a.forEach(i=>f.dot(X(j),Y(i),j===col?5.6:4.2,j===col?'w':'tc'));
+      });
+      f.text(14,350,'Fewest listeners at a site reaching reader '+reader,'s','start');
+      f.text(444,350,chosen.length,'w');
+      f.text(14,380,'Minimum total','','start');
+      f.text(456,380,sum+' bits','w','end');
+      result.textContent = 'Reader '+reader+' hears the marked site. '+(chosen.length===1?'It is the only listener.':'Its listeners are '+chosen.join(', ')+'.')+' The top row counts listeners per site.';
+    });
+  },
+
   ballcount() {
     const f = new Fig('#f-ballcount',470,372,'Sharp radius of a sphere cover with a given number of balls');
     const result = $('#bc-result');
@@ -347,6 +392,46 @@ const init = {
       }
       f.text(240,364,'Number of balls','s');
       result.textContent = 'With ' + k + ' balls the radius must be 2. With ' + (k+1) + ' balls it can fall to ' + fmt(radius(k+1),3) + ' (rounded).';
+    });
+  },
+
+  normbits() {
+    const f = new Fig('#f-normbits',470,397,'Worst number of bits for the circle and for a polygon with opposite sides');
+    const result = $('#nb-result');
+    $('#f-normbits').append(result);
+    on(['nb-k'], () => {
+      f.clear();
+      const k=val('nb-k'), X=n=>31+22.8*n, Y=b=>339-b*1.36;
+      const point=i=>{
+        const a=Math.PI*(i+.5)/k;
+        return [81+53*Math.cos(a),71-53*Math.sin(a)];
+      };
+      for (let j=0; j<2*k; j++) {
+        f.line(...point(j),...point(j+1),j%2?'th':'sig');
+        if (j%2===0) f.dot(...point(j),4.6,'w');
+      }
+      f.text(155,33,2*k+' sides','w','start');
+      f.text(155,61,k+' marked vertices meet all sides.','s','start');
+      f.text(155,88,'The '+k+' coloured sides are disjoint.','s','start');
+      f.line(9,135,459,135);
+      f.text(10,157,'Bits','','start');
+      f.dot(135,152,4,'tc'); f.text(150,157,'Circle','s','start');
+      f.box(262,152,9,'w'); f.text(277,157,'Polygon','s','start');
+      for (const b of [0,40,80,120]) {
+        f.line(X(1)-5,Y(b),X(16)+6,Y(b)); f.text(39,Y(b)+4,b,'s','end');
+      }
+      let cost=1;
+      for(let n=1; n<=16; ++n){
+        cost+=Math.min(n-1,k);
+        const c=1+n*(n-1)/2;
+        if (n===1||n%2===0) f.text(X(n),360,n,'m');
+        f.dot(X(n),Y(c),5.4,'tc');
+        f.box(X(n),Y(cost),7,'w');
+      }
+      f.text(430,Y(121)+5,121,'','start');
+      f.text(430,Y(cost)+5,cost,'w','start');
+      f.text(234,388,'Number of readers','s');
+      result.textContent = 'With 16 readers the worst minimum is '+cost+' bits for the '+(2*k)+'-sided polygon and 121 bits for the circle.';
     });
   },
 

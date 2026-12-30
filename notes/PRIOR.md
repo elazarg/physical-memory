@@ -420,6 +420,28 @@ fixes just one number $k$, asks for the sharp radius at each larger
 number and keeps the individual slice weights. The search leaves
 priority for these quantitative statements unresolved.
 
+## Private delivery
+
+For a **fixed** family of audiences, compare distributed multi-user
+secret sharing. [Khalesi, Mirmohseni and Maddah-Ali](https://arxiv.org/pdf/2103.01568#page=6)
+and [Wu, Liu and Kang, Theorem 1](https://arxiv.org/pdf/2302.03920#page=6)
+distinguish privacy for each other word from joint privacy for all
+other words. The latter paper gives the capacity region under perfect
+privacy. The lower bounds in [bit costs](BIT-COST.md) use only
+possible records. The geometric problem optimizes over available
+audiences and then layouts. The long-word upper bound uses the
+coset construction of [Ozarow and Wyner](https://doi.org/10.1002/j.1538-7305.1984.tb00072.x).
+For related geometry compare [Barvinok, Lee and Novik](https://arxiv.org/abs/1104.5168)
+on neighbourliness of the symmetric moment curve.
+
+The [site bound](PRIVATE-BITS.md) uses the inclusion-minimal
+separating systems of [Patkós, Tichler and Wiener, Theorem 3.7](https://www.renyi.hu/~patkos/pac71.pdf#page=6).
+The [plane](BIT-COST.md#sites-in-the-euclidean-plane) permits a
+reduction to piercing open lenses. The subquadratic estimate uses
+[Agarwal, Nevo, Pach, Pinchasi, Sharir and Smorodinsky, Theorem 2.19](https://math.nyu.edu/~pach/publications/lensesvegso.pdf#page=18)
+on cutting pairwise intersecting pseudo-parabolas. Priority for the
+geometric optimization results remains open.
+
 ## Searched only briefly
 
 - Comparing worlds by limits of clock changes ([CLOSURE](CLOSURE.md#comparing-worlds)).

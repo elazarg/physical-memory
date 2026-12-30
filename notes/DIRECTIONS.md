@@ -17,6 +17,8 @@ For knowledge, start with [two readers comparing notes](POOLING.md).
 They can force as many dates as there are intended readers, even
 for one bit in the Euclidean plane. The same problem leads to
 [sharp bounds for covers of a sphere](SPHERE-COVERS.md).
+Even without pooling, [the cost in bits](BIT-COST.md) detects
+the shape of that sphere.
 
 Two other directions are the cost of measuring one shape parameter
 and what three observers can do in flat space.
@@ -309,9 +311,15 @@ This suggests fixing the apparatus and charging for resources.
 * With one informed sender, private coins and one bit intended for
   each reader, the [worst minimum site count](PRIVATE-BITS.md) in
   three dimensions with different deadlines is $\lfloor n^2/4\rfloor$
-  for $n\ge7$ feasible readers. What happens in the plane? When all
-  audiences are intervals, [contiguous pools](POOLING.md#interval-audiences)
-  cost nothing extra. Pairs with a gap can force private channels.
+  for $n\ge7$ feasible readers. In the Euclidean plane it lies
+  between [$2n-2$ and $O(n^{4/3})$](BIT-COST.md#sites-in-the-euclidean-plane).
+  Can all the open lenses of $n$ pairwise crossing parabolas
+  with distinct leading coefficients be pierced by $O(n)$ points?
+* With a fixed launch at zero the [worst minimum in bits](BIT-COST.md)
+  in the Euclidean plane is $\binom n2+1$. With one date per reader
+  it is $n$. What is the exact price of a date limit? On the line,
+  [contiguous pools](POOLING.md#interval-audiences) cost nothing
+  extra. Pairs with a gap can force private channels.
 * With $n\ge3$ senders and [one reader for each omission](KNOWLEDGE-COST.md#one-reader-of-everything-and-one-for-each-omission),
   the cost of disclosing the parity of half an even input sum
   drops from $2n-1$ classical bits with shared randomness to $n$
