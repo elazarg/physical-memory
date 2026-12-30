@@ -475,6 +475,32 @@ for correction of unknown bursts, and [Rains](https://arxiv.org/abs/quant-ph/970
 for distance two. Priority for the insertion argument, exact
 classification and general rate results is unresolved.
 
+For [prescribed uniform marginals](MARGINALS.md), compare
+[Rains](https://arxiv.org/abs/quant-ph/9612015) on enumerators,
+[Fattal et al.](https://arxiv.org/abs/quant-ph/0406168) on
+entropies of stabilizer states and [Zhang, Han and Zhang](https://arxiv.org/abs/2612.44297)
+on how many balanced cuts can be maximally entangled at a
+specified dimension. Here we prescribe exactly which cuts and
+allow the storage to grow. [Liu and Shao](https://arxiv.org/abs/2510.07753)
+relate uniform marginals to recovery in small systems.
+[Song and Cao](https://arxiv.org/abs/2610.18905) obtain
+dimension restrictions from a different joint requirement
+on erasures of several sizes.
+
+For [matroid erasures](MATROID-ERASURES.md), see the
+[entropic Singleton bounds](https://arxiv.org/abs/2010.07902),
+[capacity of compound channels](https://arxiv.org/abs/0808.1007)
+and the [matroid connection of Sarvepalli and Raussendorf](https://arxiv.org/abs/0909.0549).
+Here the matroid indexes the losses and need have no field
+representation. The proof uses the [principal partition](https://arxiv.org/abs/1007.2152)
+and the [weighted interval theorem of van den Heuvel and Thomassé](https://arxiv.org/abs/0912.2929).
+It allows tied sites within each block. It does not need the
+conjecture about orderings without ties. Earlier results on
+general recovery families include [Gottesman](https://arxiv.org/abs/quant-ph/9910067)
+and [Smith](https://arxiv.org/abs/quant-ph/0001087). The
+rate question here requires no particular behaviour from
+other sets. The literature checks do not establish priority.
+
 ## Searched only briefly
 
 - Comparing worlds by limits of clock changes ([CLOSURE](CLOSURE.md#comparing-worlds)).

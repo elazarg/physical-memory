@@ -206,6 +206,15 @@ $n-t$ bits or $\min(n,2(n-t))$ bits of classical information can
 be sent with bits or qubits respectively. The qubit count drops
 from two to one if $t=n-1$ and $n\ge3$ is odd.
 
+When storage per lab may grow, any family of [uniform
+reductions of a pure state](MARGINALS.md) allowed by partial
+trace and equality of complementary nonzero spectra can occur.
+For [storage under known erasures](MATROID-ERASURES.md), one
+can allow every loss of at most $a$ sites together with the
+bases of any rank-$b$ matroid, $b>a$. The exact rate follows
+from a two-dimensional convex hull. The same bound holds
+for vanishing recovery error on blocks with one fixed lost set.
+
 ## What is known and what is new
 
 Known: causal order fixes a spacetime up to a local factor (Zeeman, Malament, Hawking, King

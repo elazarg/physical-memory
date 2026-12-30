@@ -24,7 +24,10 @@ For the quantum question, put [seven labs on a circle](CIRCULAR-STATES.md).
 Keeping all messages possible and keeping the probabilities
 identical give different answers. Whether the tested five must
 be consecutive matters too. The causal order is the same for
-bits and qubits.
+bits and qubits. Allow storage to grow and the question becomes
+which sets of labs can see [maximally mixed states](MARGINALS.md).
+The construction gives an [exact capacity formula](MATROID-ERASURES.md)
+for recovering a quantum state after specified losses.
 
 Two other directions are the cost of measuring one shape parameter
 and what three observers can do in flat space.
@@ -359,6 +362,22 @@ This suggests fixing the apparatus and charging for resources.
   sharp count for all lengths. The same construction recovers a
   quantum state after the loss of any specified consecutive block.
   What happens with two separated arcs or with mixed carriers?
+
+* With growing storage the [uniform reductions](MARGINALS.md)
+  of a pure state obey just three rules. What is the smallest
+  dimension realizing a given pattern? For the balanced cuts
+  the exponential rate of the worst required block length is
+  known within the qubit stabilizer class. Can general states
+  use much less storage?
+* Suppose the receiver knows which sites were lost. One can
+  correct [any chosen list of $b$-site losses](MARGINALS.md#any-selection-of-erasures-at-the-boundary)
+  and every smaller loss, with all other losses failing,
+  at rate $n-2b$ when $2b<n$. Requiring only the successes,
+  the [capacity](MATROID-ERASURES.md) is known for matroid
+  bases, even with a second guarantee of every loss up to
+  any smaller size. The [seven Fano lines](MATROID-ERASURES.md#the-seven-fano-lines)
+  lie outside this class and give a sharp rate of $5/3$. What
+  replaces the formula for arbitrary families?
 
 ## Other questions worth retaining
 

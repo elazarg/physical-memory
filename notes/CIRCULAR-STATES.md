@@ -397,6 +397,11 @@ dimension 16. These finite checks supplement the argument. The matrix
 construction is a written proof. The [upper bound in the odd
 case](../papers/LEAN.md) is also formalized.
 
+For a general family, [a linear test](MARGINALS.md)
+now decides whether equality forces uniformity for all dimensions.
+For the [matroid case](MATROID-ERASURES.md) one can calculate
+the optimal rate as well, even when the lost sets all intersect.
+
 The circle imposes a restriction on which sets can be tested.
 Arbitrary measurements on the sets are allowed. Unknown
 locations of errors, losses in flight and a requirement that

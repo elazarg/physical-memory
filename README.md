@@ -38,6 +38,16 @@ probabilities at every five, and those counts fall to two and eight.
 A [deadline on a circle](notes/CIRCULAR-STATES.md) changes which sets
 can meet and gives a different answer.
 
+Allow the storage per lab to grow. [Three rules](notes/MARGINALS.md)
+then decide which groups can see a maximally mixed state while
+the whole state is pure. The same construction gives [an exact
+rate for quantum storage](notes/MATROID-ERASURES.md) when the
+receiver knows which sites are lost. For example, on five sites
+require recovery after any single loss or the loss of any two
+of the first three. With three carrier units per site, the
+optimal ratio corresponds to five units of quantum information
+in total. It is attained at a sufficiently large block size.
+
 These are research drafts. Several arguments have been revised after errors
 were found. They still need independent mathematical review. The executable
 checks cover finite cases, examples and individual calculations. The main theorem of the

@@ -191,6 +191,8 @@ covered, and what is still open.
 | Do entangled senders change what the reader can know? | [KNOWLEDGE-COST](KNOWLEDGE-COST.md) | Same attainable input partitions with unrestricted words under the preceding assumptions. With a bit limit, $2n-1$ versus $n$ total bits for parity with an observer per omission, or three versus two per sender for a promised equality test |
 | What changes if the carriers themselves are quantum? | [LOCAL-STATES](LOCAL-STATES.md) | Seven labs with one bit each allow three messages if every five must keep all messages possible, two if probabilities must agree. With qubits the answers are sixteen and eight. There is a positive-rate criterion for tests given by budgets |
 | Which labs can pool before a deadline? | [CIRCULAR-STATES](CIRCULAR-STATES.md) | For a missing arc of length $b$ the exact number of classical message bits with equal visible states is $b$ with bits and $\min(n,2b)$ with qubits, except that odd $n\ge3$ and $b=1$ give one with either carrier |
+| Which reductions of one pure state can be maximally mixed? | [MARGINALS](MARGINALS.md) | With storage allowed to grow, exactly the families closed under subsets, containing the empty set, stopping at half and agreeing on both sides of a balanced cut. An extra linear test decides which parts split off as uniform factors |
+| How much quantum information survives a known loss? | [MATROID-ERASURES](MATROID-ERASURES.md) | Allow all losses through size $a$ and the bases of a rank-$b$ matroid. A planar convex hull gives the exact capacity. Zero error on a finite block attains it, even for matroids without a field representation |
 
 ## Evidence and open ends
 
