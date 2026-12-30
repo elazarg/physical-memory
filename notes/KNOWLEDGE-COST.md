@@ -245,22 +245,223 @@ protocol with one common source. Replace four by $2M$ and $h$
 by the high bit modulo $2M$ for a $1+(n-1)\log_2(2M)$ bit classical
 protocol.
 
-For the matching order of growth when $M=n$, fix all coins for
-correctness. At a valid input let $A_i$ contain the values producing
-the same word as $x_i$. Then $\sum A_i$ in $\mathbb Z/(2M)$ contains
-exactly one of $0,M$. Its stabilizer is trivial since every nonzero
-subgroup contains $M$. Kneser's theorem, as in the cited argument,
-gives $\sum |A_i|-(n-1)\le|\sum A_i|\le 2M-1$. Take the uniform law
-on the promise. Each local input is uniform, so the expected size of
-its class is the sum of the squared class sizes divided by $M$,
-at least $M/2^{b_i}$ for a $b_i$-bit word. Thus
+For $n$ senders and $b_i$-bit classical words a necessary
+condition even for correctness alone is
 $$
- \sum_i b_i\ \ge\ n\log_2\frac{nM}{n+2M-2}
+        \sum_{j\ne i}(\max(1,M/2^{b_j})-1)\le M-1
+                                   \qquad (1\le i\le n).            \tag{*}
 $$
-by convexity. For $n=M$ growing through powers of two, the total
-classical cost is $n\log_2 n+O(n)$ versus exactly $n$ bits with
-a common quantum source. The lower bound here needs only correctness.
-The separation in the earlier binary example depends on ignorance.
+Fix all coins for simultaneous correctness. At each $j\ne i$ take
+a largest cell $C_j$, the inputs producing a single word.
+Their sumset modulo $2M$ cannot contain two opposite residues
+$z,z+M$. Otherwise the same $x_i=(-z)\bmod M$ completes both
+records on the promise with different answers. The sumset thus
+has size at most $M$. Its stabilizer is trivial since every
+nonzero subgroup contains $M$. By
+[Kneser's theorem](https://arxiv.org/abs/1303.3539) the size
+is at least $1+\sum_{j\ne i}(|C_j|-1)$, proving (*).
+
+Replacing $M/2^{b_j}$ in (*) by $2M/2^{b_j}$ gives the
+[exact region for full inputs](SUBGROUP-SUMS.md#one-cyclic-sum)
+$0,\ldots,2M-1$. Therefore any feasible list for the half range
+works on the full range after adding just one bit per sender.
+Conversely full protocols restrict to half inputs. The
+classical total $C$ obeys
+$$
+ n\log_2\frac{(n-1)M}{M+n-2}
+ \ \le C\le\
+ \min\{1+(n-1)\log_2(2M),\ n(1+\lceil\log_2(n-1)\rceil)\}.
+$$
+Sum (*) over $i$ and apply convexity to $2^{-b_j}$ for the
+lower bound. For the second upper bound use that uniform
+length in the full-input region. Thus
+$C=n\log_2\min(n,M)+O(n)$ uniformly. The common quantum
+source cost is exactly $n$, by the phase protocol above
+and the fact that deleting any word must remove information.
+
+### A single one-bit sender
+
+Still use the half input range $0,\ldots,M-1$, $M\ge2$ a
+power of two, $n\ge3$. There is an exact result for arbitrary
+unequal classical lengths if one word has just one bit.
+
+**Theorem.** With a one-bit word at $i$, **each** other sender
+needs at least $\log_2(2M)$ bits. These lengths suffice on
+any connected graph of shared coins, by the modulus $2M$ tree
+construction. The lower bound allows arbitrary joint shared
+randomness.
+
+The proof uses both types of partial reader. Write $a$ for the
+one-bit word. Since deleting it leaves every input possible,
+on every possible record we have
+$$
+                  (-1)^f=(-1)^a h(u,v)
+$$
+where $u$ is the word of some other sender $j$ and $v$ the
+tuple of the remaining words. Indeed for each possible
+$(u,v)$ the two values of the answer require opposite bits.
+They determine the sign $h(u,v)$. Keep this same decoder when
+fixing coins. We may take a finite distribution over deterministic
+encoders since the sets of inputs and words are finite.
+
+Choose $l\ne i,j$. In any deterministic realization put
+$x_j=y$, $x_l=t$, and set all other inputs except $x_i$ to zero.
+Then $x_i=(-y-t)\bmod M$ in the given half range. Let $\pi$ be
+the local word function at $j$, and $v(t)$ the remaining
+words. We have
+$$
+ h(\pi(y),v(t))=F(y+t),\qquad
+ F(s)=(-1)^{\lceil s/M\rceil+a((-s)\bmod M)},\qquad
+ F(s+M)=-F(s).
+$$
+Here $a(x_i)$ is the bit function at the fixed coins.
+The $M$ rows are distinct. If two agreed at distance
+$0<d<M$, we would have $F(s+d)=F(s)$ on $M$ consecutive
+integers and hence everywhere by the sign change after $M$.
+But some multiple of $d$ is $M$ modulo $2M$, since $M$ is
+a power of two. Thus $\pi$ is injective at **every** choice
+of coins in the support.
+
+Suppose sender $j$ uses at most $M$ symbols. Then every $\pi$
+is a bijection. For each possible $v$ the column $h(\cdot,v)$
+is defined at every $u$, by fixing coins and inputs
+of the senders other than $i,j$ that realize $v$, varying $y$
+and completing at $i$. No column can be
+constant. Otherwise the words $a,v$ would reveal the answer
+after deletion of $j$.
+
+Choose a column maximizing its number of positive signs and
+a negative entry $u$ in it. The observer missing $i$ must
+consider the all-zero input possible at $(u,v)$. Fix a
+realization there, so $\pi(0)=u$ and $v(0)=v$. Changing $t$
+from zero to one shifts the column window from $F(0),\ldots,
+F(M-1)$ to $F(1),\ldots,F(M)$. The negative entry leaves
+and a positive one enters, contradicting maximality. Thus
+$j$ needs more than $M$ symbols, which proves the bit bound.
+
+The proof uses only correctness and the deletions of $i,j$.
+In particular for **three senders** the full and half ranges
+have exactly the same feasible lists of bit lengths. If no
+word has one bit then $2,2,2$ suffices by the full-input bound.
+If there is a one-bit word the theorem decides the others.
+The optimum is five for $M=2$ and six for every $M\ge4$.
+
+### The exact alphabet depends on what privacy means
+
+For arbitrary hidden common randomness and arbitrary finite
+words at the senders other than $i,j$, the least number of
+symbols at $j$ when $i$ sends one bit is
+
+| Privacy required after every omission | Symbols at $j$ |
+|---|---:|
+| Every input stays possible | $M+1$ |
+| Identical record laws on every input | $M+2$ |
+
+In each row the full record distinguishes the answers and
+meets the same privacy standard within each answer class.
+
+For the second lower bound let $p(u,v)$ be the common law
+after deleting $i$. For a fixed possible $v$ the two signs
+of $h(u,v)$ have equal conditional mass, since the law after
+deleting $j$ is the same on inputs with opposite answers.
+Ignore symbols of zero conditional mass. Every conditional
+atom at $u$ has mass at most $1/M$. Fix any inputs at the
+other $n-2$ senders, where $v$ has positive probability by
+the common law. Sample $y$ uniformly and complete at $i$.
+Conditioning on $v$ leaves $y$ uniform, since $v$ depends
+only on those fixed inputs and the coins. At each choice of coins $\pi$ is
+injective. A particular $u$ therefore has conditional mass
+equal to $1/M$ times the probability that it lies in the
+image of $\pi$.
+
+With at most $M+1$ symbols some sign occurs on at most $M/2$
+symbols. Each of these must have mass $1/M$ and so be used by
+every injection at those fixed remaining inputs and coins
+compatible with $v$. Thus the restriction of $h(\cdot,v)$ to
+the image of $\pi$ is exactly balanced. This holds at every
+positive-weight choice of coins and every choice of the other
+inputs. The two windows at $t=0,1$ for the same coins cannot
+both be balanced, a contradiction.
+
+For both constructions first treat the senders outside $i,j$
+as one sender with input $t$ equal to the sum of their inputs.
+In particular $t$ may exceed $M-1$.
+
+**Equal supports.** The following construction with $M+1$
+symbols is due to a suggestion by Claude Opus 5.6.
+
+Use a random injection $\pi$ of the $M$ inputs into a set
+$\Sigma$ of size $M+1$, and a random bit function $a$ as above.
+Allow every injection and bit function. Thus the first $M$
+signs of $F$ are arbitrary. On inputs $x_i,y,t$ the first two
+senders give $a(x_i)$ and $\pi(y)$. The last gives a nonconstant
+sign vector $v$ on $\Sigma$ with
+$$
+                     v(\pi(z))=F(z+t)\qquad(0\le z<M).
+$$
+At the unused symbol allow either sign keeping the vector
+nonconstant. This may take $2^{M+1}-2$ symbols at the last
+sender. Decode by $(-1)^{a(x_i)}v(\pi(y))$.
+
+Given any allowed input, any $u$ and any nonconstant $v$, choose
+$\pi(y)=u$. The displayed equations then prescribe the first
+$M$ signs of $F$ uniquely by the change of sign after $M$,
+so choose the corresponding $a$. Thus every $(u,v)$ is
+possible and the bit is forced by the required answer. This
+proves full privacy and the deletion of $i$. Given the bit and
+$v$ choose $u$ with the required sign. Given the bit and $u$
+choose a nonconstant $v$ with that sign there. These are the
+other two deletions. On full inputs even correctness forces
+$2M$ symbols at each other sender by the
+[ceiling bound](SUBGROUP-SUMS.md#classical-word-lengths).
+
+**Equal laws.** Use a uniform injection $\pi$ into $M+2$ symbols.
+Pick $F$ with its first $M$ signs alternating, starting at an
+independent fair sign. Extend by $F(s+M)=-F(s)$. This determines
+the bit function $a$. Each window of length $M$ has sign sum
+zero or $\pm2$, since shifting the initial window by $r$ places
+for $0\le r<M$ reverses the signs of the first $r$ terms
+up to order. Writing $t=kM+r$ multiplies this window by
+$(-1)^k$. Fill the two spare positions of $v$ to make it
+balanced. Choose uniformly among balanced completions using
+a fresh coin independent of $\pi,F$.
+
+At fixed inputs and $F$, the vector $v$ is uniform over balanced
+vectors by permutation symmetry. Given $F,v$, the symbol
+$u=\pi(y)$ is uniform on positions of sign $F(y+t)$. The fair
+initial sign stays fair given $v$, so $u,v$ are independent
+uniform. The bit at $i$ is determined by the answer and this
+pair. The full law therefore depends only on the answer.
+Deleting either $u$ or $v$ also removes its dependence on the
+answer, by balance of every vector and symmetry at every
+symbol.
+
+**Separating the remaining senders.** Write $D$ for the senders
+other than $i,j$. It suffices that $D$ be connected in the
+induced graph and that $i$ and $j$ each have a neighbour
+in $D$. Share the bit function with a neighbour of $i$ and
+independently share the injection with a neighbour of $j$.
+One member of $D$ supplies the completion coin privately.
+Thus $v$ is a function of the joint local data in $D$.
+
+Use the [connected-set construction](SENDERS.md#a-connected-set-can-report-any-one-function)
+with fresh coins to report $v$. The tuple determines $v$ and
+its law depends only on $v$. This preserves the full record
+requirement and the two omission guarantees for $i$ and $j$.
+Every proper subtuple from $D$ has a fixed law even conditional
+on the original coins and inputs. Omitting any member of $D$
+therefore leaves just the bit and $u$ with independent noise.
+
+These minima concern one sender $j$ at a time. In bits both
+cost $\log_2(2M)$. When $M=2$ the tree protocol attains
+the equal-law minima simultaneously. For larger $M$ the
+joint tradeoff between alphabet sizes is open.
+
+The checks in `./check.sh subgroup_sums` test the moving sign
+windows, the achievable bit lists for three senders and all
+support and law requirements of both constructions at
+$M=2,4$. The general half-range length region for $n\ge4$
+is left open.
 
 ## Two appointments
 

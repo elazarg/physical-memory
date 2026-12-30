@@ -135,6 +135,41 @@ const init = {
       })[price];
     });
   },
+  sums() {
+    const f = new Fig('#f-sums',470,382,'Two possible masked inputs at each site and both sums modulo four');
+    const result = $('#sm-result'), ids = ['sm-a','sm-b','sm-c'];
+    $('#f-sums').append(result);
+    const original = [[0,0],[1,1],[1,3]], constants = [[1,0],[0,1],[3,3]];
+    const pair = v=>'('+v.join(', ')+')';
+    on(ids,()=>{
+      const total = [0,0];
+      f.clear();
+      f.text(10,25,'Lab','','start');
+      f.text(213,25,'Same three-bit word');
+      f.text(401,25,'Counted');
+      f.line(8,43,462,43);
+      ids.forEach((id,i)=>{
+        const y = 82+69*i, k=+$('#'+id).checked;
+        const options = [original[i],original[i].map((v,j)=>(constants[i][j]+4-v)%4)];
+        f.dot(29,y,18,'cell');
+        f.text(29,y+5,'ABC'[i],'siteletter');
+        f.line(196,y,230,y,'ax');
+        options.forEach((x,j)=>{
+          const u=145+136*j;
+          f.add('rect',{x:u-47,y:y-21,width:94,height:42,rx:7,class:j===k?'shade':'ax'});
+          f.text(u,y+6,pair(x),j===k?'w':'s');
+        });
+        f.text(401,y+6,pair(options[k]),'w');
+        total.forEach((v,j)=>total[j]+=options[k][j]);
+      });
+      const mod=total.map(t=>t%4), good=mod.every(t=>!(t%2));
+      f.line(8,260,462,260);
+      f.text(12,293,'Sums','','start'); f.text(401,293,pair(total));
+      f.text(12,327,'Remainders modulo four','','start'); f.text(401,327,pair(mod),good?'r':'w');
+      f.text(235,370,good?'Both sums even':'An odd sum rules this out',good?'r':'w');
+      result.textContent=good?'The answers are 2 and 0. Only switching all three together can preserve both parities.':'These choices give the same words, but violate the promise. Try changing one more lab.';
+    });
+  },
   seven() {
     const f = new Fig('#f-seven',470,391,'The five selected sites and the four maximum numbers of classical messages');
     const result = $('#sv-result'), slider = $('#sv-index'), labs = [...'ABCDEFG'];

@@ -1329,6 +1329,31 @@
 <figure id="f-sources"><figcaption id="sc-result" aria-live="polite"></figcaption></figure>
 <footer class="src"><span class="known">Known</span><span>Quantum protocols for the parity game (Brassard, Broadbent and Tapp, 2005).</span><span class="new">Added here</span><span>The minimum for every connected five-lab pattern and for any tree of sources. See SOURCE-SIZE.md.</span><span class="sur">How surprising?</span><span>Four triples inside 1234 save nothing. Two triples covering all five labs save one bit.</span></footer>
 </section>
+<section id="sums" data-part="Further" data-chapter="Knowledge" data-needs="sources">
+<div class="text">
+<h2>Two sums for nine bits</h2>
+<p>Three labs each get a number from 0 to 3. The sum is even. Its remainder on division by four is 0 or 2. The reader must learn just that remainder. Any two words must leave every allowed input possible.</p>
+<p>Using only shared randomness it takes five bits. Ask for <b>two</b> such remainders in one round. Each lab now holds two numbers. It sends three bits naming one of eight pairs of possible inputs.</p>
+<p>Try the two choices at each lab for the same three messages.</p>
+<div class="controls">
+<label><input type="checkbox" id="sm-a"> Switch A</label>
+<label><input type="checkbox" id="sm-b"> Switch B</label>
+<label><input type="checkbox" id="sm-c"> Switch C</label>
+</div>
+<button data-dlg>How are the pairs chosen?</button><dialog><form method="dialog"><h3>Negating both sums</h3><button>Close</button></form>
+<p>First add shared random masks with sum zero in each column, reducing modulo four. Every allowed input with the same two answers now gives the same distribution. Any two labs have independent uniform masked values.</p>
+<p>At A, pair the masked input x with (1, 0) − x. Use (0, 1) at B and (3, 3) at C. Always take remainders after dividing by four. At each lab this splits all sixteen inputs into eight pairs.</p>
+<p>Changing representatives keeps both sums even only if all three labs switch or none do. Switching all three negates both sums modulo four. That fixes 0 and 2.</p>
+<p>For n ≥ 3 labs and r sums the classical optimum in bits is (2n − 1)r minus the number of whole groups of n − 1 sums. With quantum resources, nr bits require r shared GHZ states up to local changes of coordinates and unused systems.</p></dialog>
+<button data-dlg>Do probabilities matter?</button><dialog><form method="dialog"><h3>Three symbols or four</h3><button>Close</button></form>
+<p>Give each of three labs one bit. The sum must be even. The reader learns whether the sum is zero or two. Any two words must leave every allowed input possible.</p>
+<p>Allow classical shared randomness. A sends one bit. C can use an arbitrarily long word. How many symbols does B need?</p>
+<p><b>Three</b> if all we require is that exactly the right inputs remain possible. <b>Four</b> if inputs that must remain indistinguishable must also give the same probabilities to records.</p>
+<p>For example, a record occurring once in a hundred trials for one input and half the time for another can satisfy the first rule. It violates the second. Both alphabet sizes take two bits. See KNOWLEDGE-COST.md for the protocols and bounds.</p></dialog>
+</div>
+<figure id="f-sums"><figcaption id="sm-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Computing the second bit of a sum (Cleve and Buhrman, 1997).</span><span class="new">Added here</span><span>Exact classical length regions and the quantum resource forced at minimum word size. See SUBGROUP-SUMS.md.</span><span class="sur">How surprising?</span><span>The first saving is forced to use these pairs, up to a change of constants and message names.</span></footer>
+</section>
 <section id="seven" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
 <div class="text">
 <h2>Seven labs. What can five learn?</h2>
@@ -1600,7 +1625,7 @@
 </div>
 </section>
 
-<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources seven matroid">
+<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums seven matroid">
 <div class="wide">
 <h2>More results on knowledge</h2>
 <p>Public schedules and fixed deadlines. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
@@ -1612,10 +1637,11 @@
 <dt>One private bit per reader</dt><dd>At a common deadline in Euclidean space, 2n − 2 bits suffice with coins for n ≥ 2 feasible readers. With different deadlines, eight can need 29 bits in the plane or 16 sites in three dimensions. See <a class="to" href="#slots">slide</a> and <a class="to" href="#normbits">slide</a>. <small>BIT-COST.md</small></dd>
 </dl></div>
 <div><h3>Fixed labs and several senders</h3><dl>
-<dt>Placing the cells</dt><dd>On a line four demands can witness failure for one bit. Given allowed plays, placing cells with unchanged bits is easy for two decisions and NP-complete for three. <small>KNOWLEDGE.md</small></dd>
-<dt>One round</dt><dd>Connect senders sharing random bits. Keep those heard by a reader. Each connected group can disclose any function of its inputs, keeping every proper subset of replies uninformative. Lean checked this. <small>SENDERS.md</small></dd>
-<dt>Short words</dt><dd>With unlimited words, quantum sources give the same knowledge to outside readers. For n ≥ 3 bits of even sum, reveal only the parity of half the sum, and nothing after any omission. Connected quantum pairs need 2n − 1 bits. One common source needs n. <small>KNOWLEDGE-COST.md</small></dd>
+<dt>Placing the cells</dt><dd>Placing cells with unchanged bits on a set of allowed plays is easy for two decisions and NP-complete for three. <small>KNOWLEDGE.md</small></dd>
+<dt>One round</dt><dd>Join senders sharing coins. Keep only those heard. Each connected group can report any function, revealing nothing after a deletion. Checked in Lean. <small>SENDERS.md</small></dd>
+<dt>Short words</dt><dd>For n ≥ 3 bits with even sum, reveal just half the sum modulo two. Hide it after any deletion. Connected quantum pairs need 2n − 1 bits, a common source n. <small>KNOWLEDGE-COST.md</small></dd>
 <dt>Five senders</dt><dd>With pairs and triples forming a connected network, eight bits suffice exactly if two triples cover all five. Otherwise nine are necessary. See <a class="to" href="#sources">slide</a>. <small>SOURCE-SIZE.md</small></dd>
+<dt>Two sums</dt><dd>Three labs need five classical bits to report an even sum modulo four, nine for two sums. See <a class="to" href="#sums">slide</a>. <small>SUBGROUP-SUMS.md</small></dd>
 </dl></div>
 </div>
 </div>

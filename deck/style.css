@@ -66,8 +66,8 @@ td.y{background:var(--yes);color:var(--yesink);font-weight:500}
 .controls label{font-size:.86em;color:var(--soft);display:grid;gap:2px}
 :is(#knowledge,#sharing,#levels) .controls label{display:flex;align-items:center;gap:.6em}
 :is(#knowledge,#sharing,#levels) figcaption{min-height:2.7em}
-:is(#sources,#seven,#threshold,#erasures,#marginals,#matroid) .controls label{display:flex;align-items:center;gap:.5em}
-:is(#sources,#seven,#threshold,#erasures,#marginals,#matroid) figcaption{min-height:2.7em}
+:is(#sources,#sums,#seven,#threshold,#erasures,#marginals,#matroid) .controls label{display:flex;align-items:center;gap:.5em}
+:is(#sources,#sums,#seven,#threshold,#erasures,#marginals,#matroid) figcaption{min-height:2.7em}
 .controls.pairchoices{display:grid;grid-template-columns:repeat(5,1fr);max-width:28em;gap:.3em .5em}
 .pairchoices input{accent-color:var(--cell);width:1em;height:1em;margin:0;cursor:pointer}
 .pairchoices label{cursor:pointer;padding:.18em .2em}
@@ -203,6 +203,6 @@ dfn{font-style:normal;font-weight:500;color:var(--ink);background:linear-gradien
 #di-out,#si-out,#sm-out,#li-out{min-height:1.5em}
 .controls label:has(#di-t,#si-t,#bu-t,#sm-s,#sz-s,#nine-t,#ev-t,#sh-t,#st-v){display:flex;gap:.8em;align-items:center}
 .scroll figure.plain .grid{margin-top:0}.scroll .cards{grid-template-columns:1fr}
-#moremodels .more dd{margin-bottom:.45em}#moremodels .more{line-height:1.42}
+#moremodels .more dd,#moreknowledge .more dd{margin-bottom:.45em}#moremodels .more{line-height:1.42}
 #moremodels .more{font-size:.96em}
 @media(max-width:1100px) and (min-width:760px){#loop .prog{padding-block:.15em;margin-bottom:.35em}#loop .text>p{margin-bottom:.4em}#positive ul{margin-bottom:.35em}#positive .controls{margin-bottom:.3em}}

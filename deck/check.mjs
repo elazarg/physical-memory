@@ -127,6 +127,15 @@ function verifyCollections() {
     get('sc-'+box).click();
     check(labels('sources').at(-1)===cost+' bits','price with a source of size '+box);
   }
+  display('sums');
+  for(let mask=0;mask<8;mask++) {
+    ['sm-a','sm-b','sm-c'].forEach((s,i)=>get(s).checked=!!(mask&(1<<i)));
+    get('sm-a').dispatchEvent(new Event('input'));
+    const l=labels('sums'), valid=mask===0 || mask===7;
+    check(valid===(l.at(-1)==='Both sums even'),'two-sum promise at '+mask);
+    if(valid) check(l.at(-2)==='(2, 0)','remainder after simultaneous switch');
+  }
+  for(const s of ['sm-a','sm-b','sm-c']) get(s).click();
   display('seven');
   for(const [rule,n,row] of [['any',21,'3,16,2,8'],['arc',7,'4,16,4,16']]) {
     get('sv-'+rule).click();
