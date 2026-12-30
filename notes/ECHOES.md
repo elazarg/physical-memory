@@ -34,6 +34,11 @@ Proposition 5 of [PATTERNS.md](PATTERNS.md) already put all arrival maps on one 
 This note names them as echoes, says exactly which maps can occur, and works out what
 they show for these motions.
 
+There is a [geometric realization of the four echoes](THREE-CHAINS.md).
+When every arrival map is a bijection and the three parts never all
+meet, two clocks, one for each circuit, give three paths on a circle
+with exactly these arrivals.
+
 **Distinguish exact reconstruction from observational equivalence.**
 The maps up to clock changes describe the arrival rules. For finite
 outcomes the invariant is [mutual approximation](CLOSURE.md#comparing-worlds).

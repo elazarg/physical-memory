@@ -10,6 +10,7 @@ patterns to check, and some possible outcomes need positions with exponentially 
 | at rest on a line | NP-complete | [two readers per triple](#two-readers-per-triple) |
 | at rest in $\mathbb R^k$, $k\ge2$ | complete for the reals | [COMPLETE](COMPLETE.md#statements), from Peters |
 | moving freely on a line | NP-complete. For a fully specified finite order, polynomial time | [two readers per triple](#two-readers-per-triple) |
+| at rest or moving freely on a circle | NP-complete. For a fully specified finite order, in NP | [one extra bit](#on-a-spatial-circle) |
 | moving freely in a plane | complete for the reals | below, from Cardinal |
 | moving freely in $\mathbb R^d$, $d\ge3$ | complete for the reals | below, new |
 | moving on straight lines, $d\ge2$ | complete for the reals | the same proofs |
@@ -80,6 +81,56 @@ respectively. All other pairs are left open. The same proof works.
 With a *fully specified* order on a line the problem is instead
 recognition of order dimension at most two. The choices about
 unobserved pairs are where the difficulty enters.
+
+## On a spatial circle
+
+**Theorem.** With free placement on a circle, deciding whether a
+program can give specified read values is NP-complete both at rest
+and with free motion. Each bit can have just one write, and each
+reader at most four reads. Hardness persists with bits at their
+writers. Signals always arrive.
+
+Use Betweenness as above. Add one new bit $z$ to the bits for the
+labels. At each bit a different writer writes one. For every ordered
+pair of distinct bits $i,j$ give a new reader the two reads
+$i=1,j=0$. This forces all the landings to be pairwise spacelike.
+For each triple $(a,b,c)$ add two more readers.
+
+| Reader | First | Second | Third | Fourth |
+|---|---|---|---|---|
+| Left | $a=1$ | $b=1$ | $c=0$ | $z=0$ |
+| Right | $c=1$ | $b=1$ | $a=0$ | $z=0$ |
+
+The event of the second read on the left has heard $a,b$ and
+missed $c,z$. It is spacelike to the landing of $z$ since it has
+heard $a$ and $a$ is unrelated to $z$. Similarly on the right.
+We use the [strict version of a run](PATTERNS.md#proofs) throughout.
+Thus all original landings **and the second reads** lie in the
+[flat patch opposite one event](CIRCLE-ORDERS.md#one-unrelated-event-and-infinitely-many-obstructions).
+They have a common realization on a line. In the order of the
+landings on that line each reader hears an interval. On restricting
+to this triple the two intervals force $b$ into the middle.
+
+Conversely, given a solution with $n$ labels, put them at $4,8,\ldots,4n$
+on a circle of length $32(n+1)$ and put $z$ at $16(n+1)$. Write at
+time zero with each bit at its writer. Read each ordered pair at the
+first bit at times 1 and 2. Put the left reader at $a$ and read at
+$1,D+1,D+2,D+3$ where $D$ is the distance to $b$. Use $c$ on the
+right. This works at rest and can be scaled to any circumference.
+
+At rest, choose representatives in $[0,1)$ and guess the sign of
+each difference and which arc is shortest. All delay constraints
+are then linear. For free motion, complete the guessed polynomial
+pattern to a finite order, and guess its [cyclic list](CIRCLE-ORDERS.md).
+Checking all triples suffices. This proves membership in NP.
+
+The same proof works for a partially specified order with two
+levels. Use one event per landing and one listener per row or
+ordered pair, specifying just the indicated reaches and misses.
+For the placement from a solution put each four-entry listener at
+time $D+1$ and each two-entry listener at time 1. Each listener is
+on its own chain. The complexity of finding a cyclic list for a
+**fully specified** order remains a separate question.
 
 ## Finite orders
 

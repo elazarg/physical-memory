@@ -31,6 +31,8 @@ parts, three parts with horizons need not be as good as at rest.
 This settles item 2 of the open list in HORIZONS.md. What remains open is about flat
 spacetime and not about horizons: whether three bodies there allow every outcome that
 three lines allow anywhere.
+With the distance measured along a [spatial circle](THREE-CHAINS.md)
+the answer is yes, including for three lines with horizons.
 
 ## Setting
 
@@ -410,13 +412,17 @@ impossibility statements rest on the proofs.
    asks the stronger question of whether the plane suffices and reports Lin's
    positive answer for ranked orders of width three. A
    test case is the world in which one loop takes exactly twice the other: can three
-   bodies in flat spacetime keep the ratio above 1.804?
+   bodies in flat spacetime keep the ratio above 1.804? With distances
+   along a circle the ratio two is attained by a rotation at speed
+   $1/3$. Signals in the flat plane can take a shorter path.
 2. Three lines on which an answer can be answered. Theorem 1 and the patterns are all we
    have. On a line, Proposition 5 of PATTERNS.md reduces the question to two return maps.
    [ECHOES.md](ECHOES.md) describes three lines by four echoes on one clock and shows
    that their possible outcomes can encode arbitrary finite-word
    languages of individual binary sequences. [CLOSURE](CLOSURE.md)
    gives the exact approximation criterion, also with horizons.
+   [THREE-CHAINS](THREE-CHAINS.md) realizes all six arrival maps
+   exactly on a circle in the bijective case without triple meetings.
 3. The borderline cases of Theorem 4: $f_B=f_C$ or $l_B=l_C$ without mirror symmetry,
    where the steps of part 3 never end.
 4. Whether the program of a route is possible for every route, that is, whether the
