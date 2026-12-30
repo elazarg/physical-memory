@@ -136,6 +136,36 @@ function verifyCollections() {
     if(valid) check(l.at(-2)==='(2, 0)','remainder after simultaneous switch');
   }
   for(const s of ['sm-a','sm-b','sm-c']) get(s).click();
+  display('parity');
+  for(const value of [8500,8535,8536,8550,8551,8552,8600,8601,9200,10000]){
+    set('bp-success',value);
+    const l=labels('parity');
+    const expected=a=>(100*Math.max(.5,1-2*a*(1-value/10000))).toFixed(2)+'%';
+    check(l.at(-3)===expected(1+Math.SQRT1_2),'parity guarantee at '+value);
+    check(l.at(-1)===expected(1.7261689777249074),'four-party guarantee at '+value);
+  }
+  set('bp-success',8550);
+  display('majority');
+  const signs=Array.from(get('majority').querySelectorAll('.pairchoices input'));
+  const old=signs.map(x=>x.checked);
+  const kept=()=>Array.from(get('f-majority').querySelectorAll('.vt-kept'),v=>v.textContent);
+  let ties=0;
+  check(signs.length===6,'majority menu');
+  for(let mask=0;mask<64;mask++){
+    signs.forEach((b,i)=>b.checked=!!(mask&(1<<i)));
+    signs[0].dispatchEvent(new Event('input'));
+    const tie=signs.filter(b=>b.checked).length===3;
+    if(tie) ties++;
+    const data=kept(), votes=()=>Array.from(get('f-majority').querySelectorAll('text.siteletter')).filter((v,i)=>i%2).map(v=>v.textContent);
+    const before=votes();
+    check(data.length===6 && before.length===6 && new Set(before).size===(tie?2:1),'votes at '+mask);
+    check(labels('majority').at(-1)===(tie?'Tie':'All agree'),'tie at '+mask);
+    get('vt-flip').click();
+    check(data.join('|')===kept().join('|') && votes().every((v,i)=>v!==before[i]),'sign reversal at '+mask);
+  }
+  check(ties===20,'central binomial loss');
+  signs.forEach((b,i)=>b.checked=old[i]);
+  signs[0].dispatchEvent(new Event('input'));
   display('seven');
   for(const [rule,n,row] of [['any',21,'3,16,2,8'],['arc',7,'4,16,4,16']]) {
     get('sv-'+rule).click();

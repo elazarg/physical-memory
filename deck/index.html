@@ -1358,6 +1358,52 @@
 <figure id="f-sums"><figcaption id="sm-result" aria-live="polite"></figcaption></figure>
 <footer class="src"><span class="known">Known</span><span>Computing the second bit of a sum (Cleve and Buhrman, 1997).</span><span class="new">Added here</span><span>Exact classical length regions and the quantum resource forced at minimum word size. See SUBGROUP-SUMS.md.</span><span class="sur">How surprising?</span><span>The first saving is forced to use these pairs, up to a change of constants and message names.</span></footer>
 </section>
+<section id="parity" data-part="Further" data-chapter="Knowledge" data-needs="sources sums">
+<div class="text">
+<h2>What does the accuracy certify?</h2>
+<p>Choose inputs from 0 to 3 uniformly with even sum. Each of at least three labs sends one bit. How often does the reader get the sum modulo four right?</p>
+<p>A <b>GHZ state</b> is an equal quantum superposition of all zeros and all ones, one qubit per lab. The labs can try to recover one from what they shared, acting separately.</p>
+<p>The <b>overlap</b> is the probability of passing a test for that ideal state. Preparing all zeros already gives half.</p>
+<div class="controls">
+<label>Reader correct <input id="bp-success" type="range" min="8500" max="10000" value="8550" step="1"><output id="bp-out" for="bp-success"></output></label>
+</div>
+<p class="small">At 85.50% correct, only four labs can still be stuck at half. The plot zooms in from 85% to 86%.</p>
+<button data-dlg>Which assumptions count?</button><dialog><form method="dialog"><h3>One bit each</h3><button>Close</button></form>
+<p>As on the previous slide, each input is 0, 1, 2 or 3. The reader has to distinguish total 0 from total 2 modulo four. Any decoder works for this bound. One lab can even send a longer word.</p>
+<p>We allow any finite quantum state and shared coins. Every bit arrives. No lab talks to another. For each accuracy the graph gives the worst possible state’s best overlap. All points are attainable.</p>
+<p>With four labs the example mixes three cases. Either all four share the ideal state, one sits out and the other three share a state, or all four sit out. An extra local level records who sits out.</p></dialog>
+<button data-dlg>What about other sums?</button><dialog><form method="dialog"><h3>Small errors in a group sum</h3><button>Close</button></form>
+<p>Take a finite abelian group. The sum is promised to belong to a subgroup with q elements. Choose uniformly on the full promise. Let every lab send q possible symbols.</p>
+<p>Near-perfect decoding guarantees a shared state of the same dimension as perfect decoding. Its loss in overlap is at most a constant times the error. The constant depends only on q. Even increasing the number of labs leaves this bound intact.</p>
+<p>A shared random input mask with total zero keeps every proper part of the record private at no cost. At positive error the full reader can still be uncertain which sum occurred. See ROBUST-SUMS.md.</p></dialog>
+</div>
+<figure id="f-parity"><figcaption id="bp-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>The exact three-lab curve (Kaniewski, 2016). A related Bell test (Kreindel and Zabokritskiy, 2026).</span><span class="new">Added here</span><span>The sharp curve for this game, including the four-lab exception. See BINARY-SUMS.md.</span><span class="sur">How surprising?</span><span>The same guarantee holds for three labs and every number from five on.</span></footer>
+</section>
+<section id="majority" data-part="Further" data-chapter="Knowledge" data-needs="parity">
+<div class="text">
+<h2>Every source misses one lab</h2>
+<p>Six independent GHZ states. Source A goes to everyone except A, and so on. Each lab takes the majority of its five signs. No lab talks to another.</p>
+<p>Explore one term in the superposition. A tick means plus. Make a tie, then switch one sign.</p>
+<div class="controls pairchoices">
+<label><input id="vt-A" type="checkbox" checked> A</label>
+<label><input id="vt-B" type="checkbox" checked> B</label>
+<label><input id="vt-C" type="checkbox" checked> C</label>
+<label><input id="vt-D" type="checkbox" checked> D</label>
+<label><input id="vt-E" type="checkbox"> E</label>
+<label><input id="vt-F" type="checkbox"> F</label>
+</div>
+<button id="vt-flip" type="button">Reverse all six signs</button>
+<p class="small">Each lab keeps its vote and multiplies all its signs by that vote. Reversing every sign changes the vote but leaves the products alone. The two terms can stay in superposition.</p>
+<button data-dlg>How close does this get?</button><dialog><form method="dialog"><h3>Only the ties cost anything</h3><button>Close</button></form>
+<p>These signs label quantum states. No lab measures them to vote. Locally the vote and the five products determine the five original signs, so the operation can be reversible.</p>
+<p>When all labs agree, opposite sign lists give all zeros and all ones with the same remaining data. Together they give a common GHZ state. A tie gives a split vote. Of 64 lists, 20 tie, so the overlap is 44/64.</p>
+<p>With n even the loss is the fraction of sign lists that tie. It approaches √(2/(πn)) in ratio. For n odd leave out one source. The lab seeing every remaining sign breaks a tie with the first sign.</p>
+<p>This leading loss is optimal even with arbitrary additional quantum sources on half the labs. In the one-bit game the smallest decoding error is asymptotic to half this loss. For arbitrary states at the large sources the best rate is open.</p></dialog>
+</div>
+<figure id="f-majority"><figcaption id="vt-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Restrictions on correlations in quantum networks (Hansenne and Gühne, 2023).</span><span class="new">Added here</span><span>Coherent voting and its optimal leading loss with GHZ sources. See MAJORITY.md.</span><span class="sur">How surprising?</span><span>No source serves everyone, yet the overlap tends to one as the number of labs grows.</span></footer>
+</section>
 <section id="seven" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
 <div class="text">
 <h2>Seven labs. What can five learn?</h2>
@@ -1629,10 +1675,10 @@
 </div>
 </section>
 
-<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums seven matroid">
+<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums parity majority seven matroid">
 <div class="wide">
 <h2>More results on knowledge</h2>
-<p>Public schedules and fixed deadlines. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
+<p>Public schedules and fixed deadlines. For small errors see <a class="to" href="#parity">slide</a> and <a class="to" href="#majority">slide</a>. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
 <div class="more">
 <div><h3>One informed sender</h3><dl>
 <dt>Several launches</dt><dd>With shortest paths a greedy rule gives the fewest dates. See <a class="to" href="#sharing">slide</a>. Either one date always works or the worst cost is unbounded (<a class="to" href="#together">slide</a>). <small>RELEASES.md</small></dd>

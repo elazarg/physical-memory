@@ -349,6 +349,19 @@ This suggests fixing the apparatus and charging for resources.
   maps extend. Even classically it can help to report multiple sums
   jointly. Three senders pay nine bits for two copies instead of ten.
   Is there an exact length region for every finite abelian group?
+* [Small error](ROBUST-SUMS.md) on a uniform subgroup sum forces
+  high overlap with the exact resource. The constant depends only on
+  the subgroup size, even for arbitrary decoders. Is there a direct
+  formula for the best constant? For [one bit](BINARY-SUMS.md) with
+  an even sum modulo four it is known. Four laboratories are exceptional.
+  What happens for a sum divisible by four modulo eight?
+* If each independent source misses one laboratory, there is no exact
+  common GHZ state. [Coherent voting](MAJORITY.md) on $n$ sources
+  each missing a different laboratory loses only $\sqrt{2/(\pi n)}$
+  to first order, optimally for generalized GHZ sources even with
+  substantial extra resources. Can unrestricted sources on $n-1$
+  laboratories approach the general $1/n$ loss bound? The question
+  is open even for the order of the loss.
 * With [several senders](SENDERS.md), even a sender ignorant of the
   inputs can be indispensable. In a [promised equality test](KNOWLEDGE-COST.md)
   with two fixed appointments, the classical cost is three fixed bits

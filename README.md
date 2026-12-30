@@ -39,6 +39,14 @@ from eight bits to nine. Even with ordinary shared coins, reporting
 [two promised sums](notes/SUBGROUP-SUMS.md) can cost nine bits when
 one costs five.
 
+Allow small decoding errors. [Near-perfect answers](notes/ROBUST-SUMS.md)
+still certify a common state, with an error factor depending only on the
+answer alphabet. For one bit per sender the [sharp curve](notes/BINARY-SUMS.md)
+changes at four laboratories and changes back at five. If every source
+misses a laboratory, perfect performance can be impossible while
+[coherent majority voting](notes/MAJORITY.md) gets arbitrarily close
+as the number of laboratories grows.
+
 What if the carriers themselves are quantum? Give [seven labs](notes/LOCAL-STATES.md)
 one bit each and let all seven read a classical message together.
 If every five must still consider every message possible, the sender

@@ -170,6 +170,81 @@ const init = {
       result.textContent=good?'The answers are 2 and 0. Only switching all three together can preserve both parities.':'These choices give the same words, but violate the promise. Try changing one more lab.';
     });
   },
+  parity() {
+    const f = new Fig('#f-parity',470,374,'Minimum overlap with one GHZ state at a chosen success rate');
+    const result = $('#bp-result');
+    $('#f-parity').append(result);
+    const u = Math.SQRT1_2, x=(Math.sqrt(10)-1)/3, beta=x*(2-x*x)/2;
+    const a4=(7/8+2*beta)/(.5+4*beta*(1-u)), other=1+u;
+    const overlap=(a,p)=>Math.max(.5,1-2*a*(1-p));
+    const pct=(p,k=2)=>(100*p).toFixed(k)+'%';
+    on(['bp-success'],()=>{
+      const p=val('bp-success')/10000;
+      $('#bp-out').textContent=pct(p);
+      const zoom=p<=.86, top=zoom ? .525:1, hi=zoom ? .86:1;
+      const X=v=>92+334*(v-.85)/(hi-.85), Y=v=>228-177*(v-.5)/(top-.5);
+      f.clear();
+      f.text(5,21,'Guaranteed GHZ overlap','','start');
+      f.text(462,21,zoom?'Near the threshold':'Full scale','s','end');
+      for (let i=0;i<=2;i++) {
+        const score=.5+(top-.5)*i/2, acc=.85+(hi-.85)*i/2;
+        f.line(92,Y(score),426,Y(score),'ax');
+        f.text(82,Y(score)+5,pct(score,!zoom||i===0?0:i===1?2:1),'s','end');
+        f.text(X(acc),252,pct(acc,i===1?1:0),'s');
+      }
+      f.text(259,278,'Reader correct');
+      f.line(X(p),43,X(p),230,'ax').style.stroke='var(--ink)';
+      for(const [slope,line,colour,row,label] of [
+        [other,'sig','w',322,'3 labs, or 5 or more'], [a4,'rd','r',357,'4 labs']
+      ]){
+        const threshold=1-1/(4*slope), y=overlap(slope,p);
+        f.poly([[92,228],[X(threshold),228],[426,Y(overlap(slope,hi))]],line);
+        f.dot(X(p),Y(y),slope===a4?4.1:6,colour);
+        f.line(21,row-5,64,row-5,line);
+        f.text(78,row,label,'','start');
+        f.text(452,row,pct(y),colour,'end');
+      }
+      const any=overlap(other,p), four=overlap(a4,p);
+      result.textContent=any===.5?'Preparing all zeros already achieves the guarantee for every number of labs.':
+        four===.5?'Four labs alone can reach this accuracy with overlap no better than preparing all zeros.':
+        p===1?'Perfect answers force a perfect GHZ state at every size.':'This accuracy guarantees overlap above half at every size.';
+    });
+  },
+  majority() {
+    const f = new Fig('#f-majority',470,381,'The missing sign, majority vote and remaining products at six laboratories');
+    const result=$('#vt-result'), letters=[...'ABCDEF'], ids=letters.map(l=>'vt-'+l);
+    $('#f-majority').append(result);
+    const sign=g=>g>0?'+':'−';
+    function draw(){
+      const signs=ids.map(id=>$('#'+id).checked?1:-1), total=signs.reduce((v,g)=>v+g,0);
+      f.clear();
+      for (const [u,title] of [[30,'Lab'],[142,'Signs received'],[271,'Vote'],[390,'Products kept']]) f.text(u,23,title);
+      f.line(5,38,465,38);
+      signs.forEach((g,i)=>{
+        const y=68+43*i, vote=Math.sign(total-g);
+        f.dot(30,y,15,'cell'); f.text(30,y+5,letters[i],'siteletter');
+        signs.forEach((a,j)=>{
+          const x=77+26*j;
+          if(i===j){
+            f.box(x,y,19,'shade');
+            f.text(x,y+4,'·','s');
+          } else f.text(x,y+5,sign(a),a>0?'w':'r');
+        });
+        f.dot(271,y,15,vote>0?'w':'r'); f.text(271,y+5,sign(vote),'siteletter');
+        const kept=signs.filter((a,j)=>i!==j).map(a=>sign(a*vote)).join(' ');
+        f.text(390,y+5,kept).classList.add('vt-kept');
+      });
+      f.line(5,313,465,313);
+      f.text(12,346,'Source signs','','start'); f.text(216,346,signs.map(sign).join(' '));
+      f.text(460,346,total?'All agree':'Tie','w','end');
+      result.textContent=total?'All six votes are '+sign(total)+'. Reversing every sign gives the opposite vote at every lab.':
+        'Three signs each way. Each lab votes against its missing sign. These terms give no GHZ overlap.';
+    }
+    on(ids,draw);
+    $('#vt-flip').addEventListener('click',()=>{
+      ids.forEach(id=>$('#'+id).checked=!$('#'+id).checked); draw();
+    });
+  },
   seven() {
     const f = new Fig('#f-seven',470,391,'The five selected sites and the four maximum numbers of classical messages');
     const result = $('#sv-result'), slider = $('#sv-index'), labs = [...'ABCDEFG'];
