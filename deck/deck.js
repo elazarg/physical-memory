@@ -70,7 +70,155 @@ const on = (ids, f) => { ids.forEach(i => $('#' + i).addEventListener('input', f
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 const SEVENTEEN = ['Wy1 Wx1 Rx2 Wx3 Ry2 Rz0', 'Wz2 Rx1 Wx2 Rx3 Rz3 Ry0', 'Wz1 Wy2 Rx1 Rz2 Wz3'];
+// The two graph experiments use the same five labelled sites.
+function pairExperiment(id, prefix, draw) {
+  const f = new Fig('#f-'+id,470,385, id==='matroid'
+    ? 'Chosen pairs of sites that can be lost and the optimum rate'
+    : 'Pairs of sites prescribed to have a maximally mixed joint state');
+  const result = $('#'+prefix+'-result'), labs = [...'ABCDE'];
+  $('#f-'+id).append(result);
+  const pairs = labs.flatMap((a,i)=>labs.slice(i+1).map(b=>a+b));
+  const coord = (x,r=120) => {
+    const a = labs.indexOf(x)*2*Math.PI/5;
+    return [235+r*Math.sin(a),151-r*Math.cos(a)];
+  };
+  on(pairs.map(p=>prefix+'-'+p),()=>{
+    const selected = pairs.filter(p=>$('#'+prefix+'-'+p).checked);
+    f.clear();
+    const highlight = draw(f, result, selected, labs);
+    for (const [a,b] of selected) f.line(...coord(a), ...coord(b), 'sig');
+    for (const x of labs) {
+      const [u,v] = coord(x);
+      f.dot(u,v,19,highlight.includes(x)?'w':'cell');
+      f.text(u,v+5,x,'siteletter');
+    }
+  });
+}
 const init = {
+  seven() {
+    const f = new Fig('#f-seven',470,391,'The five selected sites and the four maximum numbers of classical messages');
+    const result = $('#sv-result'), slider = $('#sv-index'), labs = [...'ABCDEFG'];
+    $('#f-seven').append(result);
+    const any = labs.flatMap((a,i)=>labs.slice(i+1).map(b=>a+b));
+    const arcs = labs.map((a,i)=>a+labs[(i+1)%7]);
+    const coord = (i,r=103) => [235+r*Math.sin(i*2*Math.PI/7),125-r*Math.cos(i*2*Math.PI/7)];
+    on(['sv-any','sv-arc','sv-index'],()=>{
+      const arc = $('#sv-arc').checked, groups = arc?arcs:any;
+      slider.max = groups.length;
+      const skip = groups[val('sv-index')-1];
+      const picked = labs.filter(x=>!skip.includes(x));
+      f.clear();
+      f.dot(235,125,103,'ax');
+      labs.forEach((x,i)=>{
+        const [u,v] = coord(i), heard = picked.includes(x);
+        if (heard) f.line(...coord(i,84),...coord(i,32),'sig','sig');
+        f.dot(u,v,17,heard?'w':'th');
+        f.text(u,v+5,x,heard?'siteletter':'');
+      });
+      f.text(235,130,'Read');
+      f.text(235,260,'Group '+slider.value+' of '+groups.length+'     ·     '+picked.join(' '),'w');
+      f.line(8,278,462,278); f.line(8,315,462,315);
+      f.text(13,303,'Maximum messages','','start');
+      f.text(306,303,'Bits'); f.text(415,303,'Qubits');
+      const entries = arc ? [4,16,4,16] : [3,16,2,8];
+      ['Same possibilities','Same probabilities'].forEach((s,i)=>{
+        const y=342+34*i;
+        f.text(13,y,s,'','start');
+        f.text(306,y,entries[2*i],'w'); f.text(415,y,entries[2*i+1],'r');
+      });
+      result.textContent = 'Labs '+skip.split('').join(' and ')+' sit out this test. '+(arc
+        ? 'All seven groups are consecutive, including across the join.'
+        : 'The other twenty groups must obey the same rule.');
+    });
+  },
+  threshold() {
+    const f = new Fig('#f-threshold',470,384,'Positive rate below a line rising from half to three quarters');
+    const result = $('#th-result');
+    $('#f-threshold').append(result);
+    on(['th-qubits','th-test'],()=>{
+      const q=val('th-qubits'), v=val('th-test'), b=50+q/4;
+      const x = t=>67+3.7*t, y = t=>312-2.35*t;
+      f.clear();
+      f.text(10,20,'Visible share of the labs','','start');
+      f.text(455,20,v+'%','w','end');
+      f.text(10,46,'Boundary for '+q+'% qubits','','start');
+      f.text(455,46,b+'%','r','end');
+      f.poly([[x(0),y(0)],[x(100),y(0)],[x(100),y(75)],[x(0),y(50)]],'shade',true);
+      for (let p=0;p<=100;p+=25) {
+        f.line(x(0),y(p),x(100),y(p));
+        f.line(x(p),y(0),x(p),y(100));
+        f.text(x(0)-10,y(p)+5,p+'%','s','end');
+        f.text(x(p),y(0)+25,p+'%','s');
+      }
+      f.line(x(0),y(50),x(100),y(75),'rd');
+      f.text(x(q<44?68:25),y(Math.abs(v-85)<6?74:85)+5,'Rate zero','halo');
+      f.text(x(q<50?72:30),y(Math.abs(v-35)<6?16:35)+5,'Positive rate','halo');
+      f.line(x(q),y(0),x(q),y(v),'sig');
+      f.line(x(0),y(v),x(q),y(v),'sig');
+      f.dot(x(q),y(b),6,'r'); f.dot(x(q),y(v),9,'w');
+      f.text(x(50),373,'Share of qubits');
+      result.textContent = v<b?'Positive rate. The visible share is below '+b+'%.':
+        v===b?'Rate zero, even when approaching this point from below.':'Rate zero. The number of messages stays bounded.';
+    });
+  },
+  erasures() {
+    const f = new Fig('#f-erasures',470,383,'Two alternative missing arcs and the sites outside both arcs');
+    const result = $('#er-result');
+    $('#f-erasures').append(result);
+    on(['er-n','er-b','er-first','er-three'],()=>{
+      const n=val('er-n'), D=$('#er-three').checked?3:2;
+      $('#er-b').max=Math.floor(n/2); $('#er-first').max=n;
+      const b=val('er-b'), start=val('er-first')-1, k=n-2*b;
+      const exceptional=D===2 && b===1 && n%2;
+      const coord=i=>[235+129*Math.sin(i*2*Math.PI/n),152-129*Math.cos(i*2*Math.PI/n)];
+      f.clear();
+      for (let i=0;i<n;i++) {
+        const j=(i-start+n)%n, [u,v]=coord(i);
+        f.line(u,v,...coord(i+1),'ax');
+        if (j<b-1 || (j>=b && j<2*b-1)) f.line(u,v,...coord(i+1),j<b?'sig':'rd');
+      }
+      for (let i=0;i<n;i++) {
+        const j=(i-start+n)%n, [u,v]=coord(i);
+        f.dot(u,v,18,j<b?'w':j<2*b?'r':'cell');
+        f.text(u,v+5,i+1,'siteletter');
+      }
+      f.text(235,117,n+' sites');
+      f.text(235,150,'Lose '+b+' at a time');
+      f.text(235,185,n+' − 2 × '+b+' = '+k,'w');
+      ['First loss','Alternative','Outside both'].forEach((s,i)=>{
+        f.dot(14+i*151,322,6,['w','r','cell'][i]);
+        f.text(27+i*151,327,s,'','start');
+      });
+      f.line(8,344,462,344);
+      f.text(235,372,exceptional?'Dimension '+D**k+' is impossible':'Maximum dimension   '+D+[...String(k)].map(x=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[x]).join('')+' = '+(D**k).toLocaleString('en'),'r');
+      result.textContent = exceptional?'One lost qubit with odd length. The entropy bound is strict.':
+        'One code stores '+k+' '+(D===2?'qubit':'three-level system')+(k===1?'':'s')+' and corrects every arc of length '+b+'.';
+    });
+  },
+  marginals() {
+    pairExperiment('marginals','mg',(f,result,pairs,labs)=>{
+      f.line(8,301,462,301);
+      f.text(235,331,pairs.length+' uniform pair'+(pairs.length===1?'':'s')+' out of ten','w');
+      f.text(235,364,'All five singles   ·   No triples');
+      result.textContent = 'A line joins exactly the pairs that look uniform together. '+(pairs.length===10?'Here every pair does.':(10-pairs.length)+' of the ten pairs must fail the test.');
+      return [];
+    });
+  },
+  matroid() {
+    pairExperiment('matroid','mt',(f,result,pairs,labs)=>{
+      const common=labs.filter(x=>pairs.every(p=>p.includes(x)));
+      const disjoint=pairs.some(p=>pairs.some(q=>![...p].some(x=>q.includes(x))));
+      const [why,rate] = !pairs.length ? ['Single losses only','3'] :
+        disjoint ? ['Two disjoint pairs','1'] :
+        common.length ? ['A site in every pair','2'] : ['Three sides of a triangle','5/3'];
+      f.line(8,301,462,301);
+      f.text(235,331,why);
+      f.text(235,364,'Maximum rate   '+rate,'w');
+      result.textContent = pairs.length+(pairs.length===1?' required pair loss. ':' required pair losses. ')+(rate==='5/3'?'With suitable blocks, store five qubits of data per three qubits at each site.':
+        'At the maximum the whole code stores '+rate+' × m qubits.');
+      return pairs.length?common:[];
+    });
+  },
   circleorders() {
     const f = new Fig('#f-circleorders', 476, 407, 'Three flashes, three listeners and a clockwise list of the six events.');
     const result = $('#co-result'), edges = ['AU','BU','BV','CV','CW','AW'];

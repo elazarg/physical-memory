@@ -361,7 +361,13 @@ $(I\pm P_j)/2$. Only the identity has nonzero trace. Every
 other term vanishes on tracing down to a tested set, so the
 normalized projectors have maximally mixed reductions there.
 Compare the homogeneous construction of
-[Matsumoto, Theorems 15–16](https://arxiv.org/pdf/1904.11114#page=8).
+[Matsumoto, finite Theorem 15](https://arxiv.org/pdf/1904.11114#page=8).
+For qubits take reconstruction distance one and the other distance
+$t+1$. The remaining volume divided by $4^n$ is
+$\Pr\{\mathrm{Bin}(n,3/4)\le t\}$, small enough to take $n-s$ linear
+in $n$ whenever the visible fraction stays strictly below $3/4$
+by a fixed margin. This avoids the extra half-distance restriction
+in the asymptotic Theorem 16.
 
 ### Few tests and repeated placements
 

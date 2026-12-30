@@ -71,6 +71,92 @@ async function open(width, height, skin) { // a tab showing the deck
   return {send, run, errors, close: () => ws.close()};
 }
 
+// Exercise the whole finite family behind each five-site control. The counts
+// are independent of the drawing code. The nonempty stars are the ten single
+// edges and five choices of centre times (6 + 4 + 1) larger stars.
+function verifyCollections() {
+  const display = id => go(slides.findIndex(s=>s.id===id));
+  const get = id => document.getElementById(id);
+  const set = (id,v) => {
+    const r=get(id);
+    r.value=v;
+    r.dispatchEvent(new Event('input'));
+  };
+  const check = (p,msg) => { if (!p) throw new Error(msg); };
+  const labels = id=>Array.from(get('f-'+id).querySelectorAll('text'),e=>e.textContent);
+  const counts = {};
+  for (const [name,prefix] of [['marginals','mg'],['matroid','mt']]) {
+    display(name);
+    const boxes=Array.from(get(name).querySelectorAll('input[type=checkbox]'));
+    check(boxes.length===10,name+' pair menu');
+    const initial=boxes.map(b=>b.checked), seen=[];
+    for(let mask=0;mask<1024;mask++) {
+      boxes.forEach((b,i)=>b.checked=!!(mask & (1<<i)));
+      boxes[0].dispatchEvent(new Event('input'));
+      const n=boxes.filter(b=>b.checked).length;
+      check(get('f-'+name).querySelectorAll('line.sig').length===n,name+' pair count at '+mask);
+      const l=labels(name);
+      if(prefix==='mg') {
+        check(l.includes(n+' uniform pair'+(n===1?'':'s')+' out of ten'),name+' uniform pairs at '+mask);
+      } else {
+        const rate=l.find(t=>t.startsWith('Maximum rate ')).split(' ').at(-1);
+        counts[rate]=(counts[rate]||0)+1;
+        seen.push(rate==='5/3'?5/3:+rate);
+        for(let i=0;i<10;i++) if(mask&(1<<i))
+          check(seen[mask]<=seen[mask^(1<<i)],'extra requirement raises rate at '+mask);
+      }
+    }
+    boxes.forEach((b,i)=>b.checked=initial[i]);
+    boxes[0].dispatchEvent(new Event('input'));
+  }
+  check(counts[3]===1 && counts[2]===65 && counts['5/3']===10 && counts[1]===948,'pair classifications');
+  display('seven');
+  for(const [rule,n,row] of [['any',21,'3,16,2,8'],['arc',7,'4,16,4,16']]) {
+    get('sv-'+rule).click();
+    const groups=new Set();
+    for(let i=1;i<=n;i++) {
+      set('sv-index',i);
+      const l=labels('seven'), picked=l.filter(x=>/^\d+$/.test(x));
+      const group=l.find(x=>x.startsWith('Group ')).split('·')[1].replaceAll(' ','');
+      groups.add(group);
+      check(picked.join(',')===row && group.length===5,rule+' group '+i);
+      if(rule==='arc') {
+        const omitted=[...'ABCDEFG'].filter(x=>!group.includes(x)).join('');
+        check(omitted==='AG' || 'ABCDEFG'.includes(omitted),'missing arc '+i);
+      }
+    }
+    check(groups.size===n,rule+' duplicate groups');
+  }
+  display('erasures');
+  for(let n=3;n<=16;n++) {
+    set('er-n',n);
+    for(let D=2;D<=3;D++) {
+      get('er-three').checked=D===3;
+      for(let b=1;b<=n/2;b++) {
+        set('er-b',b);
+        for(let start=1;start<=n;start++) {
+          set('er-first',start);
+          const circles=get('f-erasures').querySelectorAll('circle');
+          const colours=Array.from(circles).slice(0,n).map(e=>e.getAttribute('class'));
+          for(let j=0;j<n;j++) check(colours[(start+j-1)%n]===(j<b?'w':j<2*b?'r':'cell'),'arc partition');
+          const last=labels('erasures').at(-1);
+          check(D===2 && b===1 && n%2 ? last.endsWith('is impossible') :
+              last.endsWith('= '+(D**(n-2*b)).toLocaleString('en')),'arc capacity');
+        }
+      }
+    }
+  }
+  display('threshold');
+  for(let q=0;q<=100;q+=4) {
+    set('th-qubits',q);
+    for(const v of [0,49+q/4,50+q/4,51+q/4,100]) {
+      set('th-test',v);
+      const verdict=get('th-result').textContent;
+      check(verdict.startsWith(4*v<200+q?'Positive rate':4*v===200+q?'Rate zero,':'Rate zero.'),'threshold '+q+' '+v);
+    }
+  }
+  return true;
+}
 if (args.includes('--shot')) {
   const ids = opt('--shot') === 'all' ? slides.map(s => s.id) : opt('--shot').split(','), [w, h] = opt('--size', '1440x800').split('x').map(Number);
   const out = resolve(opt('--out', ids.length > 1 ? tmpdir() : join(tmpdir(), `deck-${ids[0]}.png`))), wrong = ids.filter(id => at(id) < 0);
@@ -98,6 +184,7 @@ if (args.includes('--shot')) {
   const jobs = ['', 'lecture'].flatMap(skin => [[1280, 640], [1440, 800], [1000, 700], [1920, 960], [390, 800]].map(size => [skin, size]));
   const work = async () => { for (let j; (j = jobs.shift());) { const [skin, [w, h]] = j, t = await open(w, h, skin), where = `${skin || 'paper'} ${w}x${h}`;
     for (const s of slides) for (const p of await t.run(`(${measure})(${s.n - 1})`) ?? ['not measured']) problems.push(`${where} slide ${s.n} ${s.id}: ${p}`);
+    if (!skin && w===1280 && !await t.run(`(${verifyCollections})()`)) problems.push('collection controls failed');
     for (const e of t.errors) problems.push(`${where}: ${e}`); t.close(); } };
   await Promise.all([work(), work(), work(), work()]);
   for (const p of problems) console.log(p);

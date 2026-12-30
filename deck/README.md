@@ -46,7 +46,9 @@ slides. After a larger change let someone read them in order and name the first 
 3. If the result matters for the whole, also update the slides `results`, `known`, `whole`, `summary` and `morespace` or its neighbors.
 4. Run `node deck/check.mjs`. It takes about 25 seconds and needs Node 22 and Chromium (set `CHROME`, or install Playwright's
    headless shell). It opens every slide at five window sizes and in two themes, moves the sliders, and reports errors,
-   overflow, clipped labels, wrapped footers and wrong links.
+   overflow, clipped labels, wrapped footers and wrong links. It also
+   checks each five-site graph, each group on the seven-lab slide,
+   the missing arcs and sample points around the rate threshold.
 5. Look at the result: `node deck/check.mjs --shot tides --skin night --size 1280x640 --out tides.png`.
    Several ids separated by commas, or `all`, go to a folder.
 6. Commit, then publish.

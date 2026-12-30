@@ -456,9 +456,15 @@ on approximate requirements for binary shares. Our approximation
 is relative to the maximally mixed outcome law, for every effect.
 It uses [Tropp, Corollary 5.2](https://arxiv.org/pdf/1004.4389#page=20).
 
-For qubits, [Matsumoto, Theorems 15–16](https://arxiv.org/pdf/1904.11114#page=8)
+For qubits, [Matsumoto, finite Theorem 15](https://arxiv.org/pdf/1904.11114#page=8)
 already gives a route to positive rate below three quarters with
-stabilizer spaces. Compare [Rains](https://arxiv.org/abs/quant-ph/9611001)
+stabilizer spaces. Take reconstruction distance one and the other
+distance $t+1$. When $t/n$ stays below $3/4$ by a fixed margin,
+$\sum_{i\le t}\binom ni3^i\le 2^{2n-\Omega(n)}$.
+The multiplier is $O(2^{-n-s})$, so $s/n$ can be fixed sufficiently
+close to one while leaving $n-s$ linear in $n$. This uses the finite
+theorem. Theorem 16 has a restriction to relative distances below
+one half. Compare [Rains](https://arxiv.org/abs/quant-ph/9611001)
 on shadows, [Kłobus et al.](https://arxiv.org/abs/1906.01311)
 on maximally mixed reductions, and [Ning et al.](https://arxiv.org/abs/2503.02222)
 on enumerator bounds. Our array uses variances across messages

@@ -1,4 +1,4 @@
-# Nine companion manuscripts
+# Thirteen companion manuscripts
 
 These working drafts develop the [research directions](../notes/DIRECTIONS.md).
 The [original program and geometry papers](README.md) give the two
@@ -8,16 +8,23 @@ For the knowledge question start with the three readers in `visibility.tex`.
 The pooled version in `pooling.tex` leads to a question about covering
 the unit sphere in `slices.tex`. For the bit cost of serving individual
 readers start with the table for eight readers in `delivery.tex`.
-The quantum comparison in `knowledge.tex` keeps the apparatus fixed. For
-the inverse problem start with Theorems 1.1–1.3 in `four-ticks.tex`. For
-the strongest failure of dimension recovery with ordinary time start with
+The quantum comparison in `knowledge.tex` keeps the apparatus fixed.
+
+With quantum carriers, start with seven labs in `local-states.tex`. Follow the change of deadline to
+`circular-states.tex` and the question of which joint states can look
+uniform to `marginals.tex`. The exact storage rates in `matroid-erasures.tex`
+use the same construction.
+
+For the inverse problem start with Theorems 1.1–1.3 in `four-ticks.tex`.
+For the strongest failure of dimension recovery with ordinary time start with
 Theorem 1.1 in `regularity.tex`.
 
 The file names refer to the independent `overleaf/` checkout. The numbers
 below refer to the drafts of December 30, 2026. Bylines are open. OpenAI
 Codex prepared the drafts and worked on the arguments. Claude Opus 5.6
-reviewed the mathematics, with further contributions credited in each
-paper. This was AI review. The drafts still need independent mathematical
+reviewed twelve of the drafts, with further contributions credited in
+each paper. `local-states.tex` did not receive that review. This was
+AI review. The drafts still need independent mathematical
 review and a priority check.
 
 ## Knowledge
@@ -140,6 +147,90 @@ review and a priority check.
 [Word lengths](../notes/KNOWLEDGE-COST.md) ·
 [Joining sources and the lower bound](../notes/SOURCE-SIZE.md)
 
+## Bits, qubits and quantum storage
+
+### The same possibilities or the same probabilities? · `local-states.tex`
+
+* One sender prepares a classical message in bits and qubits. A joint
+  measurement of all carriers reads it without error. In a separate run
+  a selected group can perform any joint measurement on its carriers.
+  Sites and times stay fixed. In Theorem 7.2 all seven labs together
+  read the message. If every five must leave every message possible,
+  seven bits allow three messages and seven qubits sixteen. If the
+  probabilities must also agree, the numbers are two and eight.
+* If a test misses $a$ bits and $b$ of the $q$ qubits, let $k$ be
+  the smallest $a+\min(q,2b)$ over tests. Theorem 1.1 gives at most
+  $2^k$ messages for equal supports, with equality for $k\le q$.
+  Even a relative error of $2^{-o(n)}$ from uniform, bounded above by
+  one half, recovers the same first-order rate for all mixtures.
+* With exactly equal probabilities, Theorem 1.2 gives a positive
+  rate for tests of every group of a given size exactly when the
+  limiting visible fraction is below $1/2+\gamma/4$, where $\gamma$
+  is the limiting fraction of qubits. Theorem 1.3 treats budgets on
+  overlapping groups of bounded size. Corollary 5.2 treats a single
+  stationary receiver with a deadline, allowed to choose its location.
+
+[Local states](../notes/LOCAL-STATES.md) ·
+[Proof coverage](LEAN.md#coverage-of-the-notes-and-slides)
+
+### Consecutive quantum erasures on a circle · `circular-states.tex`
+
+* Place $n$ stationary sites on a circle with one $D$-level system
+  per site. Lose $b$ consecutive sites, with their positions known to
+  the receiver. When $1\le b\le n/2$, Theorem 1.1 attains the upper
+  bound $D^{n-2b}$ on the dimension of exactly recoverable quantum
+  data unless $D=2$, $b=1$ and $n$ is odd. In that case the bound
+  is strict. The exceptional maximum is a separate question.
+* Alternatively, all sites must read a classical message, while
+  every arc of $n-b$ sites has the same local state across messages.
+  Theorem 1.2 gives $D^{\min(n,2b)}$ messages, except for the same odd
+  case where it gives two. With only equal supports there is no
+  exception. Classical sites give $D^b$ messages for both requirements.
+  Section 1 gives the deadline producing the arcs. All signals arrive.
+  Theorem 2.2 relates equality for a family of tests to subspaces
+  correcting the corresponding missing sets with uniform lost states.
+
+[The circle](../notes/CIRCULAR-STATES.md)
+
+### Which marginals can be maximally mixed? · `marginals.tex`
+
+* Fix the relative sizes of all sites. Theorems 1.1–1.2 prescribe
+  the exact list of uniform sets of one pure state and decide which
+  factors split off uniformly within sets of weight at most half.
+  The block size can grow. Every feasible list of uniform sets works
+  for all sufficiently large powers of any fixed base.
+* A code with $n$ equal sites of dimension $D$ and $D^{n-2b}$
+  logical dimensions can have **exactly** any nonempty family of
+  correctable losses closed under subsets with each loss of size at
+  most $b<n/2$ (Theorem 3.3). For a nonempty list of $b$-site losses one
+  can do strictly better precisely when every two on the list meet
+  (Theorem 3.4). The locations of losses are known to the receiver.
+* Theorem 3.6 gives an implication test using the disjointness graph.
+  Theorem 4.1 bounds the qubits per site required by stabilizer states
+  and codes to prescribe the balanced cuts or the largest losses.
+
+[Uniform marginals and erasures](../notes/MARGINALS.md)
+
+### Quantum storage when the possible losses are matroid bases · `matroid-erasures.tex`
+
+* Require recovery after any $a$ losses, and after each of a specified
+  family of $b$ losses, $a<b$. Theorem 1.1 gives a two-dimensional
+  convex hull formula when the large losses are matroid bases. There
+  is no field representability assumption. For any nonempty family
+  the construction still gives a lower bound.
+* Theorem 3.1 bounds coherent information for arbitrary input ensembles.
+  Theorem 4.1 treats general encoding channels and vanishing error.
+  The same sites are lost throughout each block, and their locations
+  are known at recovery. Sections 5–6 treat group quotas, prescribing
+  failures as well as successes, and loss families beyond matroids.
+* On five sites, losing any single site or any pair in a triangle
+  gives rate $5/3$ in units of a site's storage. On seven sites,
+  losing any pair or any one of a nonempty selection of Fano lines
+  gives two if the selected lines have a common point, and $5/3$
+  otherwise (Theorem 6.2).
+
+[Loss families and storage rates](../notes/MATROID-ERASURES.md)
+
 ## Recovering geometry
 
 ### Four ticks of a clock determine the scale of a closed Riemannian manifold · `four-ticks.tex`
@@ -221,10 +312,13 @@ formal results cover exact replay, the depth bounds, the channel tests,
 the single-release equivalence and uniform site bound, the finite
 pool dichotomy and metric test, the cut and order bounds, both
 prices for menus skipping at most one reader, a classical edge-source
-criterion, the circle equivalences and positive three-line results. The formal reconstruction theorem for untimed
+criterion, the circle equivalences and positive three-line results.
+The `knowledge_local_` entries check the Fourier and shadow bounds
+and shortening, and `knowledge_joint_moments` checks the simultaneous
+estimate for multiple budgets. The formal reconstruction theorem for untimed
 smooth products is an input to the clock paper. The clock, changing
-metric, regularity, geometry of bit costs, sphere covers and quantum bounds have
-written proofs. The finite checks below exercise examples, calculations
+metric, regularity, geometry of bit costs, sphere covers and remaining quantum
+arguments have written proofs. The finite checks below exercise examples, calculations
 and constructions.
 
 | File stem | Checks for `./check.sh` | Where to concentrate a human review |
@@ -234,6 +328,10 @@ and constructions.
 | `slices` | `covers` | The quantifier order in the refinements, the common norm on $\ell_1$, and the scalar bound in the last example. |
 | `delivery` | `bit_cost plane_sites private_bits` | Disjoint columns, feasible site budgets, the dimension bound, the infinite sum and the lens reduction. |
 | `knowledge` | `senders knowledge_quantum` | Lemmas 5.6–5.7 and the change of measurement setting in the nine-bit bound. |
+| `local-states` | `local_states` | The center term in Theorem 4.1, near-uniformity for every effect, and deleting sites for all budgets at once. |
+| `circular-states` | `circular_states` | The twirl in Theorem 2.2, the odd-length insertion, and the use of a four-party state for composite dimension. |
+| `marginals` | `marginals` | The simultaneous extension in Lemma 2.1, the balanced cuts, exclusion of larger losses and the rank tests in Section 4. |
+| `matroid-erasures` | `matroid_erasures` | The two linear spaces, windows with ties and partial blocks, the ensemble bound and the exact-profile claim in Theorem 5.2. |
 | `four-ticks` | `four_ticks one_clock` | Normalization of collapsing round copies in Proposition 3.1. The distinction between a cut and a limit of cuts. |
 | `regularity` | `regularity` | Exclusion of shortcuts away from the intended edges. Uniform control at the Lipschitz endpoint. |
 | `changing` | `changing fixed_labs repetition one_clock four_ticks` | Completeness of the approximation and extension of a single countable realization. |
@@ -254,7 +352,9 @@ drawn by TeX. Each file uses `refs.bib` and builds independently.
 ```sh
 cd overleaf
 out=$(mktemp -d)
-for name in visibility pooling slices delivery knowledge four-ticks regularity changing cylinder
+for name in visibility pooling slices delivery knowledge \
+            local-states circular-states marginals matroid-erasures \
+            four-ticks regularity changing cylinder
 do
     mkdir "$out/$name"
     latexmk -pdf -halt-on-error -outdir="$out/$name" "$name.tex" || exit 1

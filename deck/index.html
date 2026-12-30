@@ -582,7 +582,7 @@
 <div><h3>Curvature</h3><p>Rockets and stars, negative curvature, and what one pause can measure. From <a class="to" href="#delays">slide</a>.</p></div>
 <div><h3>Moving threads</h3><p>Passing each other, testing a speed, echoes, horizons and three parts on a circle. From <a class="to" href="#moving">slide</a>.</p></div>
 <div><h3>Laws of space</h3><p>Six rules for all spaces, tides, changing shapes and waiting for replies. From <a class="to" href="#common">slide</a>.</p></div>
-<div><h3>Knowledge</h3><p>What players know and how many dates a pair of readers can force. From <a class="to" href="#knowledge">slide</a>.</p></div>
+<div><h3>Knowledge</h3><p>Dates and records from <a class="to" href="#knowledge">slide</a>. Bits and qubits from <a class="to" href="#seven">slide</a>.</p></div>
 </div>
 </div>
 </section>
@@ -1299,6 +1299,120 @@
 <footer class="src"><span class="known">Known</span><span>Alternating uncertainty (Fagin et al., 1992). Common knowledge when steps commute (Burigana et al., 2023).</span><span class="new">Added here</span><span>With n values each (n ≥ 2), the sharp bounds are 2n − 2 steps for both orders and 2n − 1 for one fixed order. Lean checked both.</span><span class="sur">How surprising?</span><span>Two bits each can require six levels, or seven starting with Alice. The sites and deadlines stay fixed. See KNOWLEDGE.md.</span></footer>
 </section>
 
+<section id="seven" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
+<div class="text">
+<h2>Seven labs. What can five learn?</h2>
+<p>At time zero one sender sends a bit to each lab, or a <b>qubit</b>, its quantum counterpart. They all arrive at time one. Collected at the centre by time two, all seven give the message without error.</p>
+<p>On a separate run collect five. Whatever the outcome, <b>every message stays possible</b>. A stronger rule asks for the <b>same probability</b> of each outcome for every message. Test all joint measurements.</p>
+<div class="controls">
+<label><input id="sv-any" type="radio" name="sv" checked> Any five</label>
+<label><input id="sv-arc" type="radio" name="sv"> Five in a row</label>
+</div>
+<div class="controls">
+<label>Show group <input id="sv-index" type="range" min="1" max="21" value="5"></label>
+</div>
+<p class="small">One preparation rule must work for all groups on the selected list. The sender can use private randomness. The sites and times stay fixed.</p>
+<button data-dlg>Why three messages with seven bits?</button><dialog><form method="dialog"><h3>Two hidden bits</h3><button>Close</button></form>
+<p>Choose a random string with the number of ones equal to the message modulo three. The two hidden bits can add zero, one or two. Every message stays possible.</p>
+<p>Suppose four messages worked. Whenever the five visible bits occur, each completion must mean a different message. Start at any used string. Its seven neighbours obtained by changing one bit are all used. Any two of them differ only at two positions, so they must have different messages. Four cannot suffice.</p>
+<p>The stronger rule fails for this scheme with three messages. For instance, among the 128 strings the counts by remainder are 43, 43 and 42. With five observed zeros, one remainder allows two completions and the others allow one. For the exact probability bound see LOCAL-STATES.md.</p></dialog>
+</div>
+<figure id="f-seven"><figcaption id="sv-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Colouring faces of a cube (Alon, Krech and Szabó, 2007). Mixed quantum states (Kłobus et al., 2019).</span><span class="new">Added here</span><span>The four maxima for each list. See LOCAL-STATES.md and CIRCULAR-STATES.md.</span><span class="sur">How surprising?</span><span>With any five, the first rule allows three or sixteen messages. Only the carriers change.</span></footer>
+</section>
+
+<section id="threshold" data-part="Further" data-chapter="Knowledge" data-needs="seven">
+<div class="text">
+<h2>How many labs can pool?</h2>
+<p>Now take many labs, one bit or qubit each. All together they read a classical message exactly. Every group up to a given size must see the same outcome probabilities for every message.</p>
+<p>Can the number of message bits grow in proportion to the number of labs? Use the limiting fractions in the picture.</p>
+<div class="controls">
+<label>Qubits <input id="th-qubits" type="range" min="0" max="100" step="4" value="60"></label>
+<label>Visible <input id="th-test" type="range" min="0" max="100" value="65"></label>
+</div>
+<p>Count half for each bit and three quarters for each qubit. The visible fraction must be <b>strictly below</b> this average.</p>
+<button data-dlg>Where the fractions come from</button><dialog><form method="dialog"><h3>Local measurements</h3><button>Close</button></form>
+<p>Expand each state in a basis of products of local operators. On a bit use the identity and one sign. On a qubit use the identity and the three Pauli matrices. A uniformly chosen product acts nontrivially with probability 1/2 or 3/4 respectively.</p>
+<p>Give each nonconstant product weight proportional to how much its coefficient varies across messages. No such product fitting inside a tested group can have positive weight. Scale these weights to sum to the number of messages minus one. Give the identity weight one. Then normalize to get a probability distribution. Its chance of touching any site is at most the corresponding fraction. The proof uses nonnegative Fourier sums.</p>
+<p>In the other direction, below the line a random product rarely fits. One can choose many independent commuting operators so every nonconstant product acts outside each test. Their signs encode the message.</p></dialog>
+</div>
+<figure id="f-threshold"><figcaption id="th-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>For qubits, positive rate below three quarters follows from the finite bound of Matsumoto (2020).</span><span class="new">Added here</span><span>The exact dividing line for any mixture of bits and qubits. Lean checks the Fourier bound. See LOCAL-STATES.md.</span><span class="sur">How surprising?</span><span>Allow a relative error of one part in a million from uniform. Then any fixed visible fraction below one works.</span></footer>
+</section>
+
+<section id="erasures" data-part="Further" data-chapter="Knowledge" data-needs="seven">
+<div class="text">
+<h2>A missing arc</h2>
+<p>Use the same circle to store an <b>unknown quantum state</b>. One site holds one system with D levels. Lose any b consecutive sites out of n. The receiver knows which ones and must recover the state exactly from the rest.</p>
+<div class="controls">
+<label>Sites <input id="er-n" type="range" min="3" max="16" value="7"></label>
+<label>Lost <input id="er-b" type="range" min="1" max="3" value="2"></label>
+<label>Start <input id="er-first" type="range" min="1" max="7" value="7"></label>
+<label><input id="er-three" type="checkbox"> Three levels instead of two</label>
+</div>
+<p>Two disjoint possible losses leave n − 2b sites in neither. This bounds the number of D-level systems one can store. At most half the sites are lost.</p>
+<p class="small">The bound is attained for every D ≥ 2 with one exception. Losing one of an odd number of qubits rules out equality.</p>
+<button data-dlg>Why count two losses?</button><dialog><form method="dialog"><h3>One lost arc at a time</h3><button>Close</button></form>
+<p>Call the two arcs A and B, and the rest C. Entangle the input maximally with a reference R. After encoding, recovery without A implies that R and A are independent. In the pure state the entropy of RA equals that of BC. Thus H(R) + H(A) ≤ H(B) + H(C). Swap A and B and add. This gives H(R) ≤ H(C) ≤ (n − 2b) log D.</p>
+<p>In a separate use of the same systems, one can send a classical message that all sites together read, with exactly equal probabilities on every visible arc of n − b sites. At equality there are D to the power 2b such messages. This is a different task from recovering a quantum state.</p></dialog>
+</div>
+<figure id="f-erasures"><figcaption id="er-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Quantum erasure codes (Grassl, Beth and Pellizzari, 1996). Entropy bounds (Grassl, Huber and Winter, 2022).</span><span class="new">Added here</span><span>Consecutive losses including across the join, at every length and local dimension. See CIRCULAR-STATES.md.</span><span class="sur">How surprising?</span><span>Three levels suffice to remove the odd-length exception. Five neighbours can learn nothing about four bits.</span></footer>
+</section>
+
+<section id="marginals" data-part="Further" data-chapter="Knowledge" data-needs="seven erasures">
+<div class="text">
+<h2>Which groups look uniform?</h2>
+<p>Send one share of a pure quantum state to each of five labs. A group is <b>uniform</b> if its joint state is completely mixed. In every orthonormal basis all outcomes are equally likely.</p>
+<p>Make all single labs uniform. Choose exactly which pairs are uniform.</p>
+<div class="controls pairchoices">
+<label><input type="checkbox" id="mg-AB" checked> AB</label>
+<label><input type="checkbox" id="mg-AC" checked> AC</label>
+<label><input type="checkbox" id="mg-AD"> AD</label>
+<label><input type="checkbox" id="mg-AE"> AE</label>
+<label><input type="checkbox" id="mg-BC"> BC</label>
+<label><input type="checkbox" id="mg-BD" checked> BD</label>
+<label><input type="checkbox" id="mg-BE"> BE</label>
+<label><input type="checkbox" id="mg-CD" checked> CD</label>
+<label><input type="checkbox" id="mg-CE" checked> CE</label>
+<label><input type="checkbox" id="mg-DE"> DE</label>
+</div>
+<p><b>Every graph works</b> if the blocks of qubits sent to the labs can be large enough. All five blocks have the same size. Each test uses a separate run.</p>
+<button data-dlg>Three rules for any number of labs</button><dialog><form method="dialog"><h3>When the block size can grow</h3><button>Close</button></form>
+<p>Count qubits, allowing fixed ratios of block sizes. The empty group is uniform. So is every subgroup of a uniform group. A group larger than half cannot be uniform. At exactly half, a group is uniform precisely when its complement is.</p>
+<p>The rules follow from taking smaller reductions and the matching spectra on the two sides of a pure state. Together they suffice. One can use an equal superposition of binary linear codewords, scaling all blocks by the same sufficiently large integer.</p></dialog>
+</div>
+<figure id="f-marginals"><figcaption id="mg-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Planar maximally entangled states (Doroudiani and Karimipour, 2020).</span><span class="new">Added here</span><span>Three rules realize the entire list of uniform groups, including every requested failure. See MARGINALS.md.</span><span class="sur">How surprising?</span><span>A uniform pair need not stay independent of a third lab. All three pairs of a triangle can be uniform.</span></footer>
+</section>
+
+<section id="matroid" data-part="Further" data-chapter="Knowledge" data-needs="erasures marginals">
+<div class="text">
+<h2>Which losses cost the most?</h2>
+<p>Store quantum data at five sites. The receiver must recover exactly after losing any one site, or any pair you select. Each site holds a block of m qubits. The same sites are missing for the entire block.</p>
+<p>Select the pairs whose loss must be tolerated.</p>
+<div class="controls pairchoices">
+<label><input type="checkbox" id="mt-AB" checked> AB</label>
+<label><input type="checkbox" id="mt-AC" checked> AC</label>
+<label><input type="checkbox" id="mt-AD"> AD</label>
+<label><input type="checkbox" id="mt-AE"> AE</label>
+<label><input type="checkbox" id="mt-BC" checked> BC</label>
+<label><input type="checkbox" id="mt-BD"> BD</label>
+<label><input type="checkbox" id="mt-BE"> BE</label>
+<label><input type="checkbox" id="mt-CD"> CD</label>
+<label><input type="checkbox" id="mt-CE"> CE</label>
+<label><input type="checkbox" id="mt-DE"> DE</label>
+</div>
+<p>The rate is the number of stored qubits divided by m. Each maximum shown is attainable for some block length. The code may also handle extra pairs.</p>
+<button data-dlg>Why these four answers?</button><dialog><form method="dialog"><h3>Classify the chosen pairs</h3><button>Close</button></form>
+<p>With no pairs, two disjoint single losses give the upper bound three. With a pair and a disjoint single the bound is two. Two disjoint pairs give one. If all chosen pairs share a site, leave it unused and correct any single loss on the other four.</p>
+<p>If the pairs all meet but no site belongs to all of them, they are the three sides of a triangle. Here the sharper entropy bound is five thirds. A construction protecting more than one qubit per site block uses correlations among the three sites.</p>
+<p>More generally take any nonempty list of b-site losses, with 2b smaller than n. The rate can exceed n − 2b exactly when every two losses meet. This remains true when recovery from every smaller loss is required. For lists that are the bases of a matroid, a formula gives the full rate even with a second, smaller size of loss.</p></dialog>
+</div>
+<figure id="f-matroid"><figcaption id="mt-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Quantum recovery by the remaining shares (Cleve, Gottesman and Lo, 1999).</span><span class="new">Added here</span><span>Exact rates for losses given by matroid bases and all losses of a smaller size. See MATROID-ERASURES.md.</span><span class="sur">How surprising?</span><span>Three pairs sharing a site give rate two. A triangle gives five thirds, though the pairs still meet.</span></footer>
+</section>
+
 <section id="whole" data-part="Reference" data-needs="common still tides">
 <div class="text wide">
 <h2>The theory on one page</h2>
@@ -1456,10 +1570,10 @@
 </div>
 </section>
 
-<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits">
+<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits seven matroid">
 <div class="wide">
 <h2>More results on knowledge</h2>
-<p>The schedule is public. Readers keep all replies through their deadlines. These are research drafts.</p>
+<p>Public schedules and fixed deadlines. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
 <div class="more">
 <div><h3>One informed sender</h3><dl>
 <dt>Several launches</dt><dd>With shortest paths a greedy rule gives the fewest dates. See <a class="to" href="#sharing">slide</a>. Either one date always works or the worst cost is unbounded (<a class="to" href="#together">slide</a>). <small>RELEASES.md</small></dd>

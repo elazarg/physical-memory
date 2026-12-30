@@ -16,7 +16,7 @@ That is where the two proposed papers meet.
 | [Illustrated introduction](explainer/index.html) | Run the examples in a browser. This is the early, self-contained introduction. |
 | [Research guide](notes/README.md) · [theory](notes/THEORY.md) | The model, the main statements and their scope |
 | [Research directions](notes/DIRECTIONS.md) | Open problems, later answers and experiments that distinguish the remaining possibilities |
-| [Core papers](papers/README.md) · [nine companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
+| [Core papers](papers/README.md) · [thirteen companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
 | [Shortest tests](notes/TABLE.md) · [prior work](notes/PRIOR.md) | Evidence for individual claims and limits on priority claims |
 | [Reconstruction](notes/RECONSTRUCTION.md) | The precise inverse problem for closed spaces and the two branches of its proof |
 
@@ -41,9 +41,10 @@ can meet and gives a different answer.
 Allow the storage per lab to grow. [Three rules](notes/MARGINALS.md)
 then decide which groups can see a maximally mixed state while
 the whole state is pure. The same construction gives [an exact
-rate for quantum storage](notes/MATROID-ERASURES.md) when the
-receiver knows which sites are lost. For example, on five sites
-require recovery after any single loss or the loss of any two
+rate for quantum storage](notes/MATROID-ERASURES.md) when the allowed
+large losses are matroid bases, every loss of a specified smaller
+size is also allowed, and the receiver knows which sites were lost.
+For example, on five sites require recovery after any single loss or the loss of any two
 of the first three. With three carrier units per site, the
 optimal ratio corresponds to five units of quantum information
 in total. It is attained at a sufficiently large block size.

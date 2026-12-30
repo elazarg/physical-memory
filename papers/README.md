@@ -3,11 +3,13 @@
 What information survives when an observer can repeat **any finite experiment**
 but cannot carry a clock or identify events across runs?
 
-The [nine companion manuscripts](FOLLOWUPS.md) study what changes with a
+The [thirteen companion manuscripts](FOLLOWUPS.md) study what changes with a
 clock, fixed laboratories, regularity bounds, a spatial circle, exact
 knowledge requirements or a limit on release dates. Two questions
 about privacy lead to sharp bounds for finite covers of a sphere
-and a classification of message costs in normed spaces. The guide
+and a classification of message costs in normed spaces. Four of the
+drafts follow a question about qubits through equal local probabilities,
+consecutive losses, pure states and the capacity of quantum storage. The guide
 lists the files, the checks and the main arguments to review.
 
 These are proposed scopes and working titles. The manuscript sources live
