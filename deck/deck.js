@@ -135,6 +135,58 @@ const init = {
       })[price];
     });
   },
+  labels() {
+    const f=new Fig('#f-labels',470,386,'Six numbered labs and nine lines. Every line represents another lab.');
+    const result=$('#lc-result'), labs=[1,2,3,4,5,6], ids=labs.map(v=>'lc-'+v);
+    $('#f-labels').append(result);
+    const pos=v=>[71+164*((v-1)%3),v<=3?79:232];
+    const edges=()=>$('#lc-tri').checked?['12','23','13','45','56','46','14','25','36']:
+      ['14','15','16','24','25','26','34','35','36'];
+    const chosen=()=>labs.filter(v=>$('#lc-'+v).checked);
+    const conflicts=(set,pairs)=>pairs.filter(([a,b])=>set.includes(+a)&&set.includes(+b));
+    const best=pairs=>{
+      let answer=[];
+      for(let mask=1;mask<64;mask++){
+        const set=labs.filter(v=>mask & (1<<(v-1)));
+        if(set.length>answer.length && !conflicts(set,pairs).length) answer=set;
+      }
+      return answer;
+    };
+    const draw=()=>{
+      const set=chosen(), pairs=edges(), bad=conflicts(set,pairs), alpha=best(pairs).length;
+      f.clear();
+      for(const pair of pairs.slice().sort((a,b)=>Number(bad.includes(a))-Number(bad.includes(b)))){
+        const [a,b]=[...pair].map(Number), [x,y]=pos(a), [u,v]=pos(b);
+        const arc=y===v&&b-a===2;
+        const line=arc?f.path('M'+x+' '+y+'Q235 '+(a===1?-45:356)+' '+u+' '+v,'rd'):f.line(x,y,u,v,'rd');
+        line.classList.add('lc-line');
+        if(bad.includes(pair)){
+          line.setAttribute('class','lc-line lc-clash sig');
+        }
+      }
+      for(const v of labs){
+        const [x,y]=pos(v);
+        const dot=f.dot(x,y,22,set.includes(v)?'cell':'lc-off');
+        dot.classList.add('lc-pick');
+        const txt=f.text(x,y+6,v,set.includes(v)?'siteletter':'');
+        txt.style.pointerEvents='none';
+        dot.addEventListener('click',()=>$('#lc-'+v).click());
+      }
+      f.line(12,307,458,307);
+      f.text(12,339,'Your choice','','start');
+      f.text(456,339,bad.length?bad.length+' conflict'+(bad.length===1?'':'s'):(30-set.length)+' bits',bad.length?'w':'','end');
+      f.text(12,374,'Minimum sent','','start');
+      f.text(456,374,(30-alpha)+' bits','w','end');
+      result.textContent=bad.length?'Check the line between '+bad[0][0]+' and '+bad[0][1]+'. Pick at most one of its ends.':
+        set.length===alpha?($('#lc-tri').checked?'Each triangle allows just one number. Picking one from each can save two bits.':'All three in one row work. Every number in the other row touches them.'):'No conflicts. Can a different choice save '+alpha+' bits?';
+    };
+    on([...ids,'lc-cross','lc-tri'],draw);
+    $('#lc-best').addEventListener('click',()=>{
+      const set=best(edges());
+      labs.forEach(v=>$('#lc-'+v).checked=set.includes(v));
+      draw();
+    });
+  },
   sums() {
     const f = new Fig('#f-sums',470,382,'Two possible masked inputs at each site and both sums modulo four');
     const result = $('#sm-result'), ids = ['sm-a','sm-b','sm-c'];

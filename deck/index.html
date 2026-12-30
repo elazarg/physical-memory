@@ -1327,11 +1327,39 @@
 <p>Conversely, saving a bit with only triples and pairs forces two one-bit senders. Their shared quantum information has to reach a single two-bit sender. A second source must meet the first and reach both remaining labs. See SOURCE-SIZE.md for the proof.</p></dialog>
 <button data-dlg>What about more labs?</button><dialog><form method="dialog"><h3>Four extra labs</h3><button>Close</button></form>
 <p>Suppose six labs share one quantum source. Add four labs. Each new lab shares a pair source with some of the first six, and there are no other sources.</p>
-<p>The ten labs need <b>18 bits</b> in total. Each new lab sends two. Joining its pair to the large source also costs a bit somewhere among the original labs. This count holds even if three of the original labs have a pair source with every new one.</p>
-<p>For a source on k ≥ 3 labs and r new labs, take the smaller of k + 3r and the classical cost of 2(k + r) − 1. This is exact through twelve new labs. For more, it still holds if at most three original labs have outside connections.</p></dialog>
+<p>The ten labs need <b>18 bits</b> in total. In one optimum, each new lab sends two bits and an original lab sends one extra bit for each pair used. This count holds even if three of the original labs have a pair source with every new one.</p>
+<p>For a source on k ≥ 3 labs and r new labs, take the smaller of k + 3r and the classical cost of 2(k + r) − 1. This is exact for every r and every choice of these pair connections. See FOUR-LABELS.md.</p></dialog>
 </div>
 <figure id="f-sources"><figcaption id="sc-result" aria-live="polite"></figcaption></figure>
 <footer class="src"><span class="known">Known</span><span>Quantum protocols for the parity game (Brassard, Broadbent and Tapp, 2005).</span><span class="new">Added here</span><span>The minimum for every connected five-lab pattern and for any tree of sources. See SOURCE-SIZE.md.</span><span class="sur">How surprising?</span><span>Four triples inside 1234 save nothing. Two triples covering all five labs save one bit.</span></footer>
+</section>
+<section id="labels" data-part="Further" data-chapter="Knowledge" data-needs="sources">
+<div class="text">
+<h2>Fifteen labs, two prices</h2>
+<p>The six numbered labs share one quantum source. Add a lab for each line. Each numbered lab shares a separate source with the three line labs touching it. All seven sources are independent.</p>
+<p>Each lab gets a bit. The sum is even. Reveal just its remainder modulo four. Hide it when any word is missing.</p>
+<div class="controls">
+<label><input type="radio" name="lc" id="lc-cross" checked> Across the rows</label>
+<label><input type="radio" name="lc" id="lc-tri"> Two triangles</label>
+</div>
+<p>Choose as many numbers as you can with no line between them. <b>Each one saves a bit</b> from the starting total of 30.</p>
+<div class="controls pairchoices">
+<label><input type="checkbox" id="lc-1" checked> 1</label>
+<label><input type="checkbox" id="lc-2" checked> 2</label>
+<label><input type="checkbox" id="lc-3" checked> 3</label>
+<label><input type="checkbox" id="lc-4"> 4</label>
+<label><input type="checkbox" id="lc-5"> 5</label>
+<label><input type="checkbox" id="lc-6"> 6</label>
+</div>
+<button id="lc-best">Show a largest set</button>
+<button data-dlg>Why count this way?</button><dialog><form method="dialog"><h3>One extra bit per source used</h3><button>Close</button></form>
+<p>Start the protocol with the shared source on all six numbers. Each numbered lab sends one bit and each line lab sends two. That would be 24 bits.</p>
+<p>Each further source used to reach the line labs costs one more bit to join. Use the sources on the unchosen numbers. They reach all nine lines precisely when no two chosen numbers share a line.</p>
+<p>Why can’t a different protocol do better? A lab sending two bits has only four labels. Matching two perpendicular measurements forces these into two pairs on each qubit. The way the reader interprets the pairs must be recorded elsewhere. Counting these choices gives the matching lower bound.</p>
+<p>For any simple graph drawn this way, take twice the total number of labs and subtract the largest number of pairwise unlinked vertices. The graph describes the sources. All signals to the readers still arrive on time.</p></dialog>
+</div>
+<figure id="f-labels"><figcaption id="lc-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>The graph quantity is the independence number.</span><span class="new">Added here</span><span>The exact cost from this number. See FOUR-LABELS.md.</span><span class="sur">How surprising?</span><span>Even the number of labs served by each source stays the same.</span></footer>
 </section>
 <section id="sums" data-part="Further" data-chapter="Knowledge" data-needs="sources">
 <div class="text">
@@ -1732,7 +1760,7 @@
 <dt>Placing the cells</dt><dd>Placing cells with unchanged bits on a set of allowed plays is easy for two decisions and NP-complete for three. <small>KNOWLEDGE.md</small></dd>
 <dt>One round</dt><dd>Join senders sharing coins. Keep only those heard. Each connected group can report any function, revealing nothing after a deletion. Checked in Lean. <small>SENDERS.md</small></dd>
 <dt>Short words</dt><dd>For n ≥ 3 bits with even sum, reveal just half the sum modulo two. Hide it after any deletion. Connected quantum pairs need 2n − 1 bits, a common source n. <small>KNOWLEDGE-COST.md</small></dd>
-<dt>Five senders</dt><dd>With pairs and triples forming a connected network, eight bits suffice exactly if two triples cover all five. Otherwise nine are necessary. See <a class="to" href="#sources">slide</a>. <small>SOURCE-SIZE.md</small></dd>
+<dt>More senders</dt><dd><a class="to" href="#sources">Five labs</a> with pairs and triples need eight bits if two triples cover all five, nine otherwise. <a class="to" href="#labels">Fifteen labs</a> can cost 27 or 28 with the same source sizes. <small>FOUR-LABELS.md</small></dd>
 <dt>Two sums</dt><dd>Three labs need five classical bits to report an even sum modulo four, nine for two sums. See <a class="to" href="#sums">slide</a>. <small>SUBGROUP-SUMS.md</small></dd>
 </dl></div>
 </div>

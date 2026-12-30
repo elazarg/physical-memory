@@ -70,13 +70,16 @@ td.y{background:var(--yes);color:var(--yesink);font-weight:500}
 :is(#sources,#sums,#parity,#majority,#seven,#threshold,#erasures,#marginals,#matroid) figcaption{min-height:2.7em}
 .controls.pairchoices{display:grid;grid-template-columns:repeat(5,1fr);max-width:28em;gap:.3em .5em}
 .pairchoices input{accent-color:var(--cell);width:1em;height:1em;margin:0;cursor:pointer}
-#majority .controls.pairchoices{grid-template-columns:repeat(6,1fr)}
+#labels .lc-pick{cursor:pointer}
+#labels .lc-off{fill:var(--panel);stroke:var(--rd);stroke-width:2px}
+#labels svg .lc-clash{stroke-width:4;stroke-dasharray:8 3}
+:is(#labels,#majority) .controls.pairchoices{grid-template-columns:repeat(6,1fr)}
 #bp-out{min-width:4.8em;font-variant-numeric:tabular-nums}
 #bp-success{width:10em;min-width:4em}
 #parity .controls label{max-width:100%}
-:is(#algebraic,#precision) .controls label{display:flex;align-items:center;gap:.5em}
+:is(#algebraic,#precision,#labels) .controls label{display:flex;align-items:center;gap:.5em}
 #algebraic .controls input[type=range]{width:7em}
-:is(#algebraic,#precision) figcaption{min-height:2.7em}
+:is(#algebraic,#precision,#labels) figcaption{min-height:2.7em}
 #majority svg text.vt-kept{font-variant-numeric:tabular-nums}
 .pairchoices label{cursor:pointer;padding:.18em .2em}
 .pairchoices label:has(input:checked){color:var(--ink);background:var(--yes);border-radius:.25em}

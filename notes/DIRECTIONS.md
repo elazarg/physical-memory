@@ -337,10 +337,15 @@ This suggests fixing the apparatus and charging for resources.
   On five senders a network of two triples takes eight bits,
   whereas a triple followed by two pairs in a chain takes nine.
   [Trees of sources](SOURCE-SIZE.md#counting-the-bits) have an exact
-  formula. Even with arbitrary pair attachments, one large source
-  and up to twelve additional senders have a simple count. Does every
+  formula. [Four labels at a two-bit sender](FOUR-LABELS.md)
+  give the cost for one large source and arbitrary pair attachments.
+  With senders on the edges of a simple graph and sources at its
+  vertices, a [connected vertex cover](FOUR-LABELS.md#senders-on-edges)
+  gives the optimum. Are connected covers always optimal, even
+  with larger overlaps? Must the separating senders alone pay
+  an extra bit for each
   [group cut off from the source](SOURCE-SIZE.md#separating-several-groups-at-once)
-  cost an extra bit for arbitrary numbers of groups?
+  if some groups contain only senders using at least three bits?
   For three senders, removing the requirement
   that each pair of messages keep the reader ignorant removes
   the advantage.

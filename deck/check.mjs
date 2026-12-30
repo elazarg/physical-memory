@@ -127,6 +127,26 @@ function verifyCollections() {
     get('sc-'+box).click();
     check(labels('sources').at(-1)===cost+' bits','price with a source of size '+box);
   }
+  display('labels');
+  const lc=Array.from(get('labels').querySelectorAll('.pairchoices input'));
+  for(const tri of [false,true]){
+    get(tri?'lc-tri':'lc-cross').click();
+    for(let mask=0;mask<64;mask++){
+      lc.forEach((x,i)=>x.checked=!!(mask&(1<<i)));
+      lc[0].dispatchEvent(new Event('input'));
+      const a=lc.slice(0,3).filter(x=>x.checked).length, b=lc.slice(3).filter(x=>x.checked).length;
+      const matching=lc.slice(0,3).filter((x,i)=>x.checked&&lc[i+3].checked).length;
+      const hits=tri?(a*(a-1)+b*(b-1))/2+matching:a*b;
+      check(get('f-labels').querySelectorAll('.lc-line').length===9,'source line count');
+      check(get('f-labels').querySelectorAll('.lc-clash').length===hits,'graph conflicts at '+mask);
+      const l=labels('labels');
+      check(l.at(-3)===(hits?hits+' conflict'+(hits===1?'':'s'):(30-a-b)+' bits') && l.at(-1)===(tri?'28 bits':'27 bits'),'cost comparison at '+mask);
+    }
+    get('lc-best').click();
+    check(labels('labels').at(-3)===labels('labels').at(-1),'a largest independent set');
+  }
+  get('lc-cross').click();
+  get('lc-best').click();
   display('sums');
   for(let mask=0;mask<8;mask++) {
     ['sm-a','sm-b','sm-c'].forEach((s,i)=>get(s).checked=!!(mask&(1<<i)));

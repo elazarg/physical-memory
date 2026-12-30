@@ -16,7 +16,7 @@ That is where the two proposed papers meet.
 | [Illustrated introduction](explainer/index.html) | Run the examples in a browser. This is the early, self-contained introduction. |
 | [Research guide](notes/README.md) · [theory](notes/THEORY.md) | The model, the main statements and their scope |
 | [Research directions](notes/DIRECTIONS.md) | Open problems, later answers and experiments that distinguish the remaining possibilities |
-| [Core papers](papers/README.md) · [twenty companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
+| [Core papers](papers/README.md) · [twenty-one companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
 | [Shortest tests](notes/TABLE.md) · [prior work](notes/PRIOR.md) | Evidence for individual claims and limits on priority claims |
 | [Reconstruction](notes/RECONSTRUCTION.md) | The precise inverse problem for closed spaces and the two branches of its proof |
 
@@ -35,7 +35,9 @@ before receiving their inputs. With [unrestricted lengths](notes/SENDERS.md)
 the same input distinctions are possible using classical or quantum
 sources on the same sets of senders. With short words, just changing
 [which labs share a quantum state](notes/SOURCE-SIZE.md) can raise the cost
-from eight bits to nine. Even with ordinary shared coins, reporting
+from eight bits to nine. In a family with one sender per edge, the
+[exact cost](notes/FOUR-LABELS.md#senders-on-edges) is determined by
+a connected vertex cover. Even with ordinary shared coins, reporting
 [two promised sums](notes/SUBGROUP-SUMS.md) can cost nine bits when
 one costs five.
 

@@ -70,7 +70,11 @@ five senders. The [bound for several separating senders](#separating-several-gro
 also gives the exact cost for one large source with up to twelve
 outsiders attached by arbitrary pairs. With a [generalized GHZ
 source](#a-product-vector-at-the-attachment-sites) the same
-formula holds for any number of outsiders.
+formula holds for any number of outsiders. The subsequent
+[four-label argument](FOUR-LABELS.md#private-parity) gives
+the result for arbitrary states and any number of outsiders.
+It also solves all networks with [senders on the edges of a
+simple graph](FOUR-LABELS.md#senders-on-edges).
 
 | Largest source on five senders | Additional condition | Total bits |
 |---|---|---:|
@@ -639,6 +643,12 @@ per original sender and two per outsider, then add the $r$
 extra bits at $B$. This settles in particular the case
 of $k\ge5$, four outsiders and all twelve pairs between
 them and three original senders.
+
+For any $r$, the [later cut bound](FOUR-LABELS.md#conditioning-on-other-words)
+charges $B$ an extra bit per group containing a two-bit sender.
+Each other group has spent at least one extra bit locally. This
+suffices for the same total cost. The stronger question of charging
+every group to $B$ alone remains open.
 
 The factor $2\beta(m)$ is sharp in the single-site norm estimate.
 Take the two Pauli measurements $X,Y$ on a qubit and pad with

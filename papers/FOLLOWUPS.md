@@ -1,4 +1,4 @@
-# Twenty companion manuscripts
+# Twenty-one companion manuscripts
 
 These working drafts develop the [research directions](../notes/DIRECTIONS.md).
 The [original program and geometry papers](README.md) give the two
@@ -16,6 +16,8 @@ bound and `majority.tex` for the limit of many senders.
 For quantum inputs and a single exchange, start with the three
 labels per laboratory in `algebraic.tex`. Follow the rounding
 construction in `precision.tex` to see how error changes the cost.
+For the smallest messages selecting a qubit measurement, start with
+`labels.tex` and its two networks of fifteen senders.
 
 With quantum carriers, start with seven labs in `local-states.tex`. Follow the change of deadline to
 `circular-states.tex` and the question of which joint states can look
@@ -29,7 +31,7 @@ Theorem 1.1 in `regularity.tex`.
 The file names refer to the independent `overleaf/` checkout. The numbers
 below refer to the drafts of December 30, 2026. Bylines are open. OpenAI
 Codex prepared the drafts and worked on the arguments. Claude Opus 5.6
-reviewed the mathematics of nineteen drafts, with further contributions credited in
+reviewed the mathematics of twenty drafts, with further contributions credited in
 each paper. `local-states.tex` did not receive that review. This was
 AI review. The drafts still need independent mathematical
 review and a priority check.
@@ -195,7 +197,7 @@ review and a priority check.
   attached by pairs, Theorem 4.2 and Corollary 4.3 give
   $\min(2n-1,k+3r)$ through $r=12$. With a generalized GHZ state and
   shared coins at the large source, Proposition 4.4 handles all $r$.
-  The general problem is open.
+  The argument in `labels.tex` removes both restrictions.
 * Check the dimension estimate for arbitrary sign functions in Lemma 3.1,
   the equality case at a separating sender in Theorem 4.1 and the
   four-label argument in Sections 5–6.
@@ -300,6 +302,31 @@ review and a priority check.
 
 [The cost of precision](../notes/PRECISION.md) ·
 [Finite tests](../checks/precision_check.py)
+
+### Four labels for a qubit and the cost of private parity · `labels.tex`
+
+* Alice's bit selects which of two ordered bases to measure on Bob's
+  qubit. They each send one label to the reader. For noncommuting
+  bases, Alice can use three labels exactly at overlap $1/3$ and
+  then Bob needs six. Theorems 1.1 and 1.2 give the reduced state
+  there and the full structure at a right angle with four labels.
+  Even four fail at acute angles. The obtuse list is open.
+* For several sites with four labels, Theorems 5.1 and 5.2 factor
+  the decoder and give a fractional covering bound on the other
+  sites' communication. Theorem 6.1 gives an integral bound when
+  each site lies in at most two maximal traces of crossing sources.
+  Check the projection argument in Section 4 and the use of central
+  blocks with internal sources in Section 6.
+* Theorem 7.1 proves the formula for arbitrary pair attachments
+  to one large source for arbitrary finite-dimensional states and any number of outsiders.
+  Theorem 7.6 gives sufficient conditions for a connected cover to
+  be optimal. With one sender per edge of a connected simple graph
+  and sources at its vertices, Corollaries 7.7–7.9 give an exact
+  formula and NP-hardness even of sufficiently close approximation.
+  For the cone over $G$ the optimum is $2n-\alpha(G)$.
+
+[Four labels](../notes/FOUR-LABELS.md) ·
+[Finite and symbolic tests](../checks/four_labels_check.py)
 
 ## Bits, qubits and quantum storage
 
@@ -489,6 +516,7 @@ and constructions.
 | `majority` | `majority voting_sources` | The chord estimate, small omissions, relative polynomial error, conditional cosets and pair bound. |
 | `algebraic` | `algebraic` | The embedding equations for complex conjugates, rounding, signed compositions and elimination of the decoders. |
 | `precision` | `precision` | Rounding at the last row, compactness with countable letters, quantitative local rigidity and the dimension of the exceptional set. |
+| `labels` | `four_labels` | The mixed-table estimate, forcing one index by a crossing source, conditioning on fixed words, and restoring a connected cover. |
 | `local-states` | `local_states` | The center term in Theorem 4.1, near-uniformity for every effect, and deleting sites for all budgets at once. |
 | `circular-states` | `circular_states` | The twirl in Theorem 2.2, the odd-length insertion, and the use of a four-party state for composite dimension. |
 | `marginals` | `marginals` | The simultaneous extension in Lemma 2.1, the balanced cuts, exclusion of larger losses and the rank tests in Section 4. |
@@ -514,7 +542,7 @@ drawn by TeX. Each file uses `refs.bib` and builds independently.
 cd overleaf
 out=$(mktemp -d)
 for name in visibility pooling slices delivery knowledge \
-            sums branching robust binary majority algebraic precision \
+            sums branching robust binary majority algebraic precision labels \
             local-states circular-states marginals matroid-erasures \
             four-ticks regularity changing cylinder
 do

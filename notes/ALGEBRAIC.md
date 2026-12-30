@@ -659,6 +659,12 @@ many classical letters leaves the finite-rank obstruction intact.
 At infinite rank every two-qubit gate works exactly with bounded
 entropy and expected message length.
 
+For a sharp restriction on the alphabet in just one laboratory,
+see [four labels for a qubit](FOUR-LABELS.md). The selector of a
+measurement can use three labels at exactly one noncommuting
+overlap. Even four fail at every acute angle between the ordered
+Bloch vectors.
+
 ## Privacy at the reader
 
 With free hidden common randomness the measurement statement also
