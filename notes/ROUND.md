@@ -13,6 +13,10 @@ Thus a negative answer can determine the entire shape. A positive answer
 leaves open even whether the sectional curvature is constant. For instance,
 every flat three-torus gives a positive answer.
 
+[One test in each dimension](ROUND-DIMENSIONS.md) now gives 41 events
+on surfaces, 34 here by deleting one event, and bounds for every
+higher dimension. It also gives a shorter translation to read values.
+
 Use ordinary time, signal speed one and freely chosen events. A comparison
 $x<y$ means $t_y-t_x>d(x,y)$, writing $d$ for spatial distance. Every
 incomparable pair must satisfy $|t_y-t_x|<d(x,y)$. In the program
@@ -409,7 +413,7 @@ among all programs is open.
 Require a nonvacuous negative answer. The order must be absent from
 **some** smooth closed three-space, and present on every one of
 nonconstant sectional curvature. The least size lies between **11 and
-35**, inclusive. For the lower bound we use the computer-assisted
+[34](ROUND-DIMENSIONS.md)**, inclusive. For the lower bound we use the computer-assisted
 [Theorem 4 of Bayon, Lygeros and Sereni](https://lygeros.org/wp-content/uploads/2019/12/060209-3-1.pdf).
 Every order through ten elements is an inclusion order of disks.
 For internal tangencies increase the radii by sufficiently small

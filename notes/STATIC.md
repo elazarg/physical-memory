@@ -17,8 +17,8 @@ one of these products on the **whole** product has the same finite orders.
 It leaves the question open for general spacetimes and restricted time intervals.
 
 **Corollary.** Within this class a finite list of forbidden orders
-suffices to recognize the Minkowski outcomes. At most three orders
-suffice for each $d$, and at most two for $d\ge3$. This is a restricted
+suffices to recognize the Minkowski outcomes. [Two orders
+suffice](ROUND-DIMENSIONS.md) for each $d\ge2$. This is a restricted
 answer to the [short rules question](AXIOMS.md#the-question-that-is-left).
 The ambient class is much smaller than the class of all worlds in
 [FLAT](FLAT.md#sparse-obstructions).
@@ -215,9 +215,14 @@ point to give a positive defect. The same order then covers both the
 local and the quotient cases. No minimality is claimed.
 
 In three spatial dimensions [ROUND](ROUND.md) gives the other last
-sign on every nontrivial quotient too. With this sign a single order
-of 35 events excludes both Minkowski space and the round sphere,
-while occurring over every other smooth connected closed three-space.
+sign on every nontrivial quotient too. The 35-event test, and even
+its [34-event restriction](ROUND-DIMENSIONS.md), are impossible
+in Minkowski space and over the round sphere, while occurring over
+every other smooth connected closed three-space.
+
+[ROUND-DIMENSIONS](ROUND-DIMENSIONS.md) uses a single order for
+the local and quotient cases also on surfaces. Together with
+the sphere test this proves the two-order bound in every dimension.
 
 ## Scope
 

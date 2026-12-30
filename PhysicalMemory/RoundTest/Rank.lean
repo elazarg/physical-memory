@@ -23,7 +23,8 @@ structure Represents (u : Event → V) (v : Event → Dual ℝ V) : Prop where
   positive : ∀ i j, before i j → 0 < v j (u i)
   negative : ∀ i j, i ≠ j → ¬ before i j → ¬ before j i → v j (u i) < 0
 
-private theorem orthogonal_rank [FiniteDimensional ℝ V] {x y z w : V} {f g h k : Dual ℝ V}
+/-- Three independent constraints vanishing on four independent vectors. -/
+theorem orthogonal_rank [FiniteDimensional ℝ V] {x y z w : V} {f g h k : Dual ℝ V}
     (hx : LinearIndependent ℝ ![x, y, z]) (hf : LinearIndependent ℝ ![f, g, h])
     (h₁ : f x = 0) (h₂ : f y = 0) (h₃ : f z = 0) (h₄ : f w = 0)
     (i₁ : g x = 0) (i₂ : g y = 0) (i₃ : g z = 0) (i₄ : g w = 0)

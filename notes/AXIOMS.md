@@ -186,7 +186,8 @@ patterns, and finitely many rules that add a bounded number of events, all in te
 - On a line the answer is yes with Share events ([LINE](LINE.md)).
 - If the candidate worlds are already known to be ordinary time over
   complete connected Riemannian manifolds, [STATIC](STATIC.md#why-only-a-few-orders-are-required)
-  gives at most three forbidden orders per dimension $d\ge2$.
+  together with [ROUND-DIMENSIONS](ROUND-DIMENSIONS.md) gives two
+  forbidden orders per dimension $d\ge2$.
 - Propositions 3 and 4 do not apply, as nothing can be counted or named.
 
 ## What is new and what is not
