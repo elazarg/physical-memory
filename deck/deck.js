@@ -257,6 +257,99 @@ const init = {
     });
   },
 
+  together() {
+    const f = new Fig('#f-together', 470, 410, 'Readers above a sender and the disjoint windows for launch times');
+    const result = $('#po-result');
+    $('#f-together').append(result);
+    on(['po-n'], () => {
+      const n = val('po-n'), e = 1/(16*n), X = t => 56+182*t;
+      const row = i => 345-134*(i-1)/(n-1);
+      f.clear();
+      f.line(92, 145, 338, 145);
+      f.line(215, 145, 215, 22, 'sig');
+      for (const x of [92, 338]) {
+        f.line(215, 22, x, 145, 'rd');
+        f.dot(x, 145, 6, 'r');
+        f.text(x, 169, 'by time 3', 'r');
+      }
+      f.box(215,145,12); f.text(215,169,'sender');
+      f.text(25,31, 'Height 1', 's', 'start');
+      f.text(452,31, n + ' to learn the bit', 'w','end');
+      for (let i=1; i<=n; ++i) {
+        const y = i/n, last = 3-Math.hypot(1,y)+e-y;
+        f.dot(215,145-123*y,4.7,'w');
+        f.text(231,150-123*y,i,'halo','start');
+        f.text(35,row(i)+4,i,'s','end');
+        f.line(X(0),row(i),X(2.12),row(i));
+        f.line(X(Math.max(0,last-11*e)),row(i),X(last),row(i),'sig').setAttribute('style','stroke-width:7');
+        f.dot(X(last),row(i),4.6);
+      }
+      f.line(X(0),362,X(2.15),362,'ax','ink');
+      for (const t of [0,.5,1,1.5,2]) {
+        f.line(X(t),358,X(t),367,'th'); f.text(X(t),384,t,'m');
+      }
+      f.text(242,405,'Launch time   ·   dot at the last possible date','s');
+      result.textContent = n + ' readers learn the same bit. Exactly ' + n + ' launch dates and ' + n + ' transmitted bits are needed.';
+    });
+  },
+
+  bitdates() {
+    const f = new Fig('#f-bitdates',470,397,'Reachable readers on each launch date and the minimum bit count');
+    const result = $('#bd-result');
+    $('#f-bitdates').append(result);
+    on(['bd-d'], () => {
+      const d = val('bd-d'), X = i => 52+54*i, Y = i => 68+38*i;
+      f.clear();
+      f.text(36,28,'Time','s');
+      for (let i=1; i<=7; ++i) f.text(X(i),28,i,'m');
+      f.line(10,42,458,42);
+      for (let l=0; l<6; ++l) {
+        const last = 7-l, active = l<d;
+        f.text(36,Y(l)+5,l ? 2+l : 0,active?'m':'s');
+        f.line(X(1),Y(l),X(last),Y(l));
+        for (let i=1; i<=last; ++i) {
+          const end = i === 1 || i === last;
+          if (!active) f.add('circle',{cx:X(i),cy:Y(l),r:4,class:'ax'});
+          else f.dot(X(i),Y(l),end?8:4,end?'w':'tc');
+        }
+      }
+      f.line(10,284,458,284);
+      f.text(36,316,'Bits','s');
+      for (let i=1; i<=7; ++i) {
+        const single = i === 1 || i > 7-d;
+        f.text(X(i),316,single?1:2,single?'w':'');
+      }
+      f.dot(30,356,7,'w'); f.text(47,361,'Can receive a private reply','s','start');
+      f.add('circle',{cx:30,cy:382,r:4,class:'ax'}); f.text(47,387,'Date left out of this schedule','s','start');
+      result.textContent = d + (d===1?' date gives ':' dates give ') + (d+1) + ' readers a private channel. The minimum is ' + (13-d) + ' bits.';
+    });
+  },
+
+  ballcount() {
+    const f = new Fig('#f-ballcount',470,372,'Sharp radius of a sphere cover with a given number of balls');
+    const result = $('#bc-result');
+    $('#f-ballcount').append(result);
+    on(['bc-k'], () => {
+      f.clear();
+      const k = val('bc-k'), r = Math.floor(k/2), X = m => 36+22.6*m, Y = s => 313-243*(s-1);
+      const radius = m => Math.min(2, Math.max(2*k/m,1+r/m));
+      f.text(14,26,'Smallest radius','','start');
+      f.text(451,26,'k = ' + k,'w','end');
+      for (const level of [1,1.25,1.5,1.75,2]) {
+        f.line(X(.6),Y(level),X(18.6),Y(level));
+        f.text(41,Y(level)+4,level,'s','end');
+      }
+      for (let m=1; m<=18; ++m) {
+        if (m===1 || m%3===0) f.text(X(m),333,m,'m');
+        const x = X(m), y = Y(radius(m));
+        if (m === k) { f.line(x,49,x,60,'sig'); f.text(x,43,'k','w'); }
+        f.dot(x,y,m===k?7:5,m<=k?'w':'tc');
+      }
+      f.text(240,364,'Number of balls','s');
+      result.textContent = 'With ' + k + ' balls the radius must be 2. With ' + (k+1) + ' balls it can fall to ' + fmt(radius(k+1),3) + ' (rounded).';
+    });
+  },
+
   levels() {
     const f = new Fig('#f-levels', 470, 400, 'Allowed pairs, distance from the actual play and knowledge in each order');
     const result = $('#lv-result');

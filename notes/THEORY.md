@@ -171,6 +171,23 @@ Even recognizing a two-level order with free motion is that hard. [HARDNESS](HAR
 | that a missing signal will never arrive | never, in a [finite outcome](TRIPLES.md#statements) |
 | failure of conformal flatness, in general | the tests can be localized, or space is [closed with fixed shape](CLOSED.md) and all results are known |
 
+## Who can know what by a deadline?
+
+[Replaying exact knowledge](KNOWLEDGE.md) with freely chosen lines,
+dates and fresh slots distinguishes worlds as finely as read outcomes.
+Fix the sites of a sender and its readers instead. The ability to
+[pool the records](POOLING.md) now matters. In the Euclidean plane,
+with private coins, individual readers can always get exactly their
+causally consistent views from parallel launches at time zero. Let
+two compare their records and even one bit can take arbitrarily
+many dates. In a normed space the threshold for this change is a
+[covering number of the sphere](SPHERE-COVERS.md).
+
+With [separate senders](SENDERS.md) the available shared sources
+matter too. The [quantum comparison](KNOWLEDGE-COST.md) keeps the
+arrival rules fixed. It separates what is attainable with unrestricted
+finite words from the number of bits needed at a given deadline.
+
 ## What is known and what is new
 
 Known: causal order fixes a spacetime up to a local factor (Zeeman, Malament, Hawking, King

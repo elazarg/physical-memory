@@ -1,5 +1,10 @@
 # Can a message be private in the middle of a line?
 
+The [pooling and date results](POOLING.md) use the tests below.
+For separate words and interval audiences, a [matching](POOLING.md#interval-audiences)
+gives the exact minimum number of bits. The same code lets any
+consecutive group of readers compare its records.
+
 ## Three readers
 
 A sender is at 0. Three readers are at $-3,1,3$. The sender writes

@@ -22,6 +22,10 @@ when we may choose the registers?**
 * Allow [later launches](#when-later-launches-are-allowed) and this
   restriction disappears, even in moving worlds with horizons.
 
+For [pools of readers](POOLING.md#the-metric-test), ball containment
+becomes a cover by several balls. The corresponding date minimum has
+a dichotomy even at a fixed sender.
+
 ## The geometry of one release
 
 Write

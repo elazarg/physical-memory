@@ -181,6 +181,8 @@ covered, and what is still open.
 | How many levels of "everyone knows" suffice? | [KNOWLEDGE](KNOWLEDGE.md#how-deep-can-knowledge-go) | With two readers and $b\ge 1$ bits each, the worst case is $2^{b+1}-2$. A [single alternating sequence](KNOWLEDGE.md#one-order-of-nesting) can require one more level |
 | Which exact views can an informed sender arrange? | [DISCLOSURE](DISCLOSURE.md) | Common information determines deterministic messages. Private coins change the criterion. Choosing the order of readers on a line can be NP-complete |
 | How many release dates are needed? | [RELEASES](RELEASES.md) | Greedy scheduling is exact on geodesic spaces. Universal optimality for deterministic one-bit tests characterizes geodesic spaces among proper metrics. Finite metrics encode set cover |
+| What changes when readers can compare records? | [POOLING](POOLING.md) | At a fixed sender any uniform date bound collapses to one. In the plane two readers can force arbitrarily many dates for a single bit. On the line there is an exact tradeoff between bits and dates |
+| How many balls cover a sphere? | [SPHERE-COVERS](SPHERE-COVERS.md) | In a real Banach space, if $k\ge2$ balls centred on the sphere require radius two, then $m>k$ need at least $1+\max(2k-m,\lfloor k/2\rfloor)/m$. One space per $k$ attains all these bounds |
 | Does the order of knowledge recover causal order? | [VISIBILITY](VISIBILITY.md) | From one release exactly under a ball containment condition. With later launches an informed sender can realize all causally consistent views even with horizons |
 | How much space does one private bit per reader take? | [PRIVATE-BITS](PRIVATE-BITS.md) | With private coins and a common deadline, $2n-2$ bits suffice for $n\ge2$ distinct reachable sites in Euclidean space. With varying deadlines and $n\ge7$, the worst feasible minimum site count in three dimensions is $\lfloor n^2/4\rfloor$ |
 | What can several senders make known in one round? | [SENDERS](SENDERS.md) | Delete the unheard senders and check the connected components of the remaining shared sources. Exact classical criterion including prior reader data |
@@ -200,7 +202,8 @@ results from the notes. [The coverage list](../papers/LEAN.md) gives
 the statements and the scope of the proofs. These include the
 [graph lemma](NETWORKS.md#the-correspondence), the
 [theorem on other spacetimes](ALL-EVENTS.md#6-other-spacetimes) and
-several classical knowledge criteria. The quantum comparison and
+several classical knowledge criteria, including the finite pool
+bound, its amplification and the metric test. The quantum comparison and
 the complexity reductions for knowledge are on paper.
 
 The outstanding questions include whether [Share events](SHARE.md#in-motion-share-two-events)

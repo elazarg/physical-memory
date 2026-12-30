@@ -423,3 +423,4 @@ public import PhysicalMemory.KnowledgeLine
 public import PhysicalMemory.Snapshots
 public import PhysicalMemory.Senders
 public import PhysicalMemory.Visibility
+public import PhysicalMemory.ReleaseDates

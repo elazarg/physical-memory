@@ -16,9 +16,15 @@ That is where the two proposed papers meet.
 | [Illustrated introduction](explainer/index.html) | Run the examples in a browser. This is the early, self-contained introduction. |
 | [Research guide](notes/README.md) · [theory](notes/THEORY.md) | The model, the main statements and their scope |
 | [Research directions](notes/DIRECTIONS.md) | Open problems, later answers and experiments that distinguish the remaining possibilities |
-| [Core papers](papers/README.md) · [six companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
+| [Core papers](papers/README.md) · [eight companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
 | [Shortest tests](notes/TABLE.md) · [prior work](notes/PRIOR.md) | Evidence for individual claims and limits on priority claims |
 | [Reconstruction](notes/RECONSTRUCTION.md) | The precise inverse problem for closed spaces and the two branches of its proof |
+
+One way to follow the knowledge question is to ask whether
+[two readers may compare their records](notes/POOLING.md). In the plane
+that change can turn one release date into arbitrarily many, even for
+one bit. In general normed spaces it leads to a sharp bound on
+[covering a unit sphere](notes/SPHERE-COVERS.md).
 
 These are research drafts. Several arguments have been revised after errors
 were found. They still need independent mathematical review. The executable

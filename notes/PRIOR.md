@@ -384,6 +384,42 @@ Our law In between is also a density condition, on what two chains can tell apar
 with $n$ linear orders that realize them, form a Fraïssé class. For $n=2$ these are finite orders of events over a line with their
 light coordinates marked.
 
+## Pooling and covers
+
+The one-site ball condition on nontrivial proper geodesic spaces is
+the [shooting property, Definition 3.3](https://arxiv.org/pdf/1909.09106#page=8)
+of Barrera, Montes de Oca and Solis. Their two points are distinct.
+A third point on an extension gives the coincident case of the
+[metric test](POOLING.md#the-metric-test). Multiple excluded
+readers need simultaneous extensions. The amplification there
+does not assume properness or geodesics.
+
+[Wu, Liu and Kang, Theorem 1](https://arxiv.org/pdf/2302.03920#page=6)
+give a capacity region for distributed multi-user secret sharing
+with perfect privacy. See also the [journal article](https://doi.org/10.1109/TIFS.2024.3484666).
+They bound any group's demand by the storage the group can access
+outside another reader's range. When every channel reaches an
+interval, [the path argument](POOLING.md#interval-audiences) needs
+only the adjacent inequalities and gives a binary construction
+preserving every contiguous pool. The last count is the matching
+formula for an edge cover applied after duplicating vertices.
+
+[Whitley](https://doi.org/10.4153/CJM-1968-041-1) takes an infimum
+over arbitrary finite covers. The thickness-two case for separable
+spaces is treated by [Kadets, Shepelska and Werner, Theorem 1.1](https://arxiv.org/pdf/0902.4503#page=1).
+[Haller and Langemets, Lemma 2.1 and Proposition 2.3](https://arxiv.org/pdf/1401.3612#page=2)
+relate the sphere and covering formulations of octahedrality.
+[Deville](https://doi.org/10.1017/S0004972700004214) connects
+average roughness with diameters of convex combinations of weak-star
+slices. [Becerra Guerrero, López-Pérez and Rueda Zoca, Theorem 2.1](https://arxiv.org/pdf/1309.3866#page=2)
+give the full diameter-two characterization. Other comparisons
+are [Castillo, Papini and Simões](https://arxiv.org/abs/1307.4385)
+on covering radii and [Ciaci, Langemets and Lissitsin](https://arxiv.org/abs/2102.13525)
+on infinite cardinals. The [finite question here](SPHERE-COVERS.md)
+fixes just one number $k$, asks for the sharp radius at each larger
+number and keeps the individual slice weights. The search leaves
+priority for these quantitative statements unresolved.
+
 ## Searched only briefly
 
 - Comparing worlds by limits of clock changes ([CLOSURE](CLOSURE.md#comparing-worlds)).

@@ -29,6 +29,11 @@ space, allowing different deadlines.
 * With a common deadline $2n-2$ bits always suffice in any Euclidean
   dimension. The quadratic cost really uses different deadlines.
 
+With several release dates the [line tradeoff](POOLING.md#the-exact-tradeoff-on-a-line)
+gives the minimum bits for separate words, including unequal deadlines.
+The same bit count works when any contiguous group compares records.
+Testing every pair can change even feasibility.
+
 ## A bound independent of geometry
 
 An audience is the set of readers that hear a reply. We need, for

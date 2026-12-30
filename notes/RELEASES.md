@@ -15,6 +15,12 @@ of distinct dates, with any number of words sent in parallel at each.
 * On finite metric spaces just one bit and one reader kept ignorant
   already give the set cover problem.
 
+The [pooling theorem](POOLING.md) asks for the worst case over
+all requests at a fixed sender. A uniform finite bound is equivalent
+to universal feasibility at zero. The [date and bit formula](POOLING.md#the-exact-tradeoff-on-a-line)
+also gives the whole tradeoff in the example at the end of the next
+argument, including any intermediate budget of dates.
+
 ## Setup
 
 All parts are at rest in a metric space $X$. Travel time is distance.

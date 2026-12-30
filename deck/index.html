@@ -582,7 +582,7 @@
 <div><h3>Curvature</h3><p>Rockets and stars, negative curvature, and what one pause can measure. From <a class="to" href="#delays">slide</a>.</p></div>
 <div><h3>Moving threads</h3><p>Passing each other, testing a speed, echoes, horizons and three parts on a circle. From <a class="to" href="#moving">slide</a>.</p></div>
 <div><h3>Laws of space</h3><p>Six rules for all spaces, tides, changing shapes and waiting for replies. From <a class="to" href="#common">slide</a>.</p></div>
-<div><h3>Knowledge</h3><p>What a player can work out before a reply arrives, and what readers would learn together. From <a class="to" href="#knowledge">slide</a>.</p></div>
+<div><h3>Knowledge</h3><p>What players know and how many dates a pair of readers can force. From <a class="to" href="#knowledge">slide</a>.</p></div>
 </div>
 </div>
 </section>
@@ -1186,7 +1186,59 @@
 <p>This gives the fewest dates, whether or not we allow private random bits. To see why, move the cell towards its reader along a shortest path as the launch is delayed. It can keep serving that reader without reaching anyone new. In a space of finitely many sites this can fail. See RELEASES.md.</p></dialog>
 </div>
 <figure id="f-sharing"><figcaption id="sh-result" aria-live="polite"></figcaption></figure>
-<footer class="src"><span class="known">Known</span><span>Splitting a secret across several channels (Soleymani and Mahdavifar, 2018).</span><span class="new">Added here</span><span>On a line two readers can cover a whole group for one launch. See DISCLOSURE.md and <a class="to" href="#moreknowledge">slide</a>.</span><span class="sur">How surprising?</span><span>The outside readers can always recover Middle’s replies here. Privacy from the pair is impossible.</span></footer>
+<footer class="src"><span class="known">Known</span><span>Splitting a secret across several channels (Soleymani and Mahdavifar, 2018).</span><span class="new">Added here</span><span>On a line two readers can cover a whole group for one launch. See DISCLOSURE.md and <a class="to" href="#moreknowledge">slide</a>.</span><span class="sur">How surprising?</span><span>The outside readers can always recover Middle’s replies here. Privacy from the pair is impossible with this one launch at zero.</span></footer>
+</section>
+
+<section id="together" data-part="Further" data-chapter="Knowledge" data-needs="sharing">
+<div class="text">
+<h2>One bit can take many dates</h2>
+<p>Put two readers one unit either side of the sender in the plane. They must still be unsure of a bit at time 3, even with <b>both records together</b>. Each reader above the sender must learn it by its own deadline.</p>
+<div class="controls"><label>Readers above <input id="po-n" type="range" min="2" max="8" value="5"></label></div>
+<p>All stay still. A signal takes one time unit per unit of distance. Cells may go anywhere and pass on their bits at once. The launch times and cell sites are public.</p>
+<p>Each upper reader needs a reply that misses both ends. Its deadline leaves so little room that the cell must be close by. The bars bound the possible launch times. They do not overlap.</p>
+<p class="small">Test the two ends separately and private random bits let the sender do it all at time zero.</p>
+<button data-dlg>How the deadlines force the dates</button><dialog><form method="dialog"><h3>The two distances</h3><button>Close</button></form>
+<p>With n readers above the sender, put reader i at height y = i/n. Its distance to either end is D = √(1 + y²). Give it deadline t = 3 − D + e where e = 1/(16n). Launch at t − y through a cell right there. Both ends hear at 3 + e.</p>
+<p>For any reply reaching this reader and missing the ends, let r be the distance from the cell to the reader. It must arrive at the reader after t − e. The nearer end must be farther from the cell than D + r − e. Averaging the two squared distances bounds the nearer one by √(D² + r² + 2ry).</p>
+<p>Squaring gives r &lt; 5e. So the launch is less than 11e before t − y. The last possible dates differ by at least 1/n. This works for any n.</p>
+<p>In general fix the sender and a bound on how many readers may compare records. Prescribe exactly which inputs each reader can distinguish. A group must learn exactly what their prescribed answers together imply. Allow private coins and unlimited parallel channels. If one finite bound on dates works for all feasible requests, a single date at zero works for all of them. Otherwise each positive integer occurs as an exact minimum. See POOLING.md.</p></dialog>
+</div>
+<figure id="f-together"><figcaption id="po-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Knowledge from pooled records (Halpern and Moses, 1990).</span><span class="new">Added here</span><span>The plane example and the general rule in the box. Lean checked the rule for fixed finite group sizes. See POOLING.md.</span><span class="sur">How surprising?</span><span>The same two readers can force as many separate launch dates as we wish, even with unlimited bits per date.</span></footer>
+</section>
+
+<section id="bitdates" data-part="Further" data-chapter="Knowledge" data-needs="sharing together">
+<div class="text">
+<h2>The price of saving a date</h2>
+<p>Seven readers sit at positions 1 to 7 on a line. Each must learn just one bit of its own by time 9. All combinations are possible. The sender at zero may use private coins.</p>
+<div class="controls"><label>Dates allowed <input id="bd-d" type="range" min="1" max="6" value="3"></label></div>
+<p>Each row shows the readers still in reach. A cell can reach a group starting at the left end or ending at the right. A reader on an end can get a private reply.</p>
+<p>A reader never on an end needs two bits. One must be missed by the left neighbour and one by the right. Split its bit as on <a class="to" href="#sharing">slide</a>.</p>
+<p class="small">Even a group of consecutive readers can compare records safely. Allow any pair and everyone must get a private reply. Here that takes six dates.</p>
+<button data-dlg>Why the count is exact</button><dialog><form method="dialog"><h3>Count where each audience starts and ends</h3><button>Close</button></form>
+<p>Among the readers still in reach, a cell at or left of the sender reaches a prefix. A cell to the right reaches a suffix. All these audiences occur. Later dates only shorten the list from the right.</p>
+<p>Count one bit starting and one ending at each reader who never gets to an end. At reader 1 count only the ending bit. At every other reader who gets to an end count only the starting bit. No reply counts twice. Each long audience starts at 1 or ends at a reader who gets to an end.</p>
+<p>For n ≥ 2 readers at 1 through n, a common deadline greater than n and D ≥ 1 dates, this gives max(n, 2n − 1 − D) bits. The cells stay on the line. Each bit uses a separate channel. See POOLING.md for arbitrary deadlines and word lengths.</p></dialog>
+</div>
+<figure id="f-bitdates"><figcaption id="bd-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Capacity bounds for delivering private messages (Wu, Liu and Kang, 2024).</span><span class="new">Added here</span><span>Exact costs in dates and bits. For any list of interval audiences, a matching gives the minimum bits. See POOLING.md.</span><span class="sur">How surprising?</span><span>Each extra date saves a transmitted bit here, up to six dates. All the readers and deadlines stay fixed.</span></footer>
+</section>
+
+<section id="ballcount" data-part="Further" data-chapter="Knowledge" data-needs="together">
+<div class="text">
+<h2>How many balls cover a sphere?</h2>
+<p>Allow a different rule for length. A norm gives distances that scale with the picture and obey the triangle inequality. The unit sphere is all points at distance one from zero.</p>
+<p>Cover that sphere with closed balls. Their centres must be on it. Suppose that with <b>k balls</b> we cannot use a radius below two.</p>
+<div class="controls"><label>k <input id="bc-k" type="range" min="2" max="9" value="6"></label></div>
+<p>The dots show the smallest radius possible if we allow more balls and can choose the space. One space gives the whole curve. It uses infinitely many coordinates.</p>
+<p class="small">This question comes from trying to reach one reader while missing k others. In a real normed space a single date at zero always works for groups of up to k readers exactly under the radius-two condition.</p>
+<button data-dlg>Why a sphere enters</button><dialog><form method="dialog"><h3>Nearly as far away as possible</h3><button>Close</button></form>
+<p>Place the sender and intended reader at zero. Give that reader until time 2. A cell within the unit ball can reach it. Put k other readers on the unit sphere with deadlines just before time 3. To miss them all, the cell must be nearly two units from each of them.</p>
+<p>For every placement to allow this, no k balls centred on the sphere can cover it at radius less than two. The same condition suffices for all feasible requests with stationary parts, freely placed cells, private coins and groups of size at most k. All signals arrive. The group must learn exactly what its members’ prescribed answers imply.</p>
+<p>For m &gt; k ≥ 2 balls the sharp radius is the larger of 2k/m and 1 + ⌊k/2⌋/m. The first bound uses k directions. The second uses directions in opposite pairs. See SPHERE-COVERS.md for the argument that makes both bounds work simultaneously.</p></dialog>
+</div>
+<figure id="f-ballcount"><figcaption id="bc-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Whitley (1968) studied the infimum over all finite numbers of balls.</span><span class="new">Added here</span><span>The sharp bound at each number of balls, and the link to release dates. See SPHERE-COVERS.md.</span><span class="sur">How surprising?</span><span>Any fixed number can still need radius two even if the radii for larger numbers approach one.</span></footer>
 </section>
 
 <section id="levels" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
@@ -1370,16 +1422,16 @@
 </div>
 </section>
 
-<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing">
+<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates ballcount">
 <div class="wide">
 <h2>More results on knowledge</h2>
 <p>The schedule is public. Readers keep all replies through their deadlines. These are research drafts.</p>
 <div class="more">
 <div><h3>One informed sender</h3><dl>
-<dt>Several launches</dt><dd>With shortest paths a greedy rule gives the fewest dates. See the example on <a class="to" href="#sharing">slide</a>. <small>RELEASES.md</small></dd>
+<dt>Several launches</dt><dd>With shortest paths a greedy rule gives the fewest dates. See <a class="to" href="#sharing">slide</a>. Either one date always works or the worst cost is unbounded (<a class="to" href="#together">slide</a>). <small>RELEASES.md</small></dd>
 <dt>One launch</dt><dd>In Euclidean space take two reachable readers. Every cell heard by the first must reach the second exactly when a signal from the first decision can reach the second. A boundary can change this. <small>VISIBILITY.md</small></dd>
 <dt>Exact knowledge</dt><dd>Readers start with no data. A deterministic word can name what its audience should know in common. With coins, it suffices that seeing more words gives at least as much information, and seeing none gives none. <small>DISCLOSURE.md</small></dd>
-<dt>One private bit per reader</dt><dd>With coins, n readers at distinct reachable sites and a common deadline, 2n − 2 bits suffice for n ≥ 2. With different deadlines in three dimensions, eight readers can need 16 distinct cell sites. <small>PRIVATE-BITS.md</small></dd>
+<dt>One private bit per reader</dt><dd>With coins, n readers at distinct reachable sites and a common deadline, 2n − 2 bits suffice for n ≥ 2. With different deadlines in three dimensions, eight readers can need 16 distinct cell sites. For the exact price on a line see <a class="to" href="#bitdates">slide</a>. <small>PRIVATE-BITS.md</small></dd>
 </dl></div>
 <div><h3>Fixed labs and several senders</h3><dl>
 <dt>Placing the cells</dt><dd>On a line four demands can witness failure for one bit. Given allowed plays, placing cells with unchanged bits is easy for two decisions and NP-complete for three. <small>KNOWLEDGE.md</small></dd>

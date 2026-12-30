@@ -54,6 +54,7 @@ public import PhysicalMemory.KnowledgeLine
 public import PhysicalMemory.Snapshots
 public import PhysicalMemory.Senders
 public import PhysicalMemory.Visibility
+public import PhysicalMemory.ReleaseDates
 
 /-!
 # Audited statements from the research notes and slides
@@ -1275,6 +1276,28 @@ theorem knowledge_later {M : World} {I H : Type} [Finite I] [Finite H] (p : M.Li
     (s : M.clock p) (b : I → M.Line) (t : ∀ i, M.clock (b i)) (E : I → Setoid H) :
     Timed.Realizes p s b t E ↔ Timed.Causal p s b t E :=
   Timed.realizes_iff p s b t E
+
+/-- POOLING. For a fixed source, a uniform finite date bound is equivalent
+to one date at zero, even with sites chosen before the input partitions.
+Pools are K-tuples of readers with repetitions. -/
+theorem knowledge_release_bound {Y K : Type} [MetricSpace Y] [Finite K] [Nonempty K] (p : Y) :
+    Release.Bounded K p ↔ ∀ (I : Type) [Finite I] (b : I → Y) (t : I → ℝ),
+      ∃ m : Option (I × (K → I)) → Y, ∀ (H : Type) [Finite H] (E : I → Setoid H),
+        CausalViews p b t E → Release.Exact K (Release.View p b t (fun _ => 0) m) E :=
+  Release.bounded_iff_uniform p
+
+/-- POOLING. From one failed exclusion construct a task for each n.
+The upper bound uses n deterministic bits, the lower allows arbitrary
+finite words and private coins. -/
+theorem knowledge_many_dates {Y K : Type} [MetricSpace Y] [Finite K] [Nonempty K] (p : Y)
+    (h : ¬ Release.AtZero K p) (n : ℕ) : Release.Costs K p n :=
+  Release.costs h n
+
+/-- POOLING. Simultaneous near equality in the triangle inequalities,
+with no compactness or geodesic assumption. -/
+theorem knowledge_pool_metric {Y K : Type} [MetricSpace Y] [Finite K] [Nonempty K] :
+    Release.Extend K Y ↔ ∀ p : Y, Release.AtZero K p :=
+  Release.extend_iff
 
 end Knowledge
 

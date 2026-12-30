@@ -1,12 +1,12 @@
-# Six companion manuscripts
+# Eight companion manuscripts
 
 These working drafts develop the [research directions](../notes/DIRECTIONS.md).
 The [original program and geometry papers](README.md) give the two
-starting points. The six new papers can be read separately. Each one
-specifies which experiments can change between runs.
+starting points. Each companion can be read separately.
 
 For the knowledge question start with the three readers in `visibility.tex`.
-The quantum comparison in `knowledge.tex` keeps the apparatus fixed. For
+The pooled version in `pooling.tex` leads to a question about covering
+the unit sphere in `slices.tex`. The quantum comparison in `knowledge.tex` keeps the apparatus fixed. For
 the inverse problem start with Theorems 1.1–1.3 in `four-ticks.tex`. For
 the strongest failure of dimension recovery with ordinary time start with
 Theorem 1.1 in `regularity.tex`.
@@ -49,6 +49,49 @@ review and a priority check.
 [Visibility](../notes/VISIBILITY.md) ·
 [Release dates](../notes/RELEASES.md) ·
 [Private bits](../notes/PRIVATE-BITS.md)
+
+### One release or arbitrarily many · `pooling.tex`
+
+* With one stationary sender, freely placed stationary relays, private
+  coins and a fixed pool bound, Theorem 1.1 gives a dichotomy. Either
+  every causal request works at zero or every positive integer occurs
+  as a minimum number of dates. Each request must work across all
+  inputs. All signals arrive. Receipts include deadline ties.
+* Theorems 3.3–3.4 give the sharp finite bound and a one-bit test for
+  the number of sites on a proper space. Theorem 4.1 needs just two
+  excluded readers and one bit to force arbitrarily many dates on
+  the Euclidean plane. Theorems 5.1–5.2 show why moving the sender
+  can cost precisely one in the pool bound outside geodesic spaces.
+* Theorem 6.1 gives a matching formula for separate words when every
+  channel reaches an interval. The same cost serves contiguous pools.
+  For $n$ readers at $1,\ldots,n$ with a common deadline above $n\ge2$
+  and sender at zero, Corollary 6.3 gives $\max(n,2n-1-D)$ bits
+  with at most $D\ge1$ dates, for one bit each. Allow arbitrary pairs
+  and $n-1$ dates are necessary. Theorem 7.2 gives a separate minimax
+  statement for loss measured in units of time.
+
+[Pooling, geometry and date costs](../notes/POOLING.md) ·
+[Greedy scheduling](../notes/RELEASES.md)
+
+### How many balls cover a unit sphere? · `slices.tex`
+
+* Theorem 1.1 fixes $k\ge2$ and a nonzero real Banach space whose unit
+  sphere cannot be covered by $k$ balls of radius less than two with
+  centres on the sphere. With $m>k$ balls the radius must be at least
+  $1+\max(2k-m,\lfloor k/2\rfloor)/m$. One separable space per $k$
+  attains equality for every $m$. Corollary 1.2 inverts this formula.
+* Theorem 2.2 is a minimax identity using successive refinements of
+  weak-star slices. Theorem 3.1 gives sharp weighted bounds for sums
+  of these slices. A single equivalent norm on $\ell_1$ per $k$
+  attains all of them. Proposition 4.1 shows that the two weighted
+  functions together still leave the covering radii undetermined.
+* Theorems 5.2–5.3 express the worst timing loss through the same
+  slices and determine the sharp increase with pool size. Theorem 6.1
+  describes the entire interval of losses at fixed norm roughness.
+  The covers and weighted sums can be read independently of timing.
+
+[Proofs and examples](../notes/SPHERE-COVERS.md) ·
+[Prior work](../notes/PRIOR.md#pooling-and-covers)
 
 ### Exact knowledge from simultaneous messages with classical and quantum sources · `knowledge.tex`
 
@@ -148,17 +191,19 @@ review and a priority check.
 [Lean coverage](LEAN.md) lists the formal statements. See the
 `knowledge_` and `circle_` families in `Notes.lean`. In particular,
 formal results cover exact replay, the depth bounds, the channel tests,
-the single-release equivalence and uniform site bound, a classical
-edge-source criterion, the circle equivalences and positive three-line
+the single-release equivalence and uniform site bound, the finite
+pool dichotomy and metric test, a classical edge-source criterion, the circle equivalences and positive three-line
 results. The formal reconstruction theorem for untimed
 smooth products is an input to the clock paper. The clock, changing
-metric, regularity, release optimization and quantum bounds have
+metric, regularity, bit costs, sphere covers and quantum bounds have
 written proofs. The finite checks below exercise examples, calculations
 and constructions.
 
 | File stem | Checks for `./check.sh` | Where to concentrate a human review |
 |---|---|---|
 | `visibility` | `knowledge disclosure releases private_bits` | Postponing replies with pools. Exact replay across nonarrival and ties. |
+| `pooling` | `pooling` | Strict windows for unattained infima, completion of the star construction, endpoint incidences and contiguous pools. |
+| `slices` | `covers` | The quantifier order in the refinements, the common norm on $\ell_1$, and the scalar bound in the last example. |
 | `knowledge` | `senders knowledge_quantum` | Lemmas 5.6–5.7 and the change of measurement setting in the nine-bit bound. |
 | `four-ticks` | `four_ticks one_clock` | Normalization of collapsing round copies in Proposition 3.1. The distinction between a cut and a limit of cuts. |
 | `regularity` | `regularity` | Exclusion of shortcuts away from the intended edges. Uniform control at the Lipschitz endpoint. |
@@ -180,7 +225,7 @@ drawn by TeX. Each file uses `refs.bib` and builds independently.
 ```sh
 cd overleaf
 out=$(mktemp -d)
-for name in visibility knowledge four-ticks regularity changing cylinder
+for name in visibility pooling slices knowledge four-ticks regularity changing cylinder
 do
     mkdir "$out/$name"
     latexmk -pdf -halt-on-error -outdir="$out/$name" "$name.tex" || exit 1

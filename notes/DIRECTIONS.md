@@ -13,8 +13,13 @@ experiments and the spatial dimension can be recovered. Keep four
 short windows on one observer's life and the whole causal geometry
 comes back under the bounds below.
 
-The two other directions I would put first are the cost of measuring
-one shape parameter, and what three observers can do in flat space.
+For knowledge, start with [two readers comparing notes](POOLING.md).
+They can force as many dates as there are intended readers, even
+for one bit in the Euclidean plane. The same problem leads to
+[sharp bounds for covers of a sphere](SPHERE-COVERS.md).
+
+Two other directions are the cost of measuring one shape parameter
+and what three observers can do in flat space.
 For a memory-model experiment I would start with the unread register
 below.
 
@@ -290,14 +295,23 @@ This suggests fixing the apparatus and charging for resources.
   existence of shortest paths. Among proper metric spaces the greedy
   rule is always optimal for deterministic transmission of one bit
   exactly on geodesic spaces. For private coins without pooling the
-  metric criterion changes. What is the joint minimum cost in dates
-  and bits when each new launch carries a price?
+  metric criterion changes. With a fixed pool bound, either every
+  finite request works at zero or the minimum number of dates is
+  [unbounded](POOLING.md#one-date-or-arbitrarily-many). On the
+  [line](POOLING.md#the-exact-tradeoff-on-a-line) the exact price of
+  saving a date is known for independent words. What happens for
+  arbitrary partitions of one input?
+* For a real Banach space and $k\ge2$, universal one-date delivery to
+  pools of size at most $k$ is equivalent to $T_k=2$. One separable
+  space gives the [least possible radii](SPHERE-COVERS.md) for all
+  larger finite numbers of balls. Can one equivalent norm on $\ell_1$
+  realize all these radii for a fixed $k$?
 * With one informed sender, private coins and one bit intended for
   each reader, the [worst minimum site count](PRIVATE-BITS.md) in
   three dimensions with different deadlines is $\lfloor n^2/4\rfloor$
-  for $n\ge7$ feasible readers. What happens in the plane? What if
-  readers can pool their records? The [individual-view criterion](DISCLOSURE.md)
-  does not impose secrecy against groups.
+  for $n\ge7$ feasible readers. What happens in the plane? When all
+  audiences are intervals, [contiguous pools](POOLING.md#interval-audiences)
+  cost nothing extra. Pairs with a gap can force private channels.
 * With $n\ge3$ senders and [one reader for each omission](KNOWLEDGE-COST.md#one-reader-of-everything-and-one-for-each-omission),
   the cost of disclosing the parity of half an even input sum
   drops from $2n-1$ classical bits with shared randomness to $n$
@@ -329,7 +343,7 @@ This suggests fixing the apparatus and charging for resources.
 | What the detector measures | [Summed forces](NOTES.md), [visibility at a deadline](VISIBILITY.md), and [infinite runs](DIAMOND.md) change different parts of the experiment | Which observation can be implemented with a specified detector, timing resolution and run length? |
 
 The [companion manuscripts](../papers/FOLLOWUPS.md) develop the results
-on knowledge, clocks, regularity, changing spaces and the cylinder.
+on knowledge, sphere covers, clocks, regularity, changing spaces and the cylinder.
 The linked proofs are research drafts. [Lean coverage](../papers/LEAN.md)
 identifies the exact formal statements. In particular the changing
 histories, the clock results, extension of the sphere test to all
