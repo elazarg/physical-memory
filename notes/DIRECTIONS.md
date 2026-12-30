@@ -371,6 +371,14 @@ This suggests fixing the apparatus and charging for resources.
   without even knowing the state. What is the corresponding
   threshold for several helpers of prescribed sizes? Are
   fewer copies enough for independent Bell pairs on a graph?
+* [Linear records](WIDTHS.md) can have prescribed dependencies
+  using binary matrices even when every extension field fails.
+  Dimension five is the least possible over every finite field.
+  What is the minimum width of the four-plane example in odd
+  characteristic? For the non-Pappus $q$-matroid the limits
+  are now 9 and 40. For a direct sum, can the first successful
+  matrix width grow faster than the ground dimension when all
+  summands have scalar width two?
 * For [promised subgroup sums](SUBGROUP-SUMS.md), minimum alphabets
   force a common GHZ state of dimension determined by which quotient
   maps extend. Even classically it can help to report multiple sums

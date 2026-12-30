@@ -373,6 +373,62 @@ const init = {
         'B gives the second bit. C says whether the bits differ. Ignore A.';
     });
   },
+  widths() {
+    const f=new Fig('#f-widths',470,386,'Bits learned from two sums, with the four prescribed coincidences and the fifth pair that must reveal all twelve bits.');
+    const result=$('#wd-result');
+    $('#f-widths').append(result);
+    const planes=[[1,2],[4,8],[5,16],[10,19],[15,24]];
+    function mul(a,b,p) {
+      let c=0;
+      while(b) {
+        if(b&1) c^=a;
+        b>>=1; a<<=1;
+        if(a&(p===11?8:64)) a^=p;
+      }
+      return c;
+    }
+    function act(M,v) {
+      if(typeof M==='number') return mul(M,v,67);
+      const [a,b,c,d]=M,x=v&7,y=v>>3;
+      return (mul(a,x,11)^mul(b,y,11))|((mul(c,x,11)^mul(d,y,11))<<3);
+    }
+    const name=x=>[...'ABCDE'].filter((s,i)=>x&(1<<i)).join('');
+    on(['wd-scalar','wd-block'],()=>{
+      // Coefficient columns in F_2^12. C=B(A-B)^(-1)(I+A) in each case.
+      const [A,B,C]=$('#wd-scalar').checked?[2,5,46]:[[0,1,6,1],[5,1,3,4],[4,3,4,5]];
+      const cols=Array.from({length:32},(_,x)=>Array.from({length:6},(_,i)=>{
+        const v=1<<i, c=x&16?act(C,v):0;
+        return (c^(x&1?v:0)^(x&2?act(A,v):0))|((c^(x&4?v:0)^(x&8?act(B,v):0))<<6);
+      }));
+      function bits(x,y) {
+        const p=[];
+        for(let z of [...cols[x],...cols[y]]) while(z) {
+          const j=Math.clz32(z);
+          if(!p[j]) {p[j]=z;break;}
+          z^=p[j];
+        }
+        return p.filter(Boolean).length;
+      }
+      let ok=0,total=0;
+      for(let x=1;x<32;x++) for(let y=x+1;y<32;y++) if(y<(x^y)) {
+        total++;
+        const small=planes.slice(0,4).some(([u,v])=>x===u&&y===v);
+        if(bits(x,y)===(small?6:12)) ok++;
+      }
+      f.clear();
+      f.text(15,26,'Ask for','s','start');f.text(254,26,'Bits learned','s');f.text(456,26,'Goal','s','end');
+      f.line(5,44,465,44);
+      planes.forEach(([x,y],i)=>{
+        const b=bits(x,y), goal=i===4?12:6, pos=82+i*66;
+        f.text(15,pos+6,name(x)+'  /  '+name(y),'','start');
+        for(let j=0;j<12;j++) f.box(169+14*j,pos,11,j>=b?'ax':b===goal?'cell':'w');
+        f.text(359,pos+6,String(b),b===goal?'':'w');
+        f.text(456,pos+6,String(goal),'','end');
+        if(i!==4) f.line(5,pos+32,465,pos+32);
+      });
+      result.textContent=ok+' of '+total+' tests pass. '+(ok===total?'The fifth pair recovers the whole input.':'The last pair still gives just one record’s worth.');
+    });
+  },
   linking() {
     const f=new Fig('#f-linking',470,404,'Three teamings of a pentagon state, and Bell pairs attained compared with the cut bound.');
     const result=$('#lk-result'), names='HABCD';

@@ -3,7 +3,7 @@
 What information survives when an observer can repeat **any finite experiment**
 but cannot carry a clock or identify events across runs?
 
-The [twenty-four companion manuscripts](FOLLOWUPS.md) study what changes with a
+The [twenty-five companion manuscripts](FOLLOWUPS.md) study what changes with a
 clock, fixed laboratories, regularity bounds, a spatial circle, exact
 knowledge requirements or a limit on release dates. Two questions
 about privacy lead to sharp bounds for finite covers of a sphere
@@ -22,7 +22,9 @@ exact region for both classical words and quantum shares. Under
 privacy the graph of permitted settings tells which switches
 need an extra half bit. For a fixed stabilizer state the number of
 copies needed to serve many entanglement cuts is governed by
-crossings between the requested splits. Four drafts follow a question about qubits through equal local probabilities,
+crossings between the requested splits. Linear records lead to
+the first dimension in which matrix and field representations of
+$q$-matroids differ. Four drafts follow a question about qubits through equal local probabilities,
 consecutive losses, pure states and the capacity of quantum storage. The guide
 lists the files, the checks and the main arguments to review.
 

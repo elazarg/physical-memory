@@ -1556,6 +1556,26 @@
 <figure id="f-linking"><figcaption id="lk-result" aria-live="polite"></figcaption></figure>
 <footer class="src"><span class="known">Known</span><span>Four-qubit obstruction, Higuchi and Sudbery (2000).</span><span class="new">Added here</span><span>The sharp copy count for any split family. See LINKING.md.</span><span class="sur">How surprising?</span><span>Two copies can meet demands that one cannot.</span></footer>
 </section>
+<section id="widths" data-part="Further" data-chapter="Knowledge" data-needs="knowledge linking">
+<div class="text">
+<h2>Four coincidences force a fifth?</h2>
+<p>Encode twelve free bits into five six-bit records A to E. A reader asks for any two different sums. Add bit by bit, dropping carries. For example, AC means A plus C.</p>
+<p>Every nonempty sum must give six bits of information. In the first four rows, either answer must determine the other. Every pair inequivalent to these four must give all twelve bits.</p>
+<div class="controls">
+<label><input id="wd-scalar" type="radio" name="wd" checked> Field of 64 symbols</label>
+<label><input id="wd-block" type="radio" name="wd"> Binary matrices</label>
+</div>
+<p>Meeting the first four goals over the field always loses six bits in the last row. Mixing the bits with matrices makes <b>all the tests pass</b>.</p>
+<button data-dlg>Why the fifth?</button><dialog><form method="dialog"><h3>A linear dependence between determinants</h3><button>Close</button></form>
+<p>A field encoder starts with two free symbols. Each answer is a linear combination of them. Two answers determine both symbols exactly when the determinant of their coefficient columns is nonzero.</p>
+<p>In characteristic two the fifth determinant is the sum of the first four. When all four vanish the fifth must vanish too. This holds for any field extension of the binary field.</p>
+<p>With binary matrices, the calculation involves the difference XY − YX of two matrix products. That difference can be invertible. Six bits per record are necessary for this example.</p></dialog>
+<button data-dlg>Why 155 tests?</button><dialog><form method="dialog"><h3>Three ways to ask for the same information</h3><button>Close</button></form>
+<p>Five records give 31 nonempty sums. Among pairs of sums, asking for x and y gives exactly the same information as asking for x and x + y or y and x + y. Grouping these together leaves 31 × 30 / 6 = 155 tests. The figure computes all of them for each encoder.</p></dialog>
+</div>
+<figure id="f-widths"><figcaption id="wd-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Matrix and field representations can differ (Nistal, 2026).</span><span class="new">Added here</span><span>Five records are the first possible dimension. See WIDTHS.md.</span><span class="sur">How surprising?</span><span>Longer field symbols never suffice.</span></footer>
+</section>
 <section id="seven" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
 <div class="text">
 <h2>Seven labs. What can five learn?</h2>
@@ -1827,7 +1847,7 @@
 </div>
 </section>
 
-<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums parity majority algebraic precision switches private linking seven matroid">
+<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums parity majority algebraic precision switches private linking widths seven matroid">
 <div class="wide">
 <h2>More results on knowledge</h2>
 <p>Public schedules and fixed deadlines. For small errors see <a class="to" href="#parity">slide</a> and <a class="to" href="#majority">slide</a>. For gates and measurements see <a class="to" href="#algebraic">slide</a> through <a class="to" href="#private">slide</a>. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>

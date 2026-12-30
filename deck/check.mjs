@@ -189,6 +189,15 @@ function verifyCollections() {
     check(get('f-linking').querySelectorAll('circle').length===12,'pentagon teams '+id);
   }
   get('lk-x').click();
+  display('widths');
+  for(const [mode, expected] of [['scalar',154],['block',155]]) {
+    get('wd-'+mode).click();
+    check(get('wd-result').textContent.startsWith(expected+' of 155'), 'width tests '+mode);
+    const panel=get('f-widths');
+    check(panel.querySelectorAll('rect').length===60, 'width table '+mode);
+    check(panel.querySelectorAll('rect.cell').length===(mode==='scalar'?24:36), 'recovered bits '+mode);
+  }
+  get('wd-scalar').click();
   display('sums');
   for(let mask=0;mask<8;mask++) {
     ['sm-a','sm-b','sm-c'].forEach((s,i)=>get(s).checked=!!(mask&(1<<i)));

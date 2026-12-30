@@ -16,7 +16,7 @@ That is where the two proposed papers meet.
 | [Illustrated introduction](explainer/index.html) | Run the examples in a browser. This is the early, self-contained introduction. |
 | [Research guide](notes/README.md) · [theory](notes/THEORY.md) | The model, the main statements and their scope |
 | [Research directions](notes/DIRECTIONS.md) | Open problems, later answers and experiments that distinguish the remaining possibilities |
-| [Core papers](papers/README.md) · [twenty-four companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
+| [Core papers](papers/README.md) · [twenty-five companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
 | [Shortest tests](notes/TABLE.md) · [prior work](notes/PRIOR.md) | Evidence for individual claims and limits on priority claims |
 | [Reconstruction](notes/RECONSTRUCTION.md) | The precise inverse problem for closed spaces and the two branches of its proof |
 
@@ -84,6 +84,14 @@ obtain two Bell pairs. Allow all three and one copy fails.
 Two copies give four pairs every time. The exact
 worst-case copy count for pure stabilizer states depends on
 how many requested splits cross pairwise.
+
+There is a related question about [linear records](notes/WIDTHS.md).
+Encode twelve bits in five six-bit records. A reader asks
+for any two sums of records. Over a field, four specified
+dependencies force a fifth. Binary matrices can give exactly
+the four, with every other inequivalent pair revealing all
+twelve bits. Five records are the first dimension in which
+the two types of linear representation can differ.
 
 What if the carriers themselves are quantum? Give [seven labs](notes/LOCAL-STATES.md)
 one bit each and let all seven read a classical message together.

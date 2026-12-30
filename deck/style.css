@@ -77,9 +77,9 @@ td.y{background:var(--yes);color:var(--yesink);font-weight:500}
 #bp-out{min-width:4.8em;font-variant-numeric:tabular-nums}
 #bp-success{width:10em;min-width:4em}
 #parity .controls label{max-width:100%}
-:is(#algebraic,#precision,#labels,#switches,#private,#linking) .controls label{display:flex;align-items:center;gap:.5em}
+:is(#algebraic,#precision,#labels,#switches,#private,#linking,#widths) .controls label{display:flex;align-items:center;gap:.5em}
 #algebraic .controls input[type=range]{width:7em}
-:is(#algebraic,#precision,#labels,#linking) figcaption{min-height:2.7em}
+:is(#algebraic,#precision,#labels,#linking,#widths) figcaption{min-height:2.7em}
 #majority svg text.vt-kept{font-variant-numeric:tabular-nums}
 .pairchoices label{cursor:pointer;padding:.18em .2em}
 .pairchoices label:has(input:checked){color:var(--ink);background:var(--yes);border-radius:.25em}
