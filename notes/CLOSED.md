@@ -1,8 +1,8 @@
-# In a closed universe the results do show local curvature
+# In a closed space of fixed shape the results do show local curvature
 
 [UNIVERSAL](UNIVERSAL.md) shows that the complete list of finite results need not tell
 whether light cones are bent anywhere. Its example is an infinite space with infinitely many
-handles. **In a closed universe the list does tell.** The trick is one event that has nothing
+handles. **With ordinary time over a smooth closed space the list does tell.** The trick is one event that has nothing
 to do with a long row of experiments.
 
 Two events with no signal between them are never far apart in time if space is closed. If the
@@ -17,9 +17,10 @@ the experiment is possible at any size.
 | $N$ closed | yes, below |
 | $N$ complete and infinite | [not in general](UNIVERSAL.md) |
 
-No single result shows it in either case. Every finite list of possible results is also
+The class of alternatives matters. Every finite list of possible results is also
 [possible](UNIVERSAL.md#from-distances-to-every-order) in some complete hyperbolic space,
-closed if $d=2$, and there no light cone is bent.
+closed if $d=2$, and there no light cone is bent. Against flat tori alone,
+[one order suffices](LIFTS.md) in each fixed spatial dimension $d\ge3$.
 
 ## Setting
 
@@ -61,10 +62,14 @@ Now use Theorem 1. For the last sentence, $\mathbb R\times N$ is conformally fla
 $N$ has constant curvature ([STATIC](STATIC.md#reduction-to-constant-curvature)). $\square$
 
 The number $k$ depends on the space. In a flat torus with shortest loop $s$ whatever lasts
-less than $s/4$ looks like Minkowski space, so $\sigma[k]$ does not occur for $k\ge8D/s$. In a
-three-dimensional torus with one short loop and long other loops, a
-[larger $k$ does occur](CYLINDER.md). So a single result never proves that light cones are
-bent. It takes the knowledge that *every* $k$ is possible.
+less than $s/4$ looks like Minkowski space, so $\sigma[k]$ does not occur for $k\ge8D/s$.
+Conversely, for any fixed $k$ in dimension three, place the [43 events on a flat
+cylinder](CYLINDER.md), add the two tips and repeat $k$ times with large enough gaps.
+Place $z$ far enough along an unbounded direction to miss the whole row in both directions.
+Now close up both unbounded directions with periods greater than twice the coordinate
+spread of these finitely many events. Every distance stays the same. Thus no fixed $k$
+in this family rules out all flat three-tori. [LIFTS](LIFTS.md) uses a different order
+that does.
 
 **Proposition 3 (time without a clock).** For a finite order $\sigma$ that occurs in
 $\mathbb R\times N$ let $T_k$ be the infimum time in which $k$ copies of $\hat\sigma$ can run
@@ -187,8 +192,14 @@ Run `.venv/bin/python -B checks/closed_check.py` (about 1 second).
   relations used in the proof. The first has order dimension above two, so it does not fit
   on an open line. For $S^2$ the impossibility rests on the proof.
 
-## Not settled
+## When the shape changes
 
-Do two closed universes that change with time and have the same finite outcomes agree up to
-clocks? There the events unrelated to one event can go on for ever, and the arguments fail.
-For ordinary time [the answer is yes](COLLAPSE.md).
+Do two closed universes that change with time and have the same finite
+outcomes agree up to clocks? [No, even if there is a uniform upper
+bound on travel times](CHANGING.md). In Theorem 1 the event $z$
+can change with $k$. Moving the copies back to time zero uses the
+fixed shape. [Fixing a single reference event](CHANGING.md#a-single-reference-event-brings-back-dimension)
+recovers the dimension argument in the changing examples.
+With arbitrarily fine ticks on [one fixed clock interval](ONE-CLOCK.md)
+the full conformal geometry can be recovered in spatial dimension
+at least two. In the static case a clock at rest gives the size too.

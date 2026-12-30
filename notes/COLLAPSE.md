@@ -406,8 +406,15 @@ of Lemma 6 on a common finite example. The limits of finite placements are proof
 ## Not settled
 
 1. How large must an experiment be that separates two given closed spaces? The proof gives no bound.
-2. Closed universes whose shape changes with time. A plane wave gives no contradiction
-   without the symmetry in time, and the target estimates here assume a static product.
+2. Closed universes whose changes repeat with a fixed period and
+   $W_{abcd}W^{abcd}$ vanishes everywhere. The general changing
+   case has a [negative answer](CHANGING.md), even for two analytic
+   histories with no horizons. [REPETITION](REPETITION.md) gives a
+   positive result for periodic targets in equal spatial dimension
+   at least three when this scalar is nonzero at one source event.
+   In spatial dimension two use a nonzero Cotton tensor instead.
+   The [changing target estimates](CHANGING-CONES.md) use
+   normal coordinates at one tip.
 
 Two spaces of the same dimension with variable curvature are either the same up to scale, or each allows an outcome that the other
 excludes. This is the theorem for inclusions, used in both directions.

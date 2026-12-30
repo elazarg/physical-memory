@@ -25,6 +25,13 @@ tensor. In the first assertion the smooth metrics depend on the budget.
 For any fixed two smooth closed spaces that differ in shape, some finite
 program distinguishes them by [reconstruction](RECONSTRUCTION.md).
 
+For finite orders with freely chosen events the later
+[regularity theorem](REGULARITY.md) keeps the new metric uniformly
+close even in $C^{1,\alpha}$ for each prescribed $0<\alpha<1$.
+It does not supply the arbitrary finite distance tables used below
+for stationary parts. Lipschitz first derivatives suffice to recover
+dimension from all finite orders.
+
 The geometric arguments are written proofs, unrefereed. [Lean checks](#checks)
 the passage from approximate Hamming tables to orders and read outcomes.
 

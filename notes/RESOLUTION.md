@@ -332,6 +332,11 @@ relation and three for each required miss in one direction, and $E_{p,q}$ has $O
 
 ## Open
 
+With four timed operations [TICK-COST](TICK-COST.md) gives a
+different measurement problem on round spheres. A similar component
+count bounds total cost, but the optimum question count there is
+exact, including one extra question forced by transcendence.
+
 Are two of these tori at distance $2^{-b}$ always distinguished by an order of size polynomial in $b$?
 The experiment above writes $q$ in unary, by repeating one figure. That small orders can
 force [positions with exponentially many digits](HARDNESS.md) suggests that shorter experiments exist. Such

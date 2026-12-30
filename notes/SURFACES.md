@@ -18,6 +18,9 @@ This recovers topology, without claiming that homeomorphic surfaces
 give the same results. Even smooth metrics on the same surface can be
 [distinguished](RECONSTRUCTION.md). The analogue for topology in
 dimension three [fails with just one exceptional point](ONEPOINT.md).
+It also [fails for smooth changing spaces](CHANGING.md). The
+[surface result survives](#when-the-surface-changes-with-time) even
+when a smooth metric changes with time and signals can be lost.
 
 ## A program for a graph
 
@@ -189,6 +192,85 @@ distance. The graph $H$ can depend on the higher-dimensional metric.
 The topological inputs here are the standard triangulation and
 regular neighborhood facts for surfaces. See
 [Colin de Verdière's notes on embedded graphs](https://monge.univ-eiffel.fr/~colinde/cours/all-algo-embedded-graphs.pdf).
+
+## When the surface changes with time
+
+**Theorem.** Let spacetime be smooth, connected and globally hyperbolic
+with a compact Cauchy surface $X$. Allow freely moving threads and
+registers on inextendible timelike curves. Signals may never arrive.
+If $\dim X=2$, the same one-write programs determine the homeomorphism
+type of $X$, including among spacetimes of other positive spatial
+dimensions. No common clock, marked event or bound on travel times is
+needed.
+
+By [Bernal and Sánchez, Theorem 1.1](https://arxiv.org/pdf/gr-qc/0401112#page=2),
+after a conformal change we can write the metric as $-dt^2+h_t$ on
+$\mathbb R\times X$. The verticals are timelike. Here are the two
+changes in the graph criterion.
+
+**From reads to a drawing.** Every write has a landing event $p_i$,
+since its own singleton reader saw it. Let $f_i(x)$ be the first
+time $p_i$ can signal the vertical at $x$, allowing $+\infty$.
+These functions are continuous into the extended reals. A bounded
+subsequence of arrivals gives a reach at the limit by closedness of
+causality. Every time strictly after a finite arrival gives a timelike
+reach, which persists nearby. As above, at the last read of a one,
+all requested signals have arrived and all excluded ones are absent.
+Thus all requested $f_i$ are finite there and strictly below every
+excluded one.
+
+Use the same open sets $C_i$ and $U_{ij}$, requiring the winning time
+to be finite. Trace a first-arriving causal path from $p_i$ to the
+vertical over a singleton witness, backwards in spatial projection.
+Every point on the path is reached by $i$. If anyone else could reach
+that point by then, they could follow the rest of the path and tie or
+win at the witness. Thus the projection stays in $C_i$. For a pair
+witness follow both paths. No outside label can reach either path by
+the time of passage, so their projections join the sites in $U_{ij}$.
+The disjointness and contraction argument above draws the successful
+graph. It works on a circle as well, where every minor has degree at
+most two.
+
+**From a drawing to reads.** Use a piecewise smooth drawing $z$ and
+the fixed auxiliary distance $d_0$ of $h_0$. Such drawings suffice
+for the triangulation graphs and the higher-dimensional examples.
+Give each abstract edge length one as above. On a small compact slab
+about zero,
+$$
+ \tfrac14 h_0\le h_t\le 4h_0 .
+$$
+Take a fine $a$-net on the drawing, including its vertices. Use
+vertical writers and registers at those sites, with write times
+$|t_i|<a$ so close to zero that each site wins at itself. Every
+drawing point is reached by time $3a$, by walking a shortest $h_0$
+route at speed $1/2$. Every first arrival started within $8a$ in
+$d_0$, since its speed is at most two. Take $a$ small enough that
+this implies the same $1/20$ localization in the abstract graph as
+above. All these paths are in the slab. By compactness we can take $a$
+so small that each winning path lies in a causally convex normal
+neighborhood of its reception event.
+
+Offsets can again avoid all triple ties **for first** along the
+drawing. A tie at $(T,z(u))$ with three labels gives three short
+null segments to that event. No segment is constant since a site
+wins strictly at itself. For each source vertical, the emission
+time for a short null segment is a smooth function of the receiving
+event locally, by the implicit function theorem on the signed squared
+interval. Its derivative in emission time is a nonzero null covector
+evaluated on a timelike tangent. Hence the three offsets at such a
+tie lie in the image of a locally smooth map of only two variables
+$(T,u)$, on each smooth piece. Countably many such charts suffice.
+These images have three-dimensional measure zero, so the forbidden
+offsets in the full box have measure zero too.
+
+The first-place ties now give a successful graph. Perform each
+reader's reads on a vertical in its strict gap. The connectivity and
+minor construction above still applies, since the sets of winners
+along a trace are closed. The Euler characteristic and equality
+arguments then distinguish the surfaces. Any space of dimension at
+least three can supply drawings excluded by the given surface, and
+the surface can supply a vertex of degree three, excluded on a circle.
+This proves the theorem.
 
 ## Checks
 

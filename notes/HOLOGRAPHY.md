@@ -20,7 +20,7 @@ test whether our world is made of strings.
 |---|---|
 | [Threads at the edge learn nothing by using cells inside](#cells-inside-can-be-replaced-by-logs) | proved, given that the interior has no shortcuts |
 | [Two flashes swap the lead at most twice round a ring](#a-ring-two-flashes-swap-the-lead-at-most-twice) | proved, no law of gravity assumed |
-| [Three or more dimensions inside: order alone excludes nothing](#more-dimensions-order-alone-excludes-nothing) | sketch |
+| [Three or more dimensions inside: order alone excludes nothing](#more-dimensions-order-alone-excludes-nothing) | written proof for strict finite orders with a static edge, without an energy condition |
 | [Round samples: no echo before half a turn](#a-round-sample-no-echo-before-half-a-turn) | proved from the null energy condition and the theorem of Gao and Wald |
 | [A ring: no echo beats the edge signal that goes the long way](#uneven-interiors) | first order, and numerically for round interiors |
 
@@ -100,18 +100,19 @@ before $a$ or $c$ is heard.
 
 ## More dimensions: order alone excludes nothing
 
-**Claim.** Let the interior have at least three dimensions of space. Take any finite order between
-events at the edge and hidden events that agrees with the edge's own order. Then some spacetime
-inside has exactly this order, with no shortcuts.
+**Theorem.** Give a compact connected smooth spatial manifold of dimension
+at least three a connected boundary $Y$ with metric $h$. The edge spacetime
+is $-dt^2+h$. Prescribe finitely many edge events with no light contacts,
+and any finite strict order extending their order, with no extra relations
+between edge events. The extra events are hidden. There is a smooth
+time-dependent metric inside realizing the order with no light contacts
+and **no shortcuts between any two points of the edge**, at any time.
 
-*Sketch.* Give each hidden event a time after everything it must have heard from and before
-everything that must hear from it. This is possible because the order adds no relation between
-edge events. Make signals inside very slow, except in a thin tube for each required
-relation, open only when it is used. In three dimensions the tubes can avoid one another. In two
-they cannot, and that is Theorem 2.
-
-I did not write out the smoothing near the edge. These spacetimes will usually break the
-energy condition. **Which finite orders remain if that condition is required is open.**
+This concerns causal geometry on a manifold with timelike boundary.
+No field equations or energy conditions are assumed. The construction
+uses fast routes as in [FIXED-LABS](FIXED-LABS.md), with a static strip
+to protect all unmarked edge events as well. [Details and proof](BOUNDARY.md).
+**Which orders remain if an energy condition is imposed is open.**
 
 ## A round sample: no echo before half a turn
 

@@ -8,8 +8,9 @@ equality of the outcomes imply isometry?
 **It does.** This note reduces the question to whether finite placements can
 collapse an open region in the limit. [COLLAPSE](COLLAPSE.md) shows that they
 cannot, unless the curvature is constant, and that case is settled in
-[SPACEFORMS](SPACEFORMS.md). A time-dependent universe, an
-infinite space or a restriction on the travelers is a change of problem.
+[SPACEFORMS](SPACEFORMS.md). In a [time-dependent universe](CHANGING.md)
+the answer can fail even with compact space and complete clocks.
+An infinite space or a restriction on the travelers also changes the problem.
 
 Smoothness matters even for a static product. In dimension at least three
 [one exceptional point](ONEPOINT.md) can hide the topology and dimension
@@ -169,3 +170,7 @@ Thus the question is whether equal finite results always allow
 **one sequence avoiding that collapse on every open region at once**.
 [COLLAPSE](COLLAPSE.md) shows that for a space without constant curvature
 **no** sequence has a limit with such a collapse.
+If one thread can use arbitrarily fine ticks in a short prescribed
+interval, [two readings](ONE-CLOCK.md#two-readings-give-a-regular-open-set)
+exclude collapse near the clock. This gives a direct proof for the
+clock version even for changing distances.
