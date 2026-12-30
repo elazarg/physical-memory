@@ -64,6 +64,8 @@ table{border-collapse:collapse;margin:0 0 .7em}
 td.y{background:var(--yes);color:var(--yesink);font-weight:500}
 .controls{display:flex;flex-wrap:wrap;gap:.3em 1.3em;margin:0 0 .6em;align-items:end}
 .controls label{font-size:.86em;color:var(--soft);display:grid;gap:2px}
+:is(#knowledge,#sharing,#levels) .controls label{display:flex;align-items:center;gap:.6em}
+:is(#knowledge,#sharing,#levels) figcaption{min-height:2.7em}
 input[type=range]{width:10.5em;accent-color:var(--cell);height:24px;margin:0}
 button{font:inherit;font-size:.88em;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
 button:hover{border-color:var(--soft)}

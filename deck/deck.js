@@ -71,6 +71,250 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
 const SEVENTEEN = ['Wy1 Wx1 Rx2 Wx3 Ry2 Rz0', 'Wz2 Rx1 Wx2 Rx3 Rz3 Ry0', 'Wz1 Wy2 Rx1 Rz2 Wz3'];
 const init = {
+  circleorders() {
+    const f = new Fig('#f-circleorders', 476, 407, 'Three flashes, three listeners and a clockwise list of the six events.');
+    const result = $('#co-result'), edges = ['AU','BU','BV','CV','CW','AW'];
+    $('#f-circleorders').append(result);
+    const related = (x,y) => x === y || edges.includes(x+y) || edges.includes(y+x);
+    const triples = edges.flatMap(([x,y]) => [...'ABCUVW'].filter(z => !related(x,z) && !related(y,z)).map(z => [x,y,z]));
+    on(['co-triple','co-swap'], () => {
+      const list = $('#co-swap').checked ? 'AWBCUV' : 'AWBUCV';
+      const dist = (x,y) => (list.indexOf(y) - list.indexOf(x) + 6) % 6;
+      const passes = ([x,y,z]) => dist(x,y) < dist(x,z);
+      const current = triples[val('co-triple')-1], [a,b,c] = current;
+      const point = x => [88+150*('ABCUVW'.indexOf(x)%3), 'ABC'.includes(x) ? 125 : 35];
+      const clock = (i,r=96) => [238+r*Math.sin(i*Math.PI/3),268-r*Math.cos(i*Math.PI/3)];
+      const label = (x,[u,v]) => {
+        const color = x === c ? 'r' : [a,b].includes(x) ? 'w' : '';
+        f.dot(u,v,16,'shade');
+        f.text(u,v+5,x,color);
+      };
+      f.clear();
+      for (const [x,y] of edges) {
+        const [u,v] = point(x), [r,s] = point(y), highlighted = a === x && b === y;
+        const t = 18/Math.hypot(r-u,s-v);
+        f.line(u+(r-u)*t,v+(s-v)*t,r-(r-u)*t,s-(s-v)*t,highlighted?'sig':'ax',highlighted?'sig':'ink');
+      }
+      for (const x of list) label(x,point(x));
+      f.line(22,153,454,153);
+      for (let i=0; i<6; i++) {
+        const active = dist(a,list[i]) < dist(a,b);
+        f.poly(Array.from({length:19}, (_,j) => clock(i+.20+j/30)),active?'sig':'ax')
+          .setAttribute('marker-end','url(#f-circleorders-'+(active?'sig':'ink')+')');
+        label(list[i],clock(i));
+      }
+      f.text(238,262, 'Start at '+a);
+      f.text(238,290, passes(current) ? b+' before '+c : c+' before '+b, passes(current)?'w':'r');
+      const count = triples.filter(passes).length;
+      result.textContent = a+' → '+b+' with '+c+' unrelated to both. '+(passes(current)?'This triple passes. ':'This triple fails. ')+count+' of '+triples.length+' pass with this list.';
+    });
+  },
+
+  threechains() {
+    const f = new Fig('#f-threechains', 480, 407, 'Three parts travel clockwise while the flashes travel in both directions.');
+    const result = $('#tc-result');
+    $('#f-threechains').append(result);
+    const clock = (u,r=135) => [240+r*Math.sin(u*Math.PI/3),198-r*Math.cos(u*Math.PI/3)];
+    const angle = (x,y) => Math.min(Math.abs(x-y),6-Math.abs(x-y));
+    on(['tc-time'], () => {
+      const t = val('tc-time'), parts = [0,2,4], moved = t/2;
+      f.clear();
+      f.dot(240,198,135,'ax');
+      parts.forEach((p,i) => {
+        f.dot(...clock(p),5,'r');
+        f.text(...clock(p,162),'ABC'[i],'r');
+        f.poly(Array.from({length:61}, (_,j) => clock(p+moved*j/60)), 'th');
+        if (t>0) for (const sign of [-1,1]) {
+          const r = 104+10*i;
+          f.poly(Array.from({length:61}, (_,j) => clock(p+sign*t*j/60,r)), 'sig').setAttribute('marker-end','url(#f-threechains-sig)');
+        }
+        f.dot(...clock(p+moved),8,'tc');
+        if (t === 2) f.text(...clock(p+moved,162),'UVW'[i]);
+      });
+      f.text(240,186,'Time '+fmt(t,2));
+      f.text(240,215,'Speed ½','s');
+      f.line(70,389,103,389,'th'); f.text(114,394,'Parts','','start');
+      f.line(238,389,271,389,'sig','sig'); f.text(283,394,'Flashes','w','start');
+      const heard = parts.map(p => parts.map((q,i) => angle(p+moved,q)<=t+1e-12?'ABC'[i]:'').join(''));
+      result.textContent = 'Flashes received by each part in turn, starting with the one that sent A. '+heard.join('  ·  ')+'.'+(t===2?' Each pair occurs once.':'');
+    });
+  },
+
+  replies() {
+    const f = new Fig('#f-replies', 480, 414, 'Time runs upward. A and B can wait for two replies from the same third cell.');
+    const result = $('#rp-result'), X = x => 82 + 79*x, T = t => 363 - t*53;
+    $('#f-replies').append(result);
+    on(['rp-z','rp-side'], () => {
+      const extra = $('#rp-z').checked, z = $('#rp-side').checked?2.5:1.5;
+      const sites = {A:0, B:4, x:0, y:4, z};
+      const delay = (a,b) => Math.abs(sites[a]-sites[b]);
+      $('#rp-extra').style.opacity = extra ? 1 : .32;
+      $('#rp-extra').style.textDecoration = extra ? '' : 'line-through';
+      $('#rp-side').disabled = !extra;
+      const ops = [op('A',0,'W','x',1),op('B',0,'W','y',1)];
+      if (extra) for (const th of 'AB') ops.push(op(th,.4,'W','z',1));
+      for (const th of 'AB') ops.push(op(th,.6+(extra?2*delay(th,'z'):0),'R',th==='A'?'y':'x'));
+      const reads = simulate(ops,delay).slice(-2);
+      f.clear();
+      f.line(24,T(0),24,T(6.1),'ax','ink'); f.text(24,27,'time','s');
+      for (let i=0;i<=6;i++) {
+        f.text(15,T(i)+5,i,'s','end');
+        f.line(24,T(i),X(4),T(i));
+      }
+      if (extra) {
+        f.line(X(z),T(0),X(z),T(6),'ax');
+        f.text(X(z),T(6)-14,'z');
+      }
+      ['A','B'].forEach((th,i) => {
+        const x = X(sites[th]), side = i ? 1 : -1;
+        f.line(x,T(0),x,T(6),'th');
+        f.text(x,T(6)-14,th+' at '+'xy'[i]);
+        f.line(x,T(0),X(4-sites[th]),T(4),'rd','rd');
+        f.dot(x,T(0),5,'tc');
+        f.text(x,T(0)+27,'xy'[i]+' ← 1','m');
+        if (extra) {
+          const arrive = .4+delay(th,'z');
+          f.line(x,T(.4),X(z),T(arrive),'sig','sig');
+          f.line(X(z),T(arrive),x,T(2*arrive-.4),'sig','sig');
+          f.dot(X(z),T(arrive),4,'w');
+          f.text(X(z)+(arrive<2?-1:1)*(z<2?-1:1)*16,T(arrive)+5,arrive<2?'1st':'2nd','s halo',((arrive<2)===(z<2))?'start':'end');
+        }
+        const t = ops.at(-2+i).t;
+        f.dot(x,T(t),6,'tc');
+        f.text(x+side*13,T(t)+5,'yx'[i]+' → '+reads[i],'m halo',i?'start':'end');
+      });
+      result.textContent = 'Dashed lines show when news of x and y arrives. '+(extra?'The solid paths to z and back make '+(z<2?'B':'A')+' read 1.':'Both reads finish before news arrives.');
+    });
+  },
+
+  knowledge() {
+    const f = new Fig('#f-knowledge', 470, 394, 'Arrival times and the possible plays in Bob’s view');
+    const result = $('#kn-result'), X = t => 51 + t * 21;
+    $('#f-knowledge').append(result);
+    on(['kn-time', 'kn-copy'], () => {
+      const t = val('kn-time'), copy = $('#kn-copy').checked;
+      f.clear();
+      f.text(15, 21, 'Alice writes  →  cell  →  Bob', '', 'start');
+      f.text(450, 21, 'time ' + t, 'w', 'end');
+      f.add('rect', {x: X(0), y: 40, width: X(t)-X(0), height: 125, rx: 5, class: 'shade'});
+      f.line(X(t), 38, X(t), 168, 'sig');
+      [[0,8,17],[4,6,9]].forEach(([start,cell,end], i) => {
+        const y = 74 + 62*i;
+        f.text(17, y+5, i ? 'y' : 'x', 'm');
+        f.line(X(start), y, X(end), y, 'ax');
+        f.line(X(start), y, X(Math.min(t,end)), y, 'sig');
+        f.dot(X(start), y, 5); f.box(X(cell), y, 11); f.dot(X(end), y, 6, t >= end ? 'w' : 'tc');
+        for (const v of [start,cell,end]) f.text(X(v), y-13, v, 'm halo');
+        f.text(449, y+5, t >= end ? '1' : '?', 'm');
+      });
+      f.text(39, 201, 'x', 'm'); f.text(99, 201, 'y', 'm'); f.text(147, 201, 'At Bob’s decision', 's', 'start');
+      let count = 0;
+      for (let i = 0; i < 4; i++) {
+        const x = i >> 1, y = i & 1, y0 = 238 + i*42;
+        const allowed = !copy || x === y, possible = allowed && (t < 9 || y) && (t < 17 || x);
+        const why = !allowed ? 'excluded by the rule' : !possible ? 'ruled out by a reply' :
+          i === 3 ? 'possible  ·  actual play' : 'possible';
+        if (possible) { count++; f.add('rect', {x:10, y:y0-21, width:442, height:34, rx:6, class:'shade'}); }
+        f.text(39, y0, x, possible ? 'm' : 's'); f.text(99, y0, y, possible ? 'm' : 's');
+        f.text(147, y0, why, possible ? 'w' : 's', 'start');
+      }
+      result.textContent = count === 1 ? (t < 17 ? 'The copy rule lets Bob infer x from y. The reply for x is still on its way.' :
+        'Both replies have arrived. Only the actual play remains possible.') :
+        count + ' plays remain possible. Bob ' + (t < 9 ? 'knows neither value.' : 'knows y. Either value of x still fits.');
+    });
+  },
+
+  sharing() {
+    const f = new Fig('#f-sharing', 470, 394, 'The three records and what the two outer records imply together');
+    const result = $('#sh-result'), X = x => 235 + 54*x;
+    $('#f-sharing').append(result);
+    on(['sh-time'], () => {
+      const t = val('sh-time'), sites = [-1.5,2], labs = [-3,1,3];
+      f.clear();
+      f.text(15, 21, 'This play has r = 0 and z = 1', '', 'start'); f.text(450, 21, 'time ' + t, 'w', 'end');
+      f.line(17, 82, 453, 82);
+      [-3,-1.5,0,1,2,3].forEach(x => {
+        if (sites.includes(x)) f.box(X(x),82,14); else f.dot(X(x),82,6);
+        f.text(X(x), 110, x === -1.5 ? '−1½' : x === -3 ? '−3' : x, 'm');
+        f.text(X(x), 61, ['Left','r','sender','Middle','sum','Right'][[-3,-1.5,0,1,2,3].indexOf(x)], 's');
+      });
+      f.text(15, 159, 'Record', 's', 'start'); f.text(206,159,'r','s'); f.text(274,159,'sum','s'); f.text(391,159,'possible z','s');
+      const arrivals = labs.map(x => sites.map(m => Math.abs(m) + Math.abs(m-x)));
+      arrivals.push(sites.map((_,j) => Math.min(arrivals[0][j],arrivals[2][j])));
+      const knows = arrivals.map(a => a.every(v => t >= v));
+      arrivals.forEach((a,i) => {
+        const y = 199+i*44;
+        if (knows[i]) f.add('rect', {x:8, y:y-23, width:450, height:35, rx:6, class:'shade'});
+        f.text(17, y, ['Left','Middle','Right','Left + Right'][i], '', 'start');
+        a.forEach((v,j) => f.text(206+j*68, y, t >= v ? j : '·', t >= v ? 'm' : 's'));
+        f.text(391, y, knows[i] ? '1' : '0 or 1', knows[i] ? 'w' : 's');
+      });
+      f.line(12, 365, 458, 365);
+      f.text(235,388,knows.slice(0,3).every(Boolean) ? 'The value is common knowledge.' : 'The value is still not common knowledge.', 's');
+      result.textContent = t < 3 ? 'No replies have arrived yet.' : t < 4 ? 'Nobody knows z alone. The two outside records already determine it.' :
+        t < 6 ? 'Middle knows z. Left and Right each consider both values possible.' :
+        t < 7 ? 'Right now has both replies. Left is still missing the sum.' : 'All three know z and know that the others do too.';
+    });
+  },
+
+  levels() {
+    const f = new Fig('#f-levels', 470, 400, 'Allowed pairs, distance from the actual play and knowledge in each order');
+    const result = $('#lv-result');
+    $('#f-levels').append(result);
+    on(['lv-path','lv-all','lv-copy','lv-wide','lv-first','lv-step'], () => {
+      const n = $('#lv-wide').checked ? 4 : 2, d = val('lv-step'), pairs = [];
+      const ordered = $('#lv-first').checked;
+      for (let x=0; x<n; x++) for (let y=0; y<n; y++) {
+        if ($('#lv-all').checked || x === y || ($('#lv-path').checked && x === y+1))
+          pairs.push({x, y, steps:Infinity, p:x < n-1 || y < n-1});
+      }
+      const start = pairs[0], last = pairs.at(-1);
+      start.steps = 0;
+      // With a prescribed order, one step can stay put even when the next
+      // one will reach a new pair. Stop after both readers add nothing.
+      for (let k=1, idle=0; idle<2; k++) {
+        const reachable = (t,u) => ordered ? (k%2 ? t.x === u.x : t.y === u.y) :
+          (t.x === u.x || t.y === u.y);
+        const more = pairs.filter(t => t.steps === Infinity && pairs.some(u => u.steps < k && reachable(t,u)));
+        more.forEach(t => t.steps = k);
+        idle = more.length ? 0 : idle+1;
+      }
+      const knows = (key, claim) => t => pairs.every(u => t[key] !== u[key] || claim(u));
+      const alice = knows('x', t => t.p), bob = knows('y', t => t.p);
+      const test = pairs.filter(t => t.steps <= d), ok = test.every(t => t.p);
+      const common = pairs.every(t => t.steps === Infinity || t.p);
+      f.clear();
+      const pitch = 208 / n, X = i => 49 + (i+.5)*pitch, Y = i => 58 + (i+.5)*pitch;
+      f.text(153,19,'Alice'); f.text(18,44,'Bob','s');
+      for (let i=0; i<n; i++) { f.text(X(i),44,i,'m'); f.text(18,Y(i)+5,i,'m'); }
+      for (const t of pairs) {
+        const x = X(t.x), y = Y(t.y), active = t.steps <= d;
+        const stroke = !t.p ? 'sig' : t === start ? 'rd' : 'line';
+        const fill = active ? (t.p ? 'yes' : 'shade') : 'panel';
+        f.add('rect', {x:x-pitch/2+3, y:y-pitch/2+3, width:pitch-6, height:pitch-6, rx:6,
+          style:'stroke:var(--'+stroke+');stroke-width:'+(stroke==='line'?1:2.5)+';fill:var(--'+fill+')'});
+        f.text(x,y+6, t.steps === Infinity ? '–' : t.steps, !t.p ? 'w' : t === start ? 'r' : 'm');
+      }
+      f.text(285,43,'Start at (0, 0)','r','start');
+      f.text(285,71,'P fails at ('+(n-1)+', '+(n-1)+')','w','start');
+      f.text(285,114,ordered ? 'Alice first' : 'Either order','','start');
+      f.text(285,138,'Squares show the','s','start');
+      f.text(285,157,'fewest steps.','s','start');
+      f.text(285,193,'Within '+d+(d===1?' step':' steps'),'','start');
+      f.text(285,218,test.length+' of '+pairs.length+' pairs','s','start');
+      f.text(285,247,ok ? 'P holds throughout' : 'P fails here',ok ? 'r' : 'w','start');
+      const rows = [['Both know P',alice(start) && bob(start)],['Alice knows that Bob knows P',knows('x',bob)(start)],
+        ['Bob knows that Alice knows P',knows('y',alice)(start)],['P is common knowledge',common]];
+      f.line(14,279,454,279);
+      rows.forEach(([label,value],i) => {
+        f.text(16,303+29*i,label,'','start');
+        f.text(451,303+29*i,value ? 'yes' : 'no',value ? 'r' : 'w','end');
+      });
+      result.textContent = common ? 'Each equal pair stands alone. The pair where P fails is unreachable from (0, 0).' :
+        'The first failure is at level '+last.steps+'. '+(ok ? 'Increase the number of steps to reach it.' : 'The highlighted pairs now include the one where P fails.');
+    });
+  },
+
   apart() { // the nine writes: threads and cells on a line, and in the arrangement that works in the plane
     const [a, b] = document.querySelectorAll('#apart .pane'), draw = (f, P, C, dy) => {
       P.forEach(([x, y], i) => { f.dot(x, y, 9); f.text(x + (dy[i][0] || 0), y + dy[i][1], i + 1); });
@@ -911,6 +1155,168 @@ const init = {
       f.line(X - 185, Y - D, X - 185, Y + D, 'th'); for (const y of [Y - D, Y + D]) f.line(X - 191, y, X - 179, y, 'th'); f.text(X - 172, Y - D + 14, '2D', '', 'start');
     });
     const c = document.createElement('figcaption'); c.textContent = 'Time runs upwards. The copies are at one place, and z is as far away as possible. More copies must be smaller.'; $('#f-copies').append(c);
+  },
+
+  oneclock() {
+    const f = new Fig('#f-oneclock', 480, 424, 'A clock probes two events. Sending and return times for B lie strictly inside the times for A.');
+    const caption = $('#oc-result'), X = x => 240 + 22*x, T = t => 388 - 22*t;
+    $('#f-oneclock').append(caption);
+    on(['oc-fine'], () => {
+      const n = 2**val('oc-fine'), outer = 5.4, inner = 4.2;
+      const ticks = Array.from({length:n-1}, (_,j) => 16*(j+1)/n);
+      const inside = t => inner < Math.abs(t-8) && Math.abs(t-8) < outer;
+      const count = ticks.filter(t => t < 8 && inside(t)).length;
+      f.clear();
+      f.text(240,26,'Clock');
+      f.line(X(0),T(0),X(0),T(16),'th');
+      f.text(240,414,n+' equal intervals','s');
+      for (const sign of [-1,1]) {
+        const lo = 8+sign*(sign>0?inner:outer), hi = 16/n;
+        f.add('rect',{x:154,y:T(lo+outer-inner),width:172,height:22*(outer-inner),rx:4,class:'shade'});
+        f.text(335,T(lo+(outer-inner)/2)+5,sign>0?'Hear B alone':'Reach B alone','s','start');
+        for (const t of ticks) {
+          if (Math.sign(t-8)!==sign || !inside(t)) continue;
+          f.dot(X(0),T(t),Math.min(4.5,hi*9),'w');
+        }
+      }
+      for (const t of ticks) if (!inside(t)) f.line(235,T(t),245,T(t),'th');
+      for (const [x,label,stroke,color] of [[outer,'A','sig','w'],[-inner,'B','rd','r']]) {
+        const a = 8-Math.abs(x), b = 8+Math.abs(x);
+        f.line(X(0),T(a),X(x),T(8),stroke, color==='w'?'sig':'rd');
+        f.line(X(x),T(8),X(0),T(b),stroke, color==='w'?'sig':'rd');
+        f.dot(X(x),T(8),6,color);
+        f.text(X(x)+(x<0?-19:19),T(8)+5,label,color);
+        for (const t of [a,b]) {
+          f.line(152,T(t),229,T(t),stroke);
+          f.text(143,T(t)+5,label+'  '+fmt(t),color,'end');
+        }
+      }
+      caption.textContent = 'Time runs upwards. '+(count===0 ? 'No tick falls in either shaded gap. Try finer ticks.' :
+        count===1 ? 'One tick in each gap distinguishes A from B in both directions.' :
+        count+' ticks fall in each gap. Two leave slack in both comparisons, even in a limit.');
+    });
+  },
+
+  fourticks() {
+    const f = new Fig('#f-fourticks', 500, 380, 'The same four ticks on two time dials. Align the first three marks. The fourth depends on radius.');
+    const caption = $('#ft-result'), X = value => 135+71*value;
+    $('#f-fourticks').append(caption);
+    on(['ft-radius'], () => {
+      const r = val('ft-radius'), radii = [1, r];
+      f.clear();
+      for (const x of [-1,0,1]) {
+        f.line(X(x),233,X(x),324);
+        f.text(X(x),354,String(x),'s');
+      }
+      f.text(250,206,'With A, B and C lined up');
+      const places = radii.map((radius, j) => {
+        const cx = 126+248*j, cy = 99, y = 244+68*j;
+        const stroke = j ? 'rd' : 'sig', color = j ? 'r' : 'w';
+        f.dot(cx,cy,66,'ax');
+        f.text(cx,cy+8,'R = '+fmt(radius,2),color);
+        f.line(28,y,467,y,stroke);
+        let last;
+        for (let i = 0; i < 4; ++i) {
+          const theta = (i-1.5)/radius, label = 'ABCD'[i];
+          const point = k => [cx+k*Math.sin(theta),cy-k*Math.cos(theta)];
+          const [x1,y1] = point(85);
+          if (i) f.path('M'+last.join(' ')+' A66 66 0 0 1 '+point(66).join(' '),stroke);
+          last = point(66);
+          f.dot(...last,5,color);
+          f.text(x1,y1+6,label,color);
+          const pos = Math.tan((i-1)/(2*radius))/Math.tan(1/(2*radius));
+          f.dot(X(pos),y,5,color);
+          f.text(X(pos),y+(j?25:-12),label,color);
+          if (i===3) {
+            f.text(X(pos)+12,y+(j?25:-12),fmt(pos,3),color,'start');
+            return pos;
+          }
+        }
+      });
+      f.line(X(places[0]),251,X(places[1]),305,'lg');
+      caption.textContent = r===1 ? 'The radii are equal. All four marks agree.' :
+        'The fourth marks differ by '+fmt(Math.abs(places[0]-places[1]),3)+' on this scale. Move the slider until they agree.';
+    });
+  },
+
+  tickcost() {
+    const f = new Fig('#f-tickcost',500,369,'The exact midpoint is impossible. Narrow bands around the division points for one more piece allow nearby cuts.');
+    const caption = $('#cost-result'), X = x => 35 + 430*x;
+    $('#f-tickcost').append(caption);
+    on(['cost-b'], () => {
+      const b = val('cost-b'), n = 2**b, N = n+1, eps = 1/(3*n*N);
+      f.clear();
+      $('#cost-ask').textContent = 'To narrow the radius to a range of 1/'+n+' of a light second takes exactly '+(b+1)+' yes-or-no questions in the worst case. Choose each program after hearing the earlier answers.';
+      f.text(250,30,n+' exact pieces');
+      f.text(250,179,N+' pieces, one cut in each blue band','r');
+      for (const [m,y] of [[n,77],[N,230]]) {
+        f.line(X(0),y,X(1),y,'th');
+        for (const x of [0,1]) {
+          f.line(X(x),y-15,X(x),y+15,'th');
+          f.text(X(x),y+40,String(x+1));
+        }
+        for (let j=1; j<m; ++j) {
+          const x = X(j/m);
+          if (m===n) f.line(x,y-15,x,y+15,j===m/2?'sig':'th');
+          else f.add('rect',{x:X(j/m-eps),y:y-18,width:860*eps,height:36,style:'fill:var(--rd);fill-opacity:.7'});
+        }
+      }
+      f.text(250,117,'1.5 must be an endpoint','w');
+      const k = Math.floor(N/2)/N;
+      f.line(X(k-eps),251,114,309);
+      f.line(X(k+eps),251,386,309);
+      f.add('rect',{x:114,y:309,width:272,height:11,style:'fill:var(--rd);fill-opacity:.7'});
+      f.text(114,346,fmt(1+k-eps,4),'r');
+      f.text(386,346,fmt(1+k+eps,4),'r');
+      caption.textContent = 'Radius in light seconds. Even the widest possible piece in the lower drawing is shorter than 1/'+n+'. The blue bands show where to look for tests.';
+    });
+  },
+
+  changing() {
+    const f = new Fig('#f-changing', 520, 405, 'The circle radius and a measure of Weyl curvature for the two histories. B approaches A as the wait grows.');
+    const caption = document.createElement('figcaption');
+    caption.setAttribute('aria-live', 'polite');
+    $('#f-changing').append(caption);
+    // CHANGING.md. Compute 1 + K from a sum of squares, even very close to zero.
+    function sample(t, shift) {
+      let radius = 1, sum = 0;
+      for (const [u, h] of [[2*t, 4], [2*Math.SQRT2*t - shift, 8]]) {
+        radius += 2/43 * (Math.cos(u) + Math.cos(2*u)/4);
+        sum += 4/43 * ((h-1)*Math.sin(u/2)**2 + (h-.25)*Math.sin(u)**2);
+      }
+      return [radius, sum / radius];
+    }
+    on(['ch-shift'], () => {
+      let p = 1, q = 0;
+      for (let i = 0; i < val('ch-shift'); ++i) [p, q] = [3*p + 4*q, 2*p + 3*q];
+      // Shifting B by qπ/2 leaves its second phase π + πq√2 = −π/(p + q√2) mod 2π.
+      const shift = Math.PI / (p + q*Math.SQRT2), X = t => 277 + t*74;
+      f.clear();
+      f.line(27, 20, 65, 20, 'sig'); f.text(76, 26, 'A', 'w', 'start');
+      f.line(150, 20, 188, 20, 'rd'); f.text(199, 26, q ? 'B after ' + q/2 + (q === 2 ? ' turn' : ' turns') : 'B at the start', 'r', 'start');
+      function panel(k, bottom, min, max, label) {
+        const Y = v => bottom - 119*(v-min)/(max-min);
+        f.text(27, bottom-135, label, '', 'start');
+        for (const v of [min, (min+max)/2, max]) {
+          f.line(X(-3), Y(v), X(3), Y(v));
+          f.text(X(-3)-10, Y(v)+5, String(+v.toFixed(2)), 's', 'end');
+        }
+        f.line(X(0), bottom, X(0), bottom-119, 'ax');
+        for (const [angle, line, dot] of [[0, 'sig', 'w'], [shift, 'rd', 'r']]) {
+          f.poly(Array.from({length: 361}, (_, i) => {
+            const t = i/60-3;
+            return [X(t), Y(sample(t, angle)[k])];
+          }), line);
+          f.dot(X(0), Y(sample(0, angle)[k]), angle ? 4 : 6, dot);
+        }
+      }
+      panel(0, 191, .88, 1.12, 'Radius of the circle');
+      panel(1, 362, 0, 2, 'Tidal strength');
+      f.text(277, 393, 'Time from the middle of each run', 's');
+      const middle = sample(0, shift)[1];
+      caption.textContent = 'Tidal strength at the middle of the run is zero in A and ' +
+        middle.toFixed(Math.max(3, 2-Math.floor(Math.log10(middle)))) + ' in B. The dots eventually overlap on screen.';
+    });
   },
 
   shape() { // u = t - x, v = t + x; what differs from place to place is a function of x alone

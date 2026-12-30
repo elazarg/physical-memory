@@ -17,7 +17,7 @@ the place where new results are explained.
 | In short | seven slides that stand on their own: the approach, an example and the general results, for a reader from programming languages or systems |
 | Programs, Memory models, Shape, Motion, Patterns, Closed spaces | the talk, one idea per slide. Most parts end with a question to check oneself |
 | Summary | known against new, how far to trust it, where to go on |
-| Further | denser slides for browsing, in five chapters. Each names the slides that it builds on |
+| Further | denser slides for browsing, in six chapters. Each names the slides that it builds on |
 | Reference | the theory on one page, all results, earlier work, table of the shortest tests, words |
 
 In `index.html` each slide is a `<section>` with an id. In `deck.js` the function of the same name in `init` draws

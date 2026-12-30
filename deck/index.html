@@ -95,17 +95,17 @@
 <div class="wide cols two cards">
 <div><h3>Programs see who had heard from whom</h3><p>Take a few moments in the lives of the threads, and note which of them had news of which others. This is a finite happens-before order. Which results are possible depends only on which of these orders can occur, and every such order has a program that tests it.</p></div>
 <div><h3>Two memory models are rules for placing cells</h3><p>If all cells must be at one place, the possible results, taking all spaces together, are exactly those of TSO, the model of x86. If every cell has one writer and stays beside it, they are exactly those of release–⁠acquire. With cells anywhere, more is possible than in either.</p></div>
-<div><h3>Shape shows</h3><p>Short programs tell a line, a plane and a globe apart. Take any two smooth surfaces of finite size without an edge, such as those of a ball and an egg. Some program tells them apart, unless one is an enlarged copy of the other. The same holds in higher dimensions.</p></div>
-<div><h3>Size and steady motion do not show</h3><p>If all distances and all times double, the same results are possible as before. The same is true if everything moves along together at a steady speed. But if everything turns, that does show.</p></div>
+<div><h3>Shape shows if it stays fixed</h3><p>Short programs tell a line, a plane and a globe apart. Take two smooth surfaces of finite size without an edge, such as those of a ball and an egg. Some program tells them apart unless one is an enlarged copy of the other. This holds in higher dimensions too.</p></div>
+<div><h3>Size stays hidden without a clock</h3><p>Double all distances and times and every result stays possible. For the shapes in the last box, timing four instructions on one thread at rest reveals size. Without clocks, steady motion together stays hidden. Turning shows.</p></div>
 </div>
-<footer class="src"><span class="known">Known</span><span>The two memory models, and the physics behind the last box.</span><span class="new">Added here</span><span>Lean checked the first two boxes, the result on smooth closed surfaces and the tests for shape and motion on this slide.</span></footer>
+<footer class="src"><span class="known">Known</span><span>The two memory models, and why a change of units or a steady motion can stay hidden.</span><span class="new">Added here</span><span>Lean checked the first two boxes, shape and turning. The result with a clock is a written proof.</span></footer>
 </section>
 
 <section id="plan" data-part="In short">
 <div class="text">
 <h2>How to take it, and what follows</h2>
 <p><b>What it is good for.</b> It explains two memory models by one picture, turns litmus tests into comparisons of distances, and says exactly what communication alone reveals about a space.</p>
-<p><b>What it is not.</b> It studies one cause of weak behavior, the time that news needs. It does not claim that delays in real processors come from distance. Fences and atomic updates are left out. And it is about what is possible, not about what is likely.</p>
+<p><b>Scope.</b> The model studies one cause of weak behavior, the time that news needs. Delays in real processors can have other causes. The basic model leaves out fences and atomic updates. A later example adds replies. We ask which results are possible, regardless of how likely they are.</p>
 <p><b>How sure it is.</b> The proofs were written with AI assistants, and no person has refereed them. Lean has checked the proofs on memory models, patterns and smooth closed surfaces, and several short tests for shape and motion.</p>
 <p>You can stop here. The rest goes over the same ground slowly. Each slide uses only what was explained before it, and most chapters end with a question to check yourself.</p>
 </div>
@@ -500,7 +500,7 @@
 <div class="text">
 <h2>What programs see in a closed space</h2>
 <p>The surfaces of a ball, an egg and a doughnut are <dfn>closed</dfn>. They are finite and have no edge. There are closed spaces of every dimension.</p>
-<p>Threads and cells move freely on the surface, slower than signals. News travels along the surface too.</p>
+<p>The shape stays fixed. Threads and cells move freely on the surface, slower than signals. News travels along the surface too.</p>
 <p class="thm"><b>Theorem.</b> Two smooth closed spaces allow the same results of all programs exactly when they have the same shape.</p>
 <p>So some program distinguishes a ball from an egg, and a thin doughnut from a thick one. A small ball and a large one have the same shape, and no program distinguishes them.</p>
 <p>The theorem compares all possible results. Even a result we never see might be possible.</p>
@@ -534,13 +534,13 @@
 <h2>What was known, and what is added</h2>
 <table class="grid left">
 <tr><th></th><th>Known before</th><th>Added here</th></tr>
-<tr><th>Memory models</th><td>TSO, release–⁠acquire, their tests, and the likeness to relativity</td><td>Exact matches: all cells at one place, and each cell beside its only writer</td></tr>
+<tr><th>Memory models</th><td>TSO, release–⁠acquire, their tests, and the likeness to relativity</td><td>Exact matches for two placements. With waits, a cell nobody reads can matter (<a class="to" href="#replies">slide</a>)</td></tr>
 <tr><th>Shape</th><td>Curvature shows in distances</td><td>Short programs that tell lines, planes, globes and others apart, without clocks or positions</td></tr>
 <tr><th>Motion</th><td>Steady motion does not show, and turning does</td><td>Eight operations that notice turning</td></tr>
-<tr><th>Patterns</th><td>Happens-before, and light cones</td><td>Programs see finite patterns and nothing else. Six rules say which collections of patterns are spaces</td></tr>
-<tr><th>Closed spaces</th><td>“Can have heard of”, on all events, fixes the shape</td><td>For smooth spaces the finite patterns suffice. In three dimensions one rough point can hide the shape</td></tr>
+<tr><th>Patterns</th><td>Happens-before, light cones and a rule for labelled orders</td><td>Programs see finite patterns. Three moving parts on a circle can copy any three (<a class="to" href="#threechains">slide</a>)</td></tr>
+<tr><th>Closed spaces</th><td>“Can have heard of”, on all events, fixes the shape up to changes of clocks</td><td>Finite patterns give a fixed smooth shape. A changing shape can hide dimension. Four timed instructions can reveal size (<a class="to" href="#fourticks">slide</a>)</td></tr>
 </table>
-<p>In short, <b>a space is a memory model. Its programs see who has heard of whom, and nothing else.</b> For smooth closed spaces, this determines the shape.</p>
+<p>In short, <b>a space is a memory model. Its programs see who has heard of whom, and nothing else.</b> See <a class="to" href="#changing">slide</a> for two different histories with the same finite patterns.</p>
 </div>
 <footer>“Added here” means that searches found nothing earlier. The closest earlier work is on <a class="to" href="#prior">slide</a>.</footer>
 </section>
@@ -575,14 +575,14 @@
 <section id="further" data-part="Summary">
 <div class="wide">
 <h2>Where to go from here</h2>
-<p>The talk ends here. The remaining slides are for browsing. They are denser. At the top of each stands what it builds on, and each group can be read on its own after the talk. They call a place with the threads and cells that stay there a <b>part</b>. A part can be at rest or move.</p>
+<p>Each group can be read on its own after the talk. Each slide names what it builds on. A place with the threads and cells that stay there is a <b>part</b>. A part can be at rest or move. The reference section starts at <a class="to" href="#whole">slide</a>.</p>
 <div class="cols menu">
 <div><h3>Distances</h3><p>Counting places, comparing two distances, and measuring ratios without a clock. From <a class="to" href="#places">slide</a>.</p></div>
 <div><h3>Dimension</h3><p>Shortest tests for lines, trees and circles, and vector clocks. From <a class="to" href="#clocks">slide</a>.</p></div>
 <div><h3>Curvature</h3><p>Rockets and stars, negative curvature, and what one pause can measure. From <a class="to" href="#delays">slide</a>.</p></div>
-<div><h3>Moving threads</h3><p>Passing each other, testing a speed, echoes and horizons. From <a class="to" href="#moving">slide</a>.</p></div>
-<div><h3>Laws of space</h3><p>Six rules for all spaces, what singles out flat space, and tides. From <a class="to" href="#common">slide</a>.</p></div>
-<div><h3>Reference</h3><p>All results, earlier work, sizes of tests, and a dictionary. From <a class="to" href="#whole">slide</a>.</p></div>
+<div><h3>Moving threads</h3><p>Passing each other, testing a speed, echoes, horizons and three parts on a circle. From <a class="to" href="#moving">slide</a>.</p></div>
+<div><h3>Laws of space</h3><p>Six rules for all spaces, tides, changing shapes and waiting for replies. From <a class="to" href="#common">slide</a>.</p></div>
+<div><h3>Knowledge</h3><p>What a player can work out before a reply arrives, and what readers would learn together. From <a class="to" href="#knowledge">slide</a>.</p></div>
 </div>
 </div>
 </section>
@@ -911,6 +911,37 @@
 <footer class="src"><span class="known">Known</span><span>That no observation in a finite time can locate an event horizon.</span><span class="new">Added here</span><span>The statement about arrival times, and the three-part examples.</span><span class="sur">How surprising?</span><span>To a physicist, probably little. That missing arrivals can be filled in consistently needed a proof.</span></footer>
 </section>
 
+<section id="circleorders" data-part="Further" data-chapter="Moving threads" data-needs="theorem">
+<div class="text">
+<h2>Which patterns fit on a circle?</h2>
+<p>Suppose the whole of space is one circle. A signal can go either way around. There is no path across the middle.</p>
+<p>Write the names around a ring. Draw an arrow for every “before”, even an indirect one. Take any arrow and a third event unrelated to both ends. <b>Going clockwise from the tail, we must pass the head before the third event.</b></p>
+<p>One list must work for every triple. If it does, the pattern fits. The names mark where light rays through the events cross time zero. The events themselves can be elsewhere.</p>
+<div class="controls"><label>Try a triple <input id="co-triple" type="range" min="1" max="12" value="1"></label>
+<label><input type="checkbox" id="co-swap"> Swap U and C</label></div>
+<p class="small">Every pattern of up to six events fits. Of 2,045 different patterns of seven events, seven fail. Checking a given list is easy. How quickly can we find one?</p>
+</div>
+<figure id="f-circleorders"><figcaption id="co-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>The rule with labels (Athanasiadis, 1997). The circle question (Brightwell, Henson and Surya, 2008).</span><span class="new">Added here</span><span>The link between the two. Lean checked the test for a circle. See CIRCLE-ORDERS.md.</span><span class="sur">How surprising?</span><span>A choice of names and a check on triples take the place of all the distances and times.</span></footer>
+</section>
+
+<section id="threechains" data-part="Further" data-chapter="Moving threads" data-needs="circleorders window">
+<div class="text">
+<h2>Three moving parts can copy any three</h2>
+<p>Three parts start equally spaced on a circle of length six. Each sends a flash at time zero. They travel clockwise at half the speed of a signal.</p>
+<div class="controls"><label>Time <input id="tc-time" type="range" min="0" max="2" step=".02" value="2"></label></div>
+<p>At time two each part has heard its own flash and the one from the part ahead of it. This gives the six events on the previous slide.</p>
+<p><b>Any finite pattern on three parts fits on a circle.</b> Choose their paths and the dates. Even if the original three lose contact, we can copy every finite list of read values.</p>
+<p>Four parts can do more. Give the fourth one event unrelated to all six. That would leave room to cut the circle open there. On a line nobody can hear just the two outside flashes without the middle one.</p>
+<button data-dlg>What if the paths have to stay the same?</button><dialog><form method="dialog"><h3>Two ways of fixing the paths</h3><button>Close</button></form>
+<p><b>Copy one world.</b> Suppose every signal arrives, each possible arrival has a unique sending time and the three parts never meet all at once. One triple on the circle can copy all six tables of arrival times exactly, after changing each clock. Lean checked this.</p>
+<p><b>Copy all finite experiments.</b> Even one fixed triple of smooth paths can do this if we may choose the dates. Join one example of each possible pattern to the next, with enough time to travel between them. No three paths that repeat with a common period can do this. These two arguments are on paper.</p>
+<p>It is open whether every pattern on three parts fits in ordinary flat space of some dimension. There a signal can take a shortcut across the circle.</p></dialog>
+</div>
+<figure id="f-threechains"><figcaption id="tc-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>The example with three flashes on a circle (Brightwell, Henson and Surya, 2008).</span><span class="new">Added here</span><span>Lean checked that the circle suffices for any three parts. See THREE-CHAINS.md.</span><span class="sur">How surprising?</span><span>Three parts moving on a line already fail on the example above. A single loop suffices.</span></footer>
+</section>
+
 <section id="common" data-part="Further" data-chapter="Laws of space" data-needs="theorem">
 <div class="text">
 <h2>What all spaces have in common</h2>
@@ -976,10 +1007,10 @@
 <p>Steady acceleration and expansion leave no such trace. In two space dimensions there is a test with 54 events.</p>
 <button data-dlg>When one missing pattern gives the whole shape</button><dialog><form method="dialog"><h3>One question with a strong negative answer</h3><button>Close</button></form>
 <p>Take a smooth, connected, closed space with three dimensions, ordinary time and free motion. Can the 43 events occur anywhere?</p>
-<p><b>If the answer is no, the space is a round three-sphere, up to scale.</b> A shorter pattern of 35 events gives the same answer. One program for the 35 events takes 979 operations, or 732 if each register stays with its writer. Only the read values matter. We would have to know that the pattern is impossible. We cannot conclude this just because we never saw it.</p>
+<p><b>If the answer is no, the space is a round three-sphere, up to scale.</b> A shorter pattern takes 34 events, or 432 operations using only the read values. We would have to know that the pattern is impossible. We cannot conclude this just because we never saw it.</p>
 <p>Why does this work? Unequal curvatures in different directions let the pattern fit in a tiny region. In a space of constant curvature a second way round a loop can make it fit too. The round three-sphere is the sole exception.</p>
 <p><b>A different use of one question.</b> Take a flat box with sides 1, <i>r</i>, <i>r</i> and join opposite faces, with 1 ≤ <i>r</i> ≤ 2. For each fraction <i>p/q</i> between zero and one, one pattern of 72<i>q</i> + 2<i>p</i> events asks whether half the shortest loop around the box is less than <i>p/q</i> times the largest distance. This allows binary search. How short a pattern can ask the same question is open.</p>
-<p class="small">Lean has checked that the 35 events pick out the round three-sphere. The proof for 43 events and the result on flat boxes are on paper. Neither note has been refereed. See ROUND.md and RESOLUTION.md.</p></dialog>
+<p class="small">Lean checked the tests with 35 and 34 events. There is a pattern for each dimension from two up, with 41 events for a surface. The general proof and the result on flat boxes are on paper. See ROUND.md, ROUND-DIMENSIONS.md and RESOLUTION.md.</p></dialog>
 </div>
 <figure id="f-tides"></figure>
 <footer class="src"><span class="known">Known</span><span>The rule, and that it fails wherever there are tides (Nenashev and Baranovskii, 2023).</span><span class="new">Added here</span><span>Before and after in place of “together”, with one pattern for all spacetimes.</span><span class="sur">How surprising?</span><span>That the pattern is always the same one. Nobody has refereed the proof.</span></footer>
@@ -988,14 +1019,90 @@
 <section id="copies" data-part="Further" data-chapter="Laws of space" data-needs="tides closedshape">
 <div class="text">
 <h2>Possible somewhere, or at any size?</h2>
-<p>The 43 events can also occur without tides. If space closes up like the surface of a cylinder, news can take two routes. There is even an endless space, with infinitely many handles, where <b>every</b> pattern occurs. Yet each small part of it is like a part of a space that allows no more than flat space does.</p>
-<p>So all results together need not show what space is like nearby. <b>In a smooth closed universe they do.</b></p>
+<p>A flat cylinder fits the 43 events because news can take two routes. An endless space with infinitely many handles can even fit <b>every</b> pattern and still have no tides.</p>
+<p>So all results together need not show what space is like nearby. <b>They do in a smooth closed space whose shape stays fixed.</b></p>
 <p>Take one event z. News crosses a closed universe in some longest time D. So whatever has not heard of z, and is unknown at z, happens within D of it. Now do an experiment many times in a row, always unrelated to z. All copies share a time of 2D, so one of them is short, and a short experiment is small.</p>
 <div class="controls"><label>Number of copies <input type="range" id="co-k" min="1" max="16" step="1" value="5"></label></div>
-<p>So <b>a pattern fits at any size exactly when any number of copies fits beside one event</b>. With the 43 events this shows whether there are tides. One result is never enough for that, as some other universe without tides allows it too.</p>
+<p>So <b>a pattern fits at any size exactly when any number of copies fits beside one event</b>. With the 43 events this detects tides. For each fixed count, some flat three-dimensional torus fits that many copies. A different pattern of 4,554 events fits wherever there are tides and rules out all such tori.</p>
 </div>
 <figure id="f-copies"></figure>
 <footer class="src"><span class="known">Known</span><span>The order of all events fixes spacetime up to a scale at each event (Malament, 1977).</span><span class="new">Added here</span><span>The two examples without tides, and the copies beside one event.</span><span class="sur">How surprising?</span><span>That one unrelated event limits the size of the others. Nobody has refereed the proofs.</span></footer>
+</section>
+
+<section id="changing" data-part="Further" data-chapter="Laws of space" data-needs="copies">
+<div class="text">
+<h2>What if the shape changes?</h2>
+<p>Give every point of a sphere one extra direction to travel in, around a circle. The circle grows and shrinks in two rhythms. While one makes a turn, the other makes √2 turns.</p>
+<p>In A the two crests meet once. In B one rhythm starts half a turn later. The crests can come as close as we like, but they never meet.</p>
+<div class="controls"><label>Wait for a closer match in B <input type="range" id="ch-shift" min="0" max="5" step="1" value="1"></label></div>
+<p>For each finite run in A, we can wait in B until the curves match closely enough to keep every “before” and “after”. This works both ways. <b>Every finite program has the same possible results.</b></p>
+<p>Yet the tides measured here vanish exactly when the crests meet. No change of clocks can turn one history into the other.</p>
+<button data-dlg>Fixed places, dates and repeating rhythms</button><dialog><form method="dialog"><h3>What stays fixed between experiments?</h3><button>Close</button></form>
+<p><b>Rhythms.</b> In this family the set of possible results tells the ratio of the two frequencies. If the ratio is a fraction, it also tells the relative phase, up to a change of when we start the clock. At an irrational ratio it loses that phase entirely.</p>
+<p><b>Dimension.</b> Here is a different construction where even the number of dimensions can disappear.</p>
+<p>Start with any smooth closed space of three or more dimensions. For a brief interval, change the distances in a tiny ball. Inside it, a network of fast routes allows every pattern of up to ten events. Return to the original shape.</p>
+<p>Later do the same in a fresh ball for twenty events, then thirty, and so on. Make each interval shorter than half the previous one. Leave long pauses between them. The whole history is smooth and every signal arrives.</p>
+<p>The same history now allows <b>every finite pattern</b> with free motion. This works just as well in four dimensions. Each experiment may run at its own date.</p>
+<p>In another version every finite pattern fits even at prescribed distinct laboratory sites. The date and time scale are still free. On spheres of three or more dimensions this works even if the metric is real analytic, so near each event its power series gives it exactly.</p>
+<p>Require all the copies on the preceding slide to stay beside <b>one event</b> fixed once for all experiments, and dimension shows again. A long enough row forces a tiny copy in a bounded stretch of the history.</p>
+<p><b>How smooth?</b> If we choose the sites freely, a space of fixed shape can already hide dimension. In three dimensions or more, a tiny change along thin paths lets every finite order occur. The metric can be smooth away from one point, with first derivatives that change by at most a constant times distance to the power 0.99. Replace 0.99 by one and all the orders together determine dimension.</p>
+<p class="small">See CHANGING.md, FIXED-LABS.md, REGULARITY.md and REPETITION.md. These are written proofs awaiting human review.</p></dialog>
+</div>
+<figure id="f-changing"></figure>
+<footer class="src"><span class="known">Known</span><span>Irrational rotations come arbitrarily close to every angle (Kronecker, 1884).</span><span class="new">Added here</span><span>Two smooth closed universes with different tides and the same finite patterns.</span><span class="sur">How surprising?</span><span>One countable list of comparisons separates them. The proof is on paper.</span></footer>
+</section>
+
+<section id="oneclock" data-part="Further" data-chapter="Laws of space" data-needs="changing theorem">
+<div class="text">
+<h2>What one short clock reveals</h2>
+<p>Give one thread a clock on the same short stretch of its life in every test. It issues one instruction at each tick. Other parts can move and run at any time. We still only see read values.</p>
+<p>For each event, mark when the last signal could leave the clock for it and when the first reply could return. B’s interval lies inside A’s.</p>
+<div class="controls"><label>Finer ticks <input id="oc-fine" type="range" min="2" max="6" value="5"></label></div>
+<p>The clock can send news that reaches B but misses A. It can also hear back from B before hearing from A. <b>Neither event can be before the other.</b> Fine enough ticks force this even for nearby events.</p>
+<p>With arbitrarily fine ticks, all possible read results together give the whole order of events in the changing spaces on the last slide, in the same dimension from two up. With fixed shape we can do more.</p>
+<button data-dlg>Changing spaces and the exception on a circle</button><dialog><form method="dialog"><h3>What stays hidden?</h3><button>Close</button></form>
+<p><b>Changing distances.</b> Suppose the spatial metrics have a common upper bound. Use the same clock path and dates in every run. With the same number of dimensions from two up, the results determine the whole order of events, even far away from the clock.</p>
+<p>Near the clock the two comparisons prevent a small region from being copied onto a single light ray. To carry that conclusion to the next region, use two rays in different directions. Repeat along short light paths in either time direction. The two histories on the last slide can now be told apart.</p>
+<p><b>One dimension.</b> On a circle the results give exactly the lesser of the clock duration and the time needed for a signal to go around. Two ticks admit an event unrelated to both precisely when the gap between them is shorter than one turn.</p></dialog>
+</div>
+<figure id="f-oneclock"><figcaption id="oc-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Radar time uses the sending and return times on one clock (Perlick, 2007).</span><span class="new">Added here</span><span>Reconstruction with one short clock and read values. See ONE-CLOCK.md.</span><span class="sur">How surprising?</span><span>The clock interval can be arbitrarily short. The proof is on paper and has not been refereed.</span></footer>
+</section>
+
+<section id="fourticks" data-part="Further" data-chapter="Laws of space" data-needs="oneclock closedshape">
+<div class="text">
+<h2>Four ticks give the size</h2>
+<p>Take a smooth closed space of fixed shape, from two dimensions up. One thread at rest anywhere issues four instructions a second apart. All other parts can move. We know the possible read values of every such program.</p>
+<p><b>This gives the size as well as the shape.</b> Two ticks suffice unless the space is a round sphere. On spheres three can fail.</p>
+<div class="controls"><label>Radius of the second sphere, in light seconds <input id="ft-radius" type="range" min=".8" max="2.4" step=".01" value="2"></label></div>
+<p>Wrap time around a dial, one turn per trip of light around a great circle. A change of coordinates preserving signals can line up the first three ticks. Once those agree, the fourth can give the sphere away.</p>
+<button data-dlg>How do ordinary reads and writes do this?</button><dialog><form method="dialog"><h3>Bounding the fourth tick</h3><button>Close</button></form>
+<p>Give each tick a nearby event on another thread. A write seen before that event puts the event after the tick. A read of a value written after the event puts the event before the tick.</p>
+<p>Try write, read, write, read. The four events are squeezed together in two pairs. Then try read, write, read, write. The pairs spread out. Each test gives one bound on the same ratio of products of distances between marks on the dial.</p>
+<p>Place A, B and C at −1, 0 and 1 using the tangent of half the angle from B, scaled to put C at 1. For the radii shown, D then lies at 1 + 1/cos(1/R). The proof covers smaller spheres too, even many turns between ticks.</p>
+<p>Only the timed instructions are counted. The rest of the program can be arbitrarily large.</p>
+<p><b>Even four time windows can work.</b> In a small enough region let the four dates vary in the same four disjoint closed windows in both worlds. Keep just write, read, write, read. The greatest possible ratio of chord products still determines the radius.</p>
+<p>In changing spaces, four separated windows on one fixed observer suffice for the whole causal order in spatial dimension at least two. In both worlds the region between the extreme times must fit in one small chart with unique geodesics and no causal shortcuts. The outer instructions bound the region. The inner two keep a time gap open. The resulting map need not match the ticks.</p></dialog>
+</div>
+<figure id="f-fourticks"><figcaption id="ft-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>How changes of coordinates preserve light on a round sphere with ordinary time (Liouville’s theorem, see Smaï, 2021).</span><span class="new">Added here</span><span>Four timed instructions suffice. Three can fail. Written proof in FOUR-TICKS.md, not refereed.</span><span class="sur">How surprising?</span><span>Just one thread needs a clock. Any fixed positive spacing works.</span></footer>
+</section>
+
+<section id="tickcost" data-part="Further" data-chapter="Laws of space" data-needs="fourticks">
+<div class="text">
+<h2>Why one extra question?</h2>
+<p>Space is the surface of a round sphere. Its radius is between one and two light seconds. One thread at rest has four ticks a second apart. A question asks if a given program can return given read values.</p>
+<div class="controls"><label>Number of halvings <input id="cost-b" type="range" min="1" max="4" step="1" value="1"></label></div>
+<p id="cost-ask"></p>
+<p>With one fewer question we would have to divide the range into exactly equal pieces. <b>No program can cut at 1.5.</b> But we can cut as close as we please to any point. One extra piece gives enough room.</p>
+<button data-dlg>Why is the midpoint impossible?</button><dialog><form method="dialog"><h3>The unit of time matters</h3><button>Close</button></form>
+<p>At radius R, a second of light travel sweeps an angle 1/R on a great circle. Using coordinates on the dial, a program gives polynomial inequalities with rational coefficients in the tangent of half that angle. Every boundary is an algebraic number in that coordinate.</p>
+<p>At R = 1.5 the tangent is transcendental, by Lindemann’s theorem. So any finite list of questions gives the same answers in a whole interval around 1.5.</p>
+<p>Allow the spacing to change and one fixed program suffices for all accuracies. With exact real settings we can now cut in half each time. With any algebraic settings, including rational ones, we still need the extra question. Setting the clock is free in this count.</p>
+<p>To narrow the range to 2<sup>−b</sup> with a total number of instructions proportional to b, a fixed menu of spacings up to one second needs at least 2<sup>b − O(√(b log b))</sup> entries. All questions draw from the same menu. See TICK-COST.md.</p></dialog>
+</div>
+<figure id="f-tickcost"><figcaption id="cost-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Transcendence of the exponential at nonzero algebraic numbers (Lindemann, 1882).</span><span class="new">Added here</span><span>The exact number of questions with four ticks. Written proof in TICK-COST.md, not refereed.</span><span class="sur">How surprising?</span><span>No single program, however long, can halve the uncertainty. Two questions suffice.</span></footer>
 </section>
 
 <section id="shape" data-part="Further" data-chapter="Laws of space" data-needs="small">
@@ -1030,6 +1137,82 @@
 <footer class="src"><span class="known">Known</span><span>Flat spacetime from “after” (Robb, 1914). Time as a number of events (causal sets).</span><span class="new">Added here</span><span>The rule with exact counts. That counting or new words alone say little.</span><span class="sur">How surprising?</span><span>That “before” is enough is old. Nobody has refereed the new parts.</span></footer>
 </section>
 
+<section id="replies" data-part="Further" data-chapter="Laws of space" data-needs="sb shared allowed">
+<div class="text">
+<h2>A cell nobody reads</h2>
+<p>Change the rules. After every write, wait for a reply saying that it has landed. Reads still take what is already in view. Start every cell at zero.</p>
+<table class="grid"><tr><th>A beside x</th><th>B beside y</th></tr>
+<tr><td>x ← 1</td><td>y ← 1</td></tr>
+<tr id="rp-extra"><td>z ← 1</td><td>z ← 1</td></tr>
+<tr><td>read y</td><td>read x</td></tr></table>
+<div class="controls"><label><input id="rp-z" type="checkbox" checked> Add the middle row</label>
+<label><input id="rp-side" type="checkbox"> Move z closer to B</label></div>
+<p>Without the middle row, each writer gets its own reply at once. Both can read zero before news comes from across the gap.</p>
+<p><b>With the middle row, two zeros are impossible anywhere.</b> Suppose A reaches z first. News of x can follow A’s write to z, wait there, then follow the reply to B. The direct signal can only be faster or tie.</p>
+<p class="small">If all cells share one site, waiting drains the store buffer. Real processors may have different rules.</p>
+</div>
+<figure id="f-replies"><figcaption id="rp-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Store buffers and fences in the x86-TSO model (Sewell and others, 2010).</span><span class="new">Added here</span><span>A rule for waiting at one site or many, including atomic updates. See REPLIES.md.</span><span class="sur">How surprising?</span><span>The order of two landings matters even if both write the same value. The proof is on paper.</span></footer>
+</section>
+
+<section id="knowledge" data-part="Further" data-chapter="Knowledge" data-needs="mp theorem">
+<div class="text">
+<h2>Can Bob know a bit before it arrives?</h2>
+<p>Alice is at 0 and Bob at 1. At time 0 she writes a bit x to a cell at −8. At time 4 she writes y to a cell at −2. All stay still. Each cell forwards its bit on arrival. Bob sees only these replies. The schedule is public.</p>
+<p>In this play both bits are 1. At time 12 Bob has only y. Change the rule below. Can he now tell what x is?</p>
+<div class="controls">
+<label>Time <input id="kn-time" type="range" min="4" max="18" value="12"></label>
+<label><input id="kn-copy" type="checkbox"> Alice must copy x into y</label>
+</div>
+<p>Bob <b>knows</b> a fact when it holds in every play still possible for him. The rule can change those plays without changing either journey.</p>
+<p class="small">Give each free bit its own cell. Players remember their choices and every reply. A copy may change player and cell locations and times, keeping local order. One schedule must reproduce <em>exactly</em> which plays each player can tell apart at every decision, for all bit choices. This compares worlds just as finely as read results, even with horizons.</p>
+</div>
+<figure id="f-knowledge"><figcaption id="kn-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Knowledge from local records (Halpern and Moses, 1990). Knowledge at a time (Ben-Zvi and Moses, 2012).</span><span class="new">Added here</span><span>The equivalence for one apparatus across all plays. Lean checked it. See KNOWLEDGE.md.</span><span class="sur">How surprising?</span><span>One read reports just one bit here. A record includes every reply. Nobody has refereed the proof.</span></footer>
+</section>
+
+<section id="sharing" data-part="Further" data-chapter="Knowledge" data-needs="knowledge line">
+<div class="text">
+<h2>A private bit in the middle</h2>
+<p>Three readers sit at −3, 1 and 3. A sender at 0 writes at time 0. All stay still. Each cell passes on its bit at once. By time 5, any cell heard in the middle is also heard on the left or the right.</p>
+<p>The sender wants only Middle to know z. It picks a fresh random bit r. It sends r through −1½ and the sum of r and z, modulo two, through 2.</p>
+<div class="controls"><label>Time <input id="sh-time" type="range" min="0" max="8" value="5"></label></div>
+<p>One reply leaves both values of z possible. Two give z by addition. The outside readers <b>together</b> could tell sooner than Middle. They never need to meet for us to ask what their two records imply.</p>
+<p class="small">At time 7 everyone has both replies. The schedule is public, so z is now common knowledge.</p>
+<button data-dlg>What if the sender can wait?</button><dialog><form method="dialog"><h3>How many launch times?</h3><button>Close</button></form>
+<p>Send z at time 4 to a cell at 1. It reaches Middle at 5. The outside pair together still cannot tell z then. One later launch replaces the two shares.</p>
+<p>More generally, give each reader a deadline and specify exactly which inputs it should be able to tell apart. Keep all parts at rest, with one informed sender, freely placed cells and as many bits per launch as needed. Suppose the task is feasible.</p>
+<p>If any two places have a shortest path between them, take the earliest last possible launch among the readers who need information. Use that date. Remove everyone whose requirements can be met at that date without giving away too much, and repeat.</p>
+<p>This gives the fewest dates, whether or not we allow private random bits. To see why, move the cell towards its reader along a shortest path as the launch is delayed. It can keep serving that reader without reaching anyone new. In a space of finitely many sites this can fail. See RELEASES.md.</p></dialog>
+</div>
+<figure id="f-sharing"><figcaption id="sh-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Splitting a secret across several channels (Soleymani and Mahdavifar, 2018).</span><span class="new">Added here</span><span>On a line two readers can cover a whole group for one launch. See DISCLOSURE.md and <a class="to" href="#moreknowledge">slide</a>.</span><span class="sur">How surprising?</span><span>The outside readers can always recover Middle’s replies here. Privacy from the pair is impossible.</span></footer>
+</section>
+
+<section id="levels" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
+<div class="text">
+<h2>Does Alice know that Bob knows?</h2>
+<p>Use the two outer readers. Alice sees one number, Bob the other. The rules and allowed pairs are public. They each see 0. Let <b>P</b> mean “at least one of us is below the maximum”.</p>
+<p>Start at (0, 0). An Alice step can go to any allowed square in the same column. A Bob step stays in the same row. Either can stay put.</p>
+<div class="controls">
+<label><input id="lv-path" name="lv" type="radio" checked> Staircase</label>
+<label><input id="lv-all" name="lv" type="radio"> All pairs</label>
+<label><input id="lv-copy" name="lv" type="radio"> Equal pairs</label>
+</div>
+<div class="controls">
+<label><input id="lv-wide" type="checkbox"> Two bits each</label>
+<label><input id="lv-first" type="checkbox"> Alice first, then alternate</label>
+</div>
+<div class="controls">
+<label>Steps <input id="lv-step" type="range" min="0" max="7" value="1"></label>
+</div>
+<p>Allow either order. If P holds within one step, both know P. Within two, both know that both know P. If P holds at every reachable square, it is <b>common knowledge</b>.</p>
+<p class="small">For all pairs, Alice knowing that Bob knows P already gives common knowledge. On the staircase, try starting with Alice.</p>
+</div>
+<figure id="f-levels"><figcaption id="lv-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Alternating uncertainty (Fagin et al., 1992). Common knowledge when steps commute (Burigana et al., 2023).</span><span class="new">Added here</span><span>With n values each (n ≥ 2), the sharp bounds are 2n − 2 steps for both orders and 2n − 1 for one fixed order. Lean checked both.</span><span class="sur">How surprising?</span><span>Two bits each can require six levels, or seven starting with Alice. The sites and deadlines stay fixed. See KNOWLEDGE.md.</span></footer>
+</section>
+
 <section id="whole" data-part="Reference" data-needs="common still tides">
 <div class="text wide">
 <h2>The theory on one page</h2>
@@ -1038,11 +1221,11 @@
 <tr><td>What does a program see?</td><td>Which finite patterns of “had heard of” can occur. Nothing else.</td></tr>
 <tr><td>Which patterns can occur at all?</td><td>Those that follow six rules (<a class="to" href="#common">slide</a>).</td></tr>
 <tr><td>What do they tell if everything is at rest?</td><td>On smooth closed spaces, the shape without the size. On rough closed surfaces, at least the topology.</td></tr>
-<tr><td>What do they tell if everything may move?</td><td>Whether there are tides, if the region is small (<a class="to" href="#tides">slide</a>) or the universe is smooth and closed (<a class="to" href="#copies">slide</a>). In that case, if the shape stays fixed, they recover it (<a class="to" href="#closedshape">slide</a>). Still, one universe can allow more than another. All experiments on a round sphere fit in some uneven universes too. In a small region not whether space is curved, as that depends on who is called still (<a class="to" href="#still">slide</a>).</td></tr>
-<tr><td>Can flat space be described by rules?</td><td>Yes, at rest and in motion. Not by forbidding finitely many patterns, unless we know that the world is time and a space without an edge. Then three are enough, and they leave flat and hyperbolic space.</td></tr>
-<tr><td>How hard is it to decide what is possible?</td><td>In a plane or more, as hard as solving polynomial inequalities. On a line it is NP-complete, since two threads that hear of A, B and C in opposite orders put B in the middle.</td></tr>
+<tr><td>What do they tell if everything may move?</td><td>Small tests detect tides (<a class="to" href="#tides">slide</a>). In smooth closed spaces all finite tests give a fixed shape up to scale (<a class="to" href="#closedshape">slide</a>). A changing shape can hide dimension (<a class="to" href="#changing">slide</a>). A clock on one part can recover the full order (<a class="to" href="#oneclock">slide</a>) or size (<a class="to" href="#fourticks">slide</a>).</td></tr>
+<tr><td>Can flat space be described by rules?</td><td>Yes, at rest and in motion. Finitely many forbidden patterns suffice under extra assumptions. With ordinary time over a complete smooth space of fixed dimension from two up, two patterns leave just Euclidean and simply connected hyperbolic space.</td></tr>
+<tr><td>How hard is it to decide what is possible?</td><td>In a plane or more, as hard as solving polynomial inequalities. On a line or a circle a read result is NP-complete to check. On a circle a given list suffices for a complete pattern (<a class="to" href="#circleorders">slide</a>).</td></tr>
 </table>
-<p><b>What is open.</b> Do rules that add a few events at a time describe free motion in a plane or in space? When do two curved spacetimes allow the same results? Can three bodies in flat space do all that three bodies do in any space? What do results tell about a closed universe that changes with time? And for many tests, the least number of operations.</p>
+<p><b>What is open.</b> Do rules that add a few events at a time describe free motion in a plane or in space? A circle suffices for three parts (<a class="to" href="#threechains">slide</a>). Can flat space do the same? How large an experiment measures a shape to ten decimal places?</p>
 </div>
 </section>
 
@@ -1051,12 +1234,12 @@
 <h2>All results, known and added</h2>
 <table class="grid left">
 <tr><th></th><th>Known before</th><th>Added here</th></tr>
-<tr><th>Memory models</th><td>TSO, release-acquire, litmus tests; the loose analogy with relativity</td><td>exact matches between models and placements; moving parts matter from eight operations on</td></tr>
+<tr><th>Memory models</th><td>TSO, release-acquire, litmus tests and the analogy with relativity</td><td>Exact matches between models and placements. Motion matters from eight operations on. A fence that waits for replies drains the store buffer at one bank</td></tr>
 <tr><th>Distances</th><td>comparing distances fixes the shape of a space without gaps, up to scale</td><td>about <i>n</i>²/2 operations count <i>n</i> places. At rest programs see delay patterns up to scale and clock settings. Reads recover a fixed positive table from 2 × 3 or 3 × 2 up. 2 × 2 can hide a ratio</td></tr>
 <tr><th>Dimension</th><td>light cones, two clocks on a line, planar maps</td><td>the shortest tests that fail only on lines (9 operations), on trees (9), on lines and circles (11), and on trees and circles (12); with reads only 11, 12, 12, 12; 17 rule out flat space of any dimension; 34 show a third dimension</td></tr>
-<tr><th>Curvature</th><td>distance inequalities, curved delay maps, a finite test for curved spacetime</td><td>17 operations test for positive curvature or a loop, 55 for negative curvature. Both fail only on a circle and in endless flat space. Three tests separate six spaces. One pause tests a curvature bound. In smooth closed 3D spaces one missing pattern of 35 events identifies the round sphere</td></tr>
-<tr><th>Motion</th><td>Lorentz transformation, Sagnac effect, speeds from echoes with a clock, round trips that commute</td><td>eight operations show rotation, and nine find any loop that is faster one way; 11 show parts passing each other, which two parts never show; 14 test a speed; how much evidence motion needs</td></tr>
-<tr><th>Limits</th><td>the full order fixes spacetime; nothing finite shows a horizon</td><td>Programs see finite patterns (echo order for three parts, bounce count for two). Size and horizons stay hidden. Smooth closed spaces reveal their shape. One rough point can hide dimension. Six rules hold everywhere and a few more single out flat space</td></tr>
+<tr><th>Curvature</th><td>distance inequalities, curved delay maps, a finite test for curved spacetime</td><td>17 operations test for positive curvature or a loop, 55 for negative curvature. Three tests separate six spaces. One pause tests a curvature bound. Among smooth closed spaces in each dimension from two up, one missing pattern identifies the round sphere</td></tr>
+<tr><th>Motion</th><td>Lorentz transformation, Sagnac effect, speeds from echoes with a clock, round trips that commute</td><td>Eight operations show rotation, nine find any loop faster one way, 11 show parts passing each other and 14 test a speed. On a circle three parts can copy any three. Four can fail</td></tr>
+<tr><th>Limits</th><td>the full order fixes spacetime up to changes of clocks</td><td>Programs see finite patterns. Size and horizons stay hidden. Smooth closed spaces reveal a fixed shape. One rough point or a changing shape can hide dimension. Four timed instructions on one part can reveal size</td></tr>
 </table>
 </div>
 </section>
@@ -1066,12 +1249,13 @@
 <h2>The closest earlier work</h2>
 <table class="grid left">
 <tr><th></th><th>What it shows</th><th>How these notes differ</th></tr>
-<tr><th>Milne, 1930s; Walker, 1959</th><td>Any two observers can set their clocks to look alike. For observers densely spaced on a line, round trips that commute become fixed delays.</td><td>A test by programs, for finitely many parts. There, commuting is not enough.</td></tr>
-<tr><th>Nenashev and Baranovskii, 2023</th><td>Sixteen light-signal relations can show that spacetime is curved, without clocks or rulers.</td><td>Only before and after, not exact moments, and one pattern for all spacetimes. Also the sign of the curvature of space, which their test cannot see.</td></tr>
+<tr><th>Milne, 1930s and Walker, 1959</th><td>With observers dense on a line, round trips that commute become fixed delays.</td><td>A test by programs, for finitely many parts. There, commuting is not enough.</td></tr>
+<tr><th>Nenashev and Baranovskii, 2023</th><td>Sixteen light-signal relations can show that spacetime is curved, without clocks or rulers.</td><td>One pattern for all spacetimes using only before and after. A different test gives the sign of spatial curvature.</td></tr>
 <tr><th>Lewis and van der Schaaf, 2026</th><td>A logical formula about “can signal” holds with one dimension of space and fails in flat spacetime with more.</td><td>A finite program. The formula speaks about all events.</td></tr>
-<tr><th>Jonckheere and others, 2011; Quraishi, 2026</th><td>For four points, the largest sum of opposite distances minus the next, divided by the size, tells flat, hyperbolic and spherical apart.</td><td>A program in which this difference is the longest possible wait.</td></tr>
+<tr><th>Jonckheere et al., 2011 and Quraishi, 2026</th><td>A comparison of distances on four points tells flat, hyperbolic and spherical spaces apart.</td><td>A program measures the difference between the two largest sums of opposite distances by the longest possible wait.</td></tr>
 <tr><th>Le Gouic, 2015</th><td>Comparing distances fixes the shape of a space without gaps, up to scale.</td><td>Finitely many points.</td></tr>
-<tr><th>Braun, 2025</th><td>How often each finite order occurs among random events determines a spacetime of known finite volume.</td><td>Only which patterns are possible, for ordinary time over a smooth closed space. Size stays hidden.</td></tr>
+<tr><th>Athanasiadis, 1997</th><td>Three forbidden triples describe certain orders on a numbered list.</td><td>Choose the numbering freely. This describes exactly the patterns on a spatial circle.</td></tr>
+<tr><th>Braun, 2026</th><td>Order probabilities determine a globally hyperbolic spacetime of known finite volume.</td><td>Possible orders give a fixed smooth closed shape up to scale. Changing shapes can need the probabilities.</td></tr>
 </table>
 <p class="small">Two papers by Walker from 1946, on functions that commute, have not been read. They could contain more of the results on motion. The full comparison is in <code class="i">PRIOR.md</code>.</p>
 </div>
@@ -1119,7 +1303,7 @@
 <section id="morespace" data-part="Reference">
 <div class="wide">
 <h2>More results: space and horizons</h2>
-<p>These are in the project’s notes but not explained in the slides. The small names are the files there.</p>
+<p>One fixed event can restore dimension. For a fixed shape, Lipschitz first derivatives suffice (<a class="to" href="#changing">slide</a>). A clock can reveal size (<a class="to" href="#fourticks">slide</a>). Measuring a radius takes one extra question (<a class="to" href="#tickcost">slide</a>).</p>
 <div class="more">
 <div><h3>Distances and dimension</h3><dl>
 <dt>A third dimension</dt><dd>By writing one cell several times, 34 operations work in flat 3D and on the sphere but fail in both planes. With 39 the sphere fails too. Final values reduce these to 29 and 37. Lean checked the earlier 35 and 40. <small>REVERSE.md</small></dd>
@@ -1142,7 +1326,7 @@
 <section id="moremotion" data-part="Reference">
 <div class="wide">
 <h2>More results: motion</h2>
-<p>These too are in the notes and not explained in the slides.</p>
+<p>In flat 3D space, six fragments flying apart freely from one event reveal all their relative speeds in almost every configuration. Five can leave two answers. <small>FRAGMENT-SCALE.md</small></p>
 <div class="more">
 <div><h3>Turning, bouncing, passing</h3><dl>
 <dt>Three given threads</dt><dd>Comparing the two senses around them takes twelve operations. Finding some loop takes nine. <small>COMPLETE.md, LOOP.md</small></dd>
@@ -1166,7 +1350,6 @@
 <section id="moremodels" data-part="Reference">
 <div class="wide">
 <h2>More results: memory models and other questions</h2>
-<p>These too are in the notes and not explained in the slides.</p>
 <div class="more">
 <div><h3>Memory models</h3><dl>
 <dt>Standard tests, sorted</dt><dd>Some weak results are possible in almost any layout. Some need one route to be shorter than another. Some are impossible, because a relay would have to beat the direct signal. <small>LADDER.md</small></dd>
@@ -1176,12 +1359,33 @@
 <dt>A real x86 processor</dt><dd>A result that needs news relayed through other cores was several thousand times rarer than store buffering. One session, so only an indication. <small>LADDER.md</small></dd>
 </dl></div>
 <div><h3>Other questions</h3><dl>
-<dt>Entanglement</dt><dd>It cannot help with reads and writes, but with a special shared object it can. This part is the least developed. <small>LADDER.md</small></dd>
+<dt>Entanglement</dt><dd>It cannot shorten register delays with optional calls and fixed deadlines. It can save bits on <a class="to" href="#moreknowledge">slide</a>. <small>LIMITS.md, LADDER.md</small></dd>
 <dt>Does a force spread at once, or as a wave?</dt><dd>With one detection threshold no finite test can tell. With two, five operations can. <small>NOTES.md</small></dd>
 <dt>A material with a hidden interior</dt><dd>Some orders of echoes would rule out an extra dimension inside, which theory uses for some materials. <small>HOLOGRAPHY.md</small></dd>
 <dt>Timing</dt><dd>For the rotation program on four geostationary satellites, the steps of a thread can be kept about 1.9 microseconds apart. <small>NETWORKS.md, MOTION.md</small></dd>
 <dt>Unequal loops</dt><dd>People whose delays never change can also find flat space that turns, hyperbolic space with a wind, or two special cases. <small>WIND.md</small></dd>
 <dt>Infinite programs</dt><dd>If all threads begin after one common event, even endless runs fit in a bounded region. One infinite program, without such an event, tells endless flat space of dimension two or more from every bounded diamond. <small>DIAMOND.md</small></dd>
+</dl></div>
+</div>
+</div>
+</section>
+
+<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing">
+<div class="wide">
+<h2>More results on knowledge</h2>
+<p>The schedule is public. Readers keep all replies through their deadlines. These are research drafts.</p>
+<div class="more">
+<div><h3>One informed sender</h3><dl>
+<dt>Several launches</dt><dd>With shortest paths a greedy rule gives the fewest dates. See the example on <a class="to" href="#sharing">slide</a>. <small>RELEASES.md</small></dd>
+<dt>One launch</dt><dd>In Euclidean space take two reachable readers. Every cell heard by the first must reach the second exactly when a signal from the first decision can reach the second. A boundary can change this. <small>VISIBILITY.md</small></dd>
+<dt>Exact knowledge</dt><dd>Readers start with no data. A deterministic word can name what its audience should know in common. With coins, it suffices that seeing more words gives at least as much information, and seeing none gives none. <small>DISCLOSURE.md</small></dd>
+<dt>One private bit per reader</dt><dd>With coins, n readers at distinct reachable sites and a common deadline, 2n − 2 bits suffice for n ≥ 2. With different deadlines in three dimensions, eight readers can need 16 distinct cell sites. <small>PRIVATE-BITS.md</small></dd>
+</dl></div>
+<div><h3>Fixed labs and several senders</h3><dl>
+<dt>Placing the cells</dt><dd>On a line four demands can witness failure for one bit. Given allowed plays, placing cells with unchanged bits is easy for two decisions and NP-complete for three. <small>KNOWLEDGE.md</small></dd>
+<dt>One round</dt><dd>Connect senders sharing random bits. Keep those heard by a reader. Each connected group can disclose any function of its inputs, keeping every proper subset of replies uninformative. Lean checked this. <small>SENDERS.md</small></dd>
+<dt>Short words</dt><dd>With unlimited words, quantum sources give the same knowledge to outside readers. For n ≥ 3 bits of even sum, reveal only the parity of half the sum, and nothing after any omission. Connected quantum pairs need 2n − 1 bits. One common source needs n. <small>KNOWLEDGE-COST.md</small></dd>
+<dt>Five senders</dt><dd>Quantum sources on 123 and 345 need eight bits. Sources on 123, 34 and 45 need nine. <small>SOURCE-SIZE.md</small></dd>
 </dl></div>
 </div>
 </div>
