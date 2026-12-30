@@ -370,6 +370,6 @@ each pattern.
    and gives no list of what they determine.
 4. Free flight in space, where the parts never meet and no part is between. Bodies
    that leave one event are settled in [FRAGMENTS](FRAGMENTS.md): in space they are no
-   exception, and $d+2$ of them in $d$ dimensions generally show their speeds up to
-   finitely many choices.
+   exception. In $d\ge2$ dimensions, $d+2$ of them generally show their speeds
+   up to finitely many choices and [$d+3$ give uniqueness almost everywhere](FRAGMENT-SCALE.md).
 5. Horizons: a part that is watched for a while, or that a signal never reaches.

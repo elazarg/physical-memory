@@ -44,9 +44,11 @@ def broadcast(x):
             and all(not (row >> i & 1) for i, row in enumerate(x.hb)))
 
 
-def embedding(x, at_writer=False):
+def embedding(x, at_writer=False, *, extra=()):
     """Integer path metric. Only issue-to-landing edges run at signal speed."""
     edges = x.hb if at_writer else issue_graph(x)
+    for a, b in extra:
+        edges[a] |= 1 << b
     reach = tc(edges)
     n = len(edges)
     scale = 2*n + 1
@@ -62,6 +64,8 @@ def embedding(x, at_writer=False):
         for i in range(n):
             for j in range(n):
                 dist[i][j] = min(dist[i][j], dist[i][k]+dist[k][j])
+    for a, b in extra:
+        assert time[a]+dist[a][b] < time[b]
     for i, row in enumerate(reach):
         for j in range(n):
             if i != j:

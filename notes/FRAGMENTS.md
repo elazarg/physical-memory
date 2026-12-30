@@ -13,12 +13,15 @@ is not free.
   a third at right angles with equal speeds. Then one program of 24 operations is
   possible exactly when that speed is above 0.72486 of the signal speed, and one of
   26 operations exactly when it is below.
-- **Enough fragments need no such knowledge.** With $d+2$ fragments in $d$ dimensions
-  of space the factor is a zero of a finite sum of exponentials, so finitely many
-  speeds fit. Four fragments in a plane allow at most two factors. Two do happen:
+- **Enough fragments need no such knowledge.** With $d+2$ fragments in $d\ge2$ dimensions
+  of space the factor is a zero of a finite sum of exponentials, so for almost
+  every family finitely many speeds fit. Four noncollinear fragments in a plane allow at most two factors. Two do happen:
   there are explosions of four fragments in a plane where one has every rapidity
   twice that of the other. No program tells them apart.
-- The geometry is old. What is new here is what it says about programs.
+- **One more gives uniqueness almost everywhere.** [FRAGMENT-SCALE](FRAGMENT-SCALE.md)
+  shows that $d+3$ is sharp. In a plane any five velocities off a common
+  geodesic suffice. With $d+2$ in every dimension $d\ge2$, an open set
+  of families admits two different tables of relative speeds.
 
 This answers, for bodies that leave one event, the question of
 [PASSES](PASSES.md#not-settled) about free flight in space. On a line the triples
@@ -281,8 +284,9 @@ the proofs.
 
 ## Not settled
 
-1. Whether $d+3$ fragments in general position always allow the factor 1 only. The
-   scan found no other.
+1. Whether $d+3$ fragments in affine general position in velocity coordinates
+   always allow the factor 1 only for $d\ge3$. The
+   [almost-everywhere result](FRAGMENT-SCALE.md) allows a null exceptional set.
 2. How many factors $d+2$ fragments can allow when $d\ge3$. The scan found at most
    two, as in the plane.
 3. Shorter programs for the threshold. [SHORT](SHORT.md) brings a comparison of this

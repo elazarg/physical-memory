@@ -3,6 +3,8 @@
 This follows up on [the ladder](LADDER.md). All claims here are for
 finite executions with ordinary reads and writes, values identifying
 their writers, local forwarding and the specified landing order.
+For the extension with fences and atomic updates see
+[REPLIES](REPLIES.md#separate-sites).
 
 | Assumption | Result |
 |---|---|
