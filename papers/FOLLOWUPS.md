@@ -403,6 +403,9 @@ review and a priority check.
   have exactly the common widths of their factors up to finitely
   many omissions. Theorem 1.3 finds every width in a family with
   no scalar representation over any extension.
+* Theorem 4.3 bounds every width of a direct sum of nontrivial
+  uniform ranks below by the total dimension. This answers the
+  width part of [Borello, Polverino and Zullo, Question 2.34](https://arxiv.org/abs/2509.24409).
 * Proposition 6.1 quantifies the coordinate lift. Corollary 6.2
   gives width 40 for the non-Pappus example. The general existence
   results and the width 168 construction by Nistal are prior work.

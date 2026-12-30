@@ -234,6 +234,56 @@ integers. For a direct sum, restriction recovers the summands.
 The manuscript includes a second proof by counting kernel
 lines over finite fields.
 
+## A lower bound for uniform summands
+
+[Borello, Polverino and Zullo, Question 2.34](https://arxiv.org/abs/2509.24409)
+ask whether the scalar width of a direct sum of two nontrivial
+uniform ranks must be at least the total dimension. **Yes, even
+for matrices and any number of summands.** We leave their separate
+question about the formal weight distribution aside.
+
+Write $k_i$ for the rank cap on block $E_i$ of dimension $n_i$,
+where $0<k_i<n_i$. Sum the caps and dimensions to get $k,n$.
+Then every width satisfies
+$$
+          m\ge\max_i\left\{\frac{kn_i}{k_i},
+                       \frac{(n-k)n_i}{n_i-k_i}\right\}\ge n.
+$$
+The latter inequality is strict unless all ratios $k_i/n_i$
+are equal. For instance the sum of two rank-one blocks requires
+at least twice the larger dimension.
+
+Here is the proof. For a set $I$ of blocks let $k(I)$ be the
+sum of their caps. The union formula above gives
+$$
+        \dim W-R(W)=\max_I\{\dim(W\cap E_I)-k(I)\}.
+$$
+For one direction choose $U=W\cap E_I$. For the other take
+the blocks whose projections of $U$ reach the cap. The remaining
+projections together count at least $\dim U-\dim(U\cap E_I)$.
+
+The kernel of the representing map contains a space of dimension
+$m(\dim W-R(W))$ of matrices with columns in $W$. Thus it splits
+into independent codes of dimensions $m(n_i-k_i)$ on the blocks.
+Every word active on exactly $I\ne\emptyset$ has rank above
+$k(I)$ by the [minimum over subsets](LINKING.md#several-helpers-with-unknown-state)
+argument. Otherwise truncation to a nonempty minimizing subset
+would give a nonzero word in a space of nullity zero.
+
+Fix $i$. On all other blocks take the direct sum of spaces of
+dimensions $k_j$ and adjoin a single vector outside the chosen
+space in every component. This gives a space of dimension at
+most $k$ with positive nullity, and nullity zero on each proper
+subsum. Take a nonzero word there, necessarily using every other
+block. With no other blocks take the zero word instead.
+
+Enlarge its row span to dimension $k$, possible since any word
+using all blocks has rank greater than $k$. Projecting rows to
+the quotient must be injective on the code at $i$. A nonzero
+word lost there could be added to give an all-block word of
+rank at most $k$. Thus $m(n_i-k_i)\le n_i(m-k)$. Duality
+replaces all caps by $n_i-k_i$ and gives the other bound.
+
 ## A family with an exact answer
 
 Let $Q_a$ give each $F$-subspace of $\mathbb F_{q^2}^a$

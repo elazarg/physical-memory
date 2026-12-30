@@ -1548,7 +1548,8 @@
 <button data-dlg>Which splits matter?</button><dialog><form method="dialog"><h3>Count the crossings</h3><button>Close</button></form>
 <p>Two splits cross when each of the first two teams meets both teams of the other split. Here every pair of splits crosses. The largest collection with this property has size three.</p>
 <p>Take any list of splits of the same labs. Let c be the largest number that pairwise cross. Given r copies of a pure qubit stabilizer state, every helper can use a fixed basis to attain every requested cut bound whenever 2ʳ ≥ c. Some states need that many copies. For splits obtained by cutting one edge of a tree, one copy always suffices.</p>
-<p>The bound for a split is the least entropy across the two teams when each helper is put on either side. A team can extract the indicated pairs given the helper records. Only one split is used per run.</p></dialog>
+<p>The bound for a split is the least entropy across the two teams when each helper is put on either side. A team can extract the indicated pairs given the helper records. Only one split is used per run.</p>
+<p>What if the helpers do not even know the state? With three helper qubits in total, six copies suffice for every pure qubit stabilizer state, however the helpers divide the three qubits. Some states require all six. See LINKING.md.</p></dialog>
 <button data-dlg>The state and bases</button><dialog><form method="dialog"><h3>A pentagon graph state</h3><button>Close</button></form>
 <p>Give all 32 binary strings equal amplitudes. Reverse a sign for each edge with a 1 at both ends. Each of X, Y and Z is a Pauli measurement. On two copies use the joint eigenbasis of X ⊗ Z and Z ⊗ Y.</p>
 <p>The table computes the entropy for each team from the remaining stabilizers. A one-copy success for all three splits would leave four qubits with every pair maximally mixed. Such a pure state is impossible.</p></dialog>
@@ -1569,7 +1570,8 @@
 <button data-dlg>Why the fifth?</button><dialog><form method="dialog"><h3>A linear dependence between determinants</h3><button>Close</button></form>
 <p>A field encoder starts with two free symbols. Each answer is a linear combination of them. Two answers determine both symbols exactly when the determinant of their coefficient columns is nonzero.</p>
 <p>In characteristic two the fifth determinant is the sum of the first four. When all four vanish the fifth must vanish too. This holds for any field extension of the binary field.</p>
-<p>With binary matrices, the calculation involves the difference XY − YX of two matrix products. That difference can be invertible. Six bits per record are necessary for this example.</p></dialog>
+<p>With binary matrices, the calculation involves the difference XY − YX of two matrix products. That difference can be invertible. Six bits per record are necessary for this example.</p>
+<p>A separate lower bound concerns direct sums of uniform rank rules. Each block of n queries has a cap k between 1 and n − 1. Within it every independent list carries its length in units, up to the cap. To realize the direct sum on all mixed queries, even with matrices, each unit must use at least as many bits as the combined dimension. See WIDTHS.md.</p></dialog>
 <button data-dlg>Why 155 tests?</button><dialog><form method="dialog"><h3>Three ways to ask for the same information</h3><button>Close</button></form>
 <p>Five records give 31 nonempty sums. Among pairs of sums, asking for x and y gives exactly the same information as asking for x and x + y or y and x + y. Grouping these together leaves 31 × 30 / 6 = 155 tests. The figure computes all of them for each encoder.</p></dialog>
 </div>

@@ -275,7 +275,98 @@ the minimum over its two possible placements in each cut. If it
 keeps its registers, just extend scalars. Either way the new labels
 are linear over the larger field independently of the outcomes.
 The bases act at different sites and can all be measured at
-once. Optimality for several given sizes is open.
+once. The following refinement gives the exact answer through
+three helper qubits.
+
+## Several helpers with unknown state
+
+Let $M=\sum_i m_i$ and $m(I)=\sum_{i\in I}m_i$. **At least $2M$
+copies are necessary.** For three qubits in total, six suffice
+whether held together, split two and one, or held separately.
+The general minimum for prescribed sizes is open.
+
+Here is a criterion for a product of local unit bras to attain
+every cut of every pure stabilizer state with these helper sizes.
+For helper $i$ take the nonidentity Pauli labels with nonzero
+expectation in the corresponding vector. Each label $X_i$ is a
+$2m_i$ by $r$ matrix, one column per copy. The exact test is
+$$
+       \operatorname{rank}\begin{pmatrix}X_{i_1}\\\vdots\\X_{i_t}\end{pmatrix}
+                        >m(I)
+$$
+for every nonempty set $I=\{i_1,\ldots,i_t\}$ and every choice
+of one such label per member. For stabilizer vectors the
+labels are just their nonzero stabilizers. The whole joint
+eigenbasis has the same property.
+
+To prove sufficiency, take a minimizing assignment $AU\mid BT$
+where $U,T$ partition the helpers. In $E_U$, the direct sum
+of the single-copy label spaces at $U$, let $W$ be the labels
+represented by stabilizers on $BT$ together with $U$. For
+$S\subseteq U$ the dimension formula gives
+$$
+        \dim(W\cap E_S)=m(S)+s(BT)-s(BTS)\le m(S).
+$$
+Project the helpers in $U$ alone. In the stabilizer expansion
+of the reduction on $BTU$, each surviving term has helper
+columns in $W$. If active on $S\ne\emptyset$, its rank is
+at most $m(S)$, impossible. Thus the reduction on $BT$ is
+just multiplied by $p^{-rm(U)}$. By the Schmidt decomposition
+the projection is a scaled isometry on the support on $AU$.
+The same argument applies on the other side. Together they
+preserve all normalized Schmidt coefficients.
+
+For necessity, use the crossing construction above for **all**
+spaces $W\le E$ with $\dim(W\cap E_S)\le m(S)$ for every $S$.
+Use a common terminal and one distinct numbered terminal
+on each first side, with a spare terminal on every second
+side. Prescribe $W,W^\perp$ on the two sides as before. Their
+dimensions may differ. The first side alone still realizes
+the minimum by the entropy formula. Its reduction must stay
+unchanged, excluding every nonidentity supported tuple with
+columns in $W$ by the same expectation argument.
+
+Any violation gives such a space. Among subsets of its active
+set minimize stacked rank minus $m(I)$, choosing a nonempty
+minimizer $I$ since the empty set scores zero. Take its
+column span padded with zeros outside $I$. Intersecting with
+$E_S$ gives dimension equal to the rank on $I$ minus the rank
+on $I\setminus S$, at most $m(I\cap S)$ as required.
+This one state tests all product bras. For $r<2M$, each local
+pure vector has some nonidentity expectation on the first
+$\min(r,M)$ copies since more than half its systems cannot
+be maximally mixed. Stacking them violates the test.
+
+**Six copies.** With three separate helpers use the binary
+labels $(x,Ax)$, $(y,By)$ and $(z,Cz)$ for six-bit vectors.
+The columns in order, encoded with the first bit least
+significant, are
+$$
+ A=(33,18,12,4,2,1),\quad B=(8,34,20,9,4,2),\quad
+ C=(21,44,59,22,13,6).
+$$
+Symmetry gives three Lagrangians. With one plus two qubits,
+use the field with $t^6=t+1$, low coefficient first, and the
+orthonormal identification above. Use labels
+$(x,58x)$ and $(y,z,2y+8z,8y+6z)$ in shift then phase order,
+where integers encode field elements. The two graphs are
+again Lagrangian.
+
+Run `./check.sh helpers`. The [check](../checks/helpers_check.py)
+tests all stacks in the first construction and all 65 projective
+choices of $(y,z)$ against all nonzero $x$ in the second.
+Common field scaling preserves binary rank.
+
+There is **no common scalar construction** for three separate
+qubits at six copies. A field line has labels $(x,ux)$ with
+$u$ outside the binary field. Changing a binary basis of the
+row plane changes the slope by adding one and inversion.
+There are eleven orbits. Repeating an orbit permits two equal
+planes. For every one of the 165 triples of distinct orbits
+the check finds representatives $u,v,w$ with $w=u+v$ or $w=uv$.
+In the first case use planes spanned by $1$ and each slope.
+In the second use $(1,u),(u,uv),(1,w)$. Both give stacked
+rank at most three. Compare [matrix widths](WIDTHS.md).
 
 ## One unknown input
 

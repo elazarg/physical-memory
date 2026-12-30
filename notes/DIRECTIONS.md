@@ -368,8 +368,10 @@ This suggests fixing the apparatus and charging for resources.
   For pure stabilizer states the largest number of pairwise
   crossing splits gives the exact worst-case copy threshold.
   With one helper holding $m$ qudits, $2m$ copies suffice
-  without even knowing the state. What is the corresponding
-  threshold for several helpers of prescribed sizes? Are
+  without even knowing the state. With several helpers holding
+  $M$ qudits in total [at least $2M$ copies](LINKING.md#several-helpers-with-unknown-state)
+  are necessary. This is sharp for three qubits however divided.
+  Is it always sharp? Are
   fewer copies enough for independent Bell pairs on a graph?
 * [Linear records](WIDTHS.md) can have prescribed dependencies
   using binary matrices even when every extension field fails.
