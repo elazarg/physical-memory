@@ -371,6 +371,14 @@ This suggests fixing the apparatus and charging for resources.
   reason to study quantum resources alongside the classical problem
   **once a communication budget is fixed**.
 
+* For two quantum inputs and one simultaneous exchange of messages,
+  [exact nonlocal computation](ALGEBRAIC.md) with finite resources
+  reaches exactly the unitaries with algebraic entries in some local
+  bases. For a projective measurement, both laboratories can just send
+  classical records to an external reader under the corresponding
+  condition on its effects. What is the least entanglement for a
+  controlled phase as a function of the phase? Is there a corresponding
+  characterization for three or more laboratories?
 * With one sender, let the carriers be quantum. Test all groups
   of a given size. The [positive-rate threshold](LOCAL-STATES.md)
   for exact equality of all local probabilities runs from one

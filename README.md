@@ -49,6 +49,14 @@ as the number of laboratories grows. The leading loss of this
 vote is optimal even with arbitrary additional stabilizer states on
 proper subsets and W states on all the laboratories.
 
+Now let two laboratories receive quantum inputs. They must send
+before hearing from each other. With finite entanglement and one
+simultaneous exchange, [exact implementation](notes/ALGEBRAIC.md)
+of a joint unitary is possible precisely when local choices of bases
+make its entries algebraic. For a projective measurement, a reader
+can recover the outcome from two classical records under the same
+condition on the projectors.
+
 What if the carriers themselves are quantum? Give [seven labs](notes/LOCAL-STATES.md)
 one bit each and let all seven read a classical message together.
 If every five must still consider every message possible, the sender
