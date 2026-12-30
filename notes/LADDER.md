@@ -6,6 +6,8 @@ prove the arbitrary-delay and moving claims and establish the seven-operation
 boundary by finite reduction. The single-writer RA row requires motion
 in general. With each location at its writer, fixed positions fall short
 from nine operations on, or twelve with directed delays.
+[Waiting for a reply](REPLIES.md) extends the moving models to a
+specific fence and blocking atomic updates.
 [Limits of the observations](LIMITS.md) qualifies the quantum and hardware
 claims below. The tables here report the original finite comparisons.
 
@@ -195,6 +197,11 @@ ordered pair of labs.
   a particular outcome gives no guarantee of success on random
   inputs. A single possible execution therefore establishes no
   violation of the probabilistic bound.
+* **Knowledge of inputs.** In [one round](SENDERS.md#where-quantum-mechanics-enters)
+  with independent sources and unrestricted classical messages, entanglement
+  permits exactly the same target input partitions as classical shared
+  randomness. Limiting each word to two bits [can separate the two
+  models](KNOWLEDGE-COST.md) at unchanged arrival times.
 
 ## On real cores
 
