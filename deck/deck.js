@@ -373,6 +373,57 @@ const init = {
         'B gives the second bit. C says whether the bits differ. Ignore A.';
     });
   },
+  linking() {
+    const f=new Fig('#f-linking',470,404,'Three teamings of a pentagon state, and Bell pairs attained compared with the cut bound.');
+    const result=$('#lk-result'), names='HABCD';
+    $('#f-linking').append(result);
+    // Interleave X,Z label bits. Keep each measured qubit in its eigenstate.
+    const pentagon=Array.from(names,(_,i)=>(1<<2*i)|(2<<2*((i+1)%5))|(2<<2*((i+4)%5)));
+    function project(rows,op) {
+      const flipped=((op&0x55555)<<1)|((op&0xaaaaa)>>1);
+      const anti=x=>(x&flipped).toString(2).replaceAll('0','').length%2;
+      const b=rows.find(anti);
+      return b?rows.map(x=>x===b?op:anti(x)?x^b:x):rows;
+    }
+    function rank(rows) {
+      const pivots=[];
+      for(let x of rows) while(x) {
+        const k=Math.clz32(x);
+        if(!pivots[k]) {pivots[k]=x;break;}
+        x^=pivots[k];
+      }
+      return pivots.filter(Boolean).length;
+    }
+    on(['lk-x','lk-y','lk-z','lk-double'],()=>{
+      const twice=$('#lk-double').checked, max=twice?4:2;
+      const op=$('#lk-x').checked?1:$('#lk-y').checked?3:2;
+      const rows=twice?project(project([...pentagon,...pentagon.map(x=>x<<10)],1|(2<<10)),2|(3<<10)):project(pentagon,op);
+      f.clear();
+      f.text(16,24,'State','s','start');f.text(224,24,'Teams','s');
+      f.text(450,24,'Bell pairs','s','end');
+      f.line(6,39,464,39);
+      let missed;
+      for(let j=2;j<=4;j++) {
+        const y=101+(j-2)*121;
+        const ab='A'+names[j], cd=[...names.slice(2)].filter(x=>x!==names[j]).join('');
+        const pos=Array.from(names,(_,i)=>[74+46*Math.sin(i*2*Math.PI/5),y-42*Math.cos(i*2*Math.PI/5)]);
+        f.poly(pos,'th',true);
+        for(const [i,p] of pos.entries()) {
+          if(i===0) f.box(...p,29,'tc');
+          else f.dot(...p,15,ab.includes(names[i])?'cell':'r');
+          f.text(p[0],p[1]+5,names[i],'siteletter');
+        }
+        f.text(224,y+6,ab+'  |  '+cd);
+        const mask=12|(3<<2*j);
+        const value=rank(rows.map(x=>x&(twice?mask|(mask<<10):mask)))-max;
+        f.text(450,y+6,value+' of '+max,value===max?'':'w','end');
+        if(value<max) missed=ab+' against '+cd;
+        if(j<4) f.line(6,y+57,464,y+57);
+      }
+      result.textContent=missed?missed+' loses one Bell pair. Both other splits attain their limit.':
+        'Every split attains four pairs. Only one is used in each run.';
+    });
+  },
   private() {
     const f=new Fig('#f-private',470,392,'Four switch labs. Each label gives the lab and its minimum private rate.');
     const result=$('#pv-result'), sites=[...'ABCD'], extra=['AD','AC','BD'];

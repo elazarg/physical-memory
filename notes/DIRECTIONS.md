@@ -352,13 +352,25 @@ This suggests fixing the apparatus and charging for resources.
 * A family of [remote switches](SWITCHES.md) can select the basis
   for a measurement on an unknown input. On a tree of independent
   quantum sources all rates follow from one linear program. What
-  are the simultaneous prices on networks with cycles? With free
+  are the simultaneous prices on networks with cycles? For at
+  most one switch on, [the source prices alone](LINKING.md)
+  are exactly the cut bounds on any network. On a cycle both
+  prices are known with one Bell pair per edge and two input
+  qubits, even when any nonempty set can switch. With free
   hidden coins, [hiding the setting](PRIVATE-SWITCHES.md)
   while revealing nothing after any omission costs half a bit
   extra above one per input qubit on triangles at half-qubit
   budgets. Can extra storage eliminate this penalty? With two
   independent groups, which controllers can realize their
   individual savings simultaneously?
+* If the same helper measurements must serve many possible
+  divisions into teams, [count the crossings](LINKING.md).
+  For pure stabilizer states the largest number of pairwise
+  crossing splits gives the exact worst-case copy threshold.
+  With one helper holding $m$ qudits, $2m$ copies suffice
+  without even knowing the state. What is the corresponding
+  threshold for several helpers of prescribed sizes? Are
+  fewer copies enough for independent Bell pairs on a graph?
 * For [promised subgroup sums](SUBGROUP-SUMS.md), minimum alphabets
   force a common GHZ state of dimension determined by which quotient
   maps extend. Even classically it can help to report multiple sums

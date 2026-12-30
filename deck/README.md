@@ -50,7 +50,7 @@ slides. After a larger change let someone read them in order and name the first 
    checks each set of triples on the source slide, all choices for two sums,
    both parity thresholds, all nine pairs of gate labels before and after
    the exchange, both sources and all switch settings and reports,
-   all eight graphs in the privacy example,
+   all eight graphs in the privacy example, the four pentagon measurements,
    all 64 sign lists and their reversals,
    each five-site graph,
    each group on the seven-lab slide,

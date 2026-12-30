@@ -16,7 +16,7 @@ That is where the two proposed papers meet.
 | [Illustrated introduction](explainer/index.html) | Run the examples in a browser. This is the early, self-contained introduction. |
 | [Research guide](notes/README.md) · [theory](notes/THEORY.md) | The model, the main statements and their scope |
 | [Research directions](notes/DIRECTIONS.md) | Open problems, later answers and experiments that distinguish the remaining possibilities |
-| [Core papers](papers/README.md) · [twenty-three companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
+| [Core papers](papers/README.md) · [twenty-four companion manuscripts](papers/FOLLOWUPS.md) | The question for each paper, sources for the proofs and points to review |
 | [Shortest tests](notes/TABLE.md) · [prior work](notes/PRIOR.md) | Evidence for individual claims and limits on priority claims |
 | [Reconstruction](notes/RECONSTRUCTION.md) | The precise inverse problem for closed spaces and the two branches of its proof |
 
@@ -75,6 +75,15 @@ switch has half a shared qubit per input qubit and one missing
 word must [hide the answer](notes/PRIVATE-SWITCHES.md), the
 allowed pairs form a graph. Each switch needs one bit per input
 qubit, plus half a bit exactly at the vertices on triangles.
+
+Can [one measurement serve all possible teams](notes/LINKING.md)?
+Give five labs a pentagon graph state, one qubit each. One
+measures before the other four form two teams of two. If only
+two of the three splits are allowed, the teams can always
+obtain two Bell pairs. Allow all three and one copy fails.
+Two copies give four pairs every time. The exact
+worst-case copy count for pure stabilizer states depends on
+how many requested splits cross pairwise.
 
 What if the carriers themselves are quantum? Give [seven labs](notes/LOCAL-STATES.md)
 one bit each and let all seven read a classical message together.

@@ -395,8 +395,14 @@ construction prices only the input word. With tight controller budgets,
 [the price of privacy](PRIVATE-SWITCHES.md) now gives all word rates
 for a common source or independent pairs and the tradeoff between
 two words for two independent groups with fixed contributions.
-The general private region and simultaneous prices on networks
-with cycles remain open.
+The [crossing theorem](LINKING.md) now determines the quantum
+share budgets alone on every network with at most one active
+switch. It also covers larger switching groups if the members
+can meet to act jointly. On a cycle, one Bell pair per edge
+serves two input qubits for any pattern of separate switches
+and gives optimal word rates. The general private region
+and simultaneous prices on arbitrary networks with cycles
+remain open.
 
 ## Checks
 

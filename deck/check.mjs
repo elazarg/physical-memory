@@ -181,6 +181,14 @@ function verifyCollections() {
     }
   }
   get('pv-BD').click();
+  display('linking');
+  for (const [id,expected] of [['x',[2,2,1]],['y',[2,1,2]],['z',[1,2,2]],['double',[4,4,4]]]){
+    get('lk-'+id).click();
+    const values=labels('linking').filter(s=>s.includes(' of '));
+    check(values.join()===expected.map(n=>n+' of '+Math.max(...expected)).join(),'pentagon '+id);
+    check(get('f-linking').querySelectorAll('circle').length===12,'pentagon teams '+id);
+  }
+  get('lk-x').click();
   display('sums');
   for(let mask=0;mask<8;mask++) {
     ['sm-a','sm-b','sm-c'].forEach((s,i)=>get(s).checked=!!(mask&(1<<i)));

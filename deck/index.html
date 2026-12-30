@@ -1532,6 +1532,30 @@
 <figure id="f-private"><figcaption id="pv-result" aria-live="polite"></figcaption></figure>
 <footer class="src"><span class="known">Known</span><span>Entropic uncertainty and graph codes.</span><span class="new">Added here</span><span>Which words cost extra under privacy. See PRIVATE-SWITCHES.md.</span><span class="sur">How surprising?</span><span>Adding one allowed pair can raise all four rates.</span></footer>
 </section>
+<section id="linking" data-part="Further" data-chapter="Knowledge" data-needs="switches">
+<div class="text">
+<h2>One measurement before the teams are chosen</h2>
+<p>Five labs share one entangled state, with a qubit at each corner of a pentagon. The helper H measures and announces the result. Only then do A, B, C and D form two teams.</p>
+<p>Each team can bring its qubits together. The teams want to share as many Bell pairs as possible. Each pair lets them teleport one qubit.</p>
+<p>Choose the helper’s measurement.</p>
+<div class="controls">
+<label><input id="lk-x" type="radio" name="lk" checked> X</label>
+<label><input id="lk-y" type="radio" name="lk"> Y</label>
+<label><input id="lk-z" type="radio" name="lk"> Z</label>
+<label><input id="lk-double" type="radio" name="lk"> Joint on two copies</label>
+</div>
+<p>No measurement on one copy gives two pairs for every split. On two copies <b>one basis works for all three</b>.</p>
+<button data-dlg>Which splits matter?</button><dialog><form method="dialog"><h3>Count the crossings</h3><button>Close</button></form>
+<p>Two splits cross when each of the first two teams meets both teams of the other split. Here every pair of splits crosses. The largest collection with this property has size three.</p>
+<p>Take any list of splits of the same labs. Let c be the largest number that pairwise cross. Given r copies of a pure qubit stabilizer state, every helper can use a fixed basis to attain every requested cut bound whenever 2ʳ ≥ c. Some states need that many copies. For splits obtained by cutting one edge of a tree, one copy always suffices.</p>
+<p>The bound for a split is the least entropy across the two teams when each helper is put on either side. A team can extract the indicated pairs given the helper records. Only one split is used per run.</p></dialog>
+<button data-dlg>The state and bases</button><dialog><form method="dialog"><h3>A pentagon graph state</h3><button>Close</button></form>
+<p>Give all 32 binary strings equal amplitudes. Reverse a sign for each edge with a 1 at both ends. Each of X, Y and Z is a Pauli measurement. On two copies use the joint eigenbasis of X ⊗ Z and Z ⊗ Y.</p>
+<p>The table computes the entropy for each team from the remaining stabilizers. A one-copy success for all three splits would leave four qubits with every pair maximally mixed. Such a pure state is impossible.</p></dialog>
+</div>
+<figure id="f-linking"><figcaption id="lk-result" aria-live="polite"></figcaption></figure>
+<footer class="src"><span class="known">Known</span><span>Four-qubit obstruction, Higuchi and Sudbery (2000).</span><span class="new">Added here</span><span>The sharp copy count for any split family. See LINKING.md.</span><span class="sur">How surprising?</span><span>Two copies can meet demands that one cannot.</span></footer>
+</section>
 <section id="seven" data-part="Further" data-chapter="Knowledge" data-needs="knowledge sharing">
 <div class="text">
 <h2>Seven labs. What can five learn?</h2>
@@ -1803,7 +1827,7 @@
 </div>
 </section>
 
-<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums parity majority algebraic precision switches private seven matroid">
+<section id="moreknowledge" data-part="Reference" data-needs="knowledge sharing together bitdates slots ballcount normbits sources sums parity majority algebraic precision switches private linking seven matroid">
 <div class="wide">
 <h2>More results on knowledge</h2>
 <p>Public schedules and fixed deadlines. For small errors see <a class="to" href="#parity">slide</a> and <a class="to" href="#majority">slide</a>. For gates and measurements see <a class="to" href="#algebraic">slide</a> through <a class="to" href="#private">slide</a>. For quantum carriers see <a class="to" href="#seven">slide</a> through <a class="to" href="#matroid">slide</a>. These are research drafts.</p>
