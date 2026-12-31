@@ -658,7 +658,9 @@ existence argument.
 The threshold concerns **positive rate**. Below it, determining
 the best rate with identical local states is a different problem.
 The rank bound can be strict already for bits. Can one tell
-exactly from the family when equality is possible? How few
+exactly from the family when equality is possible? For classical
+bits and [omitted pairs](OMITTED-PAIRS.md), equality for either
+requirement means the omission graph is three-colorable. How few
 hypotheses suffice for the random support criterion? See also
 the question about [classical sources and
 classical words](KNOWLEDGE-COST.md).

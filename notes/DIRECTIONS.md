@@ -438,7 +438,9 @@ This suggests fixing the apparatus and charging for resources.
   [Consecutive groups on a circle](CIRCULAR-STATES.md) give the
   sharp count for all lengths. The same construction recovers a
   quantum state after the loss of any specified consecutive block.
-  What happens with two separated arcs or with mixed carriers?
+  For [two missing bits](OMITTED-PAIRS.md), the graph of allowed
+  omissions gives both message counts. What happens with two
+  longer separated arcs or with mixed carriers?
 
 * With growing storage the [uniform reductions](MARGINALS.md)
   of a pure state obey just three rules. What is the smallest
@@ -465,7 +467,7 @@ This suggests fixing the apparatus and charging for resources.
 | Comparing closed spaces | [Inclusion](CUTPOINTS.md) in equal dimension forces similarity except possibly for the round source. [One great circle](EQUATOR.md) can carry all its finite tests in an arbitrarily small neighborhood | Which metrics can copy the sphere? Can [the test against all flat tori](LIFTS.md) also handle rotational holonomy? |
 | A hidden interior | Without an energy condition a [changing interior](BOUNDARY.md) in spatial dimension at least three can realize every finite induced extension, preserving every travel time along the edge | How restrictive is the [energy hypothesis](HOLOGRAPHY.md) for other boundary shapes? |
 | Small programs | With everything at rest, the [sphere against the plane](TABLE.md) takes 14–15 operations with last values, 14–17 with reads alone. [One read per thread](RECALL.md) radically changes what can be recovered | Settle 14 while keeping the observation convention explicit |
-| What the detector measures | [Summed forces](NOTES.md), [visibility at a deadline](VISIBILITY.md), and [infinite runs](DIAMOND.md) change different parts of the experiment | Which observation can be implemented with a specified detector, timing resolution and run length? |
+| What the detector measures | [Summed forces](NOTES.md), [visibility at a deadline](VISIBILITY.md) and [infinite runs](DIAMOND.md) change different parts of the experiment. For [diamond counts](DIAMOND-COUNTS.md) in three spatial dimensions, allowing mixed endpoints cuts the required order from three to two | How stable is recovery with finite timing resolution and a finite sample? |
 
 The [companion manuscripts](../papers/FOLLOWUPS.md) develop the results
 on knowledge, sphere covers, clocks, regularity, changing spaces and the cylinder.

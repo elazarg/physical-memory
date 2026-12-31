@@ -1046,6 +1046,8 @@
 <p>In another version every finite pattern fits even at prescribed distinct laboratory sites. The date and time scale are still free. On spheres of three or more dimensions this works even if the metric is real analytic, so near each event its power series gives it exactly.</p>
 <p>Require all the copies on the preceding slide to stay beside <b>one event</b> fixed once for all experiments, and dimension shows again. A long enough row forces a tiny copy in a bounded stretch of the history.</p>
 <p><b>How smooth?</b> If we choose the sites freely, a space of fixed shape can already hide dimension. In three dimensions or more, a tiny change along thin paths lets every finite order occur. The metric can be smooth away from one point, with first derivatives that change by at most a constant times distance to the power 0.99. Replace 0.99 by one and all the orders together determine dimension.</p>
+<p><b>What if we count events?</b> In flat spacetime, rescale lengths and durations together in a bounded region away from four stationary labs forming a tetrahedron. The causal order stays fixed. Sample events by a common Poisson process at unit rate per spacetime volume. A diamond contains the events that can hear a start signal and reach an end event.</p>
+<p>With start and end at the same lab for each diamond, even every pair of counts can miss curvature. Triples suffice. Allow different labs for the two endpoints and pairs suffice. Use all endpoint times and lab choices. See DIAMOND-COUNTS.md.</p>
 <p class="small">See CHANGING.md, FIXED-LABS.md, REGULARITY.md and REPETITION.md. These are written proofs awaiting human review.</p></dialog>
 </div>
 <figure id="f-changing"></figure>
@@ -1594,7 +1596,9 @@
 <button data-dlg>Why three messages with seven bits?</button><dialog><form method="dialog"><h3>Two hidden bits</h3><button>Close</button></form>
 <p>Choose a random string with the number of ones equal to the message modulo three. The two hidden bits can add zero, one or two. Every message stays possible.</p>
 <p>Suppose four messages worked. Whenever the five visible bits occur, each completion must mean a different message. Start at any used string. Its seven neighbours obtained by changing one bit are all used. Any two of them differ only at two positions, so they must have different messages. Four cannot suffice.</p>
-<p>The stronger rule fails for this scheme with three messages. For instance, among the 128 strings the counts by remainder are 43, 43 and 42. With five observed zeros, one remainder allows two completions and the others allow one. For the exact probability bound see LOCAL-STATES.md.</p></dialog>
+<p>The stronger rule fails for this scheme with three messages. For instance, among the 128 strings the counts by remainder are 43, 43 and 42. With five observed zeros, one remainder allows two completions and the others allow one.</p>
+<p><b>Which five?</b> Join each pair of labs the reader may miss. Can we give the labs three colors with different colors at the ends of every edge? If so, four messages work even with equal probabilities. Otherwise three stay possible and only two have equal probabilities, however the sender weights the strings.</p>
+<p>The cycle needs three colors, the complete graph seven. To hide just two messages with equal probabilities takes three fair coins for the cycle and five for the complete graph. See OMITTED-PAIRS.md.</p></dialog>
 </div>
 <figure id="f-seven"><figcaption id="sv-result" aria-live="polite"></figcaption></figure>
 <footer class="src"><span class="known">Known</span><span>Colouring faces of a cube (Alon, Krech and Szabó, 2007). Mixed quantum states (Kłobus et al., 2019).</span><span class="new">Added here</span><span>The four maxima for each list. See LOCAL-STATES.md and CIRCULAR-STATES.md.</span><span class="sur">How surprising?</span><span>With any five, the first rule allows three or sixteen messages. Only the carriers change.</span></footer>

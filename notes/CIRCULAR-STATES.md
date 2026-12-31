@@ -15,7 +15,9 @@ chosen message without error. The sender can use private randomness
 or prepare mixed states. Each test is a separate joint measurement
 on the indicated carriers, with no other data. The first row
 is proved in [local states](LOCAL-STATES.md). Here we solve the
-second problem at **all** lengths.
+second problem at **all** lengths. With bits and two omitted
+sites, [one graph test](OMITTED-PAIRS.md) gives both rows and
+also determines how many fair coins suffice for two messages.
 
 ## A deadline
 
